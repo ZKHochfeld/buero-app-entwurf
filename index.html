@@ -668,7 +668,8 @@ function evHtml(e){const c=CAL.find(x=>x.id===e.cal);let x='';
  return '<div class="ev" style="--c:'+c.c+'"><time>'+(e.von?e.von+'–'+e.bis:'ganztägig')+'</time><span class="main" style="min-width:0;flex:1">'+evTitel(e)+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span><span class="chip">'+esc(c.name)+'</span>'+x+'</div>'}
 function vKalender(){const k=konflikte();let h='<div class="wrap"><h1>Kalender</h1><p class="sub">Alle Kalender des SGDV aus Google, in einer Ansicht. Ein- und ausblenden mit den Schaltern.</p>';
  h+='<div class="row">'+CAL.map(c=>'<label class="chip" style="--c:'+c.c+';cursor:pointer;flex-direction:row;color:var(--fg)"><input type="checkbox" data-act="cal" data-c="'+c.id+'"'+(S.cals[c.id]?' checked':'')+'> <span class="dot"></span> '+esc(c.name)+'</label>').join('')+'</div>';
- h+='<div class="box" style="margin-top:12px"><p><strong>Regel:</strong> In den Kalender „Veranstaltungen“ kommt nur, was öffentlich sein soll. Auf der Webseite erscheint ein Termin erst, wenn jemand ihn <strong>für die Webseite freigibt</strong>. Vermietungen und interne Belegungen gehören in „Raumbelegung“, mit Status angefragt, optioniert oder fest. Gesperrte Räume stehen dort auch.</p><p class="muted" style="font-size:13px">Für die Freigabe zur Webseite braucht das Webseiten-Plugin eine kleine Änderung.</p></div>';
+ h+='<div class="box" style="margin-top:12px"><p><strong>Öffentlich</strong> (Konzert, Vortrag, Fest) → Kalender „Veranstaltungen“. Auf die Webseite kommt ein Termin erst nach „Für Webseite freigeben“.</p><p><strong>Nur ein Raum</strong> (Vermietung, Probe, interne Nutzung, Sperrung) → „Raumbelegung“, mit Status angefragt, optioniert, fest oder gesperrt.</p><p class="muted" style="font-size:13px">Für die Freigabe zur Webseite braucht das Webseiten-Plugin eine kleine Änderung.</p></div>';
+ if(S.me)h+='<div class="row" style="margin-top:10px"><button class="'+(S.form==='raum'?'':'primary')+'" data-act="form" data-f="raum">'+(S.form==='raum'?'Schließen':'Raum belegen')+'</button></div>'+(S.form==='raum'?raumFormHtml():'');
  if(k.length)h+='<div class="box crit" style="margin-top:10px">'+k.map(p=>'<p><strong>Mögliche Doppelbelegung:</strong> '+fd(p[0].d)+', '+esc(p[0].o)+': „'+esc(p[0].t)+'“ ('+p[0].von+'–'+p[0].bis+') und „'+esc(p[1].t)+'“ ('+p[1].von+'–'+p[1].bis+')</p>').join('')+'</div>';
  h+='<div class="row" style="margin-top:12px;align-items:flex-end"><div class="row" role="group" aria-label="Ansicht"><button class="small'+(S.calView==='kal'?' primary':'')+'" data-act="calview" data-v="kal">Kalender</button><button class="small'+(S.calView==='liste'?' primary':'')+'" data-act="calview" data-v="liste">Liste</button><button class="small'+(S.calView==='monat'?' primary':'')+'" data-act="calview" data-v="monat">Monat</button></div>'+
  '<label>Raum / Ort<select data-cf="raum"><option value="">alle</option>'+[...new Set(E.map(e=>e.o).filter(Boolean))].map(o=>'<option'+(S.cf.raum===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'+
@@ -1002,6 +1003,23 @@ function kalTagHtml(){const t=S.calTag||HEUTE,r=S.calBer||'monat',y=S.calM.y,m=S
   h+='<div class="day"><h3>'+fd(d)+(d===HEUTE?' · heute':'')+'</h3>'+ev.filter(e=>e.d===d).map(evHtml).join('')+'</div>'})}
  if(r==='jahr'){const n=imZr((y+1)+'-01-01',(y+1)+'-12-31').length;if(n)h+='<div class="box" style="margin-top:12px"><p>Im Jahr '+(y+1)+' '+(n>1?'stehen':'steht')+' schon '+n+' Termin'+(n>1?'e':'')+'. <button class="small" data-act="calsh" data-d="1">'+(y+1)+' ansehen</button></p></div>'}
  return h+'</div></div></section>'}
+// Kalender: „Raum belegen“ – direkt in den Kalender „Raumbelegung“, mit Prüfung auf Doppelbelegung
+const RAEUME=['Saal','Gruppenraum','Hof','Küche','Büro'];
+const rbKonflikt=x=>E.filter(e=>e.cal==='rb'&&e.d===x.d&&e.o===x.o&&e.von&&e.von<x.bis&&x.von<e.bis);
+function raumFormHtml(){const x=S.rbDraft||{o:'Saal',d:S.calTag||HEUTE,von:'18:00',bis:'22:00',t:'',st:'angefragt'},vm=isMem('vm',S.me),
+  sts=['angefragt'].concat(vm?['optioniert']:[],canFg('vm')?['fest']:[],vm||isMem('ht',S.me)?['gesperrt']:[]),k=S.rbWarn?rbKonflikt(x):[],gesp=k.some(e=>e.st==='gesperrt');
+ let h='<section class="panel" style="margin-top:10px"><h3 style="margin-top:0">Raum belegen</h3><p class="muted" style="font-size:13px;margin-top:0">Für Vermietung, Probe, interne Nutzung oder Sperrung. Der Eintrag kommt in den Kalender „Raumbelegung“, nie auf die Webseite. Öffentliche Veranstaltungen gehören in „Veranstaltungen“.</p>';
+ if(k.length)h+='<div class="box crit" style="margin-bottom:10px"><p><strong>'+(gesp?'Der Raum ist zu der Zeit gesperrt.':'Der Raum ist zu der Zeit schon belegt:')+'</strong></p>'+k.map(e=>'<p>'+fd(e.d)+' '+e.von+'–'+e.bis+' · '+esc(e.t)+' · '+ST[e.st]+'</p>').join('')+
+  '<div class="row"><button class="primary" data-act="rbaendern">Zeit oder Raum ändern</button>'+(gesp?'':'<button data-act="rbok">Trotzdem eintragen</button>')+'</div></div>';
+ h+='<form class="inline" data-form="raum"><label>Raum<select id="rb-o">'+RAEUME.map(r=>'<option'+(r===x.o?' selected':'')+'>'+r+'</option>').join('')+'</select></label>'+
+  '<label>Datum<input id="rb-d" type="date" value="'+x.d+'" required></label><label>Von<input id="rb-von" type="time" value="'+x.von+'" required></label><label>Bis<input id="rb-bis" type="time" value="'+x.bis+'" required></label>'+
+  '<label class="grow">Wofür?<input id="rb-t" value="'+esc(x.t)+'" placeholder="z. B. Chorprobe, Vermietung Geburtstag" required></label>'+
+  '<label>Status<select id="rb-st">'+sts.map(s=>'<option value="'+s+'"'+(s===x.st?' selected':'')+'>'+ST[s]+'</option>').join('')+'</select></label><button class="primary">Eintragen</button></form>'+
+  '<p class="muted" style="font-size:13px;margin-bottom:0">'+(canFg('vm')?'Du darfst auch „fest gebucht“ eintragen.':'Ohne Freigabe in Vermietung trägst du „angefragt“'+(vm?' oder „optioniert“':'')+' ein. Fest bucht, wer in Vermietung freigeben darf.')+'</p>';
+ return h+'</section>'}
+function rbSpeichern(x){E.push({cal:'rb',d:x.d,von:x.von,bis:x.bis,t:x.o+': '+x.t,o:x.o,st:x.st,i:E.length});
+ Object.assign(S,{form:'',rbDraft:null,rbWarn:false,calView:'kal',calBer:'tag',calTag:x.d,calM:{y:+x.d.slice(0,4),m:+x.d.slice(5,7)-1}});S.cals.rb=1;
+ toast('Eingetragen in „Raumbelegung“: '+ST[x.st]+'.');render()}
 // ---- Erinnerungen und wer abhakt ----
 const ERL={einer:'Eine Person hakt für alle ab',jeder:'Jede Person hakt für sich ab',autor:'Nur wer die Aufgabe angelegt hat'};
 const REMAN={zust:'die zuständige Person',alle:'alle Beteiligten',bereich:'alle im Bereich'};
@@ -1457,6 +1475,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='kfertig')kFertig(+d.va);
  else if(act==='calview'){S.calView=d.v;render()}
  else if(act==='caltag'){S.calTag=d.d;S.calBer='tag';S.calM={y:+d.d.slice(0,4),m:+d.d.slice(5,7)-1};render()}
+ else if(act==='rbok')rbSpeichern(S.rbDraft);
+ else if(act==='rbaendern'){S.rbWarn=false;render()}
  else if(act==='calber'){S.calBer=d.v;if(d.v==='tag'){S.calTag=HEUTE;S.calM={y:+HEUTE.slice(0,4),m:+HEUTE.slice(5,7)-1}}render()}
  else if(act==='calsh'){const n=+d.d,r=S.calBer||'monat';
   if(r==='tag'||r==='woche'){const x=new Date((S.calTag||HEUTE)+'T12:00');x.setDate(x.getDate()+n*(r==='woche'?7:1));S.calTag=isoD(x);S.calM={y:x.getFullYear(),m:x.getMonth()}}
@@ -1618,6 +1638,9 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
   v.items.filter(i=>i.typ==='Schritt'||i.typ==='Anforderung').forEach(i=>T({t:(i.typ==='Anforderung'?'Klären: ':'')+i.t,b:v.b,parent:par.id,frist:dd}));
   v.items.filter(i=>i.typ==='Einsatz').forEach(i=>T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',datum:dd,von:'14:00',bis:'18:00',frist:dd}));
   toast('Vorgang mit '+A.filter(x=>x.parent===par.id).length+' Teilaufgaben angelegt.');go('aufgabe',{a:par.id})}
+ else if(d.form==='raum'){const x={o:val('rb-o'),d:val('rb-d'),von:val('rb-von'),bis:val('rb-bis'),t:(val('rb-t')||'').trim(),st:val('rb-st')};
+  if(!x.t||!x.d){toast('Bitte Datum und „Wofür?“ eintragen.');return}if(x.von>=x.bis){toast('„Bis“ muss nach „Von“ liegen.');return}
+  if(rbKonflikt(x).length){S.rbDraft=x;S.rbWarn=true;render()}else rbSpeichern(x)}
  else if(d.form==='zeit'){V.push({id:vid++,p:S.me,tag:val('z-tag'),von:val('z-von'),bis:val('z-bis'),art:val('z-art'),b:[...document.querySelectorAll('.z-b:checked')].map(x=>x.value)});toast('Zeit eingetragen.');render()}
 });
 render();
