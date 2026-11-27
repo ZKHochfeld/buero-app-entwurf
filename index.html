@@ -411,7 +411,7 @@ function nachVeranstaltung(){E.filter(e=>e.cal==='va'&&e.d<HEUTE).forEach(e=>{co
 nachVeranstaltung();
 const ST={angefragt:'angefragt',optioniert:'optioniert (vorgemerkt)',fest:'fest gebucht',gesperrt:'gesperrt'};
 
-const S={me:null,view:'login',b:null,a:null,tab:'aufgaben',fv:'knopf',cals:{va:1,te:1,ur:1,rb:1},form:'',bell:false,vorlage:null,calView:'kal',calM:{y:2026,m:10},calTag:'',cf:{raum:'',st:''},finM:{y:2026,m:10},finTag:''};
+const S={me:null,view:'login',b:null,a:null,tab:'aufgaben',fv:'knopf',cals:{va:1,te:1,ur:1,rb:1},form:'',bell:false,vorlage:null,calView:'kal',calM:{y:2026,m:10},calTag:'',calBer:'monat',cf:{raum:'',st:''},finM:{y:2026,m:10},finTag:''};
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -430,7 +430,7 @@ const ARTEN=['Büro','Einsatz','Theke','Einkauf','Putzen','Küche','Sonstiges'];
 const isEinsatz=a=>!!a.datum;
 const now=()=>{const d=new Date();return '19.11.2026, '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,2600)}
-function go(view,o){Object.assign(S,{view,form:'',bell:false,invMsg:'',invDel:null},o||{});render();window.scrollTo(0,0)}
+function go(view,o){if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,form:'',bell:false,invMsg:'',invDel:null},o||{});render();window.scrollTo(0,0)}
 function logA(a,t){a.log.unshift({p:S.me,t,am:now()})}
 const wer=a=>a.ext?esc(exN(a.ext))+' <span class="chip">extern</span>':(a.p?esc(pn(a.p)):'<strong>noch niemand</strong>');
 const ohneP=a=>!a.p&&!a.ext;
@@ -982,13 +982,25 @@ function miniCalHtml(y,m,sel,act,mact,msel,liste,wort){const erster=new Date(y,m
  for(let d=1;d<=tage;d++){const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),vs=liste(iso);
   h+='<button type="button" class="'+(vs.length?'va':'')+(iso===HEUTE?' heute':'')+(iso===sel?' sel':'')+'" data-act="'+act+'" data-d="'+iso+'" title="'+esc(vs.join(', '))+'" aria-label="'+d+'. '+MONATE[m]+(vs.length?', '+vs.length+' '+wort[vs.length>1?1:0]:'')+'">'+d+(vs.length>1?'<b>'+vs.length+'</b>':'')+'</button>'}
  return h+'</div>'}
-// Kalender, Ansicht „Kalender“: Tag anklicken, rechts alle Termine dieses Tages
-function kalTagHtml(){const t=S.calTag||HEUTE,amTag=iso=>E.filter(e=>e.d===iso&&evFilter(e)).sort((a,b)=>(a.von||'').localeCompare(b.von||'')),ev=amTag(t);
+// Kalender, Ansicht „Kalender“: links Mini-Kalender, rechts Termine für Heute/Tag, Woche, Monat (Standard) oder Jahr
+const isoD=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+function kalBereich(r,t,y,m){if(r==='tag')return [t,t,fd(t)+t.slice(0,4)+(t===HEUTE?' · heute':'')];
+ if(r==='woche'){const d=new Date(t+'T12:00');d.setDate(d.getDate()-(d.getDay()+6)%7);const von=isoD(d);d.setDate(d.getDate()+6);const bis=isoD(d);return [von,bis,'Woche '+fd(von)+' – '+fd(bis)+bis.slice(0,4)]}
+ if(r==='jahr')return [y+'-01-01',y+'-12-31','Jahr '+y];
+ return [isoD(new Date(y,m,1)),isoD(new Date(y,m+1,0)),MONATE[m]+' '+y]}
+function kalTagHtml(){const t=S.calTag||HEUTE,r=S.calBer||'monat',y=S.calM.y,m=S.calM.m,amTag=iso=>E.filter(e=>e.d===iso&&evFilter(e)).sort((a,b)=>(a.von||'').localeCompare(b.von||'')),
+  [von,bis,titel]=kalBereich(r,t,y,m),imZr=(a,b)=>E.filter(e=>e.d>=a&&e.d<=b&&evFilter(e)).sort((p,q)=>p.d.localeCompare(q.d)||(p.von||'').localeCompare(q.von||'')),ev=imZr(von,bis),
+  WEG={tag:['Vortag','Nächster Tag'],woche:['Vorwoche','Nächste Woche'],monat:['Vormonat','Nächster Monat'],jahr:['Vorjahr','Nächstes Jahr']}[r];
  let h='<section class="panel" style="margin-top:12px"><div class="finwrap"><div class="fincal">'+
- miniCalHtml(S.calM.y,S.calM.m,t,'caltag','calm','calmsel',iso=>amTag(iso).map(e=>(e.von?e.von+' ':'')+e.t),['Termin','Termine'])+
- '<p class="muted" style="font-size:12px;margin:6px 0 0">Punkt = Termin, Zahl = mehrere an einem Tag. Mit ‹ › oder der Monatsauswahl in Vergangenheit und Zukunft blättern.</p></div><div class="finber">'+
- '<div class="row" style="justify-content:space-between"><h3 style="margin:0">'+fd(t)+t.slice(0,4)+(t===HEUTE?' · heute':'')+' · '+(ev.length?ev.length+' Termin'+(ev.length>1?'e':''):'kein Termin')+'</h3><button class="small" data-act="caltag" data-d="'+HEUTE+'">Heute</button></div>';
- h+=ev.length?ev.map(evHtml).join(''):'<p class="muted">An diesem Tag steht nichts in den eingeblendeten Kalendern.</p>';
+ miniCalHtml(y,m,t,'caltag','calm','calmsel',iso=>amTag(iso).map(e=>(e.von?e.von+' ':'')+e.t),['Termin','Termine'])+
+ '<p class="muted" style="font-size:12px;margin:6px 0 0">Punkt = Termin, Zahl = mehrere an einem Tag. Mit ‹ › oder der Monatsauswahl in Vergangenheit und Zukunft blättern. Tag anklicken zeigt die Termine dieses Tages.</p></div><div class="finber">'+
+ '<div class="row" role="group" aria-label="Zeitraum" style="gap:6px">'+[['tag','Heute'],['woche','Woche'],['monat','Monat'],['jahr','Jahr']].map(([v,l])=>'<button class="small'+(r===v&&(v!=='tag'||t===HEUTE)?' primary':'')+'" data-act="calber" data-v="'+v+'">'+l+'</button>').join('')+'</div>'+
+ '<div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin:10px 0 6px"><button class="small" data-act="calsh" data-d="-1" aria-label="'+WEG[0]+'">‹</button><h3 style="margin:0;text-align:center">'+titel+' · '+(ev.length?ev.length+' Termin'+(ev.length>1?'e':''):'kein Termin')+'</h3><button class="small" data-act="calsh" data-d="1" aria-label="'+WEG[1]+'">›</button></div>';
+ if(r==='tag')h+=ev.length?ev.map(evHtml).join(''):'<p class="muted">An diesem Tag steht nichts in den eingeblendeten Kalendern.</p>';
+ else if(!ev.length)h+='<p class="muted">In diesem Zeitraum steht nichts in den eingeblendeten Kalendern.</p>';
+ else{let mon=-1;[...new Set(ev.map(e=>e.d))].forEach(d=>{const mm=+d.slice(5,7)-1;if(r==='jahr'&&mm!==mon){mon=mm;h+='<h3 style="margin:16px 0 4px">'+MONATE[mm]+'</h3>'}
+  h+='<div class="day"><h3>'+fd(d)+(d===HEUTE?' · heute':'')+'</h3>'+ev.filter(e=>e.d===d).map(evHtml).join('')+'</div>'})}
+ if(r==='jahr'){const n=imZr((y+1)+'-01-01',(y+1)+'-12-31').length;if(n)h+='<div class="box" style="margin-top:12px"><p>Im Jahr '+(y+1)+' '+(n>1?'stehen':'steht')+' schon '+n+' Termin'+(n>1?'e':'')+'. <button class="small" data-act="calsh" data-d="1">'+(y+1)+' ansehen</button></p></div>'}
  return h+'</div></div></section>'}
 // ---- Erinnerungen und wer abhakt ----
 const ERL={einer:'Eine Person hakt für alle ab',jeder:'Jede Person hakt für sich ab',autor:'Nur wer die Aufgabe angelegt hat'};
@@ -1444,7 +1456,12 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   if(geb>0)FIN[v].push({art:'Ausgabe',p:'PayPal-Gebühren',b:geb/100,q:'Auszahlung laut Kontoauszug'});toast('Auszahlung abgehakt.');render()}
  else if(act==='kfertig')kFertig(+d.va);
  else if(act==='calview'){S.calView=d.v;render()}
- else if(act==='caltag'){S.calTag=d.d;S.calM={y:+d.d.slice(0,4),m:+d.d.slice(5,7)-1};render()}
+ else if(act==='caltag'){S.calTag=d.d;S.calBer='tag';S.calM={y:+d.d.slice(0,4),m:+d.d.slice(5,7)-1};render()}
+ else if(act==='calber'){S.calBer=d.v;if(d.v==='tag'){S.calTag=HEUTE;S.calM={y:+HEUTE.slice(0,4),m:+HEUTE.slice(5,7)-1}}render()}
+ else if(act==='calsh'){const n=+d.d,r=S.calBer||'monat';
+  if(r==='tag'||r==='woche'){const x=new Date((S.calTag||HEUTE)+'T12:00');x.setDate(x.getDate()+n*(r==='woche'?7:1));S.calTag=isoD(x);S.calM={y:x.getFullYear(),m:x.getMonth()}}
+  else if(r==='jahr')S.calM={y:S.calM.y+n,m:S.calM.m};
+  else{let m=S.calM.m+n,y=S.calM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.calM={y,m}}render()}
  else if(act==='calm'){let m=S.calM.m+(+d.d),y=S.calM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.calM={y,m};render()}
  else if(act==='zettel')abendzettel(VERANST[+d.va]);
  else if(act==='fincsv')finCsv();
