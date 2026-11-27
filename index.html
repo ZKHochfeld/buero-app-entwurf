@@ -115,6 +115,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute
 .finwrap{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
 .fincal{flex:0 1 290px;min-width:0}
 .finber{flex:1 1 380px;min-width:0}
+@media (max-width:640px){.ev .main{flex:1 1 9em!important}}
 .minical{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
 .minical .kopf{font-size:12px;text-align:center;color:var(--muted);padding:2px 0}
 .minical button{position:relative;height:36px;padding:0;font:inherit;font-size:15px;font-variant-numeric:tabular-nums;color:var(--fg);background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer}
@@ -384,7 +385,14 @@ const E=[
  {cal:'rb',d:'2026-11-24',von:'08:00',bis:'20:00',t:'Saal gesperrt: Boden wird versiegelt',o:'Saal',st:'gesperrt',b:'ht'},
  {cal:'rb',d:'2026-11-27',von:'17:00',bis:'21:00',t:'Saal: Lesung (Aufbau ab 17 Uhr)',o:'Saal',st:'fest'},
  {cal:'rb',d:'2026-11-27',von:'19:00',bis:'22:00',t:'Saal: Chorprobe',o:'Saal',st:'optioniert',miete:true},
- {cal:'rb',d:'2026-11-26',von:'14:00',bis:'17:00',t:'Gruppenraum: Bastelnachmittag',o:'Gruppenraum',st:'fest',b:'kj'}];
+ {cal:'rb',d:'2026-11-26',von:'14:00',bis:'17:00',t:'Gruppenraum: Bastelnachmittag',o:'Gruppenraum',st:'fest',b:'kj'},
+ // ältere und spätere Termine, damit man im Kalender weit zurück und vor blättern kann
+ {cal:'te',d:'2025-12-15',von:'10:00',bis:'11:00',t:'Büro-Runde',nav:'runde'},
+ {cal:'te',d:'2025-12-19',von:'12:00',bis:'13:00',t:'Absprache Weihnachtsfeier'},
+ {cal:'rb',d:'2025-12-19',von:'17:00',bis:'23:00',t:'Saal: Weihnachtsfeier des Vereins',o:'Saal',st:'fest'},
+ {cal:'ur',d:'2025-12-29',t:'Deniz – abwesend',p:'deniz'},
+ {cal:'te',d:'2027-01-11',von:'10:00',bis:'12:00',t:'Büro-Runde: Jahresplanung 2027',nav:'runde'},
+ {cal:'rb',d:'2027-02-13',von:'14:00',bis:'18:00',t:'Gruppenraum: Kleidertausch',o:'Gruppenraum',st:'angefragt'}];
 E.forEach((e,i)=>e.i=i);
 // Kasse: Zählprotokoll je Veranstaltung (Beträge in Cent, damit nichts falsch rundet)
 const KASSE={};
@@ -403,7 +411,7 @@ function nachVeranstaltung(){E.filter(e=>e.cal==='va'&&e.d<HEUTE).forEach(e=>{co
 nachVeranstaltung();
 const ST={angefragt:'angefragt',optioniert:'optioniert (vorgemerkt)',fest:'fest gebucht',gesperrt:'gesperrt'};
 
-const S={me:null,view:'login',b:null,a:null,tab:'aufgaben',fv:'knopf',cals:{va:1,te:1,ur:1,rb:1},form:'',bell:false,vorlage:null,calView:'liste',calM:{y:2026,m:10},cf:{raum:'',st:''},finM:{y:2026,m:10},finTag:''};
+const S={me:null,view:'login',b:null,a:null,tab:'aufgaben',fv:'knopf',cals:{va:1,te:1,ur:1,rb:1},form:'',bell:false,vorlage:null,calView:'kal',calM:{y:2026,m:10},calTag:'',cf:{raum:'',st:''},finM:{y:2026,m:10},finTag:''};
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -662,11 +670,11 @@ function vKalender(){const k=konflikte();let h='<div class="wrap"><h1>Kalender</
  h+='<div class="row">'+CAL.map(c=>'<label class="chip" style="--c:'+c.c+';cursor:pointer;flex-direction:row;color:var(--fg)"><input type="checkbox" data-act="cal" data-c="'+c.id+'"'+(S.cals[c.id]?' checked':'')+'> <span class="dot"></span> '+esc(c.name)+'</label>').join('')+'</div>';
  h+='<div class="box" style="margin-top:12px"><p><strong>Regel:</strong> In den Kalender „Veranstaltungen“ kommt nur, was öffentlich sein soll. Auf der Webseite erscheint ein Termin erst, wenn jemand ihn <strong>für die Webseite freigibt</strong>. Vermietungen und interne Belegungen gehören in „Raumbelegung“, mit Status angefragt, optioniert oder fest. Gesperrte Räume stehen dort auch.</p><p class="muted" style="font-size:13px">Für die Freigabe zur Webseite braucht das Webseiten-Plugin eine kleine Änderung.</p></div>';
  if(k.length)h+='<div class="box crit" style="margin-top:10px">'+k.map(p=>'<p><strong>Mögliche Doppelbelegung:</strong> '+fd(p[0].d)+', '+esc(p[0].o)+': „'+esc(p[0].t)+'“ ('+p[0].von+'–'+p[0].bis+') und „'+esc(p[1].t)+'“ ('+p[1].von+'–'+p[1].bis+')</p>').join('')+'</div>';
- h+='<div class="row" style="margin-top:12px;align-items:flex-end"><div class="row" role="group" aria-label="Ansicht"><button class="small'+(S.calView!=='monat'?' primary':'')+'" data-act="calview" data-v="liste">Liste</button><button class="small'+(S.calView==='monat'?' primary':'')+'" data-act="calview" data-v="monat">Monat</button></div>'+
+ h+='<div class="row" style="margin-top:12px;align-items:flex-end"><div class="row" role="group" aria-label="Ansicht"><button class="small'+(S.calView==='kal'?' primary':'')+'" data-act="calview" data-v="kal">Kalender</button><button class="small'+(S.calView==='liste'?' primary':'')+'" data-act="calview" data-v="liste">Liste</button><button class="small'+(S.calView==='monat'?' primary':'')+'" data-act="calview" data-v="monat">Monat</button></div>'+
  '<label>Raum / Ort<select data-cf="raum"><option value="">alle</option>'+[...new Set(E.map(e=>e.o).filter(Boolean))].map(o=>'<option'+(S.cf.raum===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'+
  '<label>Status<select data-cf="st"><option value="">alle</option>'+Object.keys(ST).map(x=>'<option value="'+x+'"'+(S.cf.st===x?' selected':'')+'>'+ST[x]+'</option>').join('')+'<option value="ohne"'+(S.cf.st==='ohne'?' selected':'')+'>ohne Status</option></select></label></div>';
  const days=[];for(let i=0;i<15;i++){const d=new Date(2026,10,15+i);days.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))}
- if(S.calView==='monat')h+=monatHtml();else days.forEach(d=>{const ev=E.filter(e=>e.d===d&&evFilter(e)).sort((x,y)=>(x.von||'').localeCompare(y.von||''));if(!ev.length)return;
+ if(S.calView==='kal')h+=kalTagHtml();else if(S.calView==='monat')h+=monatHtml();else days.forEach(d=>{const ev=E.filter(e=>e.d===d&&evFilter(e)).sort((x,y)=>(x.von||'').localeCompare(y.von||''));if(!ev.length)return;
   h+='<div class="day"><h3>'+fd(d)+(d===HEUTE?' · heute':'')+'</h3>'+ev.map(evHtml).join('')+'</div>'});
  return h+'<p class="muted" style="font-size:13px;margin-top:16px">Im Urlaubskalender steht nur „abwesend“, nie ein Grund.</p></div>'}
 
@@ -761,18 +769,13 @@ function vFinanzen(){if(!isMem('fi',S.me))return '<div class="wrap"><h1>Finanzen
   if(!/laufender/.test(v)){const k=KASSE[v];h+=(k&&k.fertig)||S.kasse===v?kasseHtml(v):'<p class="row"><button class="primary" data-act="kopen" data-va="'+i+'">Kasse abrechnen (Zählprotokoll)</button><button data-act="zettel" data-va="'+i+'">Abendzettel drucken</button>'+(VA_E[v]?'<button data-act="deal" data-ev="'+VA_E[v].i+'">Deal und Kalkulation</button>':'')+(ftVa(v)&&VA_E[v]?'<button data-act="ftopen" data-ev="'+VA_E[v].i+'">Foodtruck: Speisekarte und Kalkulation</button>':'')+'</p>'}});
  return h+'</div>'}
 // Tagesbericht: Tag im Kalender anklicken oder Datum eingeben, dann alle Veranstaltungen dieses Tages
-function tagesberichtHtml(){const y=S.finM.y,m=S.finM.m,erster=new Date(y,m,1),off=(erster.getDay()+6)%7,tage=new Date(y,m+1,0).getDate();
+function tagesberichtHtml(){const y=S.finM.y,m=S.finM.m;
  const t=S.finTag||VERANST.map(vaDatum).filter(d=>d&&d<=HEUTE).sort().pop()||HEUTE;
  const sum=(v,art)=>FIN[v].filter(x=>x.art===art).reduce((s,x)=>s+x.b,0),kurz=v=>v.replace(/ \(\w\w \d\d\.\d\d\.\)$/,'');
- const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
- let opts='';for(let yy=2027;yy>=2024;yy--)for(let mm=11;mm>=0;mm--)opts+='<option value="'+yy+'-'+mm+'"'+(yy===y&&mm===m?' selected':'')+'>'+MON[mm]+' '+yy+'</option>';
  let h='<h2>Tagesbericht</h2><section class="panel"><div class="finwrap"><div class="fincal">'+
  '<form class="inline" data-form="fintag" style="margin:0 0 10px"><label class="grow">Datum eingeben<input id="ft-d" type="date" value="'+t+'" required></label><button class="primary">Öffnen</button></form>'+
- '<div class="row" style="gap:6px;margin-bottom:6px;flex-wrap:nowrap"><button class="small" data-act="finm" data-d="-1" aria-label="Vormonat">‹</button><select data-act="finmsel" aria-label="Monat wählen" style="flex:1;min-width:0">'+opts+'</select><button class="small" data-act="finm" data-d="1" aria-label="Nächster Monat">›</button></div>'+
- '<div class="minical">'+TAGE.map(x=>'<div class="kopf">'+x+'</div>').join('')+'<div></div>'.repeat(off);
- for(let d=1;d<=tage;d++){const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),vs=VERANST.filter(v=>vaDatum(v)===iso);
-  h+='<button type="button" class="'+(vs.length?'va':'')+(iso===HEUTE?' heute':'')+(iso===t?' sel':'')+'" data-act="fintag" data-d="'+iso+'" title="'+esc(vs.map(kurz).join(', '))+'" aria-label="'+d+'. '+MON[m]+(vs.length?', '+vs.length+' Veranstaltung'+(vs.length>1?'en':''):'')+'">'+d+(vs.length>1?'<b>'+vs.length+'</b>':'')+'</button>'}
- h+='</div><p class="muted" style="font-size:12px;margin:6px 0 0">Punkt = Veranstaltung, Zahl = mehrere an einem Tag.</p></div><div class="finber">';
+ miniCalHtml(y,m,t,'fintag','finm','finmsel',iso=>VERANST.filter(v=>vaDatum(v)===iso).map(kurz),['Veranstaltung','Veranstaltungen'])+
+ '<p class="muted" style="font-size:12px;margin:6px 0 0">Punkt = Veranstaltung, Zahl = mehrere an einem Tag.</p></div><div class="finber">';
  const vs=VERANST.filter(v=>vaDatum(v)===t);let ge=0,ga=0;
  h+='<h3 style="margin-top:0">Tagesbericht '+fd(t)+t.slice(0,4)+' · '+(vs.length?vs.length+' Veranstaltung'+(vs.length>1?'en':''):'keine Veranstaltung')+'</h3>';
  if(!vs.length)h+='<p class="muted">An diesem Tag gab es keine Veranstaltung. Einnahmen und Ausgaben ohne Veranstaltung stehen unter „laufender Betrieb“.</p>';
@@ -970,6 +973,23 @@ function monatHtml(){const y=S.calM.y,m=S.calM.m,erster=new Date(y,m,1),off=(ers
  for(let d=1;d<=tage;d++){const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),ev=E.filter(e=>e.d===iso&&evFilter(e)).sort((a,b)=>(a.von||'').localeCompare(b.von||''));
   h+='<div class="tag'+(iso===HEUTE?' heute':'')+'"><div class="nr">'+d+'</div>'+ev.map(e=>{const c=CAL.find(x=>x.id===e.cal);return '<div class="mev" style="--c:'+c.c+'" title="'+esc((e.von?e.von+' ':'')+e.t)+'">'+evTitel(e)+'</div>'}).join('')+'</div>'}
  return h+'</div>'}
+// Kompakter Monatskalender (Tagesbericht und Kalender): ‹ Monatsauswahl ›, Tage mit Punkt, Zahl bei mehreren an einem Tag
+const MONATE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+function miniCalHtml(y,m,sel,act,mact,msel,liste,wort){const erster=new Date(y,m,1),off=(erster.getDay()+6)%7,tage=new Date(y,m+1,0).getDate();
+ let opts='';for(let yy=Math.max(2027,y);yy>=Math.min(2024,y);yy--)for(let mm=11;mm>=0;mm--)opts+='<option value="'+yy+'-'+mm+'"'+(yy===y&&mm===m?' selected':'')+'>'+MONATE[mm]+' '+yy+'</option>';
+ let h='<div class="row" style="gap:6px;margin-bottom:6px;flex-wrap:nowrap"><button class="small" data-act="'+mact+'" data-d="-1" aria-label="Vormonat">‹</button><select data-act="'+msel+'" aria-label="Monat wählen" style="flex:1;min-width:0">'+opts+'</select><button class="small" data-act="'+mact+'" data-d="1" aria-label="Nächster Monat">›</button></div>'+
+ '<div class="minical">'+TAGE.map(x=>'<div class="kopf">'+x+'</div>').join('')+'<div></div>'.repeat(off);
+ for(let d=1;d<=tage;d++){const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),vs=liste(iso);
+  h+='<button type="button" class="'+(vs.length?'va':'')+(iso===HEUTE?' heute':'')+(iso===sel?' sel':'')+'" data-act="'+act+'" data-d="'+iso+'" title="'+esc(vs.join(', '))+'" aria-label="'+d+'. '+MONATE[m]+(vs.length?', '+vs.length+' '+wort[vs.length>1?1:0]:'')+'">'+d+(vs.length>1?'<b>'+vs.length+'</b>':'')+'</button>'}
+ return h+'</div>'}
+// Kalender, Ansicht „Kalender“: Tag anklicken, rechts alle Termine dieses Tages
+function kalTagHtml(){const t=S.calTag||HEUTE,amTag=iso=>E.filter(e=>e.d===iso&&evFilter(e)).sort((a,b)=>(a.von||'').localeCompare(b.von||'')),ev=amTag(t);
+ let h='<section class="panel" style="margin-top:12px"><div class="finwrap"><div class="fincal">'+
+ miniCalHtml(S.calM.y,S.calM.m,t,'caltag','calm','calmsel',iso=>amTag(iso).map(e=>(e.von?e.von+' ':'')+e.t),['Termin','Termine'])+
+ '<p class="muted" style="font-size:12px;margin:6px 0 0">Punkt = Termin, Zahl = mehrere an einem Tag. Mit ‹ › oder der Monatsauswahl in Vergangenheit und Zukunft blättern.</p></div><div class="finber">'+
+ '<div class="row" style="justify-content:space-between"><h3 style="margin:0">'+fd(t)+t.slice(0,4)+(t===HEUTE?' · heute':'')+' · '+(ev.length?ev.length+' Termin'+(ev.length>1?'e':''):'kein Termin')+'</h3><button class="small" data-act="caltag" data-d="'+HEUTE+'">Heute</button></div>';
+ h+=ev.length?ev.map(evHtml).join(''):'<p class="muted">An diesem Tag steht nichts in den eingeblendeten Kalendern.</p>';
+ return h+'</div></div></section>'}
 // ---- Erinnerungen und wer abhakt ----
 const ERL={einer:'Eine Person hakt für alle ab',jeder:'Jede Person hakt für sich ab',autor:'Nur wer die Aufgabe angelegt hat'};
 const REMAN={zust:'die zuständige Person',alle:'alle Beteiligten',bereich:'alle im Bereich'};
@@ -1424,6 +1444,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   if(geb>0)FIN[v].push({art:'Ausgabe',p:'PayPal-Gebühren',b:geb/100,q:'Auszahlung laut Kontoauszug'});toast('Auszahlung abgehakt.');render()}
  else if(act==='kfertig')kFertig(+d.va);
  else if(act==='calview'){S.calView=d.v;render()}
+ else if(act==='caltag'){S.calTag=d.d;S.calM={y:+d.d.slice(0,4),m:+d.d.slice(5,7)-1};render()}
  else if(act==='calm'){let m=S.calM.m+(+d.d),y=S.calM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.calM={y,m};render()}
  else if(act==='zettel')abendzettel(VERANST[+d.va]);
  else if(act==='fincsv')finCsv();
@@ -1491,7 +1512,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.act==='mitadd'&&a&&el.value){a.mit.push(el.value);logA(a,pn(el.value)+' dazugenommen');render()}
  else if(d.act==='done'&&a){a.done[d.p]=el.checked;const alle=[a.p].concat(a.mit).filter(Boolean);if(alle.every(x=>a.done[x])){a.fs='erledigt';logA(a,'Alle haben abgehakt')}else if(a.fs==='erledigt')a.fs='arbeit';logA(a,pn(d.p)+(el.checked?' hat abgehakt':' hat Haken entfernt'));render()}
  else if(d.spfile&&el.files&&el.files[0]){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{S.sp.upl=im;render()};im.src=r.result};r.readAsDataURL(el.files[0])}
- else if(d.act==='finmsel'){const [yy,mm]=el.value.split('-').map(Number);S.finM={y:yy,m:mm};render()}
+ else if(d.act==='finmsel'||d.act==='calmsel'){const [yy,mm]=el.value.split('-').map(Number);S[d.act==='finmsel'?'finM':'calM']={y:yy,m:mm};render()}
  else if(d.act==='kmodus'){KASSE[VERANST[+d.va]].modus=el.value;render()}
 });
 document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
