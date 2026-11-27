@@ -112,6 +112,20 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute
 .mon button.tag{text-align:left;font:inherit;font-size:12px;color:inherit;cursor:pointer;display:block;width:100%}
 .mon button.tag:hover{border-color:var(--accent)}
 .mon .tag.sel{background:var(--surface-2);outline:2px solid var(--accent);outline-offset:-2px}
+.finwrap{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.fincal{flex:0 1 290px;min-width:0}
+.finber{flex:1 1 380px;min-width:0}
+.minical{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.minical .kopf{font-size:12px;text-align:center;color:var(--muted);padding:2px 0}
+.minical button{position:relative;height:36px;padding:0;font:inherit;font-size:15px;font-variant-numeric:tabular-nums;color:var(--fg);background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer}
+.minical button:hover{border-color:var(--line)}
+.minical button.va{background:var(--surface-2);font-weight:700}
+.minical button.va::after{content:"";position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--accent)}
+.minical button b{position:absolute;top:1px;right:3px;font-size:10px;line-height:1;color:var(--accent)}
+.minical button.heute{border-color:var(--accent)}
+.minical button.sel{background:var(--accent-fill);color:var(--on-accent)}
+.minical button.sel::after,.minical button.sel b{background:var(--on-accent);color:var(--on-accent)}
+.minical button.sel b{background:transparent}
 .mon .nr{font-weight:700;font-size:12px}
 .mev{border-left:3px solid var(--c);padding-left:4px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mev .evlink{font-size:12px;text-decoration:none}
@@ -750,15 +764,17 @@ function vFinanzen(){if(!isMem('fi',S.me))return '<div class="wrap"><h1>Finanzen
 function tagesberichtHtml(){const y=S.finM.y,m=S.finM.m,erster=new Date(y,m,1),off=(erster.getDay()+6)%7,tage=new Date(y,m+1,0).getDate();
  const t=S.finTag||VERANST.map(vaDatum).filter(d=>d&&d<=HEUTE).sort().pop()||HEUTE;
  const sum=(v,art)=>FIN[v].filter(x=>x.art===art).reduce((s,x)=>s+x.b,0),kurz=v=>v.replace(/ \(\w\w \d\d\.\d\d\.\)$/,'');
- let h='<h2>Tagesbericht</h2><section class="panel"><div class="row" style="justify-content:space-between;align-items:flex-end"><p class="muted" style="margin:0;font-size:13px;flex:1 1 260px">Tag im Kalender anklicken oder ein Datum eingeben. Der Tagesbericht zeigt alle Veranstaltungen dieses Tages.</p>'+
- '<form class="inline" data-form="fintag" style="margin:0"><label>Datum<input id="ft-d" type="date" value="'+t+'" required></label><button class="primary">Tagesbericht öffnen</button></form></div>';
- h+='<div class="row" style="justify-content:space-between;margin:12px 0 6px"><button class="small" data-act="finm" data-d="-1" aria-label="Vormonat">‹</button><strong>'+erster.toLocaleDateString('de-DE',{month:'long',year:'numeric'})+'</strong><button class="small" data-act="finm" data-d="1" aria-label="Nächster Monat">›</button></div><div class="mon">'+
- TAGE.map(x=>'<div class="kopf">'+x+'</div>').join('')+'<div class="leer"></div>'.repeat(off);
+ const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+ let opts='';for(let yy=2027;yy>=2024;yy--)for(let mm=11;mm>=0;mm--)opts+='<option value="'+yy+'-'+mm+'"'+(yy===y&&mm===m?' selected':'')+'>'+MON[mm]+' '+yy+'</option>';
+ let h='<h2>Tagesbericht</h2><section class="panel"><div class="finwrap"><div class="fincal">'+
+ '<form class="inline" data-form="fintag" style="margin:0 0 10px"><label class="grow">Datum eingeben<input id="ft-d" type="date" value="'+t+'" required></label><button class="primary">Öffnen</button></form>'+
+ '<div class="row" style="gap:6px;margin-bottom:6px;flex-wrap:nowrap"><button class="small" data-act="finm" data-d="-1" aria-label="Vormonat">‹</button><select data-act="finmsel" aria-label="Monat wählen" style="flex:1;min-width:0">'+opts+'</select><button class="small" data-act="finm" data-d="1" aria-label="Nächster Monat">›</button></div>'+
+ '<div class="minical">'+TAGE.map(x=>'<div class="kopf">'+x+'</div>').join('')+'<div></div>'.repeat(off);
  for(let d=1;d<=tage;d++){const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),vs=VERANST.filter(v=>vaDatum(v)===iso);
-  h+='<button type="button" class="tag'+(iso===HEUTE?' heute':'')+(iso===t?' sel':'')+'" data-act="fintag" data-d="'+iso+'" aria-label="Tagesbericht '+d+'.'+(m+1)+'.'+(vs.length?', '+vs.length+' Veranstaltung'+(vs.length>1?'en':''):'')+'"><div class="nr">'+d+'</div>'+vs.map(v=>'<div class="mev" style="--c:var(--accent)">'+esc(kurz(v))+'</div>').join('')+'</button>'}
- h+='</div>';
+  h+='<button type="button" class="'+(vs.length?'va':'')+(iso===HEUTE?' heute':'')+(iso===t?' sel':'')+'" data-act="fintag" data-d="'+iso+'" title="'+esc(vs.map(kurz).join(', '))+'" aria-label="'+d+'. '+MON[m]+(vs.length?', '+vs.length+' Veranstaltung'+(vs.length>1?'en':''):'')+'">'+d+(vs.length>1?'<b>'+vs.length+'</b>':'')+'</button>'}
+ h+='</div><p class="muted" style="font-size:12px;margin:6px 0 0">Punkt = Veranstaltung, Zahl = mehrere an einem Tag.</p></div><div class="finber">';
  const vs=VERANST.filter(v=>vaDatum(v)===t);let ge=0,ga=0;
- h+='<h3 style="margin-top:16px">Tagesbericht '+fd(t)+t.slice(0,4)+' · '+(vs.length?vs.length+' Veranstaltung'+(vs.length>1?'en':''):'keine Veranstaltung')+'</h3>';
+ h+='<h3 style="margin-top:0">Tagesbericht '+fd(t)+t.slice(0,4)+' · '+(vs.length?vs.length+' Veranstaltung'+(vs.length>1?'en':''):'keine Veranstaltung')+'</h3>';
  if(!vs.length)h+='<p class="muted">An diesem Tag gab es keine Veranstaltung. Einnahmen und Ausgaben ohne Veranstaltung stehen unter „laufender Betrieb“.</p>';
  vs.forEach(v=>{const i=VERANST.indexOf(v),e=sum(v,'Einnahme'),a=sum(v,'Ausgabe'),k=KASSE[v],ev=VA_E[v];ge+=e;ga+=a;
   h+='<div class="panel" style="margin-top:10px;background:var(--bg)"><div class="row" style="justify-content:space-between"><strong>'+esc(kurz(v))+'</strong><span class="muted" style="font-size:13px">'+(ev&&ev.von?ev.von+'–'+ev.bis+' Uhr':'')+(ev&&ev.o?' · '+esc(ev.o):'')+'</span></div>'+
@@ -767,7 +783,7 @@ function tagesberichtHtml(){const y=S.finM.y,m=S.finM.m,erster=new Date(y,m,1),o
   (k&&k.fertig?'<p class="muted" style="font-size:13px;margin:0">Kasse abgerechnet von '+esc(pn(k.fertig.von))+(k.fertig.zweit?' und '+esc(pn(k.fertig.zweit)):'')+' am '+esc(k.fertig.am)+'.</p>'+kAktiv(k).map(s=>'<details><summary>Zählprotokoll '+KS2[s]+'</summary>'+kProtokoll(k[s],false,i,s)+'</details>').join('')
    :'<p class="row" style="margin:0"><span class="chip warn">Kasse noch nicht abgerechnet</span><button class="small" data-act="kopen" data-va="'+i+'">Kasse abrechnen (Zählprotokoll)</button></p>')+'</div>'});
  if(vs.length>1)h+='<p style="margin-top:10px"><strong>Tag gesamt:</strong> Einnahmen '+eur(ge)+' · Ausgaben '+eur(ga)+' · <strong>Ergebnis '+eur(ge-ga)+'</strong></p>';
- return h+'</section>'}
+ return h+'</div></div></section>'}
 function rechnungHtml(a){const r=a.rechnung;let sum=0;
  const rows=r.pos.map(p=>{const ep=PREIS[p.inv],s=ep!=null?ep*p.m:null;if(s!=null)sum+=s;return '<tr><td>'+esc(p.n)+'</td><td>'+p.m+'</td><td>'+(ep!=null?eur(ep):'<span class="chip warn">Preis fehlt</span>')+'</td><td>'+(s!=null?eur(s):'–')+'</td></tr>'}).join('');
  return '<section class="panel"><h3>Verbrauchsrechnung: '+esc(r.va)+'</h3><div class="scroll"><table><thead><tr><th>Posten</th><th>Menge</th><th>Preis je Stück</th><th>Summe</th></tr></thead><tbody>'+rows+
@@ -1475,6 +1491,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.act==='mitadd'&&a&&el.value){a.mit.push(el.value);logA(a,pn(el.value)+' dazugenommen');render()}
  else if(d.act==='done'&&a){a.done[d.p]=el.checked;const alle=[a.p].concat(a.mit).filter(Boolean);if(alle.every(x=>a.done[x])){a.fs='erledigt';logA(a,'Alle haben abgehakt')}else if(a.fs==='erledigt')a.fs='arbeit';logA(a,pn(d.p)+(el.checked?' hat abgehakt':' hat Haken entfernt'));render()}
  else if(d.spfile&&el.files&&el.files[0]){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{S.sp.upl=im;render()};im.src=r.result};r.readAsDataURL(el.files[0])}
+ else if(d.act==='finmsel'){const [yy,mm]=el.value.split('-').map(Number);S.finM={y:yy,m:mm};render()}
  else if(d.act==='kmodus'){KASSE[VERANST[+d.va]].modus=el.value;render()}
 });
 document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
