@@ -109,6 +109,9 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute
 .mon .kopf{font-size:12px;color:var(--muted);text-align:center;font-weight:600}
 .mon .tag{min-height:86px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px;font-size:12px;overflow:hidden;min-width:0}
 .mon .tag.heute{border-color:var(--accent);border-width:2px}
+.mon button.tag{text-align:left;font:inherit;font-size:12px;color:inherit;cursor:pointer;display:block;width:100%}
+.mon button.tag:hover{border-color:var(--accent)}
+.mon .tag.sel{background:var(--surface-2);outline:2px solid var(--accent);outline-offset:-2px}
 .mon .nr{font-weight:700;font-size:12px}
 .mev{border-left:3px solid var(--c);padding-left:4px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mev .evlink{font-size:12px;text-decoration:none}
@@ -329,6 +332,16 @@ const VL=[
   ['Tipp','Spielen die Musiker ohne Gage, gibt es bei der GEMA eventuell 10 % Benefiznachlass. Danach fragen.','mira']]}
 ].map(v=>({id:v.id,b:v.b,name:v.name,items:v.items.map(i=>({typ:i[0],t:i[1],von:i[2]}))}));
 
+// Mitglieder in zwei Gruppen. Nur erfundene Beispiele – echte Daten liegen auf der geschützten Seite.
+const IV={monatlich:12,'vierteljährlich':4,'halbjährlich':2,'jährlich':1},POS=['Mitglied','Vorstand','Kassenprüfung'];
+const MG=[
+ {id:1,g:'verein',name:'Erika Mustermann',adr:'Musterstraße 1, 47053 Duisburg',mail:'erika@example.org',tel:'',seit:'2019-03-01',pos:'Vorstand'},
+ {id:2,g:'verein',name:'Max Beispiel',adr:'Beispielweg 2, 47053 Duisburg',mail:'max@example.org',tel:'0203 000000',seit:'2021-06-15',pos:'Mitglied'},
+ {id:3,g:'verein',name:'Lena Probe',adr:'Probeplatz 3, 47051 Duisburg',mail:'lena@example.org',tel:'',seit:'2023-01-10',pos:'Kassenprüfung'},
+ {id:4,g:'foerder',name:'Hans Muster',adr:'Musterallee 4, 47057 Duisburg',mail:'hans@example.org',tel:'',seit:'2022-05-01',summe:10,iv:'monatlich'},
+ {id:5,g:'foerder',name:'Beispiel GmbH',adr:'Industriestraße 5, 47053 Duisburg',mail:'info@example.org',tel:'',seit:'2024-02-01',summe:250,iv:'jährlich'}];
+const dLang=d=>d?d.split('-').reverse().join('.'):'–';
+
 const TAGE=['Mo','Di','Mi','Do','Fr','Sa','So'];
 const V=[];let vid=1;
 function zeit(p,tage,von,bis,art,b){tage.forEach(t=>V.push({id:vid++,p,tag:t,von,bis,art,b:b||[]}))}
@@ -343,6 +356,7 @@ const CAL=[
  {id:'ur',name:'Urlaub',c:'#8a7a6a'},{id:'rb',name:'Raumbelegung (neu)',c:'#d99a12'}];
 const E=[
  {cal:'va',d:'2026-11-15',von:'14:00',bis:'18:00',t:'Soli-Café mit Foodtruck',o:'Hof',web:true,b:'ft'},
+ {cal:'va',d:'2026-11-15',von:'19:00',bis:'21:00',t:'Vortrag: Wohnen in Hochfeld',o:'Saal',web:true},
  {cal:'va',d:'2026-11-22',von:'18:00',bis:'22:00',t:'Kiezabend',o:'Saal',web:true},
  {cal:'va',d:'2026-11-27',von:'18:00',bis:'20:00',t:'Lesung: Geschichten aus Hochfeld',o:'Saal',web:true},
  {cal:'va',d:'2026-11-28',von:'14:00',bis:'18:00',t:'Nachbarschaftsfest mit Foodtruck',o:'draußen',web:false,b:'ft'},
@@ -375,7 +389,7 @@ function nachVeranstaltung(){E.filter(e=>e.cal==='va'&&e.d<HEUTE).forEach(e=>{co
 nachVeranstaltung();
 const ST={angefragt:'angefragt',optioniert:'optioniert (vorgemerkt)',fest:'fest gebucht',gesperrt:'gesperrt'};
 
-const S={me:null,view:'login',b:null,a:null,tab:'aufgaben',fv:'knopf',cals:{va:1,te:1,ur:1,rb:1},form:'',bell:false,vorlage:null,calView:'liste',calM:{y:2026,m:10},cf:{raum:'',st:''}};
+const S={me:null,view:'login',b:null,a:null,tab:'aufgaben',fv:'knopf',cals:{va:1,te:1,ur:1,rb:1},form:'',bell:false,vorlage:null,calView:'liste',calM:{y:2026,m:10},cf:{raum:'',st:''},finM:{y:2026,m:10},finTag:''};
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -500,7 +514,7 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
   (offen.length?'<p>Deine <strong>'+offen.length+' offenen Aufgaben</strong> hier werden frei. Sie erscheinen in der Runde unter „Noch ohne Person“, damit jemand anderes sie übernimmt.</p>':'')+
   (b.s?'<p>Ein Admin entfernt danach deinen Zugang zur geschützten Seite.</p>':'')+
   '<div class="row"><button class="primary" data-act="leave" data-b="'+b.id+'">Ja, verlassen</button><button data-act="form" data-f="verlassen">Abbrechen</button></div></div>';}
- h+='<div class="tabs" role="tablist">'+[['aufgaben','Aufgaben'],['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']].map(t=>'<button role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+ h+='<div class="tabs" role="tablist">'+[['aufgaben','Aufgaben']].concat(b.id==='mi'?[['verein','Vereinsmitglieder'],['foerder','Fördermitglieder']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']]).map(t=>'<button role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
  if(S.tab==='aufgaben'){
   const top=A.filter(a=>a.b===b.id&&!a.parent),op=top.filter(open).sort((x,y)=>(x.frist||'9').localeCompare(y.frist||'9')),zu=top.filter(a=>!open(a));
   h+='<div class="row" style="margin-bottom:10px"><button class="primary" data-act="neu" data-b="'+b.id+'">Neuer Vorgang aus Vorlage</button><button data-act="form" data-f="neueAufgabe">Einzelne Aufgabe anlegen</button></div>';
@@ -516,12 +530,31 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
     h+='<h3 style="margin-top:12px">'+({Schritt:'Schritte',Einsatz:'Einsätze vor Ort',Anforderung:'Vorher klären',Packliste:'Packliste',Tipp:'Tipps und Fallstricke'})[typ]+'</h3>'+
     (typ==='Schritt'?'<ol style="margin:0;padding-left:20px">':'<ul style="margin:0;padding-left:20px">')+it.map(i=>'<li>'+esc(i.t)+' <span class="muted" style="font-size:12px">(ergänzt von '+esc(pn(i.von))+')</span></li>').join('')+(typ==='Schritt'?'</ol>':'</ul>')});
    h+='<form class="inline" data-form="punkt" data-v="'+v.id+'"><label>Art<select id="pt-typ-'+v.id+'"><option>Schritt</option><option>Einsatz</option><option>Anforderung</option><option>Packliste</option><option>Tipp</option></select></label><label class="grow">Neuer Punkt<input id="pt-text-'+v.id+'" required placeholder="z. B. Verlängerungskabel"></label><button>Ergänzen</button></form></section>'});
+ }else if(b.id==='mi'&&(S.tab==='verein'||S.tab==='foerder')){h+=mgHtml(S.tab);
  }else{
   h+='<div class="panel scroll"><table><thead><tr><th>Person</th><th>Rolle</th><th>Darf freigeben</th><th>Seit</th><th>Stand</th></tr></thead><tbody>'+
   mem.map(m=>'<tr><td>'+esc(pn(m.p))+'</td><td>'+m.r+'</td><td>'+(m.f?'ja':'nein')+'</td><td>'+fd(m.seit)+'</td><td>'+(m.status==='aktiv'?'aktiv':'<span class="chip warn">'+(m.status==='gefragt'?'gefragt, wartet auf Zusage':'wartet auf Bestätigung')+'</span>')+'</td></tr>').join('')+'</tbody></table>'+
   '<p class="muted" style="font-size:13px">Bereiche behält man dauerhaft, bis man selbst wechseln will. Wer beitritt, ist zuständig. Bei Finanzen, Personal und Mitglieder bestätigt ein Admin den Beitritt.</p></div>';
  }
  return h+'</div>'}
+
+function mgHtml(g){const F=g==='foerder',L=MG.filter(m=>m.g===g),e=S.form==='mg'?(MG.find(m=>m.id===S.mgEdit)||{g}):null;
+ let h='<p class="sub">'+(F?'Fördermitglieder unterstützen den Verein mit Geld. Sie haben kein Stimmrecht und kein Mitspracherecht. Einmal im Jahr bekommen sie ein Dankesschreiben mit Einladung zu einer Feier.':'Vereinsmitglieder haben Stimmrecht und nehmen an der Mitgliederversammlung teil.')+'</p>';
+ h+='<div class="box" style="margin-bottom:12px"><p style="margin:0;font-size:13px"><strong>Geschützte Daten.</strong> In der echten App liegt diese Liste auf der geschützten SharePoint-Seite. Nur wer im Bereich Mitglieder zuständig ist, sieht sie. Die Büro-KI öffnet sie nicht. Im Klick-Entwurf stehen nur erfundene Beispiele.</p></div>';
+ h+='<div class="row" style="margin-bottom:10px"><button class="primary" data-act="mgEdit" data-id="0">'+(F?'Fördermitglied':'Vereinsmitglied')+' anlegen</button></div>';
+ if(e)h+='<form class="inline panel" data-form="mg" data-g="'+g+'" style="margin-bottom:12px"><strong style="flex-basis:100%">'+(e.id?'Bearbeiten: '+esc(e.name):'Neu')+'</strong>'+
+  '<label class="grow">Name<input id="mg-name" required value="'+esc(e.name||'')+'"></label><label class="grow">Anschrift<input id="mg-adr" value="'+esc(e.adr||'')+'"></label>'+
+  '<label>E-Mail<input id="mg-mail" type="email" value="'+esc(e.mail||'')+'"></label><label>Telefon (freiwillig)<input id="mg-tel" value="'+esc(e.tel||'')+'"></label><label>Mitglied seit<input id="mg-seit" type="date" value="'+(e.seit||HEUTE)+'"></label>'+
+  (F?'<label>Fördersumme (€)<input id="mg-summe" type="number" min="0" step="0.01" required value="'+(e.summe||'')+'"></label><label>Intervall<select id="mg-iv">'+Object.keys(IV).map(k=>'<option'+(e.iv===k?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'
+   :'<label>Position<select id="mg-pos">'+POS.map(p=>'<option'+(e.pos===p?' selected':'')+'>'+p+'</option>').join('')+'</select></label>')+
+  '<button class="primary">Speichern</button><button type="button" data-act="mgEdit" data-id="-1">Abbrechen</button></form>';
+ const jahr=L.reduce((s,m)=>s+(m.summe||0)*(IV[m.iv]||0),0);
+ h+='<div class="panel scroll"><table><thead><tr><th>Name</th><th>Anschrift</th><th>E-Mail</th><th>Telefon</th><th>Seit</th>'+(F?'<th>Fördersumme</th><th>Intervall</th><th>Im Jahr</th>':'<th>Position</th>')+'<th></th></tr></thead><tbody>'+
+ L.map(m=>'<tr><td>'+esc(m.name)+'</td><td>'+esc(m.adr||'–')+'</td><td>'+esc(m.mail||'–')+'</td><td>'+esc(m.tel||'–')+'</td><td>'+dLang(m.seit)+'</td>'+
+  (F?'<td>'+eur(m.summe)+'</td><td>'+m.iv+'</td><td>'+eur(m.summe*IV[m.iv])+'</td>':'<td>'+esc(m.pos)+'</td>')+
+  '<td><button class="small" data-act="mgEdit" data-id="'+m.id+'">Bearbeiten</button></td></tr>').join('')+'</tbody></table>'+
+ '<p class="muted" style="font-size:13px">'+L.length+' '+(F?'Fördermitglieder · zusammen '+eur(jahr)+' im Jahr':'Vereinsmitglieder mit Stimmrecht')+'</p></div>';
+ return h}
 
 function formNeueAufgabe(b,parent){return '<form class="inline panel" data-form="aufgabe" data-b="'+b+'" data-parent="'+(parent||'')+'" style="margin-bottom:12px">'+
  '<label class="grow">Was ist zu tun?<input id="na-t" required></label><label>Art<select id="na-art">'+ARTEN.map(x=>'<option>'+x+'</option>').join('')+'</select></label>'+
@@ -683,9 +716,9 @@ function vExterne(){const fin=isMem('fi',S.me);
  h+='<form class="inline" data-form="ext"><label>Name<input id="ex-n" required></label><label>Fachgebiet<select id="ex-f">'+FACH.map(f=>'<option>'+f+'</option>').join('')+'</select></label><label>Kontakt<input id="ex-k" required placeholder="E-Mail oder Telefon"></label><label>Konditionen<input id="ex-c" placeholder="z. B. ehrenamtlich oder Honorar"></label><label class="grow">Notiz<input id="ex-o"></label><button class="primary">Hinzufügen</button></form></section>';
  return h+'<div class="box" style="margin-top:12px"><p><strong>Datenschutz:</strong> Nur aufnehmen, wer einverstanden ist. Honorare sehen nur die Leute aus Finanzen. Kontaktdaten nicht in den Chat mit der KI kopieren.</p><p><strong>Geld:</strong> Wer ein Honorar bekommt, braucht einen Vertrag. Der braucht eine Freigabe wie jede Ausgabe. Die App setzt dann von selbst „Freigabe nötig“.</p></div></div>'}
 
-function vEinkauf(){let h='<div class="wrap"><h1>Einkaufsliste</h1><p class="sub">Für alle Bereiche. Was im Inventar als kaputt oder weg ausgetragen wird, landet hier von selbst. Alles andere kann jede Person selbst eintragen.</p>';
- h+='<section class="panel">'+(EK.length?'<ul class="list">'+EK.map(e=>'<li><div class="main"><strong>'+esc(e.n)+'</strong> · '+(e.e?menge(e.m)+' '+esc(e.e):e.m+' Stück')+'<div class="muted" style="font-size:13px">'+esc(e.grund)+' · '+(e.quelle==='Inventar'?'aus dem Inventar':e.quelle==='Foodtruck'?'aus der Foodtruck-Speisekarte':e.quelle==='Bar'?'aus dem Bar-Lager':'eingetragen')+' von '+esc(pn(e.von))+', '+esc(e.am)+'</div></div><div class="row"><button class="small primary" data-act="ekok" data-e="'+e.id+'">Gekauft</button><button class="small" data-act="ekdel" data-e="'+e.id+'">Nicht nötig, löschen</button></div></li>').join('')+'</ul>':'<p class="muted">Die Liste ist leer.</p>')+
- '<form class="inline" data-form="ekneu"><label class="grow">Was wird gebraucht?<input id="ek-n" required placeholder="z. B. Spülmittel für die Theke"></label><label>Anzahl<input id="ek-m" type="number" min="1" value="1" required></label><button>Auf die Liste</button></form></section>';
+function vEinkauf(){let h='<div class="wrap"><h1>Einkaufsliste</h1><p class="sub">Für alle Bereiche. Was im Inventar als kaputt oder weg ausgetragen wird, landet hier von selbst. Jede andere Beschaffung (z. B. Büromaterial) trägt jede Person unten selbst ein – ohne Inventar und ohne Aufgabe.</p>';
+ h+='<section class="panel">'+(EK.length?'<ul class="list">'+EK.map(e=>'<li><div class="main"><strong>'+esc(e.n)+'</strong> · '+(e.e?menge(e.m)+' '+esc(e.e):e.m+' Stück')+'<div class="muted" style="font-size:13px">'+(e.b?bChip(e.b)+' ':'')+esc(e.grund)+' · '+(e.quelle==='Inventar'?'aus dem Inventar':e.quelle==='Foodtruck'?'aus der Foodtruck-Speisekarte':e.quelle==='Bar'?'aus dem Bar-Lager':'Beschaffung, eingetragen')+' von '+esc(pn(e.von))+', '+esc(e.am)+'</div></div><div class="row"><button class="small primary" data-act="ekok" data-e="'+e.id+'">Gekauft</button><button class="small" data-act="ekdel" data-e="'+e.id+'">Nicht nötig, löschen</button></div></li>').join('')+'</ul>':'<p class="muted">Die Liste ist leer.</p>')+
+ '<h3 style="margin-top:14px">Beschaffung eintragen</h3><form class="inline" data-form="ekneu"><label class="grow">Was wird gebraucht?<input id="ek-n" required placeholder="z. B. Druckerpapier, Ordner, Spülmittel"></label><label>Anzahl<input id="ek-m" type="number" min="1" value="1" required></label><label>Für welchen Bereich?<select id="ek-b"><option value="">allgemein</option>'+B.map(b=>'<option value="'+b.id+'">'+esc(b.name)+'</option>').join('')+'</select></label><label class="grow">Wofür (freiwillig)<input id="ek-g" placeholder="z. B. Büro, Vorrat ist leer"></label><button>Auf die Liste</button></form></section>';
  return h+'<div class="box" style="margin-top:12px"><p><strong>Gekauft</strong> heißt: Der Gegenstand kommt zurück ins Inventar, wenn er von dort stammt.</p><p><strong>Noch offen für die Runde:</strong> Wer kauft ein, und ab welchem Betrag braucht ein Kauf eine Freigabe?</p></div></div>'}
 
 function vInventar(){const fin=isMem('fi',S.me);let h='<div class="wrap"><h1>Inventar und Verleih</h1><p class="sub">Was wir haben, wo es steht und wann es gebraucht wird. Wer etwas reserviert, sieht sofort, ob es an dem Tag schon weg ist.</p>';
@@ -703,7 +736,8 @@ function vInventar(){const fin=isMem('fi',S.me);let h='<div class="wrap"><h1>Inv
 function vFinanzen(){if(!isMem('fi',S.me))return '<div class="wrap"><h1>Finanzen</h1><div class="box"><p>Diese Seite sehen nur die Personen, die Finanzen machen.</p></div></div>';
  const sum=(v,art)=>FIN[v].filter(x=>x.art===art).reduce((s,x)=>s+x.b,0);
  let h='<div class="wrap"><h1>Einnahmen und Ausgaben</h1><p class="sub">Je Veranstaltung, auch Foodtruck. Nur für Finanzen sichtbar. Ist eine Veranstaltung vorbei, legt die App ihre Übersicht und die Aufgabe „Kasse abrechnen“ von selbst an (im Entwurf: Soli-Café am 15.11.). Verbrauchsrechnungen und die Kassenabrechnung kommen von selbst dazu. Alle Zahlen im Entwurf sind erfunden.</p>';
- h+='<section class="panel scroll"><table><thead><tr><th>Veranstaltung</th><th>Einnahmen</th><th>Ausgaben</th><th>Ergebnis</th></tr></thead><tbody>'+VERANST.map(v=>{const e=sum(v,'Einnahme'),a=sum(v,'Ausgabe'),r=e-a;return '<tr><td>'+esc(v)+'</td><td>'+eur(e)+'</td><td>'+eur(a)+'</td><td><span class="chip'+(r>=0?' ok':' crit')+'">'+eur(r)+'</span></td></tr>'}).join('')+'</tbody></table></section>';
+ h+=tagesberichtHtml();
+ h+='<h2>Alle Veranstaltungen</h2><section class="panel scroll"><table><thead><tr><th>Veranstaltung</th><th>Einnahmen</th><th>Ausgaben</th><th>Ergebnis</th></tr></thead><tbody>'+VERANST.map(v=>{const e=sum(v,'Einnahme'),a=sum(v,'Ausgabe'),r=e-a;return '<tr><td>'+esc(v)+'</td><td>'+eur(e)+'</td><td>'+eur(a)+'</td><td><span class="chip'+(r>=0?' ok':' crit')+'">'+eur(r)+'</span></td></tr>'}).join('')+'</tbody></table></section>';
  h+='<div class="row" style="margin-top:8px"><button data-act="fincsv">Alles als Excel (CSV) herunterladen</button><button data-act="monat">Monatsübersicht</button></div>';
  VERANST.forEach((v,i)=>{const e=sum(v,'Einnahme'),a=sum(v,'Ausgabe');
   h+='<h2>'+esc(v)+'</h2><section class="panel">'+(FIN[v].length?'<div class="scroll"><table><thead><tr><th>Art</th><th>Posten</th><th>MwSt</th><th>Betrag</th><th>Herkunft</th></tr></thead><tbody>'+FIN[v].map(x=>'<tr><td><span class="chip'+(x.art==='Einnahme'?' ok':'')+'">'+x.art+'</span></td><td>'+esc(x.p)+'</td><td>'+esc(x.mw||'')+'</td><td>'+(x.art==='Ausgabe'?'– ':'')+eur(x.b)+'</td><td class="muted">'+esc(x.q)+(x.pp==='offen'?' <span class="chip warn">Auszahlung offen</span>':'')+'</td></tr>').join('')+
@@ -712,6 +746,28 @@ function vFinanzen(){if(!isMem('fi',S.me))return '<div class="wrap"><h1>Finanzen
   '<form class="inline" data-form="fin" data-va="'+i+'"><label>Posten<select id="fi-k-'+i+'">'+['Einnahme','Ausgabe'].map(a=>'<optgroup label="'+a+'n">'+KPOS[a].map(q=>'<option value="'+a+'|'+esc(q)+'">'+esc(q)+'</option>').join('')+'</optgroup>').join('')+'</select></label><label class="grow">Notiz<input id="fi-p-'+i+'" placeholder="z. B. Rechnung Druckerei"></label><label>Betrag (€)<input id="fi-b-'+i+'" type="number" step="0.01" min="0" required></label><button>Eintragen</button></form></section>';
   if(!/laufender/.test(v)){const k=KASSE[v];h+=(k&&k.fertig)||S.kasse===v?kasseHtml(v):'<p class="row"><button class="primary" data-act="kopen" data-va="'+i+'">Kasse abrechnen (Zählprotokoll)</button><button data-act="zettel" data-va="'+i+'">Abendzettel drucken</button>'+(VA_E[v]?'<button data-act="deal" data-ev="'+VA_E[v].i+'">Deal und Kalkulation</button>':'')+(ftVa(v)&&VA_E[v]?'<button data-act="ftopen" data-ev="'+VA_E[v].i+'">Foodtruck: Speisekarte und Kalkulation</button>':'')+'</p>'}});
  return h+'</div>'}
+// Tagesbericht: Tag im Kalender anklicken oder Datum eingeben, dann alle Veranstaltungen dieses Tages
+function tagesberichtHtml(){const y=S.finM.y,m=S.finM.m,erster=new Date(y,m,1),off=(erster.getDay()+6)%7,tage=new Date(y,m+1,0).getDate();
+ const t=S.finTag||VERANST.map(vaDatum).filter(d=>d&&d<=HEUTE).sort().pop()||HEUTE;
+ const sum=(v,art)=>FIN[v].filter(x=>x.art===art).reduce((s,x)=>s+x.b,0),kurz=v=>v.replace(/ \(\w\w \d\d\.\d\d\.\)$/,'');
+ let h='<h2>Tagesbericht</h2><section class="panel"><div class="row" style="justify-content:space-between;align-items:flex-end"><p class="muted" style="margin:0;font-size:13px;flex:1 1 260px">Tag im Kalender anklicken oder ein Datum eingeben. Der Tagesbericht zeigt alle Veranstaltungen dieses Tages.</p>'+
+ '<form class="inline" data-form="fintag" style="margin:0"><label>Datum<input id="ft-d" type="date" value="'+t+'" required></label><button class="primary">Tagesbericht öffnen</button></form></div>';
+ h+='<div class="row" style="justify-content:space-between;margin:12px 0 6px"><button class="small" data-act="finm" data-d="-1" aria-label="Vormonat">‹</button><strong>'+erster.toLocaleDateString('de-DE',{month:'long',year:'numeric'})+'</strong><button class="small" data-act="finm" data-d="1" aria-label="Nächster Monat">›</button></div><div class="mon">'+
+ TAGE.map(x=>'<div class="kopf">'+x+'</div>').join('')+'<div class="leer"></div>'.repeat(off);
+ for(let d=1;d<=tage;d++){const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),vs=VERANST.filter(v=>vaDatum(v)===iso);
+  h+='<button type="button" class="tag'+(iso===HEUTE?' heute':'')+(iso===t?' sel':'')+'" data-act="fintag" data-d="'+iso+'" aria-label="Tagesbericht '+d+'.'+(m+1)+'.'+(vs.length?', '+vs.length+' Veranstaltung'+(vs.length>1?'en':''):'')+'"><div class="nr">'+d+'</div>'+vs.map(v=>'<div class="mev" style="--c:var(--accent)">'+esc(kurz(v))+'</div>').join('')+'</button>'}
+ h+='</div>';
+ const vs=VERANST.filter(v=>vaDatum(v)===t);let ge=0,ga=0;
+ h+='<h3 style="margin-top:16px">Tagesbericht '+fd(t)+t.slice(0,4)+' · '+(vs.length?vs.length+' Veranstaltung'+(vs.length>1?'en':''):'keine Veranstaltung')+'</h3>';
+ if(!vs.length)h+='<p class="muted">An diesem Tag gab es keine Veranstaltung. Einnahmen und Ausgaben ohne Veranstaltung stehen unter „laufender Betrieb“.</p>';
+ vs.forEach(v=>{const i=VERANST.indexOf(v),e=sum(v,'Einnahme'),a=sum(v,'Ausgabe'),k=KASSE[v],ev=VA_E[v];ge+=e;ga+=a;
+  h+='<div class="panel" style="margin-top:10px;background:var(--bg)"><div class="row" style="justify-content:space-between"><strong>'+esc(kurz(v))+'</strong><span class="muted" style="font-size:13px">'+(ev&&ev.von?ev.von+'–'+ev.bis+' Uhr':'')+(ev&&ev.o?' · '+esc(ev.o):'')+'</span></div>'+
+  (FIN[v].length?'<div class="scroll"><table><thead><tr><th>Art</th><th>Posten</th><th>MwSt</th><th>Betrag</th><th>Herkunft</th></tr></thead><tbody>'+FIN[v].map(x=>'<tr><td><span class="chip'+(x.art==='Einnahme'?' ok':'')+'">'+x.art+'</span></td><td>'+esc(x.p)+'</td><td>'+esc(x.mw||'')+'</td><td>'+(x.art==='Ausgabe'?'– ':'')+eur(x.b)+'</td><td class="muted">'+esc(x.q)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">Noch keine Einnahmen oder Ausgaben eingetragen.</p>')+
+  '<p style="margin:8px 0">Einnahmen '+eur(e)+' · Ausgaben '+eur(a)+' · <strong>Ergebnis '+eur(e-a)+'</strong></p>'+
+  (k&&k.fertig?'<p class="muted" style="font-size:13px;margin:0">Kasse abgerechnet von '+esc(pn(k.fertig.von))+(k.fertig.zweit?' und '+esc(pn(k.fertig.zweit)):'')+' am '+esc(k.fertig.am)+'.</p>'+kAktiv(k).map(s=>'<details><summary>Zählprotokoll '+KS2[s]+'</summary>'+kProtokoll(k[s],false,i,s)+'</details>').join('')
+   :'<p class="row" style="margin:0"><span class="chip warn">Kasse noch nicht abgerechnet</span><button class="small" data-act="kopen" data-va="'+i+'">Kasse abrechnen (Zählprotokoll)</button></p>')+'</div>'});
+ if(vs.length>1)h+='<p style="margin-top:10px"><strong>Tag gesamt:</strong> Einnahmen '+eur(ge)+' · Ausgaben '+eur(ga)+' · <strong>Ergebnis '+eur(ge-ga)+'</strong></p>';
+ return h+'</section>'}
 function rechnungHtml(a){const r=a.rechnung;let sum=0;
  const rows=r.pos.map(p=>{const ep=PREIS[p.inv],s=ep!=null?ep*p.m:null;if(s!=null)sum+=s;return '<tr><td>'+esc(p.n)+'</td><td>'+p.m+'</td><td>'+(ep!=null?eur(ep):'<span class="chip warn">Preis fehlt</span>')+'</td><td>'+(s!=null?eur(s):'–')+'</td></tr>'}).join('');
  return '<section class="panel"><h3>Verbrauchsrechnung: '+esc(r.va)+'</h3><div class="scroll"><table><thead><tr><th>Posten</th><th>Menge</th><th>Preis je Stück</th><th>Summe</th></tr></thead><tbody>'+rows+
@@ -1320,6 +1376,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='bereich')go('bereich',{b:d.b,tab:'aufgaben'});
  else if(act==='aufgabe')go('aufgabe',{a:+d.id});
  else if(act==='tab'){S.tab=d.t;S.form='';render()}
+ else if(act==='mgEdit'){const i=+d.id;S.form=i<0?'':'mg';S.mgEdit=i;render()}
  else if(act==='form'){S.form=S.form===d.f?'':d.f;render()}
  else if(act==='neu')go('neu',{b:d.b||null,vorlage:d.v?+d.v:null});
  else if(act==='join'){const b=bb(d.b);
@@ -1341,6 +1398,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   const betrag=pos.reduce((s,b)=>s+(PREIS[b.inv]!=null?PREIS[b.inv]*b.m:0),0);FIN[v].push({art:'Ausgabe',p:'Verbrauchsmaterial ('+pos.map(b=>b.m+' × '+b.n).join(', ')+')',b:Math.round(betrag*100)/100,q:'Verbrauchsrechnung, von selbst'});
   logA(t,'Verbrauch gemeldet von '+pn(S.me));toast('An Finanzen gemeldet: '+pos.length+' Posten.');render()}
  else if(act==='invdel'){S.invDel=S.invDel===+d.x?null:+d.x;render()}
+ else if(act==='finm'){let m=S.finM.m+(+d.d),y=S.finM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.finM={y,m};render()}
+ else if(act==='fintag'){S.finTag=d.d;render()}
  else if(act==='kopen'){const v=VERANST[+d.va];S.kasse=S.kasse===v?null:v;render()}
  else if(act==='kaus'){const kk=KASSE[VERANST[+d.va]][d.ks],g=id=>(document.getElementById('k-'+d.ks+'-'+id).value||'').trim(),p=g('ap'),c=Math.round((+g('ab')||0)*100);
   if(!p||c<=0){toast('Bitte eintragen, wofür und wie viel.');return}kk.aus.push({p,c,beleg:g('ag')});render()}
@@ -1451,7 +1510,8 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
  else if(d.form==='kasse'){/* Enter in einem Zählfeld schließt nicht ab, nur der Knopf */}
  else if(d.form==='fin'){const i=+d.va,v=VERANST[i];const kk=val('fi-k-'+i).split('|'),no=(val('fi-p-'+i)||'').trim();FIN[v].push({art:kk[0],kat:kk[1],p:kk[1]+(no?': '+no:''),b:Math.round((+val('fi-b-'+i)||0)*100)/100,q:'eingetragen von '+pn(S.me)});toast('Eingetragen.');render()}
  else if(d.form==='invneu'){INV.push({id:invId++,pr:val('in-pr')||'',mb:+val('in-mb')||0,k:val('in-k'),n:val('in-n'),m:Math.max(1,+val('in-m')||1),o:val('in-o')||'noch festlegen',res:[]});toast('Ins Inventar aufgenommen.');render()}
- else if(d.form==='ekneu'){EK.push({id:ekId++,n:val('ek-n'),m:Math.max(1,+val('ek-m')||1),grund:'gebraucht',quelle:'eingetragen',o:'',von:S.me,am:'19.11.'});toast('Steht auf der Einkaufsliste.');render()}
+ else if(d.form==='fintag'){const t=val('ft-d');if(t){S.finTag=t;S.finM={y:+t.slice(0,4),m:+t.slice(5,7)-1}}render()}
+ else if(d.form==='ekneu'){EK.push({id:ekId++,n:val('ek-n'),m:Math.max(1,+val('ek-m')||1),grund:(val('ek-g')||'').trim()||'gebraucht',b:val('ek-b')||'',quelle:'eingetragen',o:'',von:S.me,am:'19.11.'});toast('Steht auf der Einkaufsliste.');render()}
  else if(d.form==='ext'){EX.push({id:EX.length+1,n:val('ex-n'),f:val('ex-f'),k:val('ex-k'),kond:val('ex-c')||'nach Absprache',notiz:val('ex-o')});toast('Hinzugefügt.');render()}
  else if(d.form==='wv'){a.wv=val('wv-d');a.wvText=val('wv-t');logA(a,'Wiedervorlage am '+fd(a.wv)+': '+a.wvText);S.form='';toast('Wiedervorlage gesetzt.');render()}
  else if(d.form==='inv'){const x=INV.find(i=>i.id===+val('iv-x')),dd=val('iv-d'),z=val('iv-z'),am=x.res.filter(r=>r.d===dd);
@@ -1488,6 +1548,10 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
   const cb=document.getElementById('pk-v'),v=a.vl&&VL.find(y=>y.id===a.vl);let m='Zur Packliste hinzugefügt.';
   if(cb&&cb.checked&&v&&!v.items.some(i=>i.typ==='Packliste'&&i.t===t)){v.items.push({typ:'Packliste',t,von:S.me});m='Hinzugefügt, auch in der Vorlage „'+v.name+'“.'}
   toast(m);render()}
+ else if(d.form==='mg'){let m=MG.find(x=>x.id===S.mgEdit);const neu=!m;if(neu){m={id:Math.max(0,...MG.map(x=>x.id))+1,g:d.g};MG.push(m)}
+  Object.assign(m,{name:val('mg-name').trim(),adr:val('mg-adr').trim(),mail:val('mg-mail').trim(),tel:val('mg-tel').trim(),seit:val('mg-seit')});
+  if(d.g==='foerder')Object.assign(m,{summe:+val('mg-summe')||0,iv:val('mg-iv')});else m.pos=val('mg-pos');
+  S.form='';toast(neu?'Angelegt.':'Gespeichert.');render()}
  else if(d.form==='punkt'){const v=VL.find(x=>x.id===+d.v);v.items.push({typ:val('pt-typ-'+v.id),t:val('pt-text-'+v.id),von:S.me});toast('Ergänzt. Danke!');render()}
  else if(d.form==='aufgabe'){const art=val('na-art'),ein=['Einsatz','Theke'].includes(art),dd=val('na-d');
   const n=T({ersteller:S.me,t:val('na-t'),b:d.b||val('na-b'),parent:d.parent?+d.parent:null,art,frist:dd,datum:ein?dd:'',von:ein?val('na-von'):'',bis:ein?val('na-bis'):''});
