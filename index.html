@@ -290,7 +290,7 @@ const EK=[
  {id:ekId++,n:'Müllbeutel, groß',m:2,grund:'Packungen fast leer',quelle:'eingetragen',o:'',von:'sam',am:'18.11.'}];
 // Belege (Vorschlag 2 und 3): Wer einkauft, sagt wofür; Finanzen wählt die Kategorie und übernimmt. Keine KI.
 let belId=1;
-const BEL=[{id:belId++,n:'Getränke (Großmarkt)',betrag:80,teile:[{zweck:'Café',va:'Ohne Veranstaltung (laufender Betrieb)',b:60},{zweck:'Kinder und Jugend (Fördermittel)',va:'Ohne Veranstaltung (laufender Betrieb)',b:20}],bez:'Auslage (eigenes Geld)',datei:'bon_getraenke.jpg',von:'mira',am:'18.11.',st:'zu prüfen'}];
+const BEL=[{id:belId++,n:'Getränke (Großmarkt)',betrag:80,teile:[{zweck:'Café',va:'Ohne Veranstaltung (laufender Betrieb)',b:60},{zweck:'Kinder und Jugend (Fördermittel)',va:'Ohne Veranstaltung (laufender Betrieb)',b:20}],bez:'Auslage (eigenes Geld)',datei:'bon_getraenke.jpg',von:'mira',am:'18.11.',st:'zu prüfen',pos:[['Cola 24 x 0,33 l',22.8],['Apfelschorle 24 x 0,5 l',25.2],['Mineralwasser 12 x 1 l',12],['Apfelsaft 10 x 1 l',20]]}];
 const BEZ=['Barkasse','Auslage (eigenes Geld)','Karte des Vereins','Überweisung (Rechnung)'];
 const RIDER=[
  ['2 Gesangsmikrofone','2 im Inventar','ok',''],
@@ -772,7 +772,7 @@ function belegFormHtml(){const x=S.bel,mehr=x.teile.length>1,sel=(id,list,v,leer
   '<p class="muted" style="font-size:12px;margin:8px 0 0">Ohne Quittung geht es auch, dann steht bei Finanzen „Quittung fehlt“. Papierbelege bitte aufheben, bis das ersetzende Scannen geklärt ist.</p></form>';
  return h}
 function belLesen(){const x=S.bel,g=id=>document.getElementById(id);if(!x||!g('bl-n'))return x;
- x.n=g('bl-n').value;x.betrag=g('bl-betrag').value;x.bez=g('bl-bez').value;const f=g('bl-datei');if(f&&f.files&&f.files[0])x.datei=f.files[0].name;
+ x.n=g('bl-n').value;x.betrag=g('bl-betrag').value;x.bez=g('bl-bez').value;const f=g('bl-datei');if(f&&f.files&&f.files[0]){const fl=f.files[0];x.datei=fl.name;x.typ=fl.type;x.url=URL.createObjectURL(fl)}
  x.teile.forEach((t,j)=>{t.zweck=g('bl-z-'+j).value;t.va=g('bl-v-'+j).value;if(g('bl-b-'+j))t.b=g('bl-b-'+j).value});return x}
 function ekZurueck(e){if(e.quelle==='Inventar'){const x=INV.find(y=>y.n===e.n);if(x)x.m+=e.m;else INV.push({id:invId++,n:e.n,m:e.m,o:e.o||'noch festlegen',res:[]});return ' '+e.n+' ist wieder im Inventar.'}return ''}
 function vaVon(a){return a&&a.ev!=null?VERANST.find(v=>VA_E[v]&&VA_E[v].i===a.ev)||'':''}
@@ -809,11 +809,20 @@ function belPruefHtml(){const offen=BEL.filter(b=>b.st==='zu prüfen'),fertig=BE
  if(!offen.length)h+='<p class="muted">Nichts zu prüfen.</p>';
  offen.forEach(b=>{const unklar=b.teile.some(t=>t.zweck==='weiß ich nicht');
   h+='<div class="panel" style="background:var(--bg);margin-top:10px"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><strong>'+esc(b.n)+' · '+eur(b.betrag)+'</strong><span class="muted" style="font-size:13px">eingereicht von '+esc(pn(b.von))+', '+esc(b.am)+'</span></div>'+
-  '<div class="row" style="margin:6px 0">'+(b.datei?'<span class="chip ok">Quittung: '+esc(b.datei)+'</span>':'<span class="chip crit">Quittung fehlt</span>')+'<span class="chip'+(b.bez.startsWith('Auslage')?' warn':'')+'">'+esc(b.bez)+(b.bez.startsWith('Auslage')?': an '+esc(pn(b.von))+' zurückzahlen':'')+'</span></div>'+
+  '<div class="row" style="margin:6px 0">'+(b.datei?'<span class="chip ok">Quittung: '+esc(b.datei)+'</span><button class="small" data-act="belzeig" data-id="'+b.id+'">'+(S.belZeig===b.id?'Quittung schließen':'Quittung ansehen')+'</button>':'<span class="chip crit">Quittung fehlt</span>')+'<span class="chip'+(b.bez.startsWith('Auslage')?' warn':'')+'">'+esc(b.bez)+(b.bez.startsWith('Auslage')?': an '+esc(pn(b.von))+' zurückzahlen':'')+'</span></div>'+(S.belZeig===b.id?quittungHtml(b):'')+
   '<div class="scroll"><table><thead><tr><th>Wofür</th><th>Veranstaltung</th><th>Betrag</th></tr></thead><tbody>'+b.teile.map((t,j)=>'<tr><td>'+(t.zweck==='weiß ich nicht'?'<select data-act="belzw" data-id="'+b.id+'" data-j="'+j+'" aria-label="Zweck festlegen"><option>weiß ich nicht</option>'+KS.filter(k=>k!=='–').map(k=>'<option>'+esc(k)+'</option>').join('')+'</select> <span class="chip crit">unklar</span>':esc(t.zweck))+'</td><td>'+esc(t.va)+'</td><td>'+eur(t.b)+'</td></tr>').join('')+'</tbody></table></div>'+
-  '<div class="row" style="align-items:flex-end;margin-top:8px"><label>Kategorie<select id="bk-'+b.id+'">'+KPOS.Ausgabe.map(k=>'<option>'+esc(k)+'</option>').join('')+'</select></label>'+
+  '<div class="row" style="align-items:flex-end;margin-top:8px"><label>Kategorie<select id="bk-'+b.id+'"><option value="">– bitte wählen –</option>'+KPOS.Ausgabe.map(k=>'<option>'+esc(k)+'</option>').join('')+'</select></label>'+
   (unklar?'<button data-act="belfrag" data-id="'+b.id+'">Bei '+esc(pn(b.von))+' nachfragen</button><span class="muted" style="font-size:13px">Erst den Zweck klären, dann übernehmen.</span>':'<button class="primary" data-act="belok" data-id="'+b.id+'">Prüfen und übernehmen</button>')+'</div></div>'});
  return h+(fertig?'<p class="muted" style="font-size:13px">'+fertig+' Beleg'+(fertig>1?'e':'')+' schon übernommen.</p>':'')+'</section>'}
+// Quittung ansehen: hochgeladenes Bild oder PDF; ohne Datei (Beispieldaten) ein erfundener Beispiel-Bon
+function bonSvg(b){const z=(b.pos||[[b.n,b.betrag]]).map(p=>'<text x="20" y="@Y@" font-size="14">'+esc(p[0].slice(0,24))+'</text><text x="280" y="@Y@" font-size="14" text-anchor="end">'+eur(p[1])+'</text>');let y=110,body='';z.forEach(s=>{body+=s.split('@Y@').join(y);y+=26});
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="300" height="'+(y+90)+'" font-family="monospace"><rect width="100%" height="100%" fill="#fff"/><text x="150" y="36" font-size="18" text-anchor="middle" font-weight="bold">BEISPIEL-MARKT</text><text x="150" y="60" font-size="12" text-anchor="middle">erfundener Beispiel-Bon</text><text x="20" y="88" font-size="13">'+esc(b.am)+'2026</text>'+body+
+  '<line x1="20" x2="280" y1="'+(y-8)+'" y2="'+(y-8)+'" stroke="#000"/><text x="20" y="'+(y+18)+'" font-size="17" font-weight="bold">SUMME</text><text x="280" y="'+(y+18)+'" font-size="17" text-anchor="end" font-weight="bold">'+eur(b.betrag)+'</text><text x="150" y="'+(y+60)+'" font-size="12" text-anchor="middle">Vielen Dank</text></svg>';
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+function quittungHtml(b){const src=b.url||bonSvg(b),pdf=(b.typ||'').includes('pdf');
+ return '<div style="margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)">'+
+  (pdf?'<iframe src="'+src+'" title="Quittung '+esc(b.datei)+'" style="width:100%;height:480px;border:0"></iframe>':'<img src="'+src+'" alt="Quittung '+esc(b.datei)+'" style="display:block;max-width:100%;max-height:480px;margin:0 auto">')+
+  '<p class="row" style="margin:6px 0 0;justify-content:space-between"><span class="muted" style="font-size:12px">'+esc(b.datei)+(b.url?'':' · im Entwurf ein erfundener Beispiel-Bon')+'</span>'+(b.url?'<a href="'+src+'" target="_blank" rel="noopener">In neuem Fenster öffnen</a>':'')+'</p></div>'}
 // Tagesbericht: Tag im Kalender anklicken oder Datum eingeben, dann alle Veranstaltungen dieses Tages
 function tagesberichtHtml(){const y=S.finM.y,m=S.finM.m;
  const t=S.finTag||VERANST.map(vaDatum).filter(d=>d&&d<=HEUTE).sort().pop()||HEUTE;
@@ -1546,9 +1555,10 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='belzu'){S.bel=null;render()}
  else if(act==='belplus'){const x=belLesen();if(x.teile.length===1)x.teile[0].b=x.betrag;x.teile.push({zweck:'',va:x.teile[0].va,b:''});render()}
  else if(act==='belminus'){const x=belLesen();x.teile.splice(+d.j,1);if(x.teile.length===1)x.teile[0].b='';render()}
- else if(act==='belok'){const b=BEL.find(x=>x.id===+d.id),kat=(document.getElementById('bk-'+b.id)||{}).value||'Sonstige Kosten';
+ else if(act==='belok'){const b=BEL.find(x=>x.id===+d.id),kat=(document.getElementById('bk-'+b.id)||{}).value;if(!kat){toast('Bitte zuerst die Kategorie wählen.');return}
   b.teile.forEach(t=>FIN[t.va].push({art:'Ausgabe',p:kat+': '+b.n+(b.teile.length>1?' (Anteil '+t.zweck+')':''),b:t.b,q:'Beleg von '+pn(b.von)+', '+t.zweck+(b.bez.startsWith('Auslage')?', Auslage zurückzahlen':'')}));
   b.st='geprüft';b.kat=kat;toast('Übernommen in Einnahmen und Ausgaben'+(b.teile.length>1?' ('+b.teile.length+' Anteile)':'')+'.');render()}
+ else if(act==='belzeig'){S.belZeig=S.belZeig===+d.id?null:+d.id;render()}
  else if(act==='belfrag'){const b=BEL.find(x=>x.id===+d.id);toast('Nachfrage an '+pn(b.von)+' geschickt (in echt per Teams oder E-Mail).')}
  else if(act==='rki'){a.rider.ki=true;a.log.unshift({p:'ki',t:'Tech-Rider ausgewertet (Entwurf), angefragt von '+pn(S.me),am:now()});toast('Die KI hat einen Entwurf erstellt.');render()}
  else if(act==='rok'){const neu=RIDER.filter(x=>x[3]);a.rider.ok=true;a.rider.okVon=S.me;neu.forEach(x=>T({t:x[3],b:a.b,parent:a.id,art:/Essen/.test(x[3])?'Einkauf':'Büro',frist:'2026-11-25',ks:a.ks}));if(a.fs==='offen')a.fs='arbeit';logA(a,'KI-Entwurf geprüft, '+neu.length+' Teilaufgaben angelegt');toast(neu.length+' Teilaufgaben angelegt.');render()}
@@ -1642,7 +1652,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
  else if(d.form==='fintag'){const t=val('ft-d');if(t){S.finTag=t;S.finM={y:+t.slice(0,4),m:+t.slice(5,7)-1}}render()}
  else if(d.form==='beleg'){const x=belLesen(),sum=+x.betrag||0;if(sum<=0){toast('Bitte den Betrag vom Bon eintragen.');return}
   if(x.teile.length===1)x.teile[0].b=sum;else{const t=x.teile.reduce((s,y)=>s+(+y.b||0),0);if(Math.abs(t-sum)>0.005){toast('Die Teile ergeben '+eur(t)+', der Bon '+eur(sum)+'. Bitte angleichen.');return}}
-  BEL.push({id:belId++,n:x.n.trim(),betrag:sum,teile:x.teile.map(y=>({zweck:y.zweck,va:y.va,b:+y.b})),bez:x.bez,datei:x.datei,von:S.me,am:HEUTE.slice(8,10)+'.'+HEUTE.slice(5,7)+'.',st:'zu prüfen',aufgabe:x.aufgabe||null});
+  BEL.push({id:belId++,n:x.n.trim(),betrag:sum,teile:x.teile.map(y=>({zweck:y.zweck,va:y.va,b:+y.b})),bez:x.bez,datei:x.datei,url:x.url||'',typ:x.typ||'',von:S.me,am:HEUTE.slice(8,10)+'.'+HEUTE.slice(5,7)+'.',st:'zu prüfen',aufgabe:x.aufgabe||null});
   let msg='Beleg ist bei Finanzen'+(x.datei?'':' (Quittung fehlt)')+'.';if(x.ekId){const i=EK.findIndex(y=>y.id===x.ekId);if(i>=0){msg='Gekauft. '+msg+ekZurueck(EK[i]);EK.splice(i,1)}}
   if(x.aufgabe){const t=A.find(y=>y.id===x.aufgabe);if(t)logA(t,'Eingekauft: '+x.n+', '+eur(sum))}S.bel=null;toast(msg);render()}
  else if(d.form==='ekauf'){const n=(val('ka-n')||'').trim();if(!n)return;EK.push({id:ekId++,n,m:Math.max(1,+val('ka-m')||1),grund:'für die Aufgabe „'+a.t+'“',b:a.b,quelle:'Aufgabe',aufgabe:a.id,zweck:a.ks&&a.ks!=='–'?a.ks:'',va:vaVon(a),o:'',von:S.me,am:HEUTE.slice(8,10)+'.'+HEUTE.slice(5,7)+'.'});
