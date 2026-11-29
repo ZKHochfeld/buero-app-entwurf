@@ -204,6 +204,8 @@ const M=[
  ['vb','alex','zuständig',1],['ft','deniz','zuständig',1],['ft','mira','Vertretung',1],['kj','sam','zuständig',1]
 ].map(x=>({b:x[0],p:x[1],r:x[2],f:!!x[3],seit:'2026-11-02',status:'aktiv'}));
 M.push({b:'pe',p:'mira',r:'zuständig',f:true,seit:'2026-11-18',status:'angefragt'});
+// Führungszeugnis (§ 72a SGB VIII, Stufe 2 – erst klären): nur wer, eingesehen am, von wem. Kein Zeugnis, keine Kopie, kein Inhalt.
+const FZ=[{p:'sam',am:'2026-11-05',von:'alex'},{p:'mira',am:'',von:''}];
 M.push({b:'ep',p:'sam',r:'Vertretung',f:true,seit:'2026-11-19',status:'gefragt',von:'deniz'});
 
 let nid=100;
@@ -578,7 +580,7 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
   '<div class="row"><button class="primary" data-act="leave" data-b="'+b.id+'">Ja, verlassen</button><button data-act="form" data-f="verlassen">Abbrechen</button></div></div>';}
  // Finanzen: Arbeit zuerst, Team hinten (Handy: kein langer Kopf über jedem Reiter)
  if(!fin)h+=k;
- h+='<div class="tabs" role="tablist">'+(fin?[['geld','Geld'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben']].concat(b.id==='mi'?[['verein','Vereinsmitglieder'],['foerder','Fördermitglieder']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map(t=>'<button role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+ h+='<div class="tabs" role="tablist">'+(fin?[['geld','Geld'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben']].concat(b.id==='mi'?[['verein','Vereinsmitglieder'],['foerder','Fördermitglieder']]:b.id==='pe'?[['fz','Führungszeugnisse']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map(t=>'<button role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
  if(fin&&S.tab==='geld'){h+=finHtml();
  }else if(S.tab==='aufgaben'){
   const top=A.filter(a=>a.b===b.id&&!a.parent),op=top.filter(open).sort((x,y)=>(x.frist||'9').localeCompare(y.frist||'9')),zu=top.filter(a=>!open(a));
@@ -596,6 +598,7 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
     (typ==='Schritt'?'<ol style="margin:0;padding-left:20px">':'<ul style="margin:0;padding-left:20px">')+it.map(i=>'<li>'+esc(i.t)+' <span class="muted" style="font-size:12px">(ergänzt von '+esc(pn(i.von))+')</span></li>').join('')+(typ==='Schritt'?'</ol>':'</ul>')});
    h+='<form class="inline" data-form="punkt" data-v="'+v.id+'"><label>Art<select id="pt-typ-'+v.id+'"><option>Schritt</option><option>Einsatz</option><option>Anforderung</option><option>Packliste</option><option>Tipp</option></select></label><label class="grow">Neuer Punkt<input id="pt-text-'+v.id+'" required placeholder="z. B. Verlängerungskabel"></label><button>Ergänzen</button></form></section>'});
  }else if(b.id==='mi'&&(S.tab==='verein'||S.tab==='foerder')){h+=mgHtml(S.tab);
+ }else if(b.id==='pe'&&S.tab==='fz'){h+=fzHtml();
  }else{
   if(fin)h+=k.replace('<div class="row">','<div class="row" style="margin-bottom:12px">');
   h+='<div class="panel scroll"><table><thead><tr><th>Person</th><th>Rolle</th><th>Darf freigeben</th><th>Seit</th><th>Stand</th></tr></thead><tbody>'+
@@ -604,6 +607,11 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
  }
  return h+'</div>'}
 
+function fzHtml(){const frei=P.filter(p=>!FZ.some(f=>f.p===p.id));
+ let h='<div class="box" style="margin-bottom:12px"><p style="margin:0;font-size:13px"><strong>Nur „eingesehen am“.</strong> Wer mit Kindern und Jugendlichen arbeitet, zeigt ein erweitertes Führungszeugnis (§ 72a SGB VIII). Die App speichert nur, wer es wann eingesehen hat. Kein Zeugnis, keine Kopie, kein Inhalt: Die Person behält ihr Zeugnis.</p></div>';
+ h+='<section class="panel"><h3>Arbeit mit Kindern und Jugendlichen ('+FZ.length+')</h3>'+(FZ.length?'<ul class="list">'+FZ.map(f=>'<li><div class="main"><strong>'+esc(pn(f.p))+'</strong><div class="muted" style="font-size:13px">'+(f.am?'eingesehen am '+fd(f.am)+f.am.slice(0,4)+' von '+esc(pn(f.von)):'noch nicht eingesehen')+'</div></div><div class="row">'+(f.am?'<span class="chip ok">eingesehen</span>':'<span class="chip crit">fehlt</span>')+'<button class="small" data-act="fzok" data-p="'+f.p+'">Heute eingesehen</button><button class="small" data-act="fzweg" data-p="'+f.p+'">Entfernen</button></div></li>').join('')+'</ul>':'<p class="muted">Niemand eingetragen.</p>');
+ if(frei.length)h+='<form class="inline" data-form="fzneu" style="margin-top:8px"><label>Person dazunehmen<select id="fz-p">'+frei.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')+'</select></label><button>Dazunehmen</button></form>';
+ return h+'<p class="muted" style="font-size:13px;margin:8px 0 0">Entfernen, wenn die Person nicht mehr mit Kindern arbeitet. Dann ist auch das Datum weg.</p></section>'}
 function mgHtml(g){const F=g==='foerder',L=MG.filter(m=>m.g===g),e=S.form==='mg'?(MG.find(m=>m.id===S.mgEdit)||{g}):null;
  let h='<p class="sub">'+(F?'Fördermitglieder unterstützen den Verein mit Geld. Sie haben kein Stimmrecht und kein Mitspracherecht. Einmal im Jahr bekommen sie ein Dankesschreiben mit Einladung zu einer Feier.':'Vereinsmitglieder haben Stimmrecht und nehmen an der Mitgliederversammlung teil.')+'</p>';
  h+='<div class="box" style="margin-bottom:12px"><p style="margin:0;font-size:13px"><strong>Geschützte Daten.</strong> In der echten App liegt diese Liste auf der geschützten SharePoint-Seite. Nur wer im Bereich Mitglieder zuständig ist, sieht sie. Die Büro-KI öffnet sie nicht. Im Klick-Entwurf stehen nur erfundene Beispiele.</p></div>';
@@ -1625,6 +1633,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='bereich')go('bereich',{b:d.b,tab:d.b==='fi'?'geld':'aufgaben'});
  else if(act==='aufgabe')go('aufgabe',{a:+d.id});
  else if(act==='tab'){S.tab=d.t;S.form='';render()}
+ else if(act==='fzok'){const f=FZ.find(x=>x.p===d.p);f.am=HEUTE;f.von=S.me;toast('Eingesehen am '+fd(HEUTE)+HEUTE.slice(0,4)+'. Gespeichert ist nur das Datum.');render()}
+ else if(act==='fzweg'){FZ.splice(FZ.findIndex(x=>x.p===d.p),1);toast(pn(d.p)+' ist von der Liste entfernt.');render()}
  else if(act==='mgEdit'){const i=+d.id;S.form=i<0?'':'mg';S.mgEdit=i;render()}
  else if(act==='form'){S.form=S.form===d.f?'':d.f;render()}
  else if(act==='neu')go('neu',{b:d.b||null,vorlage:d.v?+d.v:null});
@@ -1766,6 +1776,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
  else if(d.form==='vorl'){VORL[d.k].t=val('vo-t');S.form='';toast('Vorlage gespeichert.');render()}
  else if(d.form==='verein'){VEREIN.anschrift=(val('ve-a')||'').trim();VEREIN.konto=(val('ve-k')||'').trim();toast('Anschrift und Bankverbindung gespeichert.');render()}
  else if(d.form==='hilfe'){const pp=val('hi-p'),tx=(val('hi-t')||'').trim();if(!pp||!tx)return;a.hilfe.push({von:S.me,an:pp,t:tx,am:now(),st:'offen'});logA(a,'Hilfe angefordert bei '+pn(pp));S.form='';toast(pn(pp)+' bekommt sofort eine E-Mail und eine Teams-Nachricht.');render()}
+ else if(d.form==='fzneu'){const pp=val('fz-p');if(!pp)return;FZ.push({p:pp,am:'',von:''});toast(pn(pp)+' steht auf der Liste. Zeugnis ansehen, dann „Heute eingesehen“ drücken.');render()}
  else if(d.form==='vfrag'){const pp=val('vf-p');if(!pp)return;M.push({b:d.b,p:pp,r:'Vertretung',f:true,seit:HEUTE,status:'gefragt',von:S.me});S.form='';toast(pn(pp)+' wurde gefragt und sieht die Anfrage auf der Startseite.');render()}
  else if(d.form==='kommentar'){const t=val('km').trim();if(!t)return;a.k.push({p:S.me,t,am:now()});
   if(a.fn&&!a.fg&&S.fv==='kommentar'&&/^Freigegeben:/i.test(t)){a.fg={von:S.me,am:now(),art:'kommentar'};logA(a,'Freigegeben (Kommentar)');toast('Als Freigabe übernommen.')}render()}
