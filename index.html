@@ -1128,7 +1128,8 @@ function vGema(){const fin=isMem('fi',S.me);if(!(isMem('va',S.me)||fin))return '
  const vs=VERANST.filter(v=>VD[v]).sort((p,q)=>vaDatum(p).localeCompare(vaDatum(q)));
  let h='<div class="wrap"><h1>GEMA und KSK</h1><p class="sub">Je Veranstaltung: Ist sie GEMA-pflichtig, wie viele zahlende Gäste, wo steht die Setlist? Gibt es eine Gage, die für die Künstlersozialkasse (KSK) zählt? Veranstaltungen kümmert sich um die GEMA, Finanzen um Gagen und Zahlung. Beträge sieht nur Finanzen.</p>';
  vs.forEach(v=>{const x=VD[v],i=VERANST.indexOf(v),inp=(k,t,extra)=>'<input data-vd="'+k+'" data-va="'+i+'" value="'+esc(x[k]||'')+'" '+(t||'')+' '+(extra||'')+'>';
-  h+='<h2>'+esc(v)+'</h2><section class="panel"><div class="row" style="align-items:flex-end">'+
+  const auf=(S.gemaOffen=S.gemaOffen||{})[i],stand=(x.gema?'<span class="chip">GEMA</span> <span class="chip'+(x.setlist==='eingereicht'?'':' warn')+'">Setlist: '+SETL[x.setlist]+'</span>'+(x.gaeste?'':' <span class="chip warn">Gäste fehlt</span>'):'<span class="chip">ohne GEMA</span>')+(x.ksk?' <span class="chip">KSK</span>':'');
+  h+='<details class="panel" style="margin-bottom:10px" data-gemaauf="'+i+'"'+(auf?' open':'')+'><summary style="cursor:pointer"><strong>'+esc(v)+'</strong><div style="margin-top:4px">'+stand+'</div></summary><div class="row" style="align-items:flex-end;margin-top:10px">'+
   '<label style="flex-direction:row;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" data-vd="gema" data-va="'+i+'"'+(x.gema?' checked':'')+'> GEMA-pflichtig</label>'+
   (x.gema?'<label>Setlist<select data-vd="setlist" data-va="'+i+'">'+Object.keys(SETL).filter(s=>s!=='nicht').map(s=>'<option value="'+s+'"'+(x.setlist===s?' selected':'')+'>'+SETL[s]+'</option>').join('')+'</select></label>':'')+
   '<label>Zahlende Gäste'+inp('gaeste','type="number" min="0" style="width:110px"','placeholder="aus der Strichliste"')+'</label>'+
@@ -1138,7 +1139,7 @@ function vGema(){const fin=isMem('fi',S.me);if(!(isMem('va',S.me)||fin))return '
   '<label>Gage-Art<select data-vd="gtyp" data-va="'+i+'">'+Object.keys(GTYP).map(g=>'<option value="'+g+'"'+(x.gtyp===g?' selected':'')+'>'+GTYP[g]+'</option>').join('')+'</select></label>'+
   (fin?'<label>Gage (€)'+inp('gage','type="number" min="0" step="0.01" style="width:110px"')+'</label>':'')+'</div>'+
   (x.gema&&x.setlist!=='eingereicht'?'<p class="muted" style="font-size:13px">Setlist spätestens 6 Wochen nach der Veranstaltung einreichen'+(vaDatum(v)?': bis '+fd(new Date(Date.parse(vaDatum(v))+42*864e5).toISOString().slice(0,10)):'')+'.</p>':'')+
-  '<div class="row" style="margin-top:8px"><button class="small" data-act="zettel" data-va="'+i+'">Abendzettel drucken</button>'+(VA_E[v]?'<button class="small" data-act="deal" data-ev="'+VA_E[v].i+'">Deal und Vertrag</button>':'')+'</div></section>'});
+  '<div class="row" style="margin-top:8px"><button class="small" data-act="zettel" data-va="'+i+'">Abendzettel drucken</button>'+(VA_E[v]?'<button class="small" data-act="deal" data-ev="'+VA_E[v].i+'">Deal und Vertrag</button>':'')+'</div></details>'});
  const gl=vs.filter(v=>VD[v].gema);
  h+='<h2>GEMA-Liste November 2026</h2><section class="panel"><div class="scroll"><table><thead><tr><th>Datum</th><th>Veranstaltung</th><th>Ort</th><th>Eintritt</th><th>Zahlende Gäste</th><th>Setlist</th></tr></thead><tbody>'+
   gl.map(v=>{const x=VD[v],e=VA_E[v]||{};return '<tr><td>'+fd(vaDatum(v))+'</td><td>'+esc(v.replace(/ \(.*\)$/,''))+'</td><td>'+esc(e.o||'')+'</td><td>'+(x.preis&&+x.preis?eur(+x.preis):'frei')+'</td><td>'+(x.gaeste||'<span class="chip warn">fehlt</span>')+'</td><td>'+SETL[x.setlist]+'</td></tr>'}).join('')+'</tbody></table></div>'+
@@ -1633,6 +1634,7 @@ function render(){let v;
  v=header()+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,gema:vGema,zettel:vZettel,deal:vDeal,vertrag:vVertrag,bericht:vBericht,presse:vPresse,externe:vExterne,zeiten:vZeiten,runde:vRunde,hilfe:vHilfe,foodtruck:vFoodtruck,bar:vBar,bardruck:vBarDruck,einsaetze:vEinsaetze,projekt:vProjekt}[S.view]||vStart)()}
  $('#app').innerHTML=v;if(S.view==='presse')spDraw()}
 
+document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.gemaauf;if(g!==undefined)(S.gemaOffen=S.gemaOffen||{})[g]=e.target.open},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.tagName==='SELECT'||el.type==='checkbox')return;
  const d=el.dataset,act=d.act,a=S.a&&A.find(x=>x.id===S.a);
  if(act==='form'&&/^gk(del)?\d+$/.test(d.f||''))S.gkOffen=+d.f.replace(/\D/g,'');
