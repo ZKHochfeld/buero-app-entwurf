@@ -442,6 +442,8 @@ const zg=id=>pp(id).zugang||'team';
 const ZUG={team:'Team',einsatz:'Einsatz',projekt:'Projekt'};
 const projTask=a=>{if(!a)return false;const r=a.parent?A.find(x=>x.id===a.parent):a;return !!r&&(pp().proj||[]).includes(r.ks)};
 const hOk=a=>zg()==='team'||(zg()==='einsatz'?isEinsatz(a)&&a.p===S.me:projTask(a));
+const fgWer=b=>M.filter(m=>m.b===b&&m.f&&m.status==='aktiv').map(m=>pn(m.p));
+const oder=l=>l.length>1?l.slice(0,-1).join(', ')+' oder '+l[l.length-1]:(l[0]||'');
 const canFg=b=>M.some(m=>m.b===b&&m.p===S.me&&m.f&&m.status==='aktiv');
 const FS={offen:'Nicht begonnen',arbeit:'In Arbeit',erledigt:'Erledigt',abgesagt:'Abgesagt'};
 const ARTEN=['Büro','Einsatz','Theke','Einkauf','Putzen','Küche','Sonstiges'];
@@ -484,7 +486,7 @@ function chipsFor(a){let c='';
  if(a.fs!=='offen')c+='<span class="chip'+(a.fs==='erledigt'?' ok':'')+'">'+FS[a.fs]+'</span>';
  if(a.art!=='Büro')c+='<span class="chip">'+esc(a.art)+'</span>';
  if(a.z)c+='<span class="chip'+(a.z==='zugesagt'?' ok':a.z==='abgesagt'?' crit':' warn')+'">'+(a.z==='angefragt'?'Zusage offen':a.z)+'</span>';
- if(a.fn)c+=a.fg?'<span class="chip ok">freigegeben</span>':'<span class="chip warn">Freigabe nötig</span>';
+ if(a.fn){const w=fgWer(a.b);c+=a.fg?'<span class="chip ok">freigegeben</span>':canFg(a.b)?'<span class="chip warn">Freigabe nötig · du darfst freigeben</span>':w.length?'<span class="chip warn">Freigabe nötig · gibt frei: '+esc(oder(w))+'</span>':'<span class="chip crit">Freigabe nötig · niemand darf freigeben</span>'}
  if(a.abg&&!a.p)c+='<span class="chip warn">abgegeben von '+esc(pn(a.abg.von))+(a.abg.grund?': '+esc(a.abg.grund):'')+'</span>';
  return c}
 const bChip=b=>'<span class="chip bk">'+esc(bb(b).name)+'</span>';
@@ -578,7 +580,7 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
   if(fin)h+=k.replace('<div class="row">','<div class="row" style="margin-bottom:12px">');
   h+='<div class="panel scroll"><table><thead><tr><th>Person</th><th>Rolle</th><th>Darf freigeben</th><th>Seit</th><th>Stand</th></tr></thead><tbody>'+
   mem.map(m=>'<tr><td>'+esc(pn(m.p))+'</td><td>'+m.r+'</td><td>'+(m.f?'ja':'nein')+'</td><td>'+fd(m.seit)+'</td><td>'+(m.status==='aktiv'?'aktiv':'<span class="chip warn">'+(m.status==='gefragt'?'gefragt, wartet auf Zusage':'wartet auf Bestätigung')+'</span>')+'</td></tr>').join('')+'</tbody></table>'+
-  '<p class="muted" style="font-size:13px">Bereiche behält man dauerhaft, bis man selbst wechseln will. Wer beitritt, ist zuständig. Bei Finanzen, Personal und Mitglieder bestätigt ein Admin den Beitritt.</p></div>';
+  '<p class="muted" style="font-size:13px">Bereiche behält man dauerhaft, bis man selbst wechseln will. Wer beitritt, ist zuständig. Bei Finanzen, Personal und Mitglieder bestätigt ein Admin den Beitritt. Freigeben darf, wer hier „Darf freigeben: ja“ hat. Wer das Recht bekommt, legt die Runde fest (noch offen).</p></div>';
  }
  return h+'</div>'}
 
@@ -671,8 +673,8 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me,par=a.parent
  h+='<h2>Verlauf</h2><section class="panel">'+(a.log.length?'<ul class="list">'+a.log.map(l=>'<li><div class="main"><span class="muted" style="font-size:13px">'+esc(l.am)+' · '+esc(pn(l.p))+'</span><div>'+esc(l.t)+'</div></div></li>').join('')+'</ul>':'<p class="muted">Noch keine Einträge.</p>')+'<p class="muted" style="font-size:13px">Die App schreibt hier von selbst mit, wer was geändert hat. Das hilft bei der Übergabe.</p></section>';
  return h+'</div>'}
 
-function freigabeHtml(a){const ok=canFg(a.b),wer=M.filter(m=>m.b===a.b&&m.f&&m.status==='aktiv').map(m=>pn(m.p)).join(', ');
- let h='<section class="panel"><h3>Freigabe</h3><div class="row" role="radiogroup" aria-label="Variante zum Testen" style="margin-bottom:8px"><span class="muted" style="font-size:13px">Variante zum Testen:</span>'+
+function freigabeHtml(a){const ok=canFg(a.b),wer=oder(fgWer(a.b));
+ let h='<section class="panel"><h3>Freigabe</h3><p style="margin-top:0">Im Bereich '+esc(bb(a.b).name)+' gibt frei: <strong>'+esc(wer||'niemand')+'</strong>.</p><div class="row" role="radiogroup" aria-label="Variante zum Testen" style="margin-bottom:8px"><span class="muted" style="font-size:13px">Variante zum Testen:</span>'+
  [['knopf','A: Knopf'],['kommentar','B: Kommentar']].map(v=>'<button class="small" role="radio" aria-checked="'+(S.fv===v[0])+'" data-act="fv" data-v="'+v[0]+'"'+(S.fv===v[0]?' style="background:var(--surface-2);font-weight:600"':'')+'>'+v[1]+'</button>').join('')+'</div>';
  if(a.fg)return h+'<div class="box ok"><p><strong>Freigegeben</strong> von '+esc(pn(a.fg.von))+' am '+esc(a.fg.am)+'.</p><p class="muted" style="font-size:13px">'+(a.fg.art==='knopf'?'Name und Uhrzeit hat die App aus dem Konto eingetragen.':'Aus einem Kommentar übernommen. Man sieht, wer ihn geschrieben hat. Ob diese Person freigeben darf, prüft niemand.')+'</p></div></section>';
  if(S.fv==='knopf')h+=ok?'<p>Du darfst in diesem Bereich freigeben. Die App trägt deinen Namen und die Uhrzeit ein.</p><button class="primary" data-act="freigeben">Entwurf freigeben</button>':'<p>Freigeben dürfen hier: <strong>'+esc(wer||'niemand')+'</strong>. Der Knopf erscheint nur bei ihnen.</p>';
