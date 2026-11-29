@@ -54,6 +54,19 @@ h3{font-size:15px;margin:0 0 8px;font-weight:600}
 .sub{color:var(--muted);margin:0 0 6px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+/* Startseite: auf dem Handy Reiter statt einer langen Seite */
+.tabs.st-tabs{display:none}
+@media (max-width:760px){
+ .tabs.st-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto}
+ .tabs.st-tabs{gap:2px}
+ .tabs.st-tabs button{white-space:nowrap;padding:8px 6px;font-size:14px}
+ .st-body{display:flex;flex-direction:column;gap:14px;margin-top:4px}
+ .st-body>.cols{display:contents}
+ .st-body [data-st]{display:none}
+ .st-fuer [data-st="fuer"],.st-mit [data-st="mit"],.st-heute [data-st="heute"],.st-ber [data-st="ber"]{display:block}
+ .st-body [data-st][data-leer]{display:none}
+ .st-body [data-o="1"]{order:1}.st-body [data-o="2"]{order:2}.st-body [data-o="3"]{order:3}.st-body [data-o="4"]{order:4}.st-body [data-o="5"]{order:5}.st-body [data-o="6"]{order:6}
+}
 .cols>*{min-width:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);white-space:nowrap}
@@ -516,17 +529,20 @@ function vLogin(){return '<div class="wrap"><div class="login panel"><h1>Büro-A
 function vStart(){const me=S.me,mine=B.filter(b=>isMem(b.id,me));
  const my=A.filter(a=>a.p===me&&open(a)&&a.z!=='angefragt').sort((x,y)=>(x.frist||'9').localeCompare(y.frist||'9'));
  const req=A.filter(a=>a.p===me&&a.z==='angefragt'),vreq=M.filter(m=>m.p===me&&m.status==='gefragt'),hreq=[];A.forEach(a=>a.hilfe.forEach((x,i)=>{if(x.an===me&&x.st==='offen'&&open(a))hreq.push({a,x,i})}));
- const today=E.filter(e=>e.d===HEUTE);
+ const today=E.filter(e=>e.d===HEUTE),wvs=A.filter(a=>a.wv&&a.wv<=HEUTE&&open(a)&&(a.p===me||isMem(a.b,me)));
+ const nReq=req.length+vreq.length+hreq.length,nFuer=nReq+my.length+wvs.length,nTopf=A.filter(a=>open(a)&&ohneP(a)&&canSee(a.b)).length;
+ // Handy: Reiter. Ohne eigene Arbeit öffnet „Mitmachen“, damit niemand nach Arbeit fragen muss.
+ const st=S.stTab||(nFuer?'fuer':'mit');
  let h='<div class="wrap"><p class="sub">'+fd(HEUTE)+'2026</p><h1>Hallo '+esc(pn(me))+'</h1>';
- h+='<div class="row" style="margin-top:6px"><span class="muted">Meine Bereiche:</span>'+(mine.length?mine.map(b=>'<button class="chip" data-act="bereich" data-b="'+b.id+'">'+esc(b.name)+'</button>').join(''):'<span class="muted">noch keiner. Unten einen Bereich öffnen und beitreten.</span>')+'</div>';
- h+='<div class="cols" style="margin-top:14px">'+topfHtml();
- h+='<section class="panel"><h3>Meine Aufgaben ('+my.length+')</h3>'+(my.length?'<ul class="list">'+my.map(a=>aItem(a,true)).join('')+'</ul>':'<p class="muted">Keine offenen Aufgaben.</p>')+'</section></div>';
- h+='<div class="cols" style="margin-top:14px"><section class="panel"><h3>Anfragen an mich ('+(req.length+vreq.length+hreq.length)+')</h3>'+(hreq.length?'<ul class="list">'+hreq.map(r=>'<li><div class="main"><button class="link" data-act="aufgabe" data-id="'+r.a.id+'">Hilfe: '+esc(r.a.t)+'</button><div class="muted" style="font-size:13px">'+esc(pn(r.x.von))+': „'+esc(r.x.t)+'“</div></div><div class="row"><button class="small primary" data-act="hilfe" data-id="'+r.a.id+'" data-i="'+r.i+'" data-z="hilft">Ich helfe</button><button class="small" data-act="hilfe" data-id="'+r.a.id+'" data-i="'+r.i+'" data-z="nein">Kann gerade nicht</button></div></li>').join('')+'</ul>':'')+(vreq.length?'<ul class="list">'+vreq.map(m=>'<li><div class="main"><button class="link" data-act="bereich" data-b="'+m.b+'">Vertretung für '+esc(bb(m.b).name)+'</button><div class="muted" style="font-size:13px">'+esc(pn(m.von))+' fragt dich</div></div><div class="row"><button class="small primary" data-act="vzusage" data-b="'+m.b+'" data-z="ja">Zusagen</button><button class="small" data-act="vzusage" data-b="'+m.b+'" data-z="nein">Absagen</button></div></li>').join('')+'</ul>':'')+(req.length?'<ul class="list">'+req.map(a=>'<li><div class="main"><button class="link" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button><div class="muted" style="font-size:13px">'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr · '+esc(bb(a.b).name)+'</div></div><div class="row"><button class="small primary" data-act="zusage" data-id="'+a.id+'" data-z="zugesagt">Zusagen</button><button class="small" data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Absagen</button></div></li>').join('')+'</ul>':(vreq.length||hreq.length?'':'<p class="muted">Keine offenen Anfragen.</p>'))+'</section>';
- const wvs=A.filter(a=>a.wv&&a.wv<=HEUTE&&open(a)&&(a.p===me||isMem(a.b,me)));
- h+='<section class="panel"><h3>Wiedervorlagen ('+wvs.length+')</h3>'+(wvs.length?'<ul class="list">'+wvs.map(a=>'<li><div class="main"><button class="link" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.wvText)+'</button><div class="muted" style="font-size:13px">'+esc(a.t)+'</div></div></li>').join('')+'</ul>':'<p class="muted">Nichts fällig.</p>')+'</section>';
- h+='<section class="panel"><h3>Heute</h3>'+(today.length?today.map(evHtml).join(''):'<p class="muted">Keine Termine.</p>')+'</section></div>';
- h+='<h2>Alle Bereiche</h2><div class="tiles">'+B.map(tile).join('')+'</div>';
- h+='<p class="muted" style="font-size:13px;margin-top:10px">Neue Bereiche kommen dazu, indem jemand eine Zeile in der Liste „Bereiche“ ergänzt. Die Kachel erscheint dann von selbst.</p></div>';
+ h+='<div class="row" style="margin-top:6px"><span class="muted">Meine Bereiche:</span>'+(mine.length?mine.map(b=>'<button class="chip" data-act="bereich" data-b="'+b.id+'">'+esc(b.name)+'</button>').join(''):'<span class="muted">noch keiner. Bei „Alle Bereiche“ einen öffnen und beitreten.</span>')+'</div>';
+ h+='<div class="tabs st-tabs" role="tablist" aria-label="Startseite">'+[['fuer','Für mich',nFuer],['mit','Mitmachen',nTopf],['heute','Heute',''],['ber','Bereiche','']].map(t=>'<button role="tab" aria-selected="'+(st===t[0])+'" data-act="sttab" data-t="'+t[0]+'">'+t[1]+(t[2]!==''?' '+t[2]:'')+'</button>').join('')+'</div>';
+ h+='<div class="st-body st-'+st+'"><div class="cols" style="margin-top:14px">'+topfHtml().replace('<section class="panel">','<section class="panel" data-st="mit" data-o="4">');
+ h+='<section class="panel" data-st="fuer" data-o="2"><h3>Meine Aufgaben ('+my.length+')</h3>'+(my.length?'<ul class="list">'+my.map(a=>aItem(a,true)).join('')+'</ul>':'<p class="muted">Keine offenen Aufgaben.</p>')+'</section></div>';
+ h+='<div class="cols" style="margin-top:14px"><section class="panel" data-st="fuer" data-o="1"'+(nReq?'':' data-leer')+'><h3>Anfragen an mich ('+(req.length+vreq.length+hreq.length)+')</h3>'+(hreq.length?'<ul class="list">'+hreq.map(r=>'<li><div class="main"><button class="link" data-act="aufgabe" data-id="'+r.a.id+'">Hilfe: '+esc(r.a.t)+'</button><div class="muted" style="font-size:13px">'+esc(pn(r.x.von))+': „'+esc(r.x.t)+'“</div></div><div class="row"><button class="small primary" data-act="hilfe" data-id="'+r.a.id+'" data-i="'+r.i+'" data-z="hilft">Ich helfe</button><button class="small" data-act="hilfe" data-id="'+r.a.id+'" data-i="'+r.i+'" data-z="nein">Kann gerade nicht</button></div></li>').join('')+'</ul>':'')+(vreq.length?'<ul class="list">'+vreq.map(m=>'<li><div class="main"><button class="link" data-act="bereich" data-b="'+m.b+'">Vertretung für '+esc(bb(m.b).name)+'</button><div class="muted" style="font-size:13px">'+esc(pn(m.von))+' fragt dich</div></div><div class="row"><button class="small primary" data-act="vzusage" data-b="'+m.b+'" data-z="ja">Zusagen</button><button class="small" data-act="vzusage" data-b="'+m.b+'" data-z="nein">Absagen</button></div></li>').join('')+'</ul>':'')+(req.length?'<ul class="list">'+req.map(a=>'<li><div class="main"><button class="link" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button><div class="muted" style="font-size:13px">'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr · '+esc(bb(a.b).name)+'</div></div><div class="row"><button class="small primary" data-act="zusage" data-id="'+a.id+'" data-z="zugesagt">Zusagen</button><button class="small" data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Absagen</button></div></li>').join('')+'</ul>':(vreq.length||hreq.length?'':'<p class="muted">Keine offenen Anfragen.</p>'))+'</section>';
+ h+='<section class="panel" data-st="fuer" data-o="3"'+(wvs.length?'':' data-leer')+'><h3>Wiedervorlagen ('+wvs.length+')</h3>'+(wvs.length?'<ul class="list">'+wvs.map(a=>'<li><div class="main"><button class="link" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.wvText)+'</button><div class="muted" style="font-size:13px">'+esc(a.t)+'</div></div></li>').join('')+'</ul>':'<p class="muted">Nichts fällig.</p>')+'</section>';
+ h+='<section class="panel" data-st="heute" data-o="5"><h3>Heute</h3>'+(today.length?today.map(evHtml).join(''):'<p class="muted">Keine Termine.</p>')+'</section></div>';
+ h+='<div data-st="ber" data-o="6"><h2>Alle Bereiche</h2><div class="tiles">'+B.map(tile).join('')+'</div>';
+ h+='<p class="muted" style="font-size:13px;margin-top:10px">Neue Bereiche kommen dazu, indem jemand eine Zeile in der Liste „Bereiche“ ergänzt. Die Kachel erscheint dann von selbst.</p></div></div></div>';
  return h}
 function tile(b){const mine=isMem(b.id,S.me);
  if(!canSee(b.id))return '<button class="tile locked" data-act="bereich" data-b="'+b.id+'"><span class="k">'+esc(b.k)+'</span><span class="n">'+esc(b.name)+'</span><span class="meta"><span class="chip">nur für Zuständige</span></span></button>';
@@ -1550,7 +1566,8 @@ function render(){let v;
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.tagName==='SELECT'||el.type==='checkbox')return;
  const d=el.dataset,act=d.act,a=S.a&&A.find(x=>x.id===S.a);
  if(act==='form'&&/^gk(del)?\d+$/.test(d.f||''))S.gkOffen=+d.f.replace(/\D/g,'');
- if(act==='login'){S.me=d.p;go('start')}
+ if(act==='login'){S.me=d.p;S.stTab=null;go('start')}
+ else if(act==='sttab'){S.stTab=d.t;render()}
  else if(act==='logout'){S.me=null;go('login')}
  else if(act==='nav')go(d.v);
  else if(act==='bar')go('bar',{bt:S.bt||'karte'});
