@@ -408,6 +408,7 @@ const E=[
  {cal:'rb',d:'2026-11-27',von:'17:00',bis:'21:00',t:'Saal: Lesung (Aufbau ab 17 Uhr)',o:'Saal',st:'fest'},
  {cal:'rb',d:'2026-11-27',von:'19:00',bis:'22:00',t:'Saal: Chorprobe',o:'Saal',st:'optioniert',miete:true},
  {cal:'rb',d:'2026-11-26',von:'14:00',bis:'17:00',t:'Gruppenraum: Bastelnachmittag',o:'Gruppenraum',st:'fest',b:'kj'},
+ {cal:'rb',d:'2026-11-12',von:'14:00',bis:'17:00',t:'Gruppenraum: Bastelnachmittag',o:'Gruppenraum',st:'fest',b:'kj',anw:{k:11,bt:2,von:'sam',am:'2026-11-12'}},
  // ältere und spätere Termine, damit man im Kalender weit zurück und vor blättern kann
  {cal:'te',d:'2025-12-15',von:'10:00',bis:'11:00',t:'Büro-Runde',nav:'runde'},
  {cal:'te',d:'2025-12-19',von:'12:00',bis:'13:00',t:'Absprache Weihnachtsfeier'},
@@ -580,7 +581,7 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
   '<div class="row"><button class="primary" data-act="leave" data-b="'+b.id+'">Ja, verlassen</button><button data-act="form" data-f="verlassen">Abbrechen</button></div></div>';}
  // Finanzen: Arbeit zuerst, Team hinten (Handy: kein langer Kopf über jedem Reiter)
  if(!fin)h+=k;
- h+='<div class="tabs" role="tablist">'+(fin?[['geld','Geld'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben']].concat(b.id==='mi'?[['verein','Vereinsmitglieder'],['foerder','Fördermitglieder']]:b.id==='pe'?[['fz','Führungszeugnisse']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map(t=>'<button role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+ h+='<div class="tabs" role="tablist">'+(fin?[['geld','Geld'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben']].concat(b.id==='mi'?[['verein','Vereinsmitglieder'],['foerder','Fördermitglieder']]:b.id==='pe'?[['fz','Führungszeugnisse']]:b.id==='kj'?[['anw','Anwesenheit']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map(t=>'<button role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
  if(fin&&S.tab==='geld'){h+=finHtml();
  }else if(S.tab==='aufgaben'){
   const top=A.filter(a=>a.b===b.id&&!a.parent),op=top.filter(open).sort((x,y)=>(x.frist||'9').localeCompare(y.frist||'9')),zu=top.filter(a=>!open(a));
@@ -599,6 +600,7 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
    h+='<form class="inline" data-form="punkt" data-v="'+v.id+'"><label>Art<select id="pt-typ-'+v.id+'"><option>Schritt</option><option>Einsatz</option><option>Anforderung</option><option>Packliste</option><option>Tipp</option></select></label><label class="grow">Neuer Punkt<input id="pt-text-'+v.id+'" required placeholder="z. B. Verlängerungskabel"></label><button>Ergänzen</button></form></section>'});
  }else if(b.id==='mi'&&(S.tab==='verein'||S.tab==='foerder')){h+=mgHtml(S.tab);
  }else if(b.id==='pe'&&S.tab==='fz'){h+=fzHtml();
+ }else if(b.id==='kj'&&S.tab==='anw'){h+=anwHtml();
  }else{
   if(fin)h+=k.replace('<div class="row">','<div class="row" style="margin-bottom:12px">');
   h+='<div class="panel scroll"><table><thead><tr><th>Person</th><th>Rolle</th><th>Darf freigeben</th><th>Seit</th><th>Stand</th></tr></thead><tbody>'+
@@ -607,6 +609,14 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
  }
  return h+'</div>'}
 
+// Kinder und Jugend: Anwesenheit nur als Zahlen je Termin (Stufe 2 – erst klären). Namen, Notfallkontakte, Einverständnisse bleiben auf Papier.
+function anwHtml(){const ts=E.filter(e=>e.b==='kj'&&e.cal==='rb').sort((x,y)=>y.d.localeCompare(x.d)),da=ts.filter(e=>e.anw),sk=da.reduce((s,e)=>s+e.anw.k,0);
+ let h='<div class="box" style="margin-bottom:12px"><p style="margin:0;font-size:13px"><strong>Nur Zahlen.</strong> Je Termin steht hier nur, wie viele Kinder und Jugendliche und wie viele Betreuende da waren. Namen, Notfallkontakte und Einverständnisse der Eltern bleiben auf Papier.</p></div>';
+ h+='<section class="panel"><h3>Termine ('+ts.length+')</h3>'+(ts.length?'<ul class="list">'+ts.map(e=>{const a=e.anw,vor=e.d<=HEUTE;
+  return '<li><div class="main"><strong>'+fd(e.d)+' · '+esc(e.t.replace(/^[^:]*:\s*/,''))+'</strong><div class="muted" style="font-size:13px">'+(a?a.k+' Kinder und Jugendliche · '+a.bt+' Betreuende · eingetragen von '+esc(pn(a.von)):vor?'noch nicht eingetragen':'nach dem Termin eintragen')+'</div>'+
+  (vor?'<form class="inline" data-form="anw" data-i="'+e.i+'" style="margin-top:6px"><label>Kinder<input id="anw-k-'+e.i+'" type="number" min="0" required style="width:80px" value="'+(a?a.k:'')+'"></label><label>Betreuende<input id="anw-b-'+e.i+'" type="number" min="0" required style="width:80px" value="'+(a?a.bt:'')+'"></label><button class="small">Speichern</button></form>':'')+'</div></li>'}).join('')+'</ul>':'<p class="muted">Keine Termine. Termine kommen aus der Raumbelegung mit Bereich Kinder und Jugend.</p>')+
+  '<p style="margin:10px 0 0"><strong>Zusammen: '+sk+' Kinder und Jugendliche an '+da.length+' Termin'+(da.length===1?'':'en')+'</strong></p></section>';
+ return h}
 function fzHtml(){const frei=P.filter(p=>!FZ.some(f=>f.p===p.id));
  let h='<div class="box" style="margin-bottom:12px"><p style="margin:0;font-size:13px"><strong>Nur „eingesehen am“.</strong> Wer mit Kindern und Jugendlichen arbeitet, zeigt ein erweitertes Führungszeugnis (§ 72a SGB VIII). Die App speichert nur, wer es wann eingesehen hat. Kein Zeugnis, keine Kopie, kein Inhalt: Die Person behält ihr Zeugnis.</p></div>';
  h+='<section class="panel"><h3>Arbeit mit Kindern und Jugendlichen ('+FZ.length+')</h3>'+(FZ.length?'<ul class="list">'+FZ.map(f=>'<li><div class="main"><strong>'+esc(pn(f.p))+'</strong><div class="muted" style="font-size:13px">'+(f.am?'eingesehen am '+fd(f.am)+f.am.slice(0,4)+' von '+esc(pn(f.von)):'noch nicht eingesehen')+'</div></div><div class="row">'+(f.am?'<span class="chip ok">eingesehen</span>':'<span class="chip crit">fehlt</span>')+'<button class="small" data-act="fzok" data-p="'+f.p+'">Heute eingesehen</button><button class="small" data-act="fzweg" data-p="'+f.p+'">Entfernen</button></div></li>').join('')+'</ul>':'<p class="muted">Niemand eingetragen.</p>');
@@ -1776,6 +1786,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
  else if(d.form==='vorl'){VORL[d.k].t=val('vo-t');S.form='';toast('Vorlage gespeichert.');render()}
  else if(d.form==='verein'){VEREIN.anschrift=(val('ve-a')||'').trim();VEREIN.konto=(val('ve-k')||'').trim();toast('Anschrift und Bankverbindung gespeichert.');render()}
  else if(d.form==='hilfe'){const pp=val('hi-p'),tx=(val('hi-t')||'').trim();if(!pp||!tx)return;a.hilfe.push({von:S.me,an:pp,t:tx,am:now(),st:'offen'});logA(a,'Hilfe angefordert bei '+pn(pp));S.form='';toast(pn(pp)+' bekommt sofort eine E-Mail und eine Teams-Nachricht.');render()}
+ else if(d.form==='anw'){const e=E[+d.i],k=+val('anw-k-'+d.i),bt=+val('anw-b-'+d.i);e.anw={k,bt,von:S.me,am:HEUTE};toast('Gespeichert: '+k+' Kinder und Jugendliche, '+bt+' Betreuende. Keine Namen.');render()}
  else if(d.form==='fzneu'){const pp=val('fz-p');if(!pp)return;FZ.push({p:pp,am:'',von:''});toast(pn(pp)+' steht auf der Liste. Zeugnis ansehen, dann „Heute eingesehen“ drücken.');render()}
  else if(d.form==='vfrag'){const pp=val('vf-p');if(!pp)return;M.push({b:d.b,p:pp,r:'Vertretung',f:true,seit:HEUTE,status:'gefragt',von:S.me});S.form='';toast(pn(pp)+' wurde gefragt und sieht die Anfrage auf der Startseite.');render()}
  else if(d.form==='kommentar'){const t=val('km').trim();if(!t)return;a.k.push({p:S.me,t,am:now()});
