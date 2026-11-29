@@ -770,7 +770,7 @@ function vZeiten(){const me=S.me,mine=V.filter(v=>v.p===me).sort((a,b)=>TAGE.ind
  '</tbody></table><p class="muted" style="font-size:13px">Bei dir siehst du die genauen Zeiten („fr.“ heißt freiwillig). Die anderen sehen nur, an welchen Tagen du verfügbar bist. Ob deine Zeit und dein Bereich passen, sieht nur, wer einen Einsatz plant.</p></section></div>';
  return h}
 
-function vRunde(){const op=A.filter(open);const sec=(t,arr,f)=>'<section class="panel"><h3>'+t+' ('+arr.length+')</h3>'+(arr.length?'<ul class="list">'+arr.map(f).join('')+'</ul>':'<p class="muted">Nichts.</p>')+'</section>';
+function vRunde(){const op=A.filter(open);const sec=(t,arr,f)=>'<section class="panel"><h3>'+t+' ('+arr.length+')</h3>'+(arr.length?'<ul class="list">'+arr.slice(0,5).map(f).join('')+'</ul>'+(arr.length>5?'<details><summary class="muted" style="font-size:14px;padding:6px 0">Weitere '+(arr.length-5)+' zeigen</summary><ul class="list">'+arr.slice(5).map(f).join('')+'</ul></details>':''):'<p class="muted">Nichts.</p>')+'</section>';
  const vis=a=>canSee(a.b);
  let h='<div class="wrap"><h1>Büro-Runde</h1><p class="sub">Für Montag, 23.11., 10 Uhr. Die App sammelt das von selbst.</p>'+dauerHtml()+'<div class="cols" style="margin-top:14px">';
  h+=sec('Überfällig',op.filter(over).filter(vis),a=>aItem(a,true));
