@@ -624,7 +624,8 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
 
 // Kinder und Jugend: Anwesenheit nur als Zahlen je Termin (Stufe 2 – erst klären). Namen, Notfallkontakte, Einverständnisse bleiben auf Papier.
 function anwHtml(){const ts=E.filter(e=>e.b==='kj'&&e.cal==='rb').sort((x,y)=>y.d.localeCompare(x.d)),da=ts.filter(e=>e.anw),sk=da.reduce((s,e)=>s+e.anw.k,0);
- let h='<div class="box" style="margin-bottom:12px"><p style="margin:0;font-size:13px"><strong>Nur Zahlen.</strong> Je Termin steht hier nur, wie viele Kinder und Jugendliche und wie viele Betreuende da waren. Namen, Notfallkontakte und Einverständnisse der Eltern bleiben auf Papier.</p></div>';
+ let h='<div class="row" style="margin-bottom:10px"><button class="'+(S.form==='raum'?'':'primary')+'" data-act="form" data-f="raum">'+(S.form==='raum'?'Schließen':'Raum anfragen')+'</button></div>'+(S.form==='raum'?raumFormHtml():'');
+ h+='<div class="box" style="margin-bottom:12px"><p style="margin:0;font-size:13px"><strong>Nur Zahlen.</strong> Je Termin steht hier nur, wie viele Kinder und Jugendliche und wie viele Betreuende da waren. Namen, Notfallkontakte und Einverständnisse der Eltern bleiben auf Papier.</p></div>';
  h+='<section class="panel"><h3>Termine ('+ts.length+')</h3>'+(ts.length?'<ul class="list">'+ts.map(e=>{const a=e.anw,vor=e.d<=HEUTE;
   return '<li><div class="main"><strong>'+fd(e.d)+' · '+esc(e.t.replace(/^[^:]*:\s*/,''))+'</strong><div class="muted" style="font-size:13px">'+(a?a.k+' Kinder und Jugendliche · '+a.bt+' Betreuende · eingetragen von '+esc(pn(a.von)):vor?'noch nicht eingetragen':'nach dem Termin eintragen')+'</div>'+
   (vor?'<form class="inline" data-form="anw" data-i="'+e.i+'" style="margin-top:6px"><label>Kinder<input id="anw-k-'+e.i+'" type="number" min="0" required style="width:80px" value="'+(a?a.k:'')+'"></label><label>Betreuende<input id="anw-b-'+e.i+'" type="number" min="0" required style="width:80px" value="'+(a?a.bt:'')+'"></label><button class="small">Speichern</button></form>':'')+'</div></li>'}).join('')+'</ul>':'<p class="muted">Keine Termine. Termine kommen aus der Raumbelegung mit Bereich Kinder und Jugend.</p>')+
@@ -808,6 +809,11 @@ function vProjekt(){const me=S.me,pr=pp().proj||[],tops=A.filter(a=>!a.parent&&p
   '<form class="inline" data-form="projauf" data-v="'+t.id+'"><label class="grow">Neue Aufgabe für mich<input id="pa-t-'+t.id+'" required placeholder="z. B. Material für Workshop 2 zusammenstellen"></label><label>Bis wann (selbst gewählt)<input id="pa-d-'+t.id+'" type="date"></label><button>Anlegen</button></form>'+
   (mz.length?'<details style="margin-top:8px"><summary>Erledigt ('+mz.length+')</summary><ul class="list">'+mz.map(a=>aItem(a)).join('')+'</ul></details>':'')+
   (team.length?'<details style="margin-top:8px"><summary>Was das Team dafür macht ('+team.length+')</summary><ul style="margin:6px 0;padding-left:20px">'+team.map(x=>'<li>'+esc(x.t)+' <span class="muted" style="font-size:13px">· '+(open(x)?'offen':'erledigt')+'</span></li>').join('')+'</ul><p class="muted" style="font-size:12px;margin:0">Nur zur Abstimmung. Diese Aufgaben macht das Team, nicht du.</p></details>':'')+'</section>'});
+ // Raum anfragen für Projekttermine: nur mit „Projektmittel“ (laut Honorarvertrag); fest bucht Vermietung
+ if(pp().mittel){const rr=E.filter(e=>e.cal==='rb'&&e.wer===me).sort((x,y)=>x.d.localeCompare(y.d));
+  h+='<h2>Räume für Projekttermine</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:13px">Nur wenn im Honorarvertrag vereinbart. Du fragst an, Vermietung bucht fest.</p>'+
+  (rr.length?'<ul class="list">'+rr.map(e=>'<li><div class="main"><strong>'+fd(e.d)+' '+e.von+'–'+e.bis+'</strong> · '+esc(e.t)+'</div><span class="chip'+(e.st==='fest'?' ok':' warn')+'">'+ST[e.st]+'</span></li>').join('')+'</ul>':'')+
+  '<div class="row"><button class="'+(S.form==='raum'?'':'primary')+'" data-act="form" data-f="raum">'+(S.form==='raum'?'Schließen':'Raum anfragen')+'</button></div>'+(S.form==='raum'?raumFormHtml():'')+'</section>'}
  const rs=BEL.filter(b=>b.von===me&&b.hon);
  h+='<h2>Meine Rechnungen</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:13px">Du stellst deine Rechnung selbst, mit deiner Rechnungsnummer und so, wie es im Honorarvertrag vereinbart ist (z. B. Stunden oder Pauschale). Lade sie hier hoch, dann geht sie an Finanzen. Die App erstellt keine Stundenzettel.</p>'+
   (rs.length?'<ul class="list">'+rs.map(b=>'<li><div class="main"><strong>'+esc(b.n)+'</strong> · '+eur(b.betrag)+'<div class="muted" style="font-size:13px">'+esc(b.hon.zr||'')+' · eingereicht '+esc(b.am)+'</div></div><span class="chip'+(b.st==='zu prüfen'?' warn':' ok')+'">'+esc(b.st)+'</span></li>').join('')+'</ul>':'')+
@@ -1201,9 +1207,10 @@ function kalTagHtml(){const t=S.calTag||HEUTE,r=S.calBer||'monat',y=S.calM.y,m=S
 // Kalender: „Raum belegen“ – direkt in den Kalender „Raumbelegung“, mit Prüfung auf Doppelbelegung
 const RAEUME=['Saal','Gruppenraum','Hof','Küche','Büro'];
 const rbKonflikt=x=>E.filter(e=>e.cal==='rb'&&e.d===x.d&&e.o===x.o&&e.von&&e.von<x.bis&&x.von<e.bis);
-function raumFormHtml(){const x=S.rbDraft||{o:'Saal',d:S.calTag||HEUTE,von:'18:00',bis:'22:00',t:'',st:'angefragt'},vm=isMem('vm',S.me),
+const rbProj=()=>S.view==='projekt'||(S.view==='bereich'&&S.b==='kj');
+function raumFormHtml(){const x=S.rbDraft||{o:rbProj()?'Gruppenraum':'Saal',d:S.calTag||HEUTE,von:'18:00',bis:'22:00',t:'',st:'angefragt'},vm=isMem('vm',S.me),
   sts=['angefragt'].concat(vm?['optioniert']:[],canFg('vm')?['fest']:[],vm||isMem('ht',S.me)?['gesperrt']:[]),k=S.rbWarn?rbKonflikt(x):[],gesp=k.some(e=>e.st==='gesperrt');
- let h='<section class="panel" style="margin-top:10px"><h3 style="margin-top:0">Raum belegen</h3><p class="muted" style="font-size:13px;margin-top:0">Für Vermietung, Probe, interne Nutzung oder Sperrung. Der Eintrag kommt in den Kalender „Raumbelegung“, nie auf die Webseite. Öffentliche Veranstaltungen gehören in „Veranstaltungen“.</p>';
+ let h='<section class="panel" style="margin-top:10px"><h3 style="margin-top:0">'+(rbProj()?'Raum anfragen':'Raum belegen')+'</h3><p class="muted" style="font-size:13px;margin-top:0">Für Vermietung, Probe, interne Nutzung oder Sperrung. Der Eintrag kommt in den Kalender „Raumbelegung“, nie auf die Webseite. Öffentliche Veranstaltungen gehören in „Veranstaltungen“.</p>';
  if(k.length)h+='<div class="box crit" style="margin-bottom:10px"><p><strong>'+(gesp?'Der Raum ist zu der Zeit gesperrt.':'Der Raum ist zu der Zeit schon belegt:')+'</strong></p>'+k.map(e=>'<p>'+fd(e.d)+' '+e.von+'–'+e.bis+' · '+esc(e.t)+' · '+ST[e.st]+'</p>').join('')+
   '<div class="row"><button class="primary" data-act="rbaendern">Zeit oder Raum ändern</button>'+(gesp?'':'<button data-act="rbok">Trotzdem eintragen</button>')+'</div></div>';
  h+='<form class="inline" data-form="raum"><label>Raum<select id="rb-o">'+RAEUME.map(r=>'<option'+(r===x.o?' selected':'')+'>'+r+'</option>').join('')+'</select></label>'+
@@ -1212,7 +1219,8 @@ function raumFormHtml(){const x=S.rbDraft||{o:'Saal',d:S.calTag||HEUTE,von:'18:0
   '<label>Status<select id="rb-st">'+sts.map(s=>'<option value="'+s+'"'+(s===x.st?' selected':'')+'>'+ST[s]+'</option>').join('')+'</select></label><button class="primary">Eintragen</button></form>'+
   '<p class="muted" style="font-size:13px;margin-bottom:0">'+(canFg('vm')?'Du darfst auch „fest gebucht“ eintragen.':'Ohne Freigabe in Vermietung trägst du „angefragt“'+(vm?' oder „optioniert“':'')+' ein. Fest bucht, wer in Vermietung freigeben darf.')+'</p>';
  return h+'</section>'}
-function rbSpeichern(x){E.push({cal:'rb',d:x.d,von:x.von,bis:x.bis,t:x.o+': '+x.t,o:x.o,st:x.st,i:E.length});
+function rbSpeichern(x){const n={cal:'rb',d:x.d,von:x.von,bis:x.bis,t:x.o+': '+x.t,o:x.o,st:x.st,i:E.length,wer:S.me};
+ if(S.view==='bereich'&&S.b==='kj')n.b='kj';if(S.view==='projekt')n.proj=(pp().proj||[])[0];E.push(n);
  Object.assign(S,{form:'',rbDraft:null,rbWarn:false,calView:'kal',calBer:'tag',calTag:x.d,calM:{y:+x.d.slice(0,4),m:+x.d.slice(5,7)-1}});S.cals.rb=1;
  toast('Eingetragen in „Raumbelegung“: '+ST[x.st]+'.');render()}
 // ---- Erinnerungen und wer abhakt ----
