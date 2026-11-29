@@ -396,7 +396,14 @@ const E=[
  {cal:'rb',d:'2025-12-19',von:'17:00',bis:'23:00',t:'Saal: Weihnachtsfeier des Vereins',o:'Saal',st:'fest'},
  {cal:'ur',d:'2025-12-29',t:'Deniz – abwesend',p:'deniz'},
  {cal:'te',d:'2027-01-11',von:'10:00',bis:'12:00',t:'Büro-Runde: Jahresplanung 2027',nav:'runde'},
- {cal:'rb',d:'2027-02-13',von:'14:00',bis:'18:00',t:'Gruppenraum: Kleidertausch',o:'Gruppenraum',st:'angefragt'}];
+ {cal:'rb',d:'2027-02-13',von:'14:00',bis:'18:00',t:'Gruppenraum: Kleidertausch',o:'Gruppenraum',st:'angefragt'},
+ // Musterabend zum Zeigen in der Runde: derselbe Abend zweimal – einmal vorbei (14.11.), einmal geplant (12.12.)
+ {cal:'va',d:'2026-11-14',von:'20:00',bis:'23:00',t:'Musterabend: Konzert mit Band',o:'Saal',web:true},
+ {cal:'rb',d:'2026-11-14',von:'16:00',bis:'23:30',t:'Saal: Musterabend (Aufbau ab 16 Uhr)',o:'Saal',st:'fest'},
+ {cal:'te',d:'2026-11-10',von:'18:00',bis:'18:30',t:'Musterabend 14.11.: Absprache mit der Band (Telefon)',b:'va'},
+ {cal:'va',d:'2026-12-12',von:'20:00',bis:'23:00',t:'Musterabend: Konzert mit Band',o:'Saal',web:false},
+ {cal:'rb',d:'2026-12-12',von:'16:00',bis:'23:30',t:'Saal: Musterabend (Aufbau ab 16 Uhr)',o:'Saal',st:'optioniert'},
+ {cal:'te',d:'2026-11-26',von:'17:00',bis:'17:30',t:'Musterabend 12.12.: Absprache mit der Band (Telefon)',b:'va'}];
 E.forEach((e,i)=>e.i=i);
 // Kasse: Zählprotokoll je Veranstaltung (Beträge in Cent, damit nichts falsch rundet)
 const KASSE={};
@@ -797,7 +804,7 @@ function vFinanzen(){if(!isMem('fi',S.me))return '<div class="wrap"><h1>Finanzen
  h+='<h2>Alle Veranstaltungen</h2><section class="panel scroll"><table><thead><tr><th>Veranstaltung</th><th>Einnahmen</th><th>Ausgaben</th><th>Ergebnis</th></tr></thead><tbody>'+VERANST.map(v=>{const e=sum(v,'Einnahme'),a=sum(v,'Ausgabe'),r=e-a;return '<tr><td>'+esc(v)+'</td><td>'+eur(e)+'</td><td>'+eur(a)+'</td><td><span class="chip'+(r>=0?' ok':' crit')+'">'+eur(r)+'</span></td></tr>'}).join('')+'</tbody></table></section>';
  h+='<div class="row" style="margin-top:8px"><button data-act="fincsv">Alles als Excel (CSV) herunterladen</button><button data-act="monat">Monatsübersicht</button></div>';
  VERANST.forEach((v,i)=>{const e=sum(v,'Einnahme'),a=sum(v,'Ausgabe');
-  h+='<h2>'+esc(v)+'</h2><section class="panel">'+(FIN[v].length?'<div class="scroll"><table><thead><tr><th>Art</th><th>Posten</th><th>MwSt</th><th>Betrag</th><th>Herkunft</th></tr></thead><tbody>'+FIN[v].map(x=>'<tr><td><span class="chip'+(x.art==='Einnahme'?' ok':'')+'">'+x.art+'</span></td><td>'+esc(x.p)+'</td><td>'+esc(x.mw||'')+'</td><td>'+(x.art==='Ausgabe'?'– ':'')+eur(x.b)+'</td><td class="muted">'+esc(x.q)+(x.pp==='offen'?' <span class="chip warn">Auszahlung offen</span>':'')+'</td></tr>').join('')+
+  h+='<h2>'+esc(v)+'</h2>'+pruefMappeHtml(v)+'<section class="panel">'+(FIN[v].length?'<div class="scroll"><table><thead><tr><th>Art</th><th>Posten</th><th>MwSt</th><th>Betrag</th><th>Herkunft</th></tr></thead><tbody>'+FIN[v].map(x=>'<tr><td><span class="chip'+(x.art==='Einnahme'?' ok':'')+'">'+x.art+'</span></td><td>'+esc(x.p)+'</td><td>'+esc(x.mw||'')+'</td><td>'+(x.art==='Ausgabe'?'– ':'')+eur(x.b)+'</td><td class="muted">'+esc(x.q)+(x.pp==='offen'?' <span class="chip warn">Auszahlung offen</span>':'')+'</td></tr>').join('')+
   '<tr><td colspan="3"><strong>Ergebnis</strong></td><td colspan="2"><strong>'+eur(e-a)+'</strong></td></tr></tbody></table></div>':'<p class="muted">Noch keine Einträge.</p>')+
   (FIN[v].some(x=>x.pp==='offen')?'<div class="row" style="align-items:flex-end;margin-top:10px"><label>PayPal-Auszahlung angekommen? Gebühren (€)<input id="pp-'+i+'" type="number" step="0.01" min="0" style="width:120px" placeholder="laut Auszug"></label><button data-act="ppok" data-va="'+i+'">Abhaken</button></div>':'')+
   '<form class="inline" data-form="fin" data-va="'+i+'"><label>Posten<select id="fi-k-'+i+'">'+['Einnahme','Ausgabe'].map(a=>'<optgroup label="'+a+'n">'+KPOS[a].map(q=>'<option value="'+a+'|'+esc(q)+'">'+esc(q)+'</option>').join('')+'</optgroup>').join('')+'</select></label><label class="grow">Notiz<input id="fi-p-'+i+'" placeholder="z. B. Rechnung Druckerei"></label><label>Betrag (€)<input id="fi-b-'+i+'" type="number" step="0.01" min="0" required></label><button>Eintragen</button></form></section>';
@@ -809,11 +816,34 @@ function belPruefHtml(){const offen=BEL.filter(b=>b.st==='zu prüfen'),fertig=BE
  if(!offen.length)h+='<p class="muted">Nichts zu prüfen.</p>';
  offen.forEach(b=>{const unklar=b.teile.some(t=>t.zweck==='weiß ich nicht');
   h+='<div class="panel" style="background:var(--bg);margin-top:10px"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><strong>'+esc(b.n)+' · '+eur(b.betrag)+'</strong><span class="muted" style="font-size:13px">eingereicht von '+esc(pn(b.von))+', '+esc(b.am)+'</span></div>'+
-  '<div class="row" style="margin:6px 0">'+(b.datei?'<span class="chip ok">Quittung: '+esc(b.datei)+'</span><button class="small" data-act="belzeig" data-id="'+b.id+'">'+(S.belZeig===b.id?'Quittung schließen':'Quittung ansehen')+'</button>':'<span class="chip crit">Quittung fehlt</span>')+'<span class="chip'+(b.bez.startsWith('Auslage')?' warn':'')+'">'+esc(b.bez)+(b.bez.startsWith('Auslage')?': an '+esc(pn(b.von))+' zurückzahlen':'')+'</span></div>'+(S.belZeig===b.id?quittungHtml(b):'')+
+  '<div class="row" style="margin:6px 0">'+(b.datei?'<span class="chip ok">Quittung: '+esc(b.datei)+'</span><button class="small" data-act="belzeig" data-id="'+b.id+'">'+(S.belZeig===b.id?'Quittung schließen':'Quittung ansehen')+'</button>':'<span class="chip crit">Quittung fehlt</span>')+'<span class="chip'+(b.bez.startsWith('Auslage')?' warn':'')+'">'+esc(b.bez)+(b.bez.startsWith('Auslage')?': an '+esc(pn(b.von))+' zurückzahlen':'')+'</span></div>'+(S.belZeig===b.id?quittungHtml(b):'')+vertragVergleich(b)+
   '<div class="scroll"><table><thead><tr><th>Wofür</th><th>Veranstaltung</th><th>Betrag</th></tr></thead><tbody>'+b.teile.map((t,j)=>'<tr><td>'+(t.zweck==='weiß ich nicht'?'<select data-act="belzw" data-id="'+b.id+'" data-j="'+j+'" aria-label="Zweck festlegen"><option>weiß ich nicht</option>'+KS.filter(k=>k!=='–').map(k=>'<option>'+esc(k)+'</option>').join('')+'</select> <span class="chip crit">unklar</span>':esc(t.zweck))+'</td><td>'+esc(t.va)+'</td><td>'+eur(t.b)+'</td></tr>').join('')+'</tbody></table></div>'+
   '<div class="row" style="align-items:flex-end;margin-top:8px"><label>Kategorie<select id="bk-'+b.id+'"><option value="">– bitte wählen –</option>'+KPOS.Ausgabe.map(k=>'<option>'+esc(k)+'</option>').join('')+'</select></label>'+
   (unklar?'<button data-act="belfrag" data-id="'+b.id+'">Bei '+esc(pn(b.von))+' nachfragen</button><span class="muted" style="font-size:13px">Erst den Zweck klären, dann übernehmen.</span>':'<button class="primary" data-act="belok" data-id="'+b.id+'">Prüfen und übernehmen</button>')+'</div></div>'});
  return h+(fertig?'<p class="muted" style="font-size:13px">'+fertig+' Beleg'+(fertig>1?'e':'')+' schon übernommen.</p>':'')+'</section>'}
+// Finanzen: Unterlagen zur Prüfung je Veranstaltung – alles an einer Stelle, mit Abgleich Rechnung ↔ Vertrag
+function pruefMappeHtml(v){const e=VA_E[v];if(!e)return '';const d=dealVon(v),x=VD[v]||{},k=KASSE[v],bel=BEL.filter(b=>b.teile.some(t=>t.va===v)),vorbei=e.d<HEUTE,rows=[];
+ const zeile=(ok,titel,text,knopf)=>rows.push({ok,h:'<li><div class="main"><strong>'+titel+'</strong><div class="muted" style="font-size:13px">'+text+'</div></div><div class="row">'+(ok===true?'<span class="chip ok">liegt vor</span>':ok===false?'<span class="chip crit">fehlt</span>':'<span class="chip warn">'+ok+'</span>')+(knopf||'')+'</div></li>'});
+ const zeig=b=>b.datei?'<button class="small" data-act="belzeig" data-id="'+b.id+'">'+(S.belZeig===b.id?'Schließen':'Ansehen')+'</button>':'';
+ if(d&&d.partner){const soll=d.dtyp==='fest'?+d.gage||0:d.dtyp==='garantie'?+(x.gage||d.sockel)||0:0;
+  zeile(true,'Deal und Kalkulation',esc(d.partner)+' · '+DTYP[d.dtyp]+(soll?' · Gage '+eur(soll):'')+(d.gtext?' ('+esc(d.gtext)+')':''),'<button class="small" data-act="deal" data-ev="'+e.i+'">Ansehen</button>');
+  zeile(d.vstat==='unterschrieben'?true:d.vstat==='keiner'?false:VSTAT[d.vstat],'Vertrag'+(d.vnr?' Nr. '+esc(d.vnr):''),'Status: '+VSTAT[d.vstat]+(d.vdat?' · vom '+fd(d.vdat)+d.vdat.slice(0,4):''),'<button class="small" data-act="vertrag" data-ev="'+e.i+'">Ansehen</button>');
+  const r=bel.find(b=>b.vertrag);
+  if(r){const passt=Math.abs(r.betrag-soll)<0.005;zeile(passt?true:'weicht ab','Rechnung der Band',eur(r.betrag)+(passt?' · passt zum Vertrag ('+eur(soll)+')':' · laut Vertrag '+eur(soll)+', bitte klären')+' · '+(r.st==='geprüft'?'übernommen':'noch zu prüfen'),zeig(r))}
+  else if(soll)zeile(vorbei?false:'kommt nach dem Abend','Rechnung oder Quittung der Band','Gage laut Vertrag '+eur(soll),'')}
+ bel.filter(b=>b.honorar).forEach(b=>zeile(b.datei?true:false,'Honorar extern: '+esc(b.n.replace(/^Honorar\s*/,'')),eur(b.betrag)+' · '+(b.st==='geprüft'?'übernommen':'noch zu prüfen'),zeig(b)));
+ if(vorbei||k)zeile(k&&k.fertig?true:false,'Zählprotokoll (Kasse)',k&&k.fertig?'Abgerechnet von '+esc(pn(k.fertig.von))+(k.fertig.zweit?' und '+esc(pn(k.fertig.zweit)):'')+' am '+esc(k.fertig.am)+(k.gaeste?' · '+esc(k.gaeste)+' zahlende Gäste':''):'Noch nicht abgerechnet','');
+ if(FIN[v].some(f=>f.pp))zeile(FIN[v].some(f=>f.pp==='offen')?'Auszahlung offen':true,'PayPal POS','Kartenzahlungen: Auszahlung laut Kontoauszug abhaken','');
+ const bOffen=bel.filter(b=>b.st==='zu prüfen'&&!b.vertrag&&!b.honorar),ohne=bel.filter(b=>!b.datei);
+ if(bel.length)zeile(bOffen.length?bOffen.length+' zu prüfen':true,'Belege zu dieser Veranstaltung',bel.length+' Beleg'+(bel.length>1?'e':'')+(ohne.length?' · '+ohne.length+' ohne Quittung':'')+' · '+bel.map(b=>esc(b.n)+' '+eur(b.teile.filter(t=>t.va===v).reduce((s,t)=>s+t.b,0))).join(', '),'');
+ if(x.gema)zeile(x.setlist==='eingereicht'?true:x.setlist==='da'?'Setlist einreichen':vorbei?false:'vor dem Abend','GEMA','Anmeldung und Setlist: '+(SETL[x.setlist]||'offen')+(vorbei?' · einreichen bis '+fd(isoD(new Date(Date.parse(e.d)+42*864e5))):'')+' · GEMA-Rechnung: noch nicht da','<button class="small" data-act="nav" data-v="gema">GEMA &amp; KSK</button>');
+ if(x.ksk&&+x.gage)zeile('vormerken','Künstlersozialkasse','Gage '+eur(+x.gage)+' an '+esc(x.kuenstler||'Künstler*in')+' · einmal im Jahr melden; ob der Verein abgabepflichtig ist, klärt die Steuerberatung','');
+ const off=evAufg(e).filter(a=>a.b==='fi'&&open(a));if(off.length)zeile(off.length+' offen','Aufgaben für Finanzen',off.map(a=>esc(a.t.replace(/^[^:]*:\s*/,''))).join(' · '),'');
+ if(!rows.length)return '';const da=rows.filter(r=>r.ok===true).length,zeigB=bel.find(b=>b.id===S.belZeig);
+ return '<details class="panel" style="margin-bottom:10px"'+(S.pmOffen===v||zeigB?' open':'')+'><summary style="cursor:pointer"><strong>Unterlagen zur Prüfung</strong> <span class="chip'+(da===rows.length?' ok':' warn')+'">'+da+' von '+rows.length+' vollständig</span></summary>'+
+  '<ul class="list" style="margin-top:8px">'+rows.map(r=>r.h).join('')+'</ul>'+(zeigB?quittungHtml(zeigB):'')+'<p class="muted" style="font-size:12px;margin:6px 0 0">Alles zu dieser Veranstaltung an einer Stelle. Grün heißt: liegt vor. Prüfen und entscheiden tut Finanzen.</p></details>'}
+function vertragVergleich(b){if(!b.vertrag)return '';const v=b.teile[0].va,e=VA_E[v],d=e&&dl(e);if(!d)return '';const soll=d.dtyp==='fest'?+d.gage||0:+((VD[v]||{}).gage||d.sockel)||0,passt=Math.abs(b.betrag-soll)<0.005;
+ return '<div class="box'+(passt?'':' crit')+'" style="margin:6px 0"><p style="margin:0"><strong>Zum Vergleich:</strong> Vertrag'+(d.vnr?' Nr. '+esc(d.vnr):'')+' ('+VSTAT[d.vstat]+'), '+DTYP[d.dtyp]+', Gage '+eur(soll)+(d.gtext?' – '+esc(d.gtext):'')+'. '+(passt?'Die Rechnung passt.':'Die Rechnung weicht ab, bitte klären.')+'</p><p class="row" style="margin:6px 0 0"><button class="small" data-act="vertrag" data-ev="'+e.i+'">Vertrag ansehen</button><button class="small" data-act="deal" data-ev="'+e.i+'">Deal und Kalkulation</button></p></div>'}
 // Quittung ansehen: hochgeladenes Bild oder PDF; ohne Datei (Beispieldaten) ein erfundener Beispiel-Bon
 function bonSvg(b){const z=(b.pos||[[b.n,b.betrag]]).map(p=>'<text x="20" y="@Y@" font-size="14">'+esc(p[0].slice(0,24))+'</text><text x="280" y="@Y@" font-size="14" text-anchor="end">'+eur(p[1])+'</text>');let y=110,body='';z.forEach(s=>{body+=s.split('@Y@').join(y);y+=26});
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="300" height="'+(y+90)+'" font-family="monospace"><rect width="100%" height="100%" fill="#fff"/><text x="150" y="36" font-size="18" text-anchor="middle" font-weight="bold">BEISPIEL-MARKT</text><text x="150" y="60" font-size="12" text-anchor="middle">erfundener Beispiel-Bon</text><text x="20" y="88" font-size="13">'+esc(b.am)+'2026</text>'+body+
@@ -1556,6 +1586,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='belplus'){const x=belLesen();if(x.teile.length===1)x.teile[0].b=x.betrag;x.teile.push({zweck:'',va:x.teile[0].va,b:''});render()}
  else if(act==='belminus'){const x=belLesen();x.teile.splice(+d.j,1);if(x.teile.length===1)x.teile[0].b='';render()}
  else if(act==='belok'){const b=BEL.find(x=>x.id===+d.id),kat=(document.getElementById('bk-'+b.id)||{}).value;if(!kat){toast('Bitte zuerst die Kategorie wählen.');return}
+  if(kat==='Gagen')b.teile.forEach(t=>{FIN[t.va]=FIN[t.va].filter(f=>f.q!=='Gage laut GEMA und KSK'&&f.q!=='Gage laut Deal')});
   b.teile.forEach(t=>FIN[t.va].push({art:'Ausgabe',p:kat+': '+b.n+(b.teile.length>1?' (Anteil '+t.zweck+')':''),b:t.b,q:'Beleg von '+pn(b.von)+', '+t.zweck+(b.bez.startsWith('Auslage')?', Auslage zurückzahlen':'')}));
   b.st='geprüft';b.kat=kat;toast('Übernommen in Einnahmen und Ausgaben'+(b.teile.length>1?' ('+b.teile.length+' Anteile)':'')+'.');render()}
  else if(act==='belzeig'){S.belZeig=S.belZeig===+d.id?null:+d.id;render()}
@@ -1714,6 +1745,83 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
   if(rbKonflikt(x).length){S.rbDraft=x;S.rbWarn=true;render()}else rbSpeichern(x)}
  else if(d.form==='zeit'){V.push({id:vid++,p:S.me,tag:val('z-tag'),von:val('z-von'),bis:val('z-bis'),art:val('z-art'),b:[...document.querySelectorAll('.z-b:checked')].map(x=>x.value)});toast('Zeit eingetragen.');render()}
 });
+// ---- Musterabend für die Runde: ein Konzert mit Band, einmal vorbei (14.11.) und einmal in Planung (12.12.). Alles erfunden. ----
+function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E.find(e=>e.cal==='va'&&e.d==='2026-12-12'),v1=vaName(e1),v2=vaName(e2),lb=VERANST.find(v=>/laufender/.test(v)),band='Los Ejemplos (Beispielband)';
+ if(!VERANST.includes(v2)){VERANST.splice(VERANST.indexOf(lb),0,v2);FIN[v2]=[]}VA_E[v1]=e1;VA_E[v2]=e2;
+ const basis=()=>({partner:band,firma:'Los Ejemplos GbR (Beispiel)',ansprech:'Pat Beispiel',str:'Beispielweg 5',ort:'47000 Musterstadt',mail:'band@beispiel.invalid',vtyp:'Konzert',genre:'Cumbia und Folk',einlass:'19:30',preis:'10',erm:'6',cat:'wir',
+  vereinb:'Merch-Verkauf durch die Band ist erlaubt. Fotos vom Abend dürfen auf Webseite und Instagram.',zl:{aufbau:'16:00',soundcheck:'18:00',abbau:'23:30'},zx:[{u:'18:45',t:'Essen für die Band'},{u:'21:15',t:'Pause'}],abend:'Mira',erw:'90',ff:{Zuschauererwartung:'90'}});
+ Object.assign(dl(e1),basis(),{dtyp:'fest',gage:'450',gtext:'inkl. Fahrtkosten, gegen Rechnung',vstat:'unterschrieben',vnr:'00124',vdat:'2026-10-20',plan:{'Getränke':700,'Wareneinsatz Getränke und Essen':240,'Werbung: Druck':45,'Veranstaltungstechnik':150}});
+ Object.assign(dl(e2),basis(),{dtyp:'garantie',sockel:'300',pBand:'70',kosten:'200',gtext:'Garantie oder Beteiligung, je nachdem was mehr ist',vstat:'verschickt',vnr:'00130',vdat:'2026-11-17',unterk:'penn',unterkBem:'2 Schlafplätze im Gruppenraum',erw:'110',ff:{Zuschauererwartung:'110'},plan:{'Getränke':500,'Wareneinsatz Getränke und Essen':200,'Werbung: Druck':45,'Veranstaltungstechnik':150}});
+ VD[v1]={gema:true,setlist:'da',gaeste:'',preis:'10',ksk:true,gtyp:'fest',gage:'450',kuenstler:band};
+ VD[v2]={gema:true,setlist:'offen',gaeste:'',preis:'10',ksk:true,gtyp:'anteil',gage:'300',kuenstler:band};
+ syncVD(e1);syncVD(e2);
+ // Kasse 14.11.: je 100 € Wechselgeld, gezählt zu zweit
+ const W=()=>({1000:5,500:4,200:10,100:10});
+ KASSE[v1]={abend:{a:W(),e:{5000:6,2000:15,1000:16,500:16,200:10,100:20},aus:[],karte:10000},theke:{a:W(),e:{5000:4,2000:12,1000:15,500:14,200:20,100:30,50:20},aus:[{p:'Eiswürfel von der Tankstelle',c:1200,beleg:'Bon liegt in der Kasse'}],karte:9800},
+  ft:null,modus:'verein',mw:{abend:'7 %',theke:'19 %',ft:''},von:'mira',zweit:'sam',fertig:null,gaeste:'92'};
+ kFertig(VERANST.indexOf(v1));KASSE[v1].fertig.am='14.11.2026, 23:40';
+ A.filter(t=>t.kasse&&t.kasse.va===v1).forEach(t=>{t.p='mira';if(t.log[0]){t.log[0].p='mira';t.log[0].am='14.11., 23:40'}});
+ FIN[v1].push({art:'Ausgabe',p:'Werbung: Druck: Plakate und Flyer (Druckerei)',b:45,q:'Beleg von Jona, Eigenveranstaltung',kat:'Werbung: Druck'});
+ // Belege zum Abend: Rechnung der Band, Honorar extern, Einkauf, Druck (schon übernommen), Bon ohne Quittung, aufgeteilt
+ BEL.push({id:belId++,n:'Rechnung Los Ejemplos: Gage 14.11.',betrag:450,teile:[{zweck:'Eigenveranstaltung',va:v1,b:450}],bez:'Überweisung (Rechnung)',datei:'rechnung_los_ejemplos_2026-11.pdf',von:'mira',am:'16.11.',st:'zu prüfen',vertrag:true,pos:[['Gage laut Vertrag 00124',400],['Fahrtkosten pauschal',50]]},
+  {id:belId++,n:'Honorar Tontechnik (Kai Brandt)',betrag:150,teile:[{zweck:'Eigenveranstaltung',va:v1,b:150}],bez:'Überweisung (Rechnung)',datei:'honorarquittung_ton_1411.pdf',von:'mira',am:'15.11.',st:'zu prüfen',honorar:true,pos:[['Tontechnik 14.11., pauschal',150]]},
+  {id:belId++,n:'Getränke für den Musterabend (Großmarkt)',betrag:236.4,teile:[{zweck:'Eigenveranstaltung',va:v1,b:236.4}],bez:'Karte des Vereins',datei:'bon_musterabend_getraenke.jpg',von:'sam',am:'13.11.',st:'zu prüfen',pos:[['Pils, 4 Kisten',79.6],['Cola und Limo, 6 Kisten',71.4],['Mineralwasser, 4 Kisten',23.6],['Wein, 12 Flaschen',61.8]]},
+  {id:belId++,n:'Plakate und Flyer (Druckerei)',betrag:45,teile:[{zweck:'Eigenveranstaltung',va:v1,b:45}],bez:'Überweisung (Rechnung)',datei:'rechnung_druckerei_1103.pdf',von:'jona',am:'02.11.',st:'geprüft',kat:'Werbung: Druck',pos:[['Plakate A3, 30 Stück',30],['Flyer A6, 200 Stück',15]]},
+  {id:belId++,n:'Essen für die Band und Kaffee fürs Café (Supermarkt)',betrag:32.8,teile:[{zweck:'Eigenveranstaltung',va:v1,b:20.8},{zweck:'Café',va:lb,b:12}],bez:'Auslage (eigenes Geld)',datei:'',von:'deniz',am:'14.11.',st:'zu prüfen',pos:[['Brot, Käse, Obst',20.8],['Kaffee, 2 × 500 g',12]]});
+ // Aufgaben 14.11.: Vorbereitung erledigt, Nachbereitung offen
+ const t1='Musterabend 14.11.: ',tg='2026-11-14';
+ const par1=T({t:t1+'Konzert mit Band (Los Ejemplos)',b:'va',p:'mira',frist:tg,fs:'arbeit',vl:3,ks:'Eigenveranstaltung',fn:true,fg:{von:'jona',am:'21.10.2026, 18:02',art:'knopf'},
+  notiz:'Musterabend zum Zeigen in der Runde. Der Abend ist vorbei: Vorbereitung, Einsätze und Kassenabrechnung sind erledigt. Offen ist nur die Nachbereitung (Setlist, GEMA-Rechnung, Gage überweisen, Nachbericht). Finanzen findet alle Unterlagen unter „Unterlagen zur Prüfung“.',
+  pack:[{t:'Kabeltrommel',ok:true},{t:'Wechselgeld Abendkasse (100 €)',ok:true},{t:'Wechselgeld Theke (100 €)',ok:true},{t:'Stempel und Gästeliste',ok:true},{t:'Getränkekarte ausdrucken',ok:true}]});
+ par1.k=[{p:'sam',t:'Getränke sind kalt gestellt, Eis hole ich auf dem Weg.',am:'14.11., 17:20'},{p:'mira',t:'Band ist da, Soundcheck um 18 Uhr.',am:'14.11., 16:40'}];
+ par1.log=[{p:'mira',t:'Kasse zu zweit abgerechnet (mit Sam)',am:'14.11., 23:40'},{p:'jona',t:'Freigegeben: Zusage an die Band',am:'21.10., 18:02'},{p:'mira',t:'Vorgang aus Vorlage „Konzert mit Band (GEMA)“ angelegt',am:'20.10., 10:05'}];
+ const k1=o=>T(Object.assign({b:'va',parent:par1.id,fs:'erledigt'},o,{t:t1+o.t}));
+ k1({t:'Mit der Band klären: Gage, Eintritt, Setlist',p:'mira',frist:'2026-10-20'});
+ k1({t:'Bei der GEMA anmelden',p:'mira',frist:'2026-11-07',notiz:'Am 21.10. im GEMA Onlineportal angemeldet (Beispiel).'});
+ k1({t:'Setlist von der Band anfordern',p:'mira',frist:'2026-11-14'});
+ k1({t:'Setlist bei der GEMA einreichen',p:'mira',fs:'offen',frist:'2026-12-26',notiz:'Die Setlist liegt vor. Spätestens 6 Wochen nach dem Abend im GEMA Onlineportal unter „Meine Setlists“ einreichen.'});
+ k1({t:'GEMA-Rechnung an Finanzen weitergeben',p:'mira',fs:'offen',frist:'2026-12-31',notiz:'Die Rechnung der GEMA kommt nach der Anmeldung. Dann unter „Beleg einreichen“ hochladen.'});
+ k1({t:'Tech-Rider prüfen',p:'mira',frist:'2026-11-07',rider:{datei:'TechRider_LosEjemplos.pdf',von:'band@beispiel.invalid',ki:false,ok:true}}).log=[{p:'mira',t:'Tech-Rider geprüft, alles im Haus',am:'03.11., 11:20'},{p:'auto',t:'Aus E-Mail angelegt, Anhang abgelegt',am:'02.11., 20:47'}];
+ k1({t:'Plakat und Flyer drucken lassen',b:'oe',p:'jona',frist:'2026-10-30'});
+ k1({t:'Sharepic posten',b:'oe',p:'jona',frist:'2026-11-07',fn:true,fg:{von:'mira',am:'05.11.2026, 09:30',art:'knopf'}});
+ k1({t:'Nachbericht mit Fotos',b:'oe',p:'jona',fs:'arbeit',frist:'2026-11-21',ext:5,notiz:'Fotos von Lea M. (ehrenamtlich, Nennung im Bildnachweis).'});
+ k1({t:'Aufbau und Stühle',art:'Einsatz',p:'jona',z:'zugesagt',mit:['deniz'],datum:tg,von:'16:00',bis:'18:00',frist:tg});
+ k1({t:'Abendkasse',art:'Einsatz',p:'mira',z:'zugesagt',datum:tg,von:'19:30',bis:'22:30',frist:tg});
+ k1({t:'Theke',b:'bg',art:'Theke',p:'sam',z:'zugesagt',mit:['deniz'],datum:tg,von:'19:30',bis:'23:30',frist:tg});
+ k1({t:'Tontechnik',art:'Einsatz',ext:1,fach:'Ton',datum:tg,von:'17:30',bis:'23:30',frist:tg,notiz:'Extern: Kai Brandt, Honorar 150 € gegen Quittung.'});
+ k1({t:'Abbau und Aufräumen',art:'Einsatz',p:'sam',z:'zugesagt',mit:['jona'],datum:tg,von:'23:00',bis:'23:59',frist:tg});
+ T({t:t1+'Gage an Los Ejemplos überweisen',b:'fi',p:'alex',frist:'2026-11-28',ks:'Eigenveranstaltung',notiz:'Die Rechnung der Band liegt unter „Belege zu prüfen“. Vorher unter „Unterlagen zur Prüfung“ vergleichen, ob sie zum Vertrag passt.'});
+ T({t:t1+'Gage für die Künstlersozialabgabe vormerken',b:'fi',p:'alex',frist:'2027-03-31',ks:'Eigenveranstaltung',notiz:'Gagen an Künstler*innen werden einmal im Jahr an die Künstlersozialkasse gemeldet. Ob der Verein abgabepflichtig ist, klärt die Steuerberatung.'});
+ // Inventar, Verbrauch, Einkaufsliste
+ [2,7].forEach(id=>INV.find(x=>x.id===id).res.push({d:tg,z:'Musterabend (Konzert)',p:'mira'},{d:'2026-12-12',z:'Musterabend (Konzert)',p:'mira'}));
+ const bech=INV.find(x=>x.id===12);bech.m-=60;VB.push({inv:12,n:bech.n,m:60,va:v1,von:'sam',am:'15.11.',gemeldet:false});
+ EK.push({id:ekId++,n:bech.n,m:100,grund:'unter Mindestbestand (nach dem Musterabend)',quelle:'Inventar',o:bech.o,von:'sam',am:'15.11.'});
+ // Aufgaben 12.12.: alles offen, Freigabe fehlt noch
+ const t2='Musterabend 12.12.: ',tg2='2026-12-12';
+ const par2=T({t:t2+'Konzert mit Band (Los Ejemplos)',b:'va',p:'mira',frist:tg2,fs:'arbeit',vl:3,ks:'Eigenveranstaltung',fn:true,wv:'2026-11-24',wvText:'Band fragt nach Schlafplätzen: Rückmeldung geben',rem:'2026-12-01',remAn:'alle',
+  notiz:'Musterabend zum Zeigen in der Runde: derselbe Abend noch einmal, diesmal in der Planung. Die Zusage an die Band braucht eine Freigabe.',
+  pack:[{t:'Kabeltrommel',ok:false},{t:'Wechselgeld Abendkasse (100 €)',ok:false},{t:'Wechselgeld Theke (100 €)',ok:false},{t:'Stempel und Gästeliste',ok:false},{t:'Getränkekarte ausdrucken',ok:false}]});
+ par2.k=[{p:'jona',t:'Plakatentwurf liegt im Ordner, bitte bis Freitag anschauen.',am:'19.11., 09:12'}];
+ par2.log=[{p:'mira',t:'Vertrag an die Band verschickt',am:'17.11., 15:30'},{p:'mira',t:'Termin vom 14.11. kopiert, Vorgang aus Vorlage „Konzert mit Band (GEMA)“ angelegt',am:'16.11., 12:00'}];
+ const k2=o=>T(Object.assign({b:'va',parent:par2.id},o,{t:t2+o.t}));
+ k2({t:'Mit der Band klären: Gage, Eintritt, Setlist',p:'mira',fs:'arbeit',frist:'2026-11-24'});
+ k2({t:'Bei der GEMA anmelden',frist:'2026-12-01'});
+ k2({t:'Setlist von der Band anfordern',frist:'2026-12-05'});
+ k2({t:'Setlist bei der GEMA einreichen',frist:'2027-01-23'});
+ k2({t:'GEMA-Rechnung an Finanzen weitergeben',frist:'2027-01-31'});
+ k2({t:'Tech-Rider prüfen',frist:'2026-11-28',rider:{datei:'TechRider_LosEjemplos_Dezember.pdf',von:'band@beispiel.invalid',ki:false,ok:false},notiz:'Von selbst angelegt: Mail an kontakt@ mit Anhang am 18.11. um 19:05.'}).log=[{p:'auto',t:'Aus E-Mail angelegt, Anhang abgelegt',am:'18.11., 19:05'}];
+ k2({t:'Plakat gestalten',b:'oe',p:'jona',fs:'arbeit',frist:'2026-11-27',hilfe:[{von:'jona',an:'deniz',t:'Kannst du den Plakattext Korrektur lesen?',am:'19.11.2026, 10:15',st:'hilft'}]});
+ k2({t:'Sharepic posten',b:'oe',p:'jona',frist:'2026-12-01',fn:true,notiz:'Bild und Text stehen unter „Sharepics“. Den Text schlägt die KI vor, ein Mensch gibt frei.'});
+ const ek2=k2({t:'Getränke einkaufen',b:'bg',art:'Einkauf',p:'sam',frist:'2026-12-11',ks:'Eigenveranstaltung'});
+ k2({t:'Aufbau und Stühle',art:'Einsatz',p:'jona',z:'zugesagt',datum:tg2,von:'16:00',bis:'18:00',frist:tg2});
+ k2({t:'Abendkasse',art:'Einsatz',p:'mira',z:'angefragt',datum:tg2,von:'19:30',bis:'22:30',frist:tg2});
+ k2({t:'Theke',b:'bg',art:'Theke',datum:tg2,von:'19:30',bis:'23:30',frist:tg2});
+ k2({t:'Tontechnik',art:'Einsatz',fach:'Ton',datum:tg2,von:'17:30',bis:'23:30',frist:tg2,notiz:'Im Team kann niemand die Tontechnik übernehmen. Bitte extern anfragen (Externe: Ton).'});
+ k2({t:'Abbau und Aufräumen',art:'Einsatz',datum:tg2,von:'23:00',bis:'23:59',frist:tg2});
+ EK.push({id:ekId++,n:'Getränke für den Musterabend (laut Bestellliste)',m:1,grund:'für die Aufgabe „'+ek2.t+'“',b:'bg',quelle:'Aufgabe',aufgabe:ek2.id,zweck:'Eigenveranstaltung',va:v2,o:'',von:'sam',am:'19.11.'});
+ PM.push({va:v2,titel:'Musterabend: Los Ejemplos live',datum:'Sa 12.12.2026',zeit:'20–23 Uhr, Einlass 19:30',ort:'ZK Hochfeld, Saal',hinweis:'Eintritt 10 €, ermäßigt 6 €',band,text:'Cumbia und Folk zum Tanzen und Zuhören. Zwei Sets, dazwischen Pause an der Theke.',bildnw:'Foto: Los Ejemplos (Beispiel)',rechte:true,quelle:'Einreichung über die Webseite',img:0,status:''});
+ S.kasse=null;clearTimeout(toast.h);const tEl=document.getElementById('toast');if(tEl)tEl.hidden=true}
+musterabend();
 render();
 </script>
 
