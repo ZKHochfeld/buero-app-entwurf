@@ -192,6 +192,24 @@ mark.fehlt{background:#ffd9d4;color:#8a1408;padding:0 2px;border-radius:3px}
 .mehr-ich{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
 .demo .kurz{display:none}
 .sheet-bg{display:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Inventar kompakt */
+.chip.mini{font-size:12px;padding:0 7px;line-height:18px}
+.inv-tab td{padding-block:6px}
+.inv-tab .inv-n{display:inline-block;line-height:1.25}
+.inv-tab .inv-akt{width:1%;white-space:nowrap;text-align:right}
+.inv-meld,.inv-wahl button{white-space:nowrap}
+.inv-tab tr.inv-extra td{background:var(--surface-2)}
+.inv-list{list-style:none;margin:0;padding:0}
+.inv-item{padding:6px 0;border-bottom:1px solid var(--line)}
+.inv-item:last-child{border-bottom:0}
+.inv-item{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
+.inv-item>.inv-meld{grid-column:2;grid-row:1/3}
+.inv-item>.inv-res,.inv-item>.inv-wahl,.inv-item>form{grid-column:1/-1}
+.inv-name{grid-column:1;line-height:1.3}
+.inv-zeile{grid-column:1;font-size:14px;line-height:1.3}
+.inv-res{font-size:13px;margin-top:4px;padding-left:10px;border-left:3px solid var(--line)}
+.inv-wahl{margin-top:8px;padding:8px;background:var(--surface-2);border-radius:8px}
 @media (min-width:700px){.pop-mehr{display:none}}
 @media (max-width:699.98px){
   .nav-oben,header.top .bell,header.top .ich,.pop-ich{display:none}
@@ -519,7 +537,7 @@ const ARTEN=['Büro','Einsatz','Theke','Einkauf','Putzen','Küche','Sonstiges'];
 const isEinsatz=a=>!!a.datum;
 const now=()=>{const d=new Date();return '19.11.2026, '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,2600)}
-function go(view,o){if(view==='finanzen'){view='bereich';o=Object.assign({b:'fi',tab:'geld'},o)}if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null},o||{});render();window.scrollTo(0,0)}
+function go(view,o){if(view==='finanzen'){view='bereich';o=Object.assign({b:'fi',tab:'geld'},o)}if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null},o||{});render();window.scrollTo(0,0)}
 function logA(a,t){a.log.unshift({p:S.me,t,am:now()})}
 const wer=a=>a.ext?esc(exN(a.ext))+' <span class="chip">extern</span>':(a.p?esc(pn(a.p)):'<strong>noch niemand</strong>');
 const ohneP=a=>!a.p&&!a.ext;
@@ -964,9 +982,23 @@ function ekZurueck(e){if(e.quelle==='Inventar'){const x=INV.find(y=>y.n===e.n);i
 function vaVon(a){return a&&a.ev!=null?VERANST.find(v=>VA_E[v]&&VA_E[v].i===a.ev)||'':''}
 
 function vInventar(){const fin=isMem('fi',S.me),PR=zg()==='projekt';let h='<div class="wrap"><h1>Inventar und Verleih</h1>'+(PR?'<p class="sub">Projektmittel laut deinem Honorarvertrag: ansehen, reservieren, Kaputtes melden. Fahrten mit dem Fahrzeug unten ins Fahrtenbuch.</p>':'')+'<p class="sub">Was wir haben, wo es steht und wann es gebraucht wird. Wer etwas reserviert, sieht sofort, ob es an dem Tag schon weg ist.</p>';
- h+='<section class="panel"><div class="scroll"><table><thead><tr><th>Gegenstand</th><th>Kategorie</th><th>Anzahl</th><th>Standort</th>'+(fin?'<th>Preis je Stück<br><span style="text-transform:none;letter-spacing:0">nur Finanzen</span></th>':'')+'<th>Prüfung / Zustand</th><th>Reserviert oder verliehen</th><th></th></tr></thead><tbody>'+
- INV.slice().sort((p,q)=>(p.k||'').localeCompare(q.k||'')||p.n.localeCompare(q.n)).map(x=>'<tr><td>'+esc(x.n)+'</td><td><span class="chip">'+esc(x.k||'–')+'</span></td><td>'+x.m+(x.mb?' <span class="muted" style="font-size:12px">(min. '+x.mb+')</span>'+(x.m<x.mb?' <span class="chip crit">unter Mindestbestand</span>':''):'')+'</td><td>'+esc(x.o)+'</td>'+(fin?'<td>'+(PREIS[x.id]!=null?eur(PREIS[x.id]):'–')+'</td>':'')+'<td>'+(x.st==='reparatur'?'<span class="chip crit">in Reparatur</span> ':'')+(x.pr?'<span class="chip'+(x.pr<='2026-12-03'?' warn':'')+'">Prüfung '+fd(x.pr)+'</span>':(x.st?'':'<span class="muted">–</span>'))+'</td><td>'+(x.res.length?x.res.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(r=>'<div><strong>'+fd(r.d)+'</strong> '+esc(r.z)+' <span class="muted">('+esc(pn(r.p))+')</span></div>').join(''):'<span class="muted">frei</span>')+'</td><td><div class="row"><button class="small" data-act="invdel" data-x="'+x.id+'">Kaputt oder weg</button>'+(PR?'':'<button class="small" data-act="rep" data-x="'+x.id+'">'+(x.st==='reparatur'?'Wieder da':'In Reparatur')+'</button>')+'</div></td></tr>'+
- (S.invDel===x.id?'<tr><td colspan="'+(fin?8:7)+'"><form class="inline" data-form="invdel" data-x="'+x.id+'" style="margin:0"><label>Wie viele?<input id="id-m" type="number" min="1" max="'+x.m+'" value="1" required></label><label>Was ist passiert?<select id="id-g">'+(x.mb?'<option>verbraucht</option>':'')+'<option>kaputt</option><option>verloren</option><option>gestohlen</option><option>ausgemustert</option></select></label>'+(x.mb?'<label>Für welche Veranstaltung?<select id="id-va">'+VERANST.map(v=>'<option>'+esc(v)+'</option>').join('')+'</select></label><span class="muted" style="font-size:13px;flex-basis:100%">Bei „verbraucht“ geht der Verbrauch als Rechnung dieser Veranstaltung an Finanzen. Fällt der Bestand unter '+x.mb+', kommt es von selbst auf die Einkaufsliste.</span>':'<label style="flex-direction:row;gap:6px;align-items:center;color:var(--fg)"><input id="id-ek" type="checkbox" checked> Auf die Einkaufsliste</label>')+'<button class="primary">Austragen</button><button type="button" data-act="invdel" data-x="'+x.id+'">Abbrechen</button></form></td></tr>':'')).join('')+'</tbody></table></div>';
+ // Inventar kompakt: PC-Tabelle mit wenigen Spalten, Handy (unter 700 px) als Liste; ein Knopf „Melden“ statt zwei
+ const schmal=matchMedia('(max-width:699.98px)').matches,liste=INV.slice().sort((p,q)=>(p.k||'').localeCompare(q.k||'')||p.n.localeCompare(q.n));
+ const zust=x=>(x.mb&&x.m<x.mb?'<span class="chip crit">unter Mindestbestand</span> ':'')+(x.st==='reparatur'?'<span class="chip crit">in Reparatur</span> ':'')+(x.pr?'<span class="chip'+(x.pr<='2026-12-03'?' warn':'')+'">Prüfung '+fd(x.pr)+'</span>':''),
+  menge=x=>'<strong>'+x.m+'</strong>'+(x.o?' · '+esc(x.o):'')+(x.mb?' <span class="muted" style="font-size:12px">(min. '+x.mb+')</span>':''),
+  resL=x=>x.res.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(r=>'<div><strong>'+fd(r.d)+'</strong> '+esc(r.z)+' <span class="muted">('+esc(pn(r.p))+')</span></div>').join(''),
+  meld=x=>'<button class="small inv-meld" data-act="melden" data-x="'+x.id+'" aria-expanded="'+(S.invMeld===x.id||S.invDel===x.id)+'">Melden</button>',
+  wahl=x=>S.invMeld===x.id&&S.invDel!==x.id?'<div class="row inv-wahl"><span class="muted">Was ist los?</span><button class="small" data-act="invdel" data-x="'+x.id+'">'+(x.mb?'Verbraucht, kaputt oder weg':'Kaputt oder weg')+'</button>'+(PR?'':'<button class="small" data-act="rep" data-x="'+x.id+'">'+(x.st==='reparatur'?'Wieder da':'In Reparatur')+'</button>')+'<button class="small" data-act="melden" data-x="'+x.id+'">Abbrechen</button></div>':'',
+  form=x=>S.invDel===x.id?'<form class="inline" data-form="invdel" data-x="'+x.id+'" style="margin:6px 0 0"><label>Wie viele?<input id="id-m" type="number" min="1" max="'+x.m+'" value="1" required></label><label>Was ist passiert?<select id="id-g">'+(x.mb?'<option>verbraucht</option>':'')+'<option>kaputt</option><option>verloren</option><option>gestohlen</option><option>ausgemustert</option></select></label>'+(x.mb?'<label>Für welche Veranstaltung?<select id="id-va">'+VERANST.map(v=>'<option>'+esc(v)+'</option>').join('')+'</select></label><span class="muted" style="font-size:13px;flex-basis:100%">Bei „verbraucht“ geht der Verbrauch als Rechnung dieser Veranstaltung an Finanzen. Fällt der Bestand unter '+x.mb+', kommt es von selbst auf die Einkaufsliste.</span>':'<label style="flex-direction:row;gap:6px;align-items:center;color:var(--fg)"><input id="id-ek" type="checkbox" checked> Auf die Einkaufsliste</label>')+'<button class="primary">Austragen</button><button type="button" data-act="invdel" data-x="'+x.id+'">Abbrechen</button></form>':'',
+  mitZ=liste.some(x=>zust(x));
+ h+='<section class="panel">';
+ if(schmal){h+='<ul class="inv-list">'+liste.map(x=>'<li class="inv-item"><div class="inv-name"><strong>'+esc(x.n)+'</strong> <span class="chip mini">'+esc(x.k||'–')+'</span></div>'+meld(x)+
+   '<div class="inv-zeile">'+menge(x)+(fin&&PREIS[x.id]!=null?' · <span class="muted">'+eur(PREIS[x.id])+' je Stück</span>':'')+(zust(x)?' '+zust(x):'')+(x.res.length||x.st==='reparatur'?'':' · <span class="muted">frei</span>')+'</div>'+
+   (x.res.length?'<div class="inv-res">'+resL(x)+'</div>':'')+wahl(x)+form(x)+'</li>').join('')+'</ul>';
+ }else{const sp=4+(fin?1:0)+(mitZ?1:0);
+  h+='<div class="scroll"><table class="inv-tab"><thead><tr><th style="width:27%">Gegenstand</th><th style="width:22%">Anzahl · Standort</th>'+(fin?'<th>Preis je Stück<br><span style="text-transform:none;letter-spacing:0">nur Finanzen</span></th>':'')+(mitZ?'<th>Prüfung / Zustand</th>':'')+'<th>Reserviert oder verliehen</th><th><span class="sr-only">Melden</span></th></tr></thead><tbody>'+
+  liste.map(x=>'<tr><td><strong class="inv-n">'+esc(x.n)+'</strong><br><span class="chip mini">'+esc(x.k||'–')+'</span></td><td>'+menge(x)+'</td>'+(fin?'<td>'+(PREIS[x.id]!=null?eur(PREIS[x.id]):'–')+'</td>':'')+(mitZ?'<td>'+zust(x)+'</td>':'')+'<td>'+(x.res.length?resL(x):'<span class="muted">frei</span>')+'</td><td class="inv-akt">'+meld(x)+'</td></tr>'+
+   (wahl(x)||form(x)?'<tr class="inv-extra"><td colspan="'+sp+'">'+wahl(x)+form(x)+'</td></tr>':'')).join('')+'</tbody></table></div>';}
  if(!PR)h+='<form class="inline" data-form="invneu"><label class="grow">Neuer Gegenstand<input id="in-n" required placeholder="z. B. Stehtisch"></label><label>Kategorie<select id="in-k">'+KAT.map(k=>'<option>'+k+'</option>').join('')+'</select></label><label>Anzahl<input id="in-m" type="number" min="1" value="1" required></label><label>Mindestbestand<input id="in-mb" type="number" min="0" placeholder="nur Verbrauch"></label><label>Standort<input id="in-o" placeholder="z. B. Lager Hof"></label><label>Nächste Prüfung<input id="in-pr" type="date"></label><button>Ins Inventar</button></form>';
  h+='<form class="inline" data-form="inv"><label>Gegenstand<select id="iv-x">'+INV.map(x=>'<option value="'+x.id+'">'+esc(x.n)+'</option>').join('')+'</select></label><label>Datum<input id="iv-d" type="date" value="2026-11-28" required></label><label class="grow">Wofür oder an wen<input id="iv-z" required placeholder="z. B. Verleih an Kulturverein"></label><button class="primary">Reservieren</button></form>';
  if(S.invMsg)h+='<div class="box crit" style="margin-top:10px"><p>'+S.invMsg+'</p></div>';
@@ -1760,7 +1792,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   const t=T({t:'Verbrauchsrechnung: '+v,b:'fi',frist:'2026-11-30',ks:/laufender/.test(v)?'Verein allgemein':'Eigenveranstaltung',rechnung:{va:v,pos:pos.map(b=>({inv:b.inv,n:b.n,m:b.m}))}});
   const betrag=pos.reduce((s,b)=>s+(PREIS[b.inv]!=null?PREIS[b.inv]*b.m:0),0);FIN[v].push({art:'Ausgabe',p:'Verbrauchsmaterial ('+pos.map(b=>b.m+' × '+b.n).join(', ')+')',b:Math.round(betrag*100)/100,q:'Verbrauchsrechnung, von selbst'});
   logA(t,'Verbrauch gemeldet von '+pn(S.me));toast('An Finanzen gemeldet: '+pos.length+' Posten.');render()}
- else if(act==='invdel'){S.invDel=S.invDel===+d.x?null:+d.x;render()}
+ else if(act==='invdel'){S.invDel=S.invDel===+d.x?null:+d.x;if(S.invDel===null)S.invMeld=null;render()}
+ else if(act==='melden'){const id=+d.x;if(S.invMeld===id||S.invDel===id){S.invMeld=null;S.invDel=null}else{S.invMeld=id;S.invDel=zg()==='projekt'?id:null}render()}
  else if(act==='finm'){let m=S.finM.m+(+d.d),y=S.finM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.finM={y,m};render()}
  else if(act==='fintag'){S.finTag=d.d;render()}
  else if(act==='kopen'){const v=VERANST[+d.va];S.kasse=S.kasse===v?null:v;render()}
@@ -1784,7 +1817,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='fincsv')finCsv();
  else if(act==='gemacsv'){const rows=[['Datum','Veranstaltung','Ort','Eintritt (EUR)','Zahlende Gäste','Setlist']];VERANST.filter(v=>VD[v]&&VD[v].gema).forEach(v=>{const x=VD[v],e=VA_E[v]||{};rows.push([fd(vaDatum(v)),v.replace(/ \(.*\)$/,''),e.o||'',zahl(x.preis),x.gaeste,SETL[x.setlist]])});csvDl('GEMA-Liste_November_2026.csv',rows)}
  else if(act==='kskcsv'){const rows=[['Datum','Veranstaltung','Künstler*in','Gage-Art','Gage (EUR)']];VERANST.filter(v=>VD[v]&&VD[v].ksk).forEach(v=>{const x=VD[v];rows.push([fd(vaDatum(v)),v.replace(/ \(.*\)$/,''),x.kuenstler,GTYP[x.gtyp],zahl(x.gage)])});csvDl('KSK-Liste_2026.csv',rows)}
- else if(act==='rep'){const x=INV.find(i=>i.id===+d.x);x.st=x.st==='reparatur'?'':'reparatur';toast(x.st?x.n+' ist in Reparatur und kann nicht reserviert werden.':x.n+' ist wieder verfügbar.');render()}
+ else if(act==='rep'){const x=INV.find(i=>i.id===+d.x);x.st=x.st==='reparatur'?'':'reparatur';S.invMeld=null;toast(x.st?x.n+' ist in Reparatur und kann nicht reserviert werden.':x.n+' ist wieder verfügbar.');render()}
  else if(act==='spwahl'){spInit(+d.i);render()}
  else if(act==='spki'){const sp=S.sp;if(sp.text)sp.var++;sp.text=spTexte(PM[sp.i],sp.var);sp.ok=null;render()}
  else if(act==='spok'){const sp=S.sp,t=document.getElementById('sp-text');sp.text=t?t.value:sp.text;sp.ok={von:S.me,am:now()};PM[sp.i].status='Text freigegeben';toast('Text freigegeben.');render()}
@@ -1889,7 +1922,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
   x.m-=n;let msg=n+' × '+x.n+' ausgetragen';
   if(x.mb){if(g==='verbraucht'){const va=val('id-va');VB.push({inv:x.id,n:x.n,m:n,va,von:S.me,am:'19.11.',gemeldet:false});msg+=' für „'+va+'“'}if(x.m<x.mb&&!EK.some(e=>e.n===x.n)){EK.push({id:ekId++,n:x.n,m:x.mb-x.m,grund:'unter Mindestbestand ('+x.m+' da, mindestens '+x.mb+')',quelle:'Inventar',o:x.o,von:S.me,am:'19.11.'});msg+='. Bestand unter Minimum, steht jetzt auf der Einkaufsliste.'}else msg+='.'}
   else{if(x.m<=0)INV.splice(INV.indexOf(x),1);if(ek){EK.push({id:ekId++,n:x.n,m:n,grund:g,quelle:'Inventar',o:x.o,von:S.me,am:'19.11.'});msg+=', steht auf der Einkaufsliste.'}else msg+='.'}
-  S.invDel=null;toast(msg);render()}
+  S.invDel=null;S.invMeld=null;toast(msg);render()}
  else if(d.form==='rem'){a.rem=val('rem-d');a.remAn=val('rem-an');logA(a,'Erinnerung am '+fd(a.rem)+' an '+REMAN[a.remAn]);S.form='';toast('Erinnerung gesetzt.');render()}
  else if(d.form==='zumiet'){const n=val('zm-n'),m=Math.max(1,+val('zm-m')||1),bei=val('zm-bei'),va=val('zm-va'),e=VA_E[va]||{};ZM.push({n,m,bei,va});
   T({ersteller:S.me,t:'Zumieten: '+m+' × '+n+' für '+va.replace(/ \(.*\)$/,''),b:'va',art:'Einkauf',p:S.me,frist:e.d||'',wv:e.d?new Date(Date.parse(e.d)-7*864e5).toISOString().slice(0,10):'',wvText:'Bestätigung vom Verleiher da?',fn:true,
@@ -2057,6 +2090,9 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
  PM.push({va:v2,titel:'Musterabend: Los Ejemplos live',datum:'Sa 12.12.2026',zeit:'20–23 Uhr, Einlass 19:30',ort:'ZK Hochfeld, Saal',hinweis:'Eintritt 10 €, ermäßigt 6 €',band,text:'Cumbia und Folk zum Tanzen und Zuhören. Zwei Sets, dazwischen Pause an der Theke.',bildnw:'Foto: Los Ejemplos (Beispiel)',rechte:true,quelle:'Einreichung über die Webseite',img:0,status:''});
  S.kasse=null;clearTimeout(toast.h);const tEl=document.getElementById('toast');if(tEl)tEl.hidden=true}
 musterabend();
+// Inventar wechselt zwischen Tabelle (PC) und Liste (Handy): beim Drehen oder Ändern der Fensterbreite neu zeichnen
+{const mq=matchMedia('(max-width:699.98px)'),neu=()=>{const l=document.querySelector('#app .inv-list'),t=document.querySelector('#app .inv-tab');if(S.me&&S.view==='inventar'&&((mq.matches&&t)||(!mq.matches&&l)))render()};
+ mq.addEventListener('change',neu);addEventListener('resize',()=>{clearTimeout(neu.h);neu.h=setTimeout(neu,150)})}
 render();
 </script>
 
