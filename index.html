@@ -208,6 +208,8 @@ mark.fehlt{background:#ffd9d4;color:#8a1408;padding:0 2px;border-radius:3px}
 .skip{position:fixed;left:8px;top:-60px;z-index:40;background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:8px;font-weight:600}
 .skip:focus{top:8px}
 main:focus,h1:focus{outline:none}
+details>summary{padding-block:3px}
+.scroll:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* Inventar kompakt */
 .chip.mini{font-size:12px;padding:0 7px;line-height:18px}
@@ -249,6 +251,7 @@ main:focus,h1:focus{outline:none}
   /* Tippflächen mindestens 44 px hoch (Ausnahme: Text-Links und die dichten Kalendergitter) */
   button,.btn,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]){min-height:44px}
   .link,.evlink,.minical button{min-height:0}
+  details>summary{padding-block:11px}
   /* Zweispaltige Angaben (z. B. an der Aufgabe) am Handy untereinander, damit Auswahlfelder nicht abgeschnitten werden */
   .grid2{grid-template-columns:minmax(0,1fr);gap:2px 0}
   .grid2>.muted{margin-top:8px}
@@ -257,7 +260,7 @@ main:focus,h1:focus{outline:none}
 @media print{.tabbar,.pop-mehr{display:none!important}}
 </style>
 
-<div class="demo"><span class="demo-text" role="note"><span class="lang">Klick-Entwurf mit erfundenen Daten · nichts wird gespeichert · Neu laden setzt alles zurück</span><span class="kurz">Klick-Entwurf · erfundene Daten</span></span><span class="farbwahl" role="group" aria-label="Farbvariante zum Vergleich (noch keine Entscheidung)"><span aria-hidden="true">Farben:</span><button data-act="farbe" data-farbe="a" aria-pressed="true" title="A: heutiger Stand, Rot für alles">A</button><button data-act="farbe" data-farbe="b" aria-pressed="false" title="B: Rot nur für Warnungen, Knöpfe und Reiter dunkelbraun">B</button><button data-act="farbe" data-farbe="c" aria-pressed="false" title="C: Rot nur für Warnungen, Knöpfe dunkelbraun, Reiter und Hervorhebungen gold">C</button></span></div>
+<aside class="demo" aria-label="Hinweis zum Entwurf"><span class="demo-text"><span class="lang">Klick-Entwurf mit erfundenen Daten · nichts wird gespeichert · Neu laden setzt alles zurück</span><span class="kurz">Klick-Entwurf · erfundene Daten</span></span><span class="farbwahl" role="group" aria-label="Farbvariante zum Vergleich (noch keine Entscheidung)"><span aria-hidden="true">Farben:</span><button data-act="farbe" data-farbe="a" aria-pressed="true" title="A: heutiger Stand, Rot für alles">A</button><button data-act="farbe" data-farbe="b" aria-pressed="false" title="B: Rot nur für Warnungen, Knöpfe und Reiter dunkelbraun">B</button><button data-act="farbe" data-farbe="c" aria-pressed="false" title="C: Rot nur für Warnungen, Knöpfe dunkelbraun, Reiter und Hervorhebungen gold">C</button></span></aside>
 <div id="app"></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -618,12 +621,12 @@ function header(){const h=hinweise().filter(x=>hOk(x.a));
   '<p class="muted" style="font-size:12px;margin-bottom:0">In der echten App kommen diese Hinweise zusätzlich per Teams oder E-Mail.</p></div>';
  return '<header class="top"><div class="in" style="position:relative"><div class="brand"><i></i>Büro-App</div><nav class="nav-oben" aria-label="Hauptmenü">'+
  nav.map(n=>'<button data-act="nav" data-v="'+n[0]+'"'+(S.view===n[0]?' aria-current="page"':'')+'>'+n[1]+'</button>').join('')+
- '</nav><span class="anker"><button class="bell" data-act="bell" aria-expanded="'+S.bell+'" aria-label="Hinweise, '+h.length+' neu">Hinweise'+(h.length?'<b>'+h.length+'</b>':'')+'</button>'+(S.bell?hinw:'')+'</span>'+
+ '</nav><span class="anker"><button class="bell" data-act="bell" aria-expanded="'+S.bell+'">Hinweise'+(h.length?' <b>'+h.length+'</b>':'')+'</button>'+(S.bell?hinw:'')+'</span>'+
  '<span class="anker"><button class="ich" data-act="ichmenu" aria-expanded="'+!!S.ichMenu+'" aria-haspopup="true">'+ich+' <span aria-hidden="true">▾</span></button>'+
  (S.ichMenu?'<div class="pop pop-ich"><p class="muted" style="margin:0 0 8px">Angemeldet als <strong>'+ich+'</strong></p><button data-act="logout">Abmelden</button></div>':'')+'</span>'+
  '</div></header>'+
  '<nav class="tabbar" aria-label="Hauptmenü unten">'+unten.map(n=>'<button data-act="nav" data-v="'+n[0]+'"'+(S.view===n[0]?' aria-current="page"':'')+'>'+(kurz[n[0]]||n[1])+'</button>').join('')+
- '<button class="tb-bell" data-act="bell" aria-expanded="'+S.bell+'" aria-label="Hinweise, '+h.length+' neu">Hinweise'+(h.length?'<b>'+h.length+'</b>':'')+'</button>'+
+ '<button class="tb-bell" data-act="bell" aria-expanded="'+S.bell+'">Hinweise'+(h.length?' <b>'+h.length+'</b>':'')+'</button>'+
  '<button data-act="mehr" aria-expanded="'+!!S.mehr+'"'+(imMehr?' aria-current="page"':'')+'>Mehr</button></nav>'+
  (S.mehr||S.bell?'<button class="sheet-bg" data-act="zu" aria-label="Schließen" tabindex="-1"></button>':'')+
  (S.mehr?'<div class="pop pop-mehr" role="dialog" aria-label="Mehr"><ul class="mehr-list">'+mehr.map(n=>'<li><button data-act="nav" data-v="'+n[0]+'"'+(S.view===n[0]?' aria-current="page"':'')+'>'+n[1]+'</button></li>').join('')+
@@ -753,7 +756,7 @@ function mgHtml(g){const F=g==='foerder',L=MG.filter(m=>m.g===g),e=S.form==='mg'
    :'<label>Position<select id="mg-pos">'+POS.map(p=>'<option'+(e.pos===p?' selected':'')+'>'+p+'</option>').join('')+'</select></label>')+
   '<button class="primary">Speichern</button><button type="button" data-act="mgEdit" data-id="-1">Abbrechen</button></form>';
  const jahr=L.reduce((s,m)=>s+(m.summe||0)*(IV[m.iv]||0),0);
- h+='<div class="panel scroll"><table><thead><tr><th>Name</th><th>Anschrift</th><th>E-Mail</th><th>Telefon</th><th>Seit</th>'+(F?'<th>Fördersumme</th><th>Intervall</th><th>Im Jahr</th>':'<th>Position</th>')+'<th></th></tr></thead><tbody>'+
+ h+='<div class="panel scroll"><table><thead><tr><th>Name</th><th>Anschrift</th><th>E-Mail</th><th>Telefon</th><th>Seit</th>'+(F?'<th>Fördersumme</th><th>Intervall</th><th>Im Jahr</th>':'<th>Position</th>')+'<td></td></tr></thead><tbody>'+
  L.map(m=>'<tr><td>'+esc(m.name)+'</td><td>'+esc(m.adr||'–')+'</td><td>'+esc(m.mail||'–')+'</td><td>'+esc(m.tel||'–')+'</td><td>'+dLang(m.seit)+'</td>'+
   (F?'<td>'+eur(m.summe)+'</td><td>'+m.iv+'</td><td>'+eur(m.summe*IV[m.iv])+'</td>':'<td>'+esc(m.pos)+'</td>')+
   '<td><button class="small" data-act="mgEdit" data-id="'+m.id+'">Bearbeiten</button></td></tr>').join('')+'</tbody></table>'+
@@ -867,7 +870,7 @@ function vKalender(){const k=konflikte();let h='<div class="wrap"><h1>Kalender</
 
 function vZeiten(){const me=S.me,mine=V.filter(v=>v.p===me).sort((a,b)=>TAGE.indexOf(a.tag)-TAGE.indexOf(b.tag)||a.von.localeCompare(b.von));
  let h='<div class="wrap"><h1>Meine Zeiten</h1><p class="sub">Trag ein, wann du arbeitest und wann du freiwillig einspringen würdest. Eingeplant wirst du nur in diesen Zeiten, und nur mit deiner Zusage.</p>';
- h+='<section class="panel scroll"><table><thead><tr><th>Tag</th><th>Von</th><th>Bis</th><th>Art</th><th>Bereiche</th><th></th></tr></thead><tbody>'+(mine.length?mine.map(v=>'<tr><td>'+v.tag+'</td><td>'+v.von+'</td><td>'+v.bis+'</td><td><span class="chip'+(v.art==='fest'?'':' warn')+'">'+(v.art==='fest'?'Arbeitszeit':'freiwillig')+'</span></td><td style="font-size:13px">'+((v.b||[]).length?v.b.map(k=>esc(bb(k).name)).join(', '):'<span class="muted">egal</span>')+'</td><td><button class="small" data-act="zdel" data-id="'+v.id+'">Entfernen</button></td></tr>').join(''):'<tr><td colspan="6" class="muted">Noch keine Zeiten eingetragen.</td></tr>')+'</tbody></table>'+
+ h+='<section class="panel scroll"><table><thead><tr><th>Tag</th><th>Von</th><th>Bis</th><th>Art</th><th>Bereiche</th><td></td></tr></thead><tbody>'+(mine.length?mine.map(v=>'<tr><td>'+v.tag+'</td><td>'+v.von+'</td><td>'+v.bis+'</td><td><span class="chip'+(v.art==='fest'?'':' warn')+'">'+(v.art==='fest'?'Arbeitszeit':'freiwillig')+'</span></td><td style="font-size:13px">'+((v.b||[]).length?v.b.map(k=>esc(bb(k).name)).join(', '):'<span class="muted">egal</span>')+'</td><td><button class="small" data-act="zdel" data-id="'+v.id+'">Entfernen</button></td></tr>').join(''):'<tr><td colspan="6" class="muted">Noch keine Zeiten eingetragen.</td></tr>')+'</tbody></table>'+
  '<form class="inline" data-form="zeit"><label>Tag<select id="z-tag">'+TAGE.map(t=>'<option>'+t+'</option>').join('')+'</select></label><label>Von<input id="z-von" type="time" value="11:00" required></label><label>Bis<input id="z-bis" type="time" value="17:00" required></label><label>Art<select id="z-art"><option value="fest">Arbeitszeit</option><option value="freiwillig">freiwillig</option></select></label><button class="primary">Hinzufügen</button>'+
  '<details style="flex-basis:100%"><summary>In welchen Bereichen? (freiwillig, ohne Auswahl: egal)</summary><div class="row" style="flex-wrap:wrap;gap:4px 14px;margin-top:6px">'+B.map(b=>'<label style="flex-direction:row;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" class="z-b" value="'+b.id+'">'+esc(b.name)+'</label>').join('')+'</div></details></form></section>';
  if(zg()!=='team')return h+'</div>';
@@ -1303,7 +1306,7 @@ function miniCalHtml(y,m,sel,act,mact,msel,liste,wort){const erster=new Date(y,m
  let h='<div class="row" style="gap:6px;margin-bottom:6px;flex-wrap:nowrap"><button class="small" data-act="'+mact+'" data-d="-1" aria-label="Vormonat">‹</button><select data-act="'+msel+'" aria-label="Monat wählen" style="flex:1;min-width:0">'+opts+'</select><button class="small" data-act="'+mact+'" data-d="1" aria-label="Nächster Monat">›</button></div>'+
  '<div class="minical">'+TAGE.map(x=>'<div class="kopf">'+x+'</div>').join('')+'<div></div>'.repeat(off);
  for(let d=1;d<=tage;d++){const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),vs=liste(iso);
-  h+='<button type="button" class="'+(vs.length?'va':'')+(iso===HEUTE?' heute':'')+(iso===sel?' sel':'')+'" data-act="'+act+'" data-d="'+iso+'" title="'+esc(vs.join(', '))+'" aria-label="'+d+'. '+MONATE[m]+(vs.length?', '+vs.length+' '+wort[vs.length>1?1:0]:'')+'">'+d+(vs.length>1?'<b>'+vs.length+'</b>':'')+'</button>'}
+  h+='<button type="button" class="'+(vs.length?'va':'')+(iso===HEUTE?' heute':'')+(iso===sel?' sel':'')+'" data-act="'+act+'" data-d="'+iso+'" title="'+esc(vs.join(', '))+'">'+d+'<span class="sr-only">. '+MONATE[m]+(vs.length===1?', 1 '+wort[0]:'')+'</span>'+(vs.length>1?'<b><span class="sr-only">, </span>'+vs.length+'<span class="sr-only"> '+wort[1]+'</span></b>':'')+'</button>'}
  return h+'</div>'}
 // Kalender, Ansicht „Kalender“: links Mini-Kalender, rechts Termine für Heute/Tag, Woche, Monat (Standard) oder Jahr
 const isoD=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
@@ -1461,7 +1464,7 @@ function unterlagenHtml(e){const d=dl(e),v=e.cal==='va'?vaName(e):'',x=VD[v]||{}
  const zb=bel.find(b=>b.id===S.belZeig);
  return '<details class="panel" open><summary style="cursor:pointer"><strong>Unterlagen</strong> <span class="chip">'+rows.length+'</span></summary>'+(rows.length?'<ul class="list" style="margin-top:8px">'+rows.join('')+'</ul>':'<p class="muted" style="margin:8px 0 0">Noch keine Unterlagen.</p>')+(zb?quittungHtml(zb):'')+'</details>'}
 function kalkHtml(e,d,v){const isVa=e.cal==='va'&&FIN[v],row=(art,p)=>{const pl=planW(d,p),auto=d.plan[p]===undefined||d.plan[p]==='',ist=isVa?istW(v,p):0;
-  return '<tr><td>'+esc(p)+'</td><td><input data-dlp="'+esc(p)+'" data-ev="'+e.i+'" type="number" step="0.01" min="0" style="width:110px" value="'+(pl?pl:'')+'"'+(auto&&pl?' title="von selbst aus dem Deal"':'')+'>'+(auto&&pl?' <span class="chip">auto</span>':'')+'</td><td>'+(isVa?(ist?eur(ist):'–'):'')+'</td></tr>'};
+  return '<tr><td>'+esc(p)+'</td><td><input data-dlp="'+esc(p)+'" data-ev="'+e.i+'" aria-label="Plan: '+esc(p)+' (Euro)" type="number" step="0.01" min="0" style="width:110px" value="'+(pl?pl:'')+'"'+(auto&&pl?' title="von selbst aus dem Deal"':'')+'>'+(auto&&pl?' <span class="chip">auto</span>':'')+'</td><td>'+(isVa?(ist?eur(ist):'–'):'')+'</td></tr>'};
  const sum=(art,f)=>posFuer(d,art).reduce((s,p)=>s+f(p),0),pE=sum('Einnahme',p=>planW(d,p)),pA=sum('Ausgabe',p=>planW(d,p)),iE=isVa?sum('Einnahme',p=>istW(v,p)):0,iA=isVa?sum('Ausgabe',p=>istW(v,p)):0;
  const be=breakEven(d,d.preis),beV=d.vvk?breakEven(d,d.vvkPreis):null;
  let h='<section class="panel"><h3>Kalkulation (Plan und Ist)</h3><div class="row" style="align-items:flex-end">'+(d.art!=='miete'?dInp(e.i,'erw','Erwartete zahlende Gäste','type="number" min="0" style="width:110px"'):'')+
@@ -1519,7 +1522,7 @@ function zeitleiste(e,d,intern){const r=[{u:d.zl.aufbau,t:'Aufbau'},{u:d.zl.soun
 function zlTab(z){return z.length?'<table><tr><th>Uhr</th><th>Was</th></tr>'+z.map(x=>'<tr><td>'+esc(x.u)+'</td><td>'+esc(x.t)+'</td></tr>').join('')+'</table>':'<p class="muted">Noch keine Zeiten.</p>'}
 function zeitHtml(e,d){const i=e.i,z=zeitleiste(e,d,true);
  return '<section class="panel"><h3>Zeitleiste</h3><div class="row" style="align-items:flex-end">'+['aufbau','soundcheck','abbau'].map(k=>'<label>'+({aufbau:'Aufbau ab',soundcheck:'Soundcheck',abbau:'Abbau bis'})[k]+'<input type="time" data-zl="'+k+'" data-ev="'+i+'" value="'+esc(d.zl[k])+'"></label>').join('')+dInp(i,'abend','Ansprechperson am Abend','placeholder="Name, Handy"','grow')+'</div>'+
-  '<div class="scroll" style="margin-top:8px"><table><tr><th>Uhr</th><th>Was</th><th></th></tr>'+z.map(x=>'<tr><td>'+esc(x.u)+'</td><td>'+esc(x.t)+'</td><td>'+(x.k!==undefined?'<button class="small" data-act="zxdel" data-ev="'+i+'" data-k="'+x.k+'">Entfernen</button>':x.ein?'<span class="chip">aus Aufgaben</span>':'')+'</td></tr>').join('')+'</table></div>'+
+  '<div class="scroll" style="margin-top:8px"><table><tr><th>Uhr</th><th>Was</th><td></td></tr>'+z.map(x=>'<tr><td>'+esc(x.u)+'</td><td>'+esc(x.t)+'</td><td>'+(x.k!==undefined?'<button class="small" data-act="zxdel" data-ev="'+i+'" data-k="'+x.k+'">Entfernen</button>':x.ein?'<span class="chip">aus Aufgaben</span>':'')+'</td></tr>').join('')+'</table></div>'+
   '<form class="inline" data-form="zx" data-ev="'+i+'"><label>Uhr<input id="zx-u" type="time" required></label><label class="grow">Was<input id="zx-t" required placeholder="z. B. Catering für die Band, Pause, Zugabe"></label><button>Zur Zeitleiste</button></form>'+
   '<p class="muted" style="font-size:13px">Einlass, Beginn und Ende kommen aus „Termin“, Einsätze aus den Aufgaben. Die Zeitleiste steht auf dem Abendzettel und in den Berichten.</p></section>'}
 function serie(start,art,n){const d=dt(start),nth=Math.ceil(d.getDate()/7),wd=d.getDay(),r=[];
@@ -1566,7 +1569,7 @@ function vBericht(){const bt=S.bt;
    (x.gema?'<h2>GEMA</h2><p>Wir melden die Veranstaltung bei der GEMA an. Bitte schickt uns spätestens am Tag nach dem Auftritt eure vollständige Setlist (Vorlage bekommt ihr von uns).</p>':'')+
    (d.vereinb?'<h2>Vereinbarungen</h2><p>'+esc(d.vereinb)+'</p>':'')+(d.vnr?'<p class="k">Vertrag Nr. '+esc(d.vnr)+' ('+VSTAT[d.vstat]+')</p>':'')}
  else{const s=salden(e),k=KASSE[v],off=evAufg(e).filter(open);
-  h+='<h2>Zahlen</h2><table><tr><th></th><th>Plan</th><th>Ist</th></tr><tr><td>Zahlende Gäste</td><td>'+esc(d.erw||'–')+'</td><td>'+esc(x.gaeste||'–')+'</td></tr><tr><td>Einnahmen</td><td>'+eur(s.pE)+'</td><td>'+eur(s.iE)+'</td></tr><tr><td>Ausgaben</td><td>'+eur(s.pA)+'</td><td>'+eur(s.iA)+'</td></tr><tr><th>Ergebnis</th><th>'+eur(s.pE-s.pA)+'</th><th>'+eur(s.iE-s.iA)+'</th></tr></table>'+
+  h+='<h2>Zahlen</h2><table><tr><td></td><th>Plan</th><th>Ist</th></tr><tr><td>Zahlende Gäste</td><td>'+esc(d.erw||'–')+'</td><td>'+esc(x.gaeste||'–')+'</td></tr><tr><td>Einnahmen</td><td>'+eur(s.pE)+'</td><td>'+eur(s.iE)+'</td></tr><tr><td>Ausgaben</td><td>'+eur(s.pA)+'</td><td>'+eur(s.iA)+'</td></tr><tr><th>Ergebnis</th><th>'+eur(s.pE-s.pA)+'</th><th>'+eur(s.iE-s.iA)+'</th></tr></table>'+
    '<h2>Stand</h2><p>Kasse: '+(k&&k.fertig?'abgerechnet von '+esc(pn(k.fertig.von))+(k.fertig.zweit?' und '+esc(pn(k.fertig.zweit)):''):'noch nicht abgerechnet')+'<br>GEMA: '+(x.gema?'Setlist '+esc(SETL[x.setlist]):'nicht nötig')+'<br>Vertrag: '+VSTAT[d.vstat]+'</p>'+
    '<h2>Noch offen ('+off.length+')</h2>'+(off.length?'<ul>'+off.map(a=>'<li>'+esc(a.t)+' – '+(a.p?esc(pn(a.p)):'noch niemand')+'</li>').join('')+'</ul>':'<p>Nichts offen.</p>')}
  if(hin)h+='<h2>'+(bt==='nach'?'Was lief gut, was nicht?':'Hinweis')+'</h2><p>'+esc(hin)+'</p>';
@@ -1577,7 +1580,7 @@ function vMonat(){if(!(isMem('va',S.me)||isMem('fi',S.me)))return '<div class="w
   return '<tr><td>'+fd(e.d)+'</td><td>'+esc(e.t.replace(/^Saal: /,''))+(e.cal==='rb'?' <span class="chip">Vermietung</span>':'')+'</td><td>'+esc(x.gaeste||'–')+'</td><td>'+eur(s.pE-s.pA)+'</td><td>'+(s.iE||s.iA?eur(s.iE-s.iA):'–')+'</td><td>'+(x.gema?SETL[x.setlist]:'–')+'</td><td>'+VSTAT[d.vstat]+'</td></tr>'}).join('');
  return '<div class="wrap zettel"><div class="noprint row" style="margin-bottom:10px;align-items:flex-end"><label>Monat<select data-bm="1">'+ms.map(x=>'<option value="'+x+'"'+(x===m?' selected':'')+'>'+x.slice(5)+'/'+x.slice(0,4)+'</option>').join('')+'</select></label><button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="nav" data-v="finanzen">Zurück</button></div>'+
   '<h1>Monatsübersicht '+m.slice(5)+'/'+m.slice(0,4)+'</h1><p class="k">Für die Büro-Runde. Ergebnis = Einnahmen minus Ausgaben, Ist aus Finanzen und Kasse.</p>'+
-  '<div class="scroll"><table><tr><th>Datum</th><th>Termin</th><th>Gäste</th><th>Ergebnis Plan</th><th>Ergebnis Ist</th><th>GEMA-Setlist</th><th>Vertrag</th></tr>'+rows+'<tr><th colspan="2">Summe ('+evs.length+' Termine)</th><th>'+su.g+'</th><th>'+eur(su.pE-su.pA)+'</th><th>'+eur(su.iE-su.iA)+'</th><th></th><th></th></tr></table></div></div>'}
+  '<div class="scroll"><table><tr><th>Datum</th><th>Termin</th><th>Gäste</th><th>Ergebnis Plan</th><th>Ergebnis Ist</th><th>GEMA-Setlist</th><th>Vertrag</th></tr>'+rows+'<tr><th colspan="2">Summe ('+evs.length+' Termine)</th><th>'+su.g+'</th><th>'+eur(su.pE-su.pA)+'</th><th>'+eur(su.iE-su.iA)+'</th><td></td><td></td></tr></table></div></div>'}
 
 // Daueraufgaben: wiederkehrende Arbeit, die niemandem gehört, bis jemand „Ich mach das“ drückt
 const RHY={werktag:'jeden Werktag',woche:'jede Woche',monat:'jeden Monat'};
@@ -1645,7 +1648,7 @@ function vFoodtruck(){if(!canFt())return '<div class="wrap"><h1>Foodtruck</h1><d
  // Speisekarte
  const frei=GER.filter(g=>!k.gs.some(x=>+x.g===g.id));
  h+='<h2>Speisekarte</h2><section class="panel"><p class="muted" style="font-size:13px;margin-top:0">Die Preise gelten nur für diesen Einsatz. Der übliche Preis steht unten beim Gericht. „Verkauft“ nach dem Einsatz laut Strichliste eintragen, dann lässt sich die Menge beim nächsten Mal besser planen.</p>'+
-  (k.gs.length?'<div class="scroll"><table><thead><tr><th>Gericht</th><th>Preis (€)</th><th>Portionen geplant</th><th>Verkauft</th><th>Umsatz geplant</th><th></th></tr></thead><tbody>'+k.gs.map((x,j)=>{const g=gg(x.g);return '<tr><td>'+esc(g?g.n:'?')+'</td><td><input type="number" step="0.1" min="0" style="width:80px" data-ftk="preis" data-j="'+j+'" value="'+esc(x.preis)+'" aria-label="Preis '+esc(g?g.n:'')+'"></td><td><input type="number" min="0" style="width:80px" data-ftk="port" data-j="'+j+'" value="'+esc(x.port)+'" aria-label="Portionen geplant '+esc(g?g.n:'')+'"></td><td><input type="number" min="0" style="width:80px" data-ftk="verk" data-j="'+j+'" value="'+esc(x.verk)+'" aria-label="Verkauft '+esc(g?g.n:'')+'"></td><td>'+eur((+x.preis||0)*(+x.port||0))+'</td><td><button class="small" data-act="ftgdel" data-j="'+j+'">Entfernen</button></td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted">Noch keine Gerichte auf der Speisekarte.</p>')+
+  (k.gs.length?'<div class="scroll"><table><thead><tr><th>Gericht</th><th>Preis (€)</th><th>Portionen geplant</th><th>Verkauft</th><th>Umsatz geplant</th><td></td></tr></thead><tbody>'+k.gs.map((x,j)=>{const g=gg(x.g);return '<tr><td>'+esc(g?g.n:'?')+'</td><td><input type="number" step="0.1" min="0" style="width:80px" data-ftk="preis" data-j="'+j+'" value="'+esc(x.preis)+'" aria-label="Preis '+esc(g?g.n:'')+'"></td><td><input type="number" min="0" style="width:80px" data-ftk="port" data-j="'+j+'" value="'+esc(x.port)+'" aria-label="Portionen geplant '+esc(g?g.n:'')+'"></td><td><input type="number" min="0" style="width:80px" data-ftk="verk" data-j="'+j+'" value="'+esc(x.verk)+'" aria-label="Verkauft '+esc(g?g.n:'')+'"></td><td>'+eur((+x.preis||0)*(+x.port||0))+'</td><td><button class="small" data-act="ftgdel" data-j="'+j+'">Entfernen</button></td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted">Noch keine Gerichte auf der Speisekarte.</p>')+
   (frei.length?'<form class="inline" data-form="ftadd"><label>Gericht<select id="ft-add">'+frei.map(g=>'<option value="'+g.id+'">'+esc(g.n)+' ('+eur(g.preis)+')</option>').join('')+'</select></label><label>Portionen<input id="ft-port" type="number" min="0" style="width:90px" placeholder="z. B. 50"></label><button>Auf die Speisekarte</button></form>':'')+'</section>';
  // Einkaufsliste
  const zut=ftZut(k);
@@ -1722,7 +1725,7 @@ function gkForm(g){const x=g||{n:'',k:'Cocktails',m:'',vk:'',b:'',zub:'',hin:'',
 function barLager(ed){const fehl=LAG.filter(l=>lagFehl(l)>0),ohne=LAG.filter(l=>l.soll==='').length;
  let h='<p class="sub" style="margin-top:12px">Nach dem Abend oder vor dem Einkauf zählen und bei „Ist“ eintragen. Was unter „Soll“ liegt, kommt mit einem Knopf auf die Einkaufsliste. Zuletzt gezählt: '+esc(lagGez||'noch nie')+'. Die Zählstände im Entwurf sind erfunden.</p>'+
  '<div class="row" style="margin-bottom:10px"><button class="primary" data-act="lagek">Fehlbestand auf die Einkaufsliste ('+fehl.length+')</button>'+(ohne?'<span class="chip warn">'+ohne+' ohne Soll</span>':'')+'</div>'+
- '<div class="scroll"><table><thead><tr><th>Produkt</th><th>Gebinde</th><th>Lieferant</th><th>Soll</th><th>Ist</th><th>Fehlt</th>'+(ed?'<th></th>':'')+'</tr></thead><tbody>'+
+ '<div class="scroll"><table><thead><tr><th>Produkt</th><th>Gebinde</th><th>Lieferant</th><th>Soll</th><th>Ist</th><th>Fehlt</th>'+(ed?'<td></td>':'')+'</tr></thead><tbody>'+
  LAG.map(l=>{const f=lagFehl(l);return '<tr><td>'+esc(l.n)+'</td><td>'+esc(l.geb)+'</td><td>'+esc(l.lf)+'</td><td>'+(ed?'<input type="number" min="0" style="width:70px" data-lag="soll" data-id="'+l.id+'" value="'+esc(l.soll)+'" aria-label="Soll '+esc(l.n)+'">':esc(l.soll))+'</td><td><input type="number" min="0" style="width:70px" data-lag="ist" data-id="'+l.id+'" value="'+esc(l.ist)+'" aria-label="Ist '+esc(l.n)+'"></td><td>'+(f===null?'<span class="muted">–</span>':f>0?'<strong>'+f+' '+esc(l.e)+'</strong>':'<span class="chip ok">reicht</span>')+'</td>'+(ed?'<td><button class="small" data-act="lagdel" data-id="'+l.id+'">Entfernen</button></td>':'')+'</tr>'}).join('')+'</tbody></table></div>';
  if(ed)h+='<form class="inline panel" data-form="lag" style="margin-top:10px"><label class="grow">Neues Produkt<input id="lag-n" required placeholder="z. B. Aperol"></label><label>Gebinde<input id="lag-g" placeholder="z. B. 0,7 l" style="width:100px"></label><label>Lieferant<input id="lag-l" style="width:120px"></label><label>Soll<input id="lag-s" type="number" min="0" style="width:70px"></label><label>Einheit<select id="lag-e"><option>Flaschen</option><option>Kisten</option><option>Packungen</option></select></label><button>Dazu</button></form>';
  return h}
@@ -1756,9 +1759,13 @@ function render(){let v;
  // Kopf (mit Leiste, Mehr, Hinweise) vor dem Inhalt; Inhalt in <main>, davor ein Sprunglink für die Tastatur
  v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,gema:vGema,zettel:vZettel,deal:vDeal,vertrag:vVertrag,bericht:vBericht,presse:vPresse,externe:vExterne,zeiten:vZeiten,runde:vRunde,hilfe:vHilfe,foodtruck:vFoodtruck,bar:vBar,bardruck:vBarDruck,einsaetze:vEinsaetze,projekt:vProjekt}[S.view]||vStart)()+'</main>'}
  $('#app').innerHTML=v;if(S.view==='presse')spDraw();
- ueberschriften();fokusNachRender(merk);
+ ueberschriften();scrollBereiche();fokusNachRender(merk);
  // Aufklapp-Menüs am PC im Bild halten (rechts nicht über den Rand)
  document.querySelectorAll('.anker>.pop').forEach(p=>{if(getComputedStyle(p).position!=='absolute')return;const r=p.getBoundingClientRect(),zuweit=r.right-(document.documentElement.clientWidth-8);if(zuweit>0)p.style.left=(-zuweit)+'px'})}
+// Tabellen, die seitlich scrollen und nichts Bedienbares enthalten, mit der Tastatur erreichbar machen
+function scrollBereiche(){document.querySelectorAll('#inhalt .scroll').forEach(el=>{const sc=el.scrollWidth>el.clientWidth+1,fok=el.querySelector('a[href],button,input,select,textarea,summary,[tabindex]:not([tabindex="-1"])');
+ if(sc&&!fok){el.tabIndex=0;el.setAttribute('role','region');const sec=el.closest('section'),h=(sec&&sec.querySelector('h2,h3'))||(sec&&sec.previousElementSibling&&/^H[23]$/.test(sec.previousElementSibling.tagName)?sec.previousElementSibling:null);
+  let name='Tabelle'+(h?': '+h.textContent.trim():''),i=2;while([...document.querySelectorAll('#inhalt [role="region"]')].some(x=>x!==el&&x.getAttribute('aria-label')===name))name=name.replace(/ \(\d+\)$/,'')+' ('+(i++)+')';el.setAttribute('aria-label',name)}else if(el.getAttribute('role')==='region'&&!sc){el.removeAttribute('tabindex');el.removeAttribute('role');el.removeAttribute('aria-label')}})}
 // Überschriften ohne Sprünge (h1 → h3 wird für Vorlese-Programme zu Ebene 2); Aussehen bleibt gleich
 function ueberschriften(){const st=[];document.querySelectorAll('#inhalt h1,#inhalt h2,#inhalt h3,#inhalt h4').forEach(h=>{const l=+h.tagName[1];while(st.length&&st[st.length-1][0]>=l)st.pop();const e=st.length?st[st.length-1][1]+1:1;if(e!==l)h.setAttribute('aria-level',e);st.push([l,e])})}
 // Nach Seitenwechsel Fokus auf die Überschrift, sonst zurück auf das zuletzt bediente Element
@@ -2136,7 +2143,7 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
 musterabend();
 // Inventar wechselt zwischen Tabelle (PC) und Liste (Handy): beim Drehen oder Ändern der Fensterbreite neu zeichnen
 {const mq=matchMedia('(max-width:699.98px)'),neu=()=>{const l=document.querySelector('#app .inv-list'),t=document.querySelector('#app .inv-tab');if(S.me&&S.view==='inventar'&&((mq.matches&&t)||(!mq.matches&&l)))render()};
- mq.addEventListener('change',neu);addEventListener('resize',()=>{clearTimeout(neu.h);neu.h=setTimeout(neu,150)})}
+ mq.addEventListener('change',neu);addEventListener('resize',()=>{clearTimeout(neu.h);neu.h=setTimeout(()=>{neu();if(S.me)scrollBereiche()},150)})}
 render();
 </script>
 
