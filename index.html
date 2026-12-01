@@ -192,6 +192,9 @@ mark.fehlt{background:#ffd9d4;color:#8a1408;padding:0 2px;border-radius:3px}
 .mehr-ich{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
 .demo .kurz{display:none}
 .sheet-bg{display:none}
+.skip{position:fixed;left:8px;top:-60px;z-index:40;background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:8px;font-weight:600}
+.skip:focus{top:8px}
+main:focus,h1:focus{outline:none}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* Inventar kompakt */
 .chip.mini{font-size:12px;padding:0 7px;line-height:18px}
@@ -541,7 +544,7 @@ const ARTEN=['Büro','Einsatz','Theke','Einkauf','Putzen','Küche','Sonstiges'];
 const isEinsatz=a=>!!a.datum;
 const now=()=>{const d=new Date();return '19.11.2026, '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,2600)}
-function go(view,o){if(view==='finanzen'){view='bereich';o=Object.assign({b:'fi',tab:'geld'},o)}if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null},o||{});render();window.scrollTo(0,0)}
+function go(view,o){if(view==='finanzen'){view='bereich';o=Object.assign({b:'fi',tab:'geld'},o)}if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null,_fokus:'h1'},o||{});render();window.scrollTo(0,0)}
 function logA(a,t){a.log.unshift({p:S.me,t,am:now()})}
 const wer=a=>a.ext?esc(exN(a.ext))+' <span class="chip">extern</span>':(a.p?esc(pn(a.p)):'<strong>noch niemand</strong>');
 const ohneP=a=>!a.p&&!a.ext;
@@ -759,7 +762,7 @@ function gebAb(liste){const g=(document.getElementById('ag-g')||{}).value||'',gr
  S.form='';toast(liste.length>1?liste.length+' Aufgaben abgegeben. Sie stehen jetzt in der Runde unter „Noch ohne Person“.':'Abgegeben. Die Aufgabe steht jetzt in der Runde unter „Noch ohne Person“.');render()}
 
 function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me,par=a.parent&&A.find(x=>x.id===a.parent),kids=A.filter(x=>x.parent===a.id);
- if(!canSee(b.id))return '<div class="wrap"><p>Kein Zugriff.</p></div>';
+ if(!canSee(b.id))return '<div class="wrap"><h1>Kein Zugriff</h1><p>Diese Aufgabe liegt in einem geschützten Bereich, in dem du nicht mitmachst.</p></div>';
  let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › <button class="link" data-act="bereich" data-b="'+b.id+'">'+esc(b.name)+'</button>'+(par?' › <button class="link" data-act="aufgabe" data-id="'+par.id+'">'+esc(par.t)+'</button>':'')+'</div>';
  h+='<h1>'+esc(a.t)+'</h1><div class="chips" style="margin-bottom:12px">'+chipsFor(a)+'</div>';
  h+='<div class="cols"><section class="panel"><div class="grid2"><span class="muted">Person</span><span>'+wer(a)+'</span>'+
@@ -1482,7 +1485,7 @@ function vVertrag(){const e=E[S.ev];if(!e||!canDeal(e))return vStart();const d=d
  let fehlt=0;const FREI=['Firma','Ansprechperson','Genre','Gage-Bemerkung','E-Mail'],L='\u0001';
  const txt=esc(vo.t).replace(/\{\{([^}]+)\}\}/g,(m,p)=>{const x=w[p];if(x===undefined||x===''){if(FREI.includes(p))return L;fehlt++;return '<mark class="fehlt">['+esc(p)+' fehlt]</mark>'}return '<b>'+esc(x)+'</b>'})
   .replace(new RegExp(', '+L,'g'),'').replace(new RegExp(L+', ','g'),'').replace(new RegExp(' ?'+L,'g'),'');
- let h='<div class="wrap zettel"><div class="noprint"><div class="crumb"><button class="link" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag</button> › Vertrag</div>'+
+ let h='<div class="wrap zettel"><div class="noprint"><div class="crumb"><button class="link" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag</button> › Vertrag</div><h1 class="sr-only">Vertrag: '+esc(vo.n)+'</h1>'+
   '<div class="row" style="align-items:flex-end;margin-bottom:10px"><label>Vorlage<select data-vo="1">'+Object.keys(VORL).map(x=>'<option value="'+x+'"'+(x===k?' selected':'')+'>'+esc(VORL[x].n)+'</option>').join('')+'</select></label>'+
   '<button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="form" data-f="vorl">Vorlage bearbeiten</button><button data-act="form" data-f="phl">Platzhalter-Liste</button></div>'+
   (d.art==='miete'&&d.mart==='ohne'&&/^miete_/.test(k)?'<div class="box"><p>Im Deal steht „Ohne Miete“. Passend ist die Vorlage „Nutzungsvereinbarung ohne Miete“.</p></div>':'')+
@@ -1731,12 +1734,30 @@ function vtForm(a){const va=a.b==='va',evs=E.filter(e=>isDealEv(e)&&canDeal(e)&&
  '<label>Raum / Ort<select id="vt-o">'+raeume.map(o=>'<option'+(o===raum?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'+
  '<label>Datum<input id="vt-d" type="date" required></label><label>von<input id="vt-von" type="time" value="'+(ahn&&ahn.von||'19:00')+'"></label><label>bis<input id="vt-bis" type="time" value="'+(ahn&&ahn.bis||'22:00')+'"></label><button>Termin anlegen und öffnen</button></form></div>'}
 function render(){let v;
- if(!S.me)v=vLogin();
+ // Fokus merken, damit er nach dem Neuaufbau wieder auf demselben Bedienelement liegt (Tastatur, Vorlese-Programme)
+ const ae=document.activeElement,merk=ae&&ae!==document.body&&$('#app').contains(ae)?{tag:ae.tagName,id:ae.id,ds:Object.assign({},ae.dataset),txt:ae.tagName==='BUTTON'?ae.textContent.trim():null,leiste:!!ae.closest('.tabbar')}:null;
+ if(!S.me)v='<main id="inhalt" tabindex="-1">'+vLogin()+'</main>';
  else{const z=zg();if(z!=='team'){const ok=z==='einsatz'?['einsaetze','zeiten','hilfe']:['projekt','einkauf','hilfe','aufgabe'].concat(pp().mittel?['inventar']:[]);if(!ok.includes(S.view)||(S.view==='aufgabe'&&!ownTask(A.find(x=>x.id===S.a))))S.view=ok[0]}
- v=header()+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,gema:vGema,zettel:vZettel,deal:vDeal,vertrag:vVertrag,bericht:vBericht,presse:vPresse,externe:vExterne,zeiten:vZeiten,runde:vRunde,hilfe:vHilfe,foodtruck:vFoodtruck,bar:vBar,bardruck:vBarDruck,einsaetze:vEinsaetze,projekt:vProjekt}[S.view]||vStart)()}
+ // Kopf (mit Leiste, Mehr, Hinweise) vor dem Inhalt; Inhalt in <main>, davor ein Sprunglink für die Tastatur
+ v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,gema:vGema,zettel:vZettel,deal:vDeal,vertrag:vVertrag,bericht:vBericht,presse:vPresse,externe:vExterne,zeiten:vZeiten,runde:vRunde,hilfe:vHilfe,foodtruck:vFoodtruck,bar:vBar,bardruck:vBarDruck,einsaetze:vEinsaetze,projekt:vProjekt}[S.view]||vStart)()+'</main>'}
  $('#app').innerHTML=v;if(S.view==='presse')spDraw();
+ ueberschriften();fokusNachRender(merk);
  // Aufklapp-Menüs am PC im Bild halten (rechts nicht über den Rand)
  document.querySelectorAll('.anker>.pop').forEach(p=>{if(getComputedStyle(p).position!=='absolute')return;const r=p.getBoundingClientRect(),zuweit=r.right-(document.documentElement.clientWidth-8);if(zuweit>0)p.style.left=(-zuweit)+'px'})}
+// Überschriften ohne Sprünge (h1 → h3 wird für Vorlese-Programme zu Ebene 2); Aussehen bleibt gleich
+function ueberschriften(){const st=[];document.querySelectorAll('#inhalt h1,#inhalt h2,#inhalt h3,#inhalt h4').forEach(h=>{const l=+h.tagName[1];while(st.length&&st[st.length-1][0]>=l)st.pop();const e=st.length?st[st.length-1][1]+1:1;if(e!==l)h.setAttribute('aria-level',e);st.push([l,e])})}
+// Nach Seitenwechsel Fokus auf die Überschrift, sonst zurück auf das zuletzt bediente Element
+function fokusNachRender(merk){const fx=el=>{try{el.focus({preventScroll:true})}catch(e){}};
+ if(S._fokus==='h1'){S._fokus=null;const h=document.querySelector('#inhalt h1');if(h){h.setAttribute('tabindex','-1');fx(h)}else{const m=$('#inhalt');if(m)fx(m)}return}
+ if(!merk)return;
+ const passt=[...document.querySelectorAll('#app '+merk.tag.toLowerCase())].filter(el=>(!merk.id||el.id===merk.id)&&!!el.closest('.tabbar')===merk.leiste&&Object.keys(merk.ds).every(k=>el.dataset[k]===merk.ds[k])&&Object.keys(el.dataset).length===Object.keys(merk.ds).length);
+ const el=passt.find(x=>merk.txt===null||x.textContent.trim()===merk.txt)||passt[0];
+ if(el)fx(el);else{const m=$('#inhalt');if(m)fx(m)}}
+// Aufgeklapptes Menü: Fokus auf den ersten Eintrag (Tastatur)
+function fokusIn(sel){const p=document.querySelector(sel);const b=p&&[...p.querySelectorAll('button,a[href]')].find(x=>x.offsetWidth>0);if(b)b.focus({preventScroll:true})}
+// Escape schließt Mehr, Hinweise und Namensmenü und setzt den Fokus zurück auf den Knopf
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const w=S.mehr?'mehr':S.bell?'bell':S.ichMenu?'ichmenu':null;if(!w)return;S.mehr=false;S.bell=false;S.ichMenu=false;render();
+ const b=[...document.querySelectorAll('[data-act="'+w+'"]')].find(x=>x.offsetWidth>0);if(b)b.focus()});
 
 document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.gemaauf;if(g!==undefined)(S.gemaOffen=S.gemaOffen||{})[g]=e.target.open},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.tagName==='SELECT'||el.type==='checkbox')return;
@@ -1768,10 +1789,10 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   inv.forEach(o=>{if(!o.x.res.some(z=>z.d===e.d&&z.z===v)){o.x.res.push({d:e.d,z:v,p:S.me});r++}});
   A.filter(t=>t.b==='ft'&&t.pack&&t.frist===e.d).forEach(t=>inv.forEach(o=>{if(!t.pack.some(q=>q.t===o.x.n)){t.pack.push({t:o.x.n+(o.n>1?' × '+o.n:''),ok:false});pk++}}));
   k.res=now();toast(r+' reserviert, '+pk+' in die Packliste.');render()}
- else if(act==='bell'){S.bell=!S.bell;S.mehr=false;S.ichMenu=false;render()}
- else if(act==='mehr'){S.mehr=!S.mehr;S.bell=false;S.ichMenu=false;render()}
+ else if(act==='bell'){S.bell=!S.bell;S.mehr=false;S.ichMenu=false;render();if(S.bell)fokusIn('.pop-h')}
+ else if(act==='mehr'){S.mehr=!S.mehr;S.bell=false;S.ichMenu=false;render();if(S.mehr)fokusIn('.pop-mehr')}
  else if(act==='zu'){S.mehr=false;S.bell=false;S.ichMenu=false;render()}
- else if(act==='ichmenu'){S.ichMenu=!S.ichMenu;S.bell=false;S.mehr=false;render()}
+ else if(act==='ichmenu'){S.ichMenu=!S.ichMenu;S.bell=false;S.mehr=false;render();if(S.ichMenu)fokusIn('.pop-ich')}
  else if(act==='bereich')go('bereich',{b:d.b,tab:d.b==='fi'?'geld':d.b==='va'?'termine':'aufgaben'});
  else if(act==='aufgabe')go('aufgabe',{a:+d.id});
  else if(act==='tab'){S.tab=d.t;S.form='';render()}
