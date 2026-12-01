@@ -231,6 +231,10 @@ mark.fehlt{background:#ffd9d4;color:#8a1408;padding:0 2px;border-radius:3px}
   /* Tippflächen mindestens 44 px hoch (Ausnahme: Text-Links und die dichten Kalendergitter) */
   button,.btn,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]){min-height:44px}
   .link,.evlink,.minical button{min-height:0}
+  /* Zweispaltige Angaben (z. B. an der Aufgabe) am Handy untereinander, damit Auswahlfelder nicht abgeschnitten werden */
+  .grid2{grid-template-columns:minmax(0,1fr);gap:2px 0}
+  .grid2>.muted{margin-top:8px}
+  select{max-width:100%}
 }
 @media print{.tabbar,.pop-mehr{display:none!important}}
 </style>
@@ -551,6 +555,8 @@ function verfuegbar(p,a){
  if(!v)return {ok:false,txt:'möchte lieber: '+[...new Set(vs.flatMap(x=>x.b))].map(k=>bb(k).name).join(', ')};
  return {ok:true,txt:(v.art==='fest'?'Arbeitszeit':'freiwillig')+((v.b||[]).length?' · '+bb(a.b).name:'')};
 }
+// Titel ohne vorangestellten Raum („Saal: Chorprobe“ → „Chorprobe“), wenn der Raum schon daneben steht
+const ohneRaum=e=>e.o&&e.t.indexOf(e.o+': ')===0?e.t.slice(e.o.length+2):e.t;
 function konflikte(){const r=[],rb=E.filter(e=>e.cal==='rb'&&e.von);
  for(let i=0;i<rb.length;i++)for(let j=i+1;j<rb.length;j++){const x=rb[i],y=rb[j];
   if(x.d===y.d&&x.o===y.o&&x.von<y.bis&&y.von<x.bis)r.push([x,y])}return r}
@@ -768,7 +774,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me,par=a.parent
  '</div>'+(a.notiz?'<p>'+esc(a.notiz)+'</p>':'')+(a.erl==='jeder'?'<div class="box" style="margin-top:10px"><p><strong>Jede Person hakt für sich ab:</strong></p>'+[a.p].concat(a.mit).filter(Boolean).map(x=>'<label class="check" style="flex-direction:row;color:var(--fg)"><input type="checkbox" data-act="done" data-p="'+x+'"'+(a.done[x]?' checked':'')+(x!==me?' disabled':'')+'> '+esc(pn(x))+(a.done[x]?' <span class="chip ok">erledigt</span>':'')+'</label>').join('')+'</div>':'')+(a.fs==='abgesagt'?'<div class="box crit"><p><strong>Abgesagt.</strong>'+(a.grund?' Grund: '+esc(a.grund):'')+'</p><p class="muted" style="font-size:13px">Die Absage erscheint in der Übersicht für die Runde.</p></div>':'')+
  '<div class="row" style="margin-top:12px">'+(a.p!==me&&open(a)?'<button class="primary" data-act="nehme">Ich mach das</button>':'')+(a.p===me&&a.z==='angefragt'?'<button class="primary" data-act="zusage" data-id="'+a.id+'" data-z="zugesagt">Zusagen</button><button data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Absagen</button>':'')+
  (a.p===me&&open(a)&&a.z!=='angefragt'?'<button data-act="form" data-f="abgeben">Abgeben</button>':'')+
- (open(a)&&!a.parent&&isMem(b.id,me)?'<button data-act="form" data-f="absage">Anfrage absagen</button>':'')+(open(a)?'<button data-act="form" data-f="hilfe">Hilfe anfordern</button><button data-act="form" data-f="ekauf">Dafür einkaufen</button>':'')+(a.art==='Theke'?'<button data-act="bar">Getränkekarte und Rezepte</button>':'')+vtKnopf(a)+'</div>';
+ (open(a)&&!a.parent&&isMem(b.id,me)?'<button data-act="form" data-f="absage">'+(/anfrage/i.test(a.t)||a.ks==='Vermietung'?'Anfrage absagen':'Aufgabe absagen')+'</button>':'')+(open(a)?'<button data-act="form" data-f="hilfe">Hilfe anfordern</button><button data-act="form" data-f="ekauf">Dafür einkaufen</button>':'')+(a.art==='Theke'?'<button data-act="bar">Getränkekarte und Rezepte</button>':'')+vtKnopf(a)+'</div>';
  if(a.hilfe.length)h+='<div class="box" style="margin-top:10px"><p><strong>Hilfe angefordert</strong></p><ul class="list">'+a.hilfe.map(x=>'<li><div class="main">'+esc(pn(x.von))+' fragt '+esc(pn(x.an))+': „'+esc(x.t)+'“<div class="muted" style="font-size:13px">'+esc(x.am)+'</div></div><span class="chip'+(x.st==='hilft'?' ok':x.st==='nein'?' warn':'')+'">'+({offen:'wartet auf Antwort',hilft:'hilft',nein:'kann gerade nicht'})[x.st]+'</span></li>').join('')+'</ul></div>';
  if(S.form==='vertrag')h+=vtForm(a);
  if(S.form==='hilfe')h+='<form class="inline" data-form="hilfe"><label>Wen fragst du?<select id="hi-p">'+P.filter(x=>x.id!==me&&zg(x.id)==='team').map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select></label><label class="grow">Wobei brauchst du Hilfe?<input id="hi-t" required placeholder="z. B. Ich schaffe die Abrechnung heute nicht allein"></label><button class="primary">Hilfe anfordern</button></form><p class="muted" style="font-size:13px">Die Person bekommt sofort eine E-Mail und eine Teams-Nachricht (in echt über Power Automate) und sieht die Anfrage auf ihrer Startseite.</p>';
@@ -794,7 +800,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me,par=a.parent
  if(a.rechnung)h+='<div style="margin-top:14px">'+rechnungHtml(a)+'</div>';
  if(a.kasse)h+='<div style="margin-top:14px">'+kasseHtml(a.kasse.va)+'</div>';
  if(!a.parent){const meine=meineHier(a);
-  h+='<h2>Teilaufgaben ('+kids.filter(open).length+' offen von '+kids.length+')</h2>'+(kids.length?'<section class="panel"><ul class="list">'+kids.map(k=>aItem(k)).join('')+'</ul></section>':'')+
+  h+=(kids.length?'<h2>Teilaufgaben ('+kids.filter(open).length+' offen von '+kids.length+')</h2>':'<h2>Teilaufgaben</h2><p class="muted" style="margin-top:0">Keine Teilaufgaben.</p>')+(kids.length?'<section class="panel"><ul class="list">'+kids.map(k=>aItem(k)).join('')+'</ul></section>':'')+
   (meine.some(x=>x!==a)?'<div style="margin-top:10px">'+(S.form==='abgebenalle'?abgebenHtml('abgebenalle',meine):'<button data-act="form" data-f="abgebenalle">Meine Aufgaben hier abgeben ('+meine.length+')</button>')+'</div>':'')+
   '<div style="margin-top:10px">'+(S.form==='teil'?formNeueAufgabe(b.id,a.id):'<button data-act="form" data-f="teil">Teilaufgabe hinzufügen</button>')+'</div>';
  }
@@ -832,7 +838,7 @@ function vKalender(){const k=konflikte();let h='<div class="wrap"><h1>Kalender</
  h+='<div class="row">'+CAL.map(c=>'<label class="chip" style="--c:'+c.c+';cursor:pointer;flex-direction:row;color:var(--fg)"><input type="checkbox" data-act="cal" data-c="'+c.id+'"'+(S.cals[c.id]?' checked':'')+'> <span class="dot"></span> '+esc(c.name)+'</label>').join('')+'</div>';
  h+='<div class="box" style="margin-top:12px"><p><strong>Öffentlich</strong> (Konzert, Vortrag, Fest) → Kalender „Veranstaltungen“. Auf die Webseite kommt ein Termin erst nach „Für Webseite freigeben“.</p><p><strong>Nur ein Raum</strong> (Vermietung, Probe, interne Nutzung, Sperrung) → „Raumbelegung“, mit Status angefragt, optioniert, fest oder gesperrt.</p><p class="muted" style="font-size:13px">Für die Freigabe zur Webseite braucht das Webseiten-Plugin eine kleine Änderung.</p></div>';
  if(S.me)h+='<div class="row" style="margin-top:10px"><button class="'+(S.form==='raum'?'':'primary')+'" data-act="form" data-f="raum">'+(S.form==='raum'?'Schließen':'Raum belegen')+'</button></div>'+(S.form==='raum'?raumFormHtml():'');
- if(k.length)h+='<div class="box crit" style="margin-top:10px">'+k.map(p=>'<p><strong>Mögliche Doppelbelegung:</strong> '+fd(p[0].d)+', '+esc(p[0].o)+': „'+esc(p[0].t)+'“ ('+p[0].von+'–'+p[0].bis+') und „'+esc(p[1].t)+'“ ('+p[1].von+'–'+p[1].bis+')</p>').join('')+'</div>';
+ if(k.length)h+='<div class="box crit" style="margin-top:10px">'+k.map(p=>'<p><strong>Mögliche Doppelbelegung:</strong> '+fd(p[0].d)+', '+esc(p[0].o)+': „'+esc(ohneRaum(p[0]))+'“ ('+p[0].von+'–'+p[0].bis+') und „'+esc(ohneRaum(p[1]))+'“ ('+p[1].von+'–'+p[1].bis+')</p>').join('')+'</div>';
  h+='<div class="row" style="margin-top:12px;align-items:flex-end"><div class="row" role="group" aria-label="Ansicht"><button class="small'+(S.calView==='kal'?' primary':'')+'" data-act="calview" data-v="kal">Kalender</button><button class="small'+(S.calView==='liste'?' primary':'')+'" data-act="calview" data-v="liste">Liste</button><button class="small'+(S.calView==='monat'?' primary':'')+'" data-act="calview" data-v="monat">Monat</button></div>'+
  '<label>Raum / Ort<select data-cf="raum"><option value="">alle</option>'+[...new Set(E.map(e=>e.o).filter(Boolean))].map(o=>'<option'+(S.cf.raum===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'+
  '<label>Status<select data-cf="st"><option value="">alle</option>'+Object.keys(ST).map(x=>'<option value="'+x+'"'+(S.cf.st===x?' selected':'')+'>'+ST[x]+'</option>').join('')+'<option value="ohne"'+(S.cf.st==='ohne'?' selected':'')+'>ohne Status</option></select></label></div>';
@@ -865,7 +871,7 @@ function vRunde(){const op=A.filter(open);const sec=(t,arr,f)=>'<section class="
  h+=sec('Einkaufsliste',EK,e=>'<li><button class="link" data-act="nav" data-v="einkauf">'+esc(e.n)+'</button> <span class="muted">· '+e.m+' Stück · '+esc(e.grund)+'</span></li>');
  if(ADMINS.includes(S.me))h+=sec('Zugang (nur Admins)',P,q=>{const z=zg(q.id);return '<li><div class="main"><strong>'+esc(q.name)+'</strong><div class="muted" style="font-size:13px">'+(z==='einsatz'?'nur eigene Einsätze · Fach '+esc(q.fach||'–'):z==='projekt'?'selbstständig, nur eigene Aufgaben: '+esc((q.proj||[]).join(', '))+' · keine Zuteilung, keine Dienste · Inventar und Fahrzeug nur laut Honorarvertrag: '+(q.mittel?'ja':'nein'):'alles außer geschützten Bereichen')+'</div></div><div class="row">'+(q.id===S.me?'<span class="muted" style="font-size:13px">du selbst</span>':['team','einsatz','projekt'].map(x=>'<button class="small'+(z===x?' primary':'')+'" data-act="zugang" data-p="'+q.id+'" data-z="'+x+'" aria-pressed="'+(z===x)+'">'+ZUG[x]+'</button>').join('')+(z==='projekt'?'<button class="small" data-act="mittel" data-p="'+q.id+'" aria-pressed="'+!!q.mittel+'">Projektmittel: '+(q.mittel?'ja':'nein')+'</button>':''))+'</div></li>'});
  const k=konflikte();
- h+=sec('Mögliche Doppelbelegungen',k,p=>'<li>'+fd(p[0].d)+', '+esc(p[0].o)+': '+esc(p[0].t)+' / '+esc(p[1].t)+'</li>');
+ h+=sec('Mögliche Doppelbelegungen',k,p=>'<li>'+fd(p[0].d)+', '+esc(p[0].o)+': '+esc(ohneRaum(p[0]))+' / '+esc(ohneRaum(p[1]))+'</li>');
  return h+'</div></div>'}
 
 function vEinsaetze(){const me=S.me,fa=pp().fach||'',byD=(x,y)=>(x.datum+x.von).localeCompare(y.datum+y.von);
@@ -1513,7 +1519,7 @@ function kopiere(e,dates,mitRaum,vl){let n=0;
    if(mitRaum&&e.o)E.push({cal:'rb',d:dd,von:e.von,bis:e.bis,t:e.o+': '+e.t,o:e.o,st:'optioniert',i:E.length})}
   if(vl)vorgangAus(vl,e.t+' '+dd.slice(8)+'.'+dd.slice(5,7)+'.',dd)});return n}
 function kopHtml(e){const vls=VL.filter(v=>v.b===(e.cal==='va'?'va':'vm'));
- return '<section class="panel"><h3>Termin kopieren oder als Serie anlegen</h3><form class="inline" data-form="kopie" data-ev="'+e.i+'"><label>Wie oft<select id="ko-a"><option value="einmal">einmal</option><option value="woche">jede Woche</option><option value="2wochen">alle 2 Wochen</option><option value="monat">jeden Monat (gleicher Wochentag, z. B. 1. Samstag)</option></select></label>'+
+ return '<section class="panel"><h3>Termin kopieren oder als Serie anlegen</h3><form class="inline" data-form="kopie" data-ev="'+e.i+'"><label>Wie oft<select id="ko-a"><option value="einmal">einmal</option><option value="woche">jede Woche</option><option value="2wochen">alle 2 Wochen</option><option value="monat">jeden Monat, gleicher Wochentag</option></select></label>'+
   '<label>Erster neuer Termin<input id="ko-d" type="date" required></label><label>Anzahl<input id="ko-n" type="number" min="1" max="12" value="1" style="width:80px"></label>'+
   '<label>Aufgaben aus Vorlage<select id="ko-v"><option value="">keine</option>'+vls.map(v=>'<option value="'+v.id+'">'+esc(v.name)+'</option>').join('')+'</select></label>'+
   (e.cal==='va'&&e.o?'<label style="flex-direction:row;gap:6px;align-items:center;color:var(--fg)"><input id="ko-r" type="checkbox" checked> Raum vormerken</label>':'')+'<button>Kopieren</button></form>'+
@@ -1719,7 +1725,7 @@ function vtAufg(e){const ts=A.filter(t=>t.ev===e.i);return ts.length?'<p class="
 function vtForm(a){const va=a.b==='va',evs=E.filter(e=>isDealEv(e)&&canDeal(e)&&(va?e.cal==='va':e.cal==='rb')).sort((x,y)=>x.d<y.d?-1:1),
   raeume=[...new Set(E.map(e=>e.o).filter(Boolean))],name=a.t.replace(/^Mietvertrag\s*/,'').replace(/\s*vorbereiten$/,''),kern=name.replace(/\s*\(.*\)$/,''),ahn=E.filter(e=>kern&&e.t.includes(kern)).pop(),raum=ahn&&ahn.o?ahn.o:'Saal',erst=(evs.find(e=>e.d>=HEUTE)||{}).i;
  return '<div class="box" style="margin-top:10px"><p style="margin:0"><strong>Ein Vertrag gehört zu einem Termin.</strong> Wähle den Termin aus dem Kalender oder lege ihn neu an. Danach bleibt die Aufgabe mit dem Termin verknüpft.</p>'+
- (evs.length?'<form class="inline" data-form="vtwahl"><label class="grow">Termin aus dem Kalender<select id="vt-ev">'+evs.map(e=>'<option value="'+e.i+'"'+(e.i===erst?' selected':'')+'>'+fd(e.d)+' · '+esc(e.t)+(e.st?' · '+ST[e.st]:'')+'</option>').join('')+'</select></label><button class="primary">Verknüpfen und öffnen</button></form>':'')+
+ (evs.length?'<form class="inline" data-form="vtwahl"><label class="grow">Termin aus dem Kalender<select id="vt-ev">'+evs.map(e=>'<option value="'+e.i+'"'+(e.i===erst?' selected':'')+'>'+fd(e.d)+' · '+esc(e.t)+(e.st?' · '+ST[e.st].replace(/ \(.*\)$/,''):'')+'</option>').join('')+'</select></label><button class="primary">Verknüpfen und öffnen</button></form>':'')+
  '<p style="margin:12px 0 0"><strong>Oder neuen Termin anlegen</strong> <span class="muted" style="font-size:13px">('+(va?'Kalender „Veranstaltungen“, noch nicht auf der Webseite':'Kalender „Raumbelegung“, Status „angefragt“')+')</span></p>'+
  '<form class="inline" data-form="vtneu"><label class="grow">Was<input id="vt-t" required value="'+esc(name)+'"></label>'+
  '<label>Raum / Ort<select id="vt-o">'+raeume.map(o=>'<option'+(o===raum?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'+
