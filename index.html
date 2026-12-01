@@ -573,6 +573,20 @@ function tile(b){const mine=isMem(b.id,S.me);
  (ov.length?'<span class="chip crit">'+ov.length+' überfällig</span>':'')+(noP.length?'<span class="chip warn">'+noP.length+' ohne Person</span>':'')+
  (M.some(m=>m.b===b.id&&m.status==='aktiv'&&m.r==='zuständig')?'':'<span class="chip crit">niemand zuständig</span>')+'</span></button>'}
 
+// Veranstaltungen, Reiter „Termine“: die Veranstaltungen aus dem Kalender mit kurzem Stand und Weg zu Deal und Vertrag
+function vaTermineHtml(){const c=CAL.find(x=>x.id==='va'),alle=E.filter(e=>e.cal==='va').sort((p,q)=>(p.d+(p.von||'')).localeCompare(q.d+(q.von||''))),
+ kommt=alle.filter(e=>e.d>=HEUTE),vorbei=alle.filter(e=>e.d<HEUTE).reverse();
+ const zeile=e=>{let x='';const dl=canDeal(e),d=DEAL[e.i],g=VD[vaName(e)];
+  x+=e.web?'<span class="chip ok">auf der Webseite</span>':'<span class="chip warn">noch nicht auf der Webseite</span>'+(e.d>=HEUTE&&canFg('va')?'<button class="small" data-act="web" data-i="'+e.i+'">Für Webseite freigeben</button>':'');
+  if(dl)x+=!d?'<span class="chip warn">Deal fehlt</span>':'<span class="chip'+(d.vstat==='unterschrieben'?' ok':' warn')+'">Vertrag: '+VSTAT[d.vstat]+'</span>';
+  if(g&&g.gema)x+='<span class="chip'+(g.setlist==='eingereicht'?' ok':' warn')+'">Setlist: '+SETL[g.setlist]+'</span>';
+  if(dl)x+='<button class="small" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag</button>';
+  return '<div class="ev" style="--c:'+c.c+'"><time>'+fd(e.d)+(e.von?' '+e.von:'')+'</time><span class="main" style="min-width:0;flex:1"><strong>'+esc(e.t)+'</strong>'+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span>'+x+'</div>'};
+ let h='<div class="row" style="margin-bottom:6px"><span class="muted" style="flex:1">Die Veranstaltungen aus dem Kalender. Neue Termine legst du im Kalender an.</span><button class="small" data-act="nav" data-v="kalender">Zum Kalender</button></div>';
+ h+=kommt.length?kommt.map(zeile).join(''):'<p class="muted">Gerade ist keine Veranstaltung geplant.</p>';
+ if(vorbei.length)h+='<details style="margin-top:14px"><summary style="cursor:pointer"><strong>Vorbei ('+vorbei.length+')</strong> <span class="muted">– zum Nacharbeiten, z. B. Setlist oder Abrechnung</span></summary>'+vorbei.map(zeile).join('')+'</details>';
+ return h}
+
 function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
  let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › '+esc(b.name)+'</div><h1>'+esc(b.name)+'</h1>'+(b.id==='ft'&&canFt()?'<p><button class="primary" data-act="ftopen">Einsätze: Speisekarte, Einkauf, Kasse</button></p>':'')+(b.id==='bg'?'<p><button class="primary" data-act="bar">Getränke: Karte, Rezepte, Lager</button></p>':'');
  const pending=mem.find(m=>m.p===me&&m.status==='angefragt');
@@ -592,10 +606,12 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
   (offen.length?'<p>Deine <strong>'+offen.length+' offenen Aufgaben</strong> hier werden frei. Sie erscheinen in der Runde unter „Noch ohne Person“, damit jemand anderes sie übernimmt.</p>':'')+
   (b.s?'<p>Ein Admin entfernt danach deinen Zugang zur geschützten Seite.</p>':'')+
   '<div class="row"><button class="primary" data-act="leave" data-b="'+b.id+'">Ja, verlassen</button><button data-act="form" data-f="verlassen">Abbrechen</button></div></div>';}
- // Finanzen: Arbeit zuerst, Team hinten (Handy: kein langer Kopf über jedem Reiter)
- if(!fin)h+=k;
- h+='<div class="tabs" role="tablist">'+(fin?[['geld','Geld'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben']].concat(b.id==='mi'?[['verein','Vereinsmitglieder'],['foerder','Fördermitglieder']]:b.id==='pe'?[['fz','Führungszeugnisse']]:b.id==='kj'?[['anw','Anwesenheit']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map(t=>'<button role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+ // Finanzen und Veranstaltungen: Arbeit zuerst, Team hinten (Handy: kein langer Kopf über jedem Reiter)
+ const vaB=b.id==='va',az=fin||vaB;
+ if(!az)h+=k;
+ h+='<div class="tabs" role="tablist">'+(fin?[['geld','Geld'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:vaB?[['termine','Termine'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben']].concat(b.id==='mi'?[['verein','Vereinsmitglieder'],['foerder','Fördermitglieder']]:b.id==='pe'?[['fz','Führungszeugnisse']]:b.id==='kj'?[['anw','Anwesenheit']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map(t=>'<button role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
  if(fin&&S.tab==='geld'){h+=finHtml();
+ }else if(vaB&&S.tab==='termine'){h+=vaTermineHtml();
  }else if(S.tab==='aufgaben'){
   const top=A.filter(a=>a.b===b.id&&!a.parent),op=top.filter(open).sort((x,y)=>(x.frist||'9').localeCompare(y.frist||'9')),zu=top.filter(a=>!open(a));
   h+='<div class="row" style="margin-bottom:10px"><button class="primary" data-act="neu" data-b="'+b.id+'">Neuer Vorgang aus Vorlage</button><button data-act="form" data-f="neueAufgabe">Einzelne Aufgabe anlegen</button></div>';
@@ -615,7 +631,7 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
  }else if(b.id==='pe'&&S.tab==='fz'){h+=fzHtml();
  }else if(b.id==='kj'&&S.tab==='anw'){h+=anwHtml();
  }else{
-  if(fin)h+=k.replace('<div class="row">','<div class="row" style="margin-bottom:12px">');
+  if(az)h+=k.replace('<div class="row">','<div class="row" style="margin-bottom:12px">');
   h+='<div class="panel scroll"><table><thead><tr><th>Person</th><th>Rolle</th><th>Darf freigeben</th><th>Seit</th><th>Stand</th></tr></thead><tbody>'+
   mem.map(m=>'<tr><td>'+esc(pn(m.p))+'</td><td>'+m.r+'</td><td>'+(m.f?'ja':'nein')+'</td><td>'+fd(m.seit)+'</td><td>'+(m.status==='aktiv'?'aktiv':'<span class="chip warn">'+(m.status==='gefragt'?'gefragt, wartet auf Zusage':'wartet auf Bestätigung')+'</span>')+'</td></tr>').join('')+'</tbody></table>'+
   '<p class="muted" style="font-size:13px">Bereiche behält man dauerhaft, bis man selbst wechseln will. Wer beitritt, ist zuständig. Bei Finanzen, Personal und Mitglieder bestätigt ein Admin den Beitritt. Freigeben darf, wer hier „Darf freigeben: ja“ hat. Wer das Recht bekommt, legt die Runde fest (noch offen).</p></div>';
@@ -1665,7 +1681,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   A.filter(t=>t.b==='ft'&&t.pack&&t.frist===e.d).forEach(t=>inv.forEach(o=>{if(!t.pack.some(q=>q.t===o.x.n)){t.pack.push({t:o.x.n+(o.n>1?' × '+o.n:''),ok:false});pk++}}));
   k.res=now();toast(r+' reserviert, '+pk+' in die Packliste.');render()}
  else if(act==='bell'){S.bell=!S.bell;render()}
- else if(act==='bereich')go('bereich',{b:d.b,tab:d.b==='fi'?'geld':'aufgaben'});
+ else if(act==='bereich')go('bereich',{b:d.b,tab:d.b==='fi'?'geld':d.b==='va'?'termine':'aufgaben'});
  else if(act==='aufgabe')go('aufgabe',{a:+d.id});
  else if(act==='tab'){S.tab=d.t;S.form='';render()}
  else if(act==='fzok'){const f=FZ.find(x=>x.p===d.p);f.am=HEUTE;f.von=S.me;toast('Eingesehen am '+fd(HEUTE)+HEUTE.slice(0,4)+'. Gespeichert ist nur das Datum.');render()}
