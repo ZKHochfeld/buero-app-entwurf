@@ -176,7 +176,7 @@ mark.fehlt{background:#ffd9d4;color:#8a1408;padding:0 2px;border-radius:3px}
 .bell b{position:absolute;top:-6px;right:-6px;background:var(--accent-fill);color:var(--on-accent);font-size:11px;border-radius:999px;padding:1px 6px}
 .pop{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:100%;margin-top:6px;width:min(360px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px;z-index:20}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:8px;font-weight:600;z-index:30;max-width:calc(100vw - 32px)}
-.check{display:flex;gap:8px;align-items:center;padding:4px 0}
+.check{display:flex;flex-direction:row;gap:8px;align-items:center;padding:4px 0}
 .check input{width:18px;height:18px}
 .done{text-decoration:line-through;color:var(--muted)}
 .login{max-width:520px;margin:40px auto}
@@ -1064,10 +1064,15 @@ function extHtml(a){const e=a.ext&&EX.find(x=>x.id===a.ext);
  return '<section class="panel"><h3>Externe anfragen'+(a.fach?' (Fachgebiet '+esc(a.fach)+')':'')+'</h3><p class="muted" style="font-size:13px;margin-top:0">Wenn niemand aus dem Team passt, zum Beispiel für die Tontechnik.</p><ul class="list">'+
  pa.map(x=>'<li><div class="main">'+esc(x.n)+' <span class="chip">'+esc(x.f)+'</span>'+(x.notiz?'<div class="muted" style="font-size:13px">'+esc(x.notiz)+'</div>':'')+'</div><button class="small" data-act="exta" data-x="'+x.id+'">Anfragen</button></li>').join('')+'</ul>'+
  (a.fach?'<button class="link" data-act="alleext">Alle Externen zeigen</button>':'')+'</section>'}
+// Externe: wo ist die Person angefragt oder eingesetzt? Kommende zuerst, Vergangene nur die letzten 2
+function exEins(id){const l=A.filter(a=>a.ext===id&&a.datum),k=l.filter(a=>a.datum>=HEUTE).sort((p,q)=>p.datum.localeCompare(q.datum)),v=l.filter(a=>a.datum<HEUTE).sort((p,q)=>q.datum.localeCompare(p.datum)).slice(0,2);
+ if(!k.length&&!v.length)return '<span class="muted">–</span>';
+ const z=(a,alt)=>'<div style="margin:2px 0'+(alt?';opacity:.7':'')+'"><button class="evlink" data-act="aufgabe" data-id="'+a.id+'">'+esc(fd(a.datum))+' · '+esc(a.t)+' ›</button> <span class="chip'+(a.z==='zugesagt'?' ok':a.z==='abgesagt'?' crit':' warn')+'">'+(a.z==='angefragt'||!a.z?'angefragt':a.z)+'</span></div>';
+ return k.map(a=>z(a)).join('')+(v.length?'<div class="muted" style="font-size:12px;margin-top:4px">zuletzt:</div>'+v.map(a=>z(a,1)).join(''):'')}
 function vExterne(){const fin=isMem('fi',S.me);
  let h='<div class="wrap"><h1>Externe</h1><p class="sub">Leute außerhalb des Teams, die wir anfragen können: Ton, Licht, Theke, Fotografie … Die Liste sieht nur das Team.</p>';
- h+='<section class="panel"><div class="scroll"><table><thead><tr><th>Name</th><th>Fachgebiet</th><th>Kontakt</th><th>Konditionen</th><th>Notiz</th></tr></thead><tbody>'+
- EX.map(x=>'<tr><td>'+esc(x.n)+'</td><td><span class="chip">'+esc(x.f)+'</span></td><td>'+esc(x.k)+'</td><td>'+(fin||/ehrenamt/i.test(x.kond)?esc(x.kond):'<span class="muted">nur für Finanzen</span>')+'</td><td>'+esc(x.notiz)+'</td></tr>').join('')+'</tbody></table></div>';
+ h+='<section class="panel"><div class="scroll"><table><thead><tr><th>Name</th><th>Fachgebiet</th><th>Kontakt</th><th>Konditionen</th><th>Notiz</th><th>Eingesetzt bei</th></tr></thead><tbody>'+
+ EX.map(x=>'<tr><td>'+esc(x.n)+'</td><td><span class="chip">'+esc(x.f)+'</span></td><td>'+esc(x.k)+'</td><td>'+(fin||/ehrenamt/i.test(x.kond)?esc(x.kond):'<span class="muted">nur für Finanzen</span>')+'</td><td>'+esc(x.notiz)+'</td><td>'+exEins(x.id)+'</td></tr>').join('')+'</tbody></table></div>';
  h+='<form class="inline" data-form="ext"><label>Name<input id="ex-n" required></label><label>Fachgebiet<select id="ex-f">'+FACH.map(f=>'<option>'+f+'</option>').join('')+'</select></label><label>Kontakt<input id="ex-k" required placeholder="E-Mail oder Telefon"></label><label>Konditionen<input id="ex-c" placeholder="z. B. ehrenamtlich oder Honorar"></label><label class="grow">Notiz<input id="ex-o"></label><button class="primary">Hinzufügen</button></form></section>';
  return h+'<div class="box" style="margin-top:12px"><p><strong>Datenschutz:</strong> Nur aufnehmen, wer einverstanden ist. Honorare sehen nur die Leute aus Finanzen. Kontaktdaten nicht in den Chat mit der KI kopieren.</p><p><strong>Geld:</strong> Wer ein Honorar bekommt, braucht einen Vertrag. Der braucht eine Freigabe wie jede Ausgabe. Die App setzt dann von selbst „Freigabe nötig“.</p></div></div>'}
 
