@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Büro-App Kulturzentrum</title>
+<title>Büro-App Kulturzentrum</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23e63323'/%3E%3C/svg%3E">
 </head>
 <body>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1402,7 +1402,7 @@ const KPOS={Einnahme:['Eintritt Abendkasse','Eintritt Vorverkauf','Getränke','E
  Ausgabe:['Gagen','Reisekosten','Hotel / Unterkunft','Catering für Künstler*innen','Sonstige Künstlerkosten','Wareneinsatz Getränke und Essen','Diesel','GEMA','Künstlersozialabgabe','Werbung: Gestaltung','Werbung: Druck','Werbung: Plakatierung','Werbung: Flyerverteilung','Pressearbeit','Post und Telefon','Werbung sonstige','Deko','Veranstaltungstechnik','Genehmigungen und Gebühren','Versicherung','Lohnkosten (nur Summe)','PayPal-Gebühren','Miete','Strom','Wasser','Nebenkosten','Fahrzeug: Reparatur','Fahrzeug: Tanken','Büromaterial','Verbrauchsmaterial','Sonstige Kosten']};
 function dealNeu(e){return {art:e.cal==='rb'?'miete':'band',partner:'',firma:'',ansprech:'',str:'',ort:'',mail:'',vtyp:'',genre:'',einlass:'',ende:e.bis||'',preis:'',erm:'',vvk:false,vvkPreis:'',vvkKont:'',
  dtyp:'ohne',gage:'',sockel:'',pBand:'',kosten:'',gtext:'',unterk:'keine',unterkBem:'',cat:'nein',catPreis:'',reise:'',catWir:false,catWirPreis:'',
- miete:'',pa:'',techniker:'',ordner:'',mcat:'',licht:'',msonst:'',mw:'',mStart:e.von||'',mEnde:e.bis||'',pVer:'',mart:'fest',vereinb:'',vstat:'keiner',vnr:'',vdat:'',ff:{},plan:{},erw:'',zl:{aufbau:'',soundcheck:'',abbau:''},zx:[],hin:{},abend:''}}
+ miete:'',pa:'',techniker:'',ordner:'',mcat:'',licht:'',msonst:'',mw:'',mStart:e.von||'',mEnde:e.bis||'',pVer:'',mart:'fest',vereinb:'',vstat:'keiner',vnr:'',vdat:'',ff:{},plan:{},erw:'',zl:{aufbau:'',soundcheck:'',abbau:''},zx:[],hin:{},abend:'',technik:''}}
 const isDealEv=e=>e.cal==='va'||(e.cal==='rb'&&e.miete);
 function canDeal(e){return isMem('va',S.me)||isMem('fi',S.me)||(e.cal==='rb'&&isMem('vm',S.me))}
 function dealVon(v){const e=E.find(x=>x.cal==='va'&&vaName(x)===v);return e?dl(e):null}
@@ -1454,6 +1454,8 @@ function vDeal(){const e=E[S.ev];if(!e)return vStart();
  let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="kalender">Kalender</button> › '+esc(v)+'</div><h1>Deal und Vertrag</h1>'+vtAufg(e)+'<p class="sub">'+fd(e.d)+(e.von?', '+e.von+'–'+e.bis+' Uhr':'')+(e.o?' · '+esc(e.o):'')+'. Was hier steht, landet in der Kalkulation, an der Kasse, bei GEMA &amp; KSK und als Platzhalter im Vertrag. Beträge sehen nur Veranstaltungen und Finanzen.</p>';
  h+=unterlagenHtml(e);
  h+='<section class="panel"><h3>Termin</h3><div class="row" style="align-items:flex-end">'+dSel(i,'art','Art',DART)+dInp(i,'vtyp','Veranstaltungs-Typ','placeholder="z. B. Konzert, Lesung"')+dInp(i,'genre','Genre','style="width:120px"')+dInp(i,'einlass','Einlass','type="time"')+'<label>Beginn<input value="'+esc(e.von||'')+'" disabled style="width:90px"></label>'+dInp(i,'ende','Ende','type="time"')+'</div></section>';
+ // Technik: einfach eintragen, was gebraucht wird – egal ob per E-Mail, WhatsApp oder Telefon abgesprochen
+ h+='<section class="panel"><h3>Technik</h3><label class="grow">Was wird gebraucht?<textarea data-dl="technik" data-ev="'+i+'" rows="3" placeholder="z. B. 2 Gesangsmikros, eigenes Schlagzeug, 2 Monitorboxen, Soundcheck 18 Uhr">'+esc(d.technik||'')+'</textarea></label><p class="muted" style="font-size:13px;margin:6px 0 0">Egal ob per E-Mail, WhatsApp oder Telefon abgesprochen: einfach hier hineinschreiben. Ein Tech-Rider als Datei per E-Mail kommt weiter von selbst als Aufgabe.</p></section>';
  h+='<section class="panel"><h3>'+(band?'Band / Veranstalter':'Mieter*in')+'</h3><div class="row" style="align-items:flex-end">'+dInp(i,'partner',band?'Band / Künstler*in':'Name','','grow')+dInp(i,'firma','Firma / Verein','','grow')+dInp(i,'ansprech','Ansprechperson','','grow')+'</div><div class="row" style="align-items:flex-end;margin-top:8px">'+dInp(i,'str','Straße','','grow')+dInp(i,'ort','PLZ / Ort','','grow')+dInp(i,'mail','E-Mail','type="email"','grow')+'</div><p class="muted" style="font-size:13px">Nur so viele Kontaktdaten, wie der Vertrag braucht.</p></section>';
  if(band){h+='<section class="panel"><h3>Eintritt</h3><div class="row" style="align-items:flex-end">'+dInp(i,'preis','Eintritt AK (€)',NUM)+dInp(i,'erm','ermäßigt (€)',NUM)+dChk(i,'vvk','Vorverkauf')+(d.vvk?dInp(i,'vvkPreis','VVK (€)',NUM)+dInp(i,'vvkKont','VVK-Kontingent','type="number" min="0" style="width:100px"'):'')+'</div></section>';
   h+='<section class="panel"><h3>Deal</h3><div class="row" style="align-items:flex-end">'+dSel(i,'dtyp','Gage-Art',DTYP)+
@@ -1477,6 +1479,7 @@ function vDeal(){const e=E[S.ev];if(!e)return vStart();
 // Deal und Vertrag: alle Unterlagen zum Termin an einer Stelle (Tech-Rider, Vertrag, Belege nur für Finanzen, Pressematerial, GEMA)
 function unterlagenHtml(e){const d=dl(e),v=e.cal==='va'?vaName(e):'',x=VD[v]||{},fi=isMem('fi',S.me),rows=[];
  const z=(titel,text,knopf)=>rows.push('<li><div class="main"><strong>'+titel+'</strong><div class="muted" style="font-size:13px">'+text+'</div></div><div class="row">'+knopf+'</div></li>');
+ if(d.technik&&d.technik.trim())z('Technik',esc(d.technik.trim().length>90?d.technik.trim().slice(0,90)+' …':d.technik.trim()),'');
  evAufg(e).filter(a=>a.rider).forEach(a=>z('Tech-Rider',esc(a.rider.datei)+' · '+(a.rider.ok?'geprüft':'noch nicht geprüft'),'<button class="small" data-act="aufgabe" data-id="'+a.id+'">Ansehen</button>'));
  if(d.vstat&&d.vstat!=='keiner')z('Vertrag'+(d.vnr?' Nr. '+esc(d.vnr):''),VSTAT[d.vstat]+(d.vdat?' · vom '+fd(d.vdat)+d.vdat.slice(0,4):''),'<button class="small" data-act="vertrag" data-ev="'+e.i+'">Ansehen</button>');
  const bel=v&&fi?BEL.filter(b=>b.datei&&b.teile.some(t=>t.va===v)):[];
@@ -1582,7 +1585,7 @@ function vBericht(){const bt=S.bt;
  if(bt==='technik'){const rid=evAufg(e).filter(a=>a.rider),inv=INV.filter(i=>(i.res||[]).some(r=>r.d===e.d)),tech=evAufg(e).filter(a=>a.art==='Einsatz'&&a.datum===e.d&&(a.fach||/Ton|Licht|Technik/.test(a.t)));
   h+='<h2>Zeitleiste</h2>'+zlTab(zeitleiste(e,d,false))+
    '<h2>Auf der Bühne</h2><p>'+esc(d.partner||'–')+(d.vtyp?' · '+esc(d.vtyp):'')+(d.genre?' · '+esc(d.genre):'')+(d.ff.Zuschauererwartung?' · erwartet: '+esc(d.ff.Zuschauererwartung):d.erw?' · erwartet: '+esc(d.erw)+' Gäste':'')+'</p>'+
-   '<h2>Tech-Rider</h2>'+(rid.length?'<ul>'+rid.map(a=>'<li>'+esc(a.rider.datei)+' – '+(a.rider.ok?'geprüft':'noch nicht geprüft')+'</li>').join('')+'</ul>':'<p>Kein Tech-Rider in der App.</p>')+
+   '<h2>Technik und Tech-Rider</h2>'+(d.technik&&d.technik.trim()?'<p style="white-space:pre-line">'+esc(d.technik.trim())+'</p>':'')+(rid.length?'<ul>'+rid.map(a=>'<li>'+esc(a.rider.datei)+' – '+(a.rider.ok?'geprüft':'noch nicht geprüft')+'</li>').join('')+'</ul>':(d.technik&&d.technik.trim()?'':'<p>Noch nichts eingetragen und kein Tech-Rider in der App.</p>'))+
    '<h2>Technik vom Haus (reserviert)</h2>'+(inv.length?'<ul>'+inv.map(i=>'<li>'+esc(i.n)+'</li>').join('')+'</ul>':'<p>Nichts reserviert.</p>')+
    (tech.length?'<h2>Technik-Einsätze</h2><ul>'+tech.map(a=>'<li>'+esc(a.von)+'–'+esc(a.bis)+': '+esc(a.t.replace(/^.*?: /,''))+' ('+(a.ext?esc(exN(a.ext)):a.p?esc(pn(a.p)):'noch offen')+')</li>').join('')+'</ul>':'')}
  else if(bt==='info'){h+='<h2>Ablauf</h2>'+zlTab(zeitleiste(e,d,false))+
