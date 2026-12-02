@@ -62,6 +62,9 @@ nav button[aria-current="page"]{background:var(--surface-2);font-weight:600}
 .primary:hover{border-color:var(--fg)}
 .small{padding:4px 9px;font-size:13px}
 .link{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;text-underline-offset:2px;text-align:left}
+.go{border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.go::after{content:" ›";opacity:.5;font-weight:400}
+.go:hover{color:var(--accent)}
 h1{font-size:28px;line-height:1.15;margin:4px 0 4px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
 h2{font-size:18px;margin:26px 0 10px;font-weight:800;text-wrap:balance}
 h3{font-size:15px;margin:0 0 8px;font-weight:600}
@@ -613,7 +616,7 @@ function erlKnopf(a,klein){const me=S.me;if(!open(a)||!(a.p===me||a.mit.includes
  if(a.erl==='autor'&&me!==(a.ersteller||a.p))return '';if(a.erl==='jeder'&&a.done[me])return '';if(isEinsatz(a)&&a.z==='angefragt')return '';
  return '<button class="'+(klein?'small':'primary')+' erl-knopf" data-act="erledigt" data-id="'+a.id+'"'+(klein?' aria-label="'+(a.erl==='jeder'?'Mein Teil erledigt':'Erledigt')+': '+esc(a.t)+'"':'')+'>'+(a.erl==='jeder'?'Mein Teil erledigt':'Erledigt')+' <span aria-hidden="true">✓</span></button>'}
 function aItem(a,showB,knopf){const kids=A.filter(x=>x.parent===a.id);
- return '<li><div class="main"><button class="link" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button>'+
+ return '<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button>'+
  '<div class="muted" style="font-size:13px">'+(showB?bChip(a.b)+' ':'')+wer(a)+
  (a.frist?' · bis '+fd(a.frist):'')+(kids.length?' · '+kids.filter(open).length+' von '+kids.length+' Teilaufgaben offen':'')+'</div></div>'+
  '<div class="chips">'+chipsFor(a)+'</div>'+(knopf?erlKnopf(a,true):'')+'</li>'}
@@ -625,7 +628,7 @@ function header(){const h=hinweise().filter(x=>hOk(x.a));
   kurz={einsaetze:'Einsätze',zeiten:'Zeiten',hilfe:'So geht’s',projekt:'Projekt'},
   unten=nav.filter(n=>haupt.includes(n[0])),mehr=nav.filter(n=>!haupt.includes(n[0])),
   imMehr=mehr.some(n=>n[0]===S.view),ich=esc(pn(S.me));
- const hinw='<div class="pop pop-h" role="dialog" aria-label="Hinweise für dich"><h3>Hinweise für dich</h3>'+(h.length?'<ul class="list">'+h.map(x=>'<li><button class="link" data-act="aufgabe" data-id="'+x.a.id+'">'+esc(x.t)+'</button></li>').join('')+'</ul>':'<p class="muted">Nichts Neues.</p>')+
+ const hinw='<div class="pop pop-h" role="dialog" aria-label="Hinweise für dich"><h3>Hinweise für dich</h3>'+(h.length?'<ul class="list">'+h.map(x=>'<li><button class="go" data-act="aufgabe" data-id="'+x.a.id+'">'+esc(x.t)+'</button></li>').join('')+'</ul>':'<p class="muted">Nichts Neues.</p>')+
   '<p class="muted" style="font-size:12px;margin-bottom:0">In der echten App kommen diese Hinweise zusätzlich per Teams oder E-Mail.</p></div>';
  return '<header class="top"><div class="in" style="position:relative"><div class="brand"><i></i>Büro-App</div><nav class="nav-oben" aria-label="Hauptmenü">'+
  nav.map(n=>'<button data-act="nav" data-v="'+n[0]+'"'+(S.view===n[0]?' aria-current="page"':'')+'>'+n[1]+'</button>').join('')+
@@ -659,8 +662,8 @@ function vStart(){const me=S.me,mine=B.filter(b=>isMem(b.id,me));
  h+='<div class="tabs st-tabs" role="tablist" aria-label="Startseite">'+[['fuer','Für mich',nFuer],['mit','Mitmachen',nTopf],['heute','Heute',''],['ber','Bereiche','']].map(t=>'<button role="tab" aria-selected="'+(st===t[0])+'" data-act="sttab" data-t="'+t[0]+'">'+t[1]+(t[2]!==''?' '+t[2]:'')+'</button>').join('')+'</div>';
  h+='<div class="st-body st-'+st+'"><div class="cols" style="margin-top:14px">'+topfHtml().replace('<section class="panel">','<section class="panel" data-st="mit" data-o="4">');
  h+='<section class="panel" data-st="fuer" data-o="2"><h3>Meine Aufgaben ('+my.length+')</h3>'+(my.length?'<ul class="list">'+my.map(a=>aItem(a,true,true)).join('')+'</ul>':'<p class="muted">Keine offenen Aufgaben.</p>')+'</section></div>';
- h+='<div class="cols" style="margin-top:14px"><section class="panel" data-st="fuer" data-o="1"'+(nReq?'':' data-leer')+'><h3>Anfragen an mich ('+(req.length+vreq.length+hreq.length)+')</h3>'+(hreq.length?'<ul class="list">'+hreq.map(r=>'<li><div class="main"><button class="link" data-act="aufgabe" data-id="'+r.a.id+'">Hilfe: '+esc(r.a.t)+'</button><div class="muted" style="font-size:13px">'+esc(pn(r.x.von))+': „'+esc(r.x.t)+'“</div></div><div class="row"><button class="small primary" data-act="hilfe" data-id="'+r.a.id+'" data-i="'+r.i+'" data-z="hilft">Ich helfe</button><button class="small" data-act="hilfe" data-id="'+r.a.id+'" data-i="'+r.i+'" data-z="nein">Kann gerade nicht</button></div></li>').join('')+'</ul>':'')+(vreq.length?'<ul class="list">'+vreq.map(m=>'<li><div class="main"><button class="link" data-act="bereich" data-b="'+m.b+'">Vertretung für '+esc(bb(m.b).name)+'</button><div class="muted" style="font-size:13px">'+esc(pn(m.von))+' fragt dich</div></div><div class="row"><button class="small primary" data-act="vzusage" data-b="'+m.b+'" data-z="ja">Zusagen</button><button class="small" data-act="vzusage" data-b="'+m.b+'" data-z="nein">Absagen</button></div></li>').join('')+'</ul>':'')+(req.length?'<ul class="list">'+req.map(a=>'<li><div class="main"><button class="link" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button><div class="muted" style="font-size:13px">'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr · '+esc(bb(a.b).name)+'</div></div><div class="row"><button class="small primary" data-act="zusage" data-id="'+a.id+'" data-z="zugesagt">Zusagen</button><button class="small" data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Absagen</button></div></li>').join('')+'</ul>':(vreq.length||hreq.length?'':'<p class="muted">Keine offenen Anfragen.</p>'))+'</section>';
- h+='<section class="panel" data-st="fuer" data-o="3"'+(wvs.length?'':' data-leer')+'><h3>Wiedervorlagen ('+wvs.length+')</h3>'+(wvs.length?'<ul class="list">'+wvs.map(a=>'<li><div class="main"><button class="link" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.wvText)+'</button><div class="muted" style="font-size:13px">'+esc(a.t)+'</div></div></li>').join('')+'</ul>':'<p class="muted">Nichts fällig.</p>')+'</section>';
+ h+='<div class="cols" style="margin-top:14px"><section class="panel" data-st="fuer" data-o="1"'+(nReq?'':' data-leer')+'><h3>Anfragen an mich ('+(req.length+vreq.length+hreq.length)+')</h3>'+(hreq.length?'<ul class="list">'+hreq.map(r=>'<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+r.a.id+'">Hilfe: '+esc(r.a.t)+'</button><div class="muted" style="font-size:13px">'+esc(pn(r.x.von))+': „'+esc(r.x.t)+'“</div></div><div class="row"><button class="small primary" data-act="hilfe" data-id="'+r.a.id+'" data-i="'+r.i+'" data-z="hilft">Ich helfe</button><button class="small" data-act="hilfe" data-id="'+r.a.id+'" data-i="'+r.i+'" data-z="nein">Kann gerade nicht</button></div></li>').join('')+'</ul>':'')+(vreq.length?'<ul class="list">'+vreq.map(m=>'<li><div class="main"><button class="link" data-act="bereich" data-b="'+m.b+'">Vertretung für '+esc(bb(m.b).name)+'</button><div class="muted" style="font-size:13px">'+esc(pn(m.von))+' fragt dich</div></div><div class="row"><button class="small primary" data-act="vzusage" data-b="'+m.b+'" data-z="ja">Zusagen</button><button class="small" data-act="vzusage" data-b="'+m.b+'" data-z="nein">Absagen</button></div></li>').join('')+'</ul>':'')+(req.length?'<ul class="list">'+req.map(a=>'<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button><div class="muted" style="font-size:13px">'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr · '+esc(bb(a.b).name)+'</div></div><div class="row"><button class="small primary" data-act="zusage" data-id="'+a.id+'" data-z="zugesagt">Zusagen</button><button class="small" data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Absagen</button></div></li>').join('')+'</ul>':(vreq.length||hreq.length?'':'<p class="muted">Keine offenen Anfragen.</p>'))+'</section>';
+ h+='<section class="panel" data-st="fuer" data-o="3"'+(wvs.length?'':' data-leer')+'><h3>Wiedervorlagen ('+wvs.length+')</h3>'+(wvs.length?'<ul class="list">'+wvs.map(a=>'<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.wvText)+'</button><div class="muted" style="font-size:13px">'+esc(a.t)+'</div></div></li>').join('')+'</ul>':'<p class="muted">Nichts fällig.</p>')+'</section>';
  h+='<section class="panel" data-st="heute" data-o="5"><h3>Heute</h3>'+(today.length?today.map(evHtml).join(''):'<p class="muted">Keine Termine.</p>')+'</section></div>';
  h+='<div data-st="ber" data-o="6"><h2>Alle Bereiche</h2><div class="tiles">'+B.map(tile).join('')+'</div>';
  h+='<p class="muted" style="font-size:13px;margin-top:10px">Neue Bereiche kommen dazu, indem jemand eine Zeile in der Liste „Bereiche“ ergänzt. Die Kachel erscheint dann von selbst.</p></div></div></div>';
@@ -677,12 +680,11 @@ function tile(b){const mine=isMem(b.id,S.me);
 // Veranstaltungen, Reiter „Termine“: die Veranstaltungen aus dem Kalender mit kurzem Stand und Weg zu Deal und Vertrag
 function vaTermineHtml(){const c=CAL.find(x=>x.id==='va'),alle=E.filter(e=>e.cal==='va').sort((p,q)=>(p.d+(p.von||'')).localeCompare(q.d+(q.von||''))),
  kommt=alle.filter(e=>e.d>=HEUTE),vorbei=alle.filter(e=>e.d<HEUTE).reverse();
- const zeile=e=>{let x='';const dl=canDeal(e),d=DEAL[e.i],g=VD[vaName(e)];
+ const zeile=e=>{let x='';const dl=canDeal(e),d=DEAL[e.i],g=VD[vaName(e)],vo=vorgangEv(e);
   x+=e.web?'<span class="chip ok">auf der Webseite</span>':'<span class="chip warn">noch nicht auf der Webseite</span>'+(e.d>=HEUTE&&canFg('va')?'<button class="small" data-act="web" data-i="'+e.i+'">Für Webseite freigeben</button>':'');
   if(dl)x+=!d?'<span class="chip warn">Deal fehlt</span>':'<span class="chip'+(d.vstat==='unterschrieben'?' ok':' warn')+'">Vertrag: '+VSTAT[d.vstat]+'</span>';
   if(g&&g.gema)x+='<span class="chip'+(g.setlist==='eingereicht'?' ok':' warn')+'">Setlist: '+SETL[g.setlist]+'</span>';
-  if(dl)x+='<button class="small" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag</button>';
-  return '<div class="ev" style="--c:'+c.c+'"><time>'+fd(e.d)+(e.von?' '+e.von:'')+'</time><span class="main" style="min-width:0;flex:1"><strong>'+esc(e.t)+'</strong>'+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span>'+x+'</div>'};
+  return '<div class="ev" style="--c:'+c.c+'"><time>'+fd(e.d)+(e.von?' '+e.von:'')+'</time><span class="main" style="min-width:0;flex:1">'+(vo?'<button class="go" data-act="aufgabe" data-id="'+vo.id+'"><strong>'+esc(e.t)+'</strong></button>':dl?'<button class="go" data-act="deal" data-ev="'+e.i+'"><strong>'+esc(e.t)+'</strong></button>':'<strong>'+esc(e.t)+'</strong>')+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span>'+x+'</div>'};
  let h='<div class="row" style="margin-bottom:6px"><span class="muted" style="flex:1">Die Veranstaltungen aus dem Kalender. Neue Termine legst du im Kalender an.</span><button class="small" data-act="nav" data-v="kalender">Zum Kalender</button></div>';
  h+=kommt.length?kommt.map(zeile).join(''):'<p class="muted">Gerade ist keine Veranstaltung geplant.</p>';
  if(vorbei.length)h+='<details style="margin-top:14px"><summary style="cursor:pointer"><strong>Vorbei ('+vorbei.length+')</strong> <span class="muted">– zum Nacharbeiten, z. B. Setlist oder Abrechnung</span></summary>'+vorbei.map(zeile).join('')+'</details>';
@@ -693,11 +695,10 @@ function vmBelegHtml(){const c=CAL.find(x=>x.id==='rb'),alle=E.filter(e=>e.cal==
  kommt=alle.filter(e=>e.d>=HEUTE),vorbei=alle.filter(e=>e.d<HEUTE).reverse(),k=konflikte().filter(p=>p[0].d>=HEUTE);
  const zeile=e=>{let x='<span class="chip'+(e.st==='fest'?' ok':e.st==='gesperrt'?' crit':' warn')+'">'+ST[e.st]+'</span>';
   if(e.miete)x+='<span class="chip">Vermietung</span>';else if(e.b&&e.b!=='vm')x+='<span class="chip">'+esc(bb(e.b).name)+'</span>';
-  const dl=e.miete&&canDeal(e),d=DEAL[e.i];
+  const dl=e.miete&&canDeal(e),d=DEAL[e.i],vo=vorgangEv(e);
   if(dl)x+=!d?'<span class="chip warn">Deal fehlt</span>':'<span class="chip'+(d.vstat==='unterschrieben'?' ok':' warn')+'">Mietvertrag: '+VSTAT[d.vstat]+'</span>';
   if(e.d>=HEUTE&&(e.st==='optioniert'||e.st==='angefragt')&&canFg('vm'))x+='<button class="small" data-act="fest" data-i="'+e.i+'">Fest buchen</button>';
-  if(dl)x+='<button class="small" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag</button>';
-  return '<div class="ev" style="--c:'+c.c+'"><time>'+fd(e.d)+(e.von?' '+e.von+'–'+e.bis:'')+'</time><span class="main" style="min-width:0;flex:1"><strong>'+esc(ohneRaum(e))+'</strong>'+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span>'+x+'</div>'};
+  return '<div class="ev" style="--c:'+c.c+'"><time>'+fd(e.d)+(e.von?' '+e.von+'–'+e.bis:'')+'</time><span class="main" style="min-width:0;flex:1">'+(vo?'<button class="go" data-act="aufgabe" data-id="'+vo.id+'"><strong>'+esc(ohneRaum(e))+'</strong></button>':dl?'<button class="go" data-act="deal" data-ev="'+e.i+'"><strong>'+esc(ohneRaum(e))+'</strong></button>':'<strong>'+esc(ohneRaum(e))+'</strong>')+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span>'+x+'</div>'};
  let h='';
  if(k.length)h+='<div class="box crit" style="margin-bottom:10px">'+k.map(p=>'<p><strong>Mögliche Doppelbelegung:</strong> '+fd(p[0].d)+', '+esc(p[0].o)+': „'+esc(ohneRaum(p[0]))+'“ ('+p[0].von+'–'+p[0].bis+') und „'+esc(ohneRaum(p[1]))+'“ ('+p[1].von+'–'+p[1].bis+')</p>').join('')+'</div>';
  h+='<div class="row" style="margin-bottom:6px"><button class="'+(S.form==='raum'?'':'primary')+'" data-act="form" data-f="raum">'+(S.form==='raum'?'Schließen':'Raum belegen')+'</button><span class="muted" style="flex:1 1 220px">Alle Räume aus dem Kalender „Raumbelegung“, auch interne Nutzung und Sperrungen. Nichts davon kommt auf die Webseite.</span></div>'+(S.form==='raum'?raumFormHtml():'');
@@ -809,6 +810,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me,par=a.parent
  if(!canSee(b.id))return '<div class="wrap"><h1>Kein Zugriff</h1><p>Diese Aufgabe liegt in einem geschützten Bereich, in dem du nicht mitmachst.</p></div>';
  let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › <button class="link" data-act="bereich" data-b="'+b.id+'">'+esc(b.name)+'</button>'+(par?' › <button class="link" data-act="aufgabe" data-id="'+par.id+'">'+esc(par.t)+'</button>':'')+'</div>';
  h+='<h1>'+esc(a.t)+'</h1><div class="chips" style="margin-bottom:12px">'+chipsFor(a)+'</div>';
+ h+=(!a.parent&&a.ev!=null&&canDeal(E[a.ev])?'<p style="margin:-2px 0 12px"><button class="go" data-act="deal" data-ev="'+a.ev+'">Deal und Vertrag · Unterlagen</button></p>':'');
  h+='<div class="cols"><section class="panel"><div class="grid2"><span class="muted">Person</span><span>'+wer(a)+'</span>'+
  '<span class="muted">Art</span><span>'+esc(a.art)+'</span>'+(isEinsatz(a)?'<span class="muted">Wann</span><span>'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr</span>':'')+
  '<span class="muted">Frist</span><span>'+fd(a.frist)+(over(a)?' <span class="chip crit">überfällig</span>':'')+'</span>'+
@@ -875,7 +877,7 @@ function vNeu(){const vs=VL.filter(v=>!S.b||v.b===S.b);const sel=S.vorlage||(vs[
  '<p class="muted" style="margin:0;font-size:13px">Die App legt alle Schritte und Einsätze als Teilaufgaben an und übernimmt die Packliste. Personen trägst du danach ein, für Einsätze schlägt die App passende Leute vor.</p><button class="primary">Vorgang anlegen</button></form>':'<p>Für diesen Bereich gibt es noch keine Vorlage.</p>')+'</div>'}
 
 function evZiel(e){return e.b||({va:'va',rb:'vm'})[e.cal]||null}
-function evTitel(e){if(e.nav)return '<button class="evlink" data-act="nav" data-v="'+e.nav+'">'+esc(e.t)+' ›</button>';const b=evZiel(e);if(!b||!S.me)return esc(e.t);return '<button class="evlink" data-act="bereich" data-b="'+b+'" aria-label="'+esc(e.t)+': zum Bereich '+esc(bb(b).name)+'">'+esc(e.t)+' ›</button>'}
+function evTitel(e){if(e.nav)return '<button class="evlink" data-act="nav" data-v="'+e.nav+'">'+esc(e.t)+' ›</button>';const vo=vorgangEv(e);if(vo)return '<button class="evlink" data-act="aufgabe" data-id="'+vo.id+'">'+esc(e.t)+' ›</button>';if((e.cal==='va'||(e.cal==='rb'&&e.miete))&&canDeal(e))return '<button class="evlink" data-act="deal" data-ev="'+e.i+'">'+esc(e.t)+' ›</button>';const b=evZiel(e);if(!b||!S.me)return esc(e.t);return '<button class="evlink" data-act="bereich" data-b="'+b+'" aria-label="'+esc(e.t)+': zum Bereich '+esc(bb(b).name)+'">'+esc(e.t)+' ›</button>'}
 function evHtml(e){const c=CAL.find(x=>x.id===e.cal);let x='';
  if(e.st)x+='<span class="chip'+(e.st==='fest'?' ok':e.st==='gesperrt'?' crit':' warn')+'">'+ST[e.st]+'</span>'+((e.st==='optioniert'||e.st==='angefragt')&&S.me&&canFg('vm')?'<button class="small" data-act="fest" data-i="'+e.i+'">Fest buchen</button>':'');
  if(c.pub)x+=e.web?'<span class="chip ok">auf der Webseite</span>':'<span class="chip warn">noch nicht auf der Webseite</span>'+(S.me&&canFg('va')?'<button class="small" data-act="web" data-i="'+e.i+'">Für Webseite freigeben</button>':'');
@@ -909,7 +911,7 @@ function vRunde(){const op=A.filter(open);const sec=(t,arr,f)=>'<section class="
  const vis=a=>canSee(a.b);
  let h='<div class="wrap"><h1>Büro-Runde</h1><p class="sub">Für Montag, 23.11., 10 Uhr. Die App sammelt das von selbst.</p>'+dauerHtml()+'<div class="cols" style="margin-top:14px">';
  h+=sec('Überfällig',op.filter(over).filter(vis),a=>aItem(a,true));
- h+=sec('Absagen dieser Woche',A.filter(a=>a.fs==='abgesagt').filter(vis),a=>'<li><div class="main"><button class="link" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button><div class="muted" style="font-size:13px">'+esc(bb(a.b).name)+' · '+esc(pn(a.p))+(a.grund?' · Grund: '+esc(a.grund):'')+'</div></div></li>');
+ h+=sec('Absagen dieser Woche',A.filter(a=>a.fs==='abgesagt').filter(vis),a=>'<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button><div class="muted" style="font-size:13px">'+esc(bb(a.b).name)+' · '+esc(pn(a.p))+(a.grund?' · Grund: '+esc(a.grund):'')+'</div></div></li>');
  h+=sec('Freigabe fehlt',op.filter(a=>a.fn&&!a.fg).filter(vis),a=>aItem(a,true));
  h+=sec('Noch ohne Person',op.filter(ohneP).filter(vis),a=>aItem(a,true));
  h+=sec('Bereiche ohne Zuständige',B.filter(b=>!M.some(m=>m.b===b.id&&m.status==='aktiv'&&m.r==='zuständig')),b=>'<li><button class="link" data-act="bereich" data-b="'+b.id+'">'+esc(b.name)+'</button></li>');
@@ -1629,7 +1631,7 @@ function topfHtml(){const me=S.me,mine=a=>isMem(a.b,me)?0:1;
  const pool=A.filter(a=>open(a)&&ohneP(a)&&canSee(a.b)).sort((x,y)=>mine(x)-mine(y)||(x.frist||'9').localeCompare(y.frist||'9'));
  const zeig=S.topfAlle?pool:pool.slice(0,6);
  let h='<section class="panel"><h3>Was kann ich tun? ('+pool.length+')</h3><p class="muted" style="font-size:13px;margin-top:0">Arbeit, die noch niemand übernommen hat. Oben die aus deinen Bereichen. Niemand verteilt hier, jede Person nimmt sich selbst etwas.</p>';
- h+=pool.length?'<ul class="list">'+zeig.map(a=>'<li><div class="main"><button class="link" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button><div class="muted" style="font-size:13px">'+bChip(a.b)+(a.frist?' bis '+fd(a.frist):'')+(a.dauer?' · <span class="chip">wiederkehrend</span>':'')+(isEinsatz(a)&&a.datum?' · Einsatz '+fd(a.datum)+', '+a.von+'–'+a.bis:'')+'</div></div><button class="small primary" data-act="nehmeId" data-id="'+a.id+'">Ich mach das</button></li>').join('')+'</ul>':'<p class="muted">Gerade ist alles verteilt. Wenn dir etwas auffällt: unten als Aufgabe für alle anlegen.</p>';
+ h+=pool.length?'<ul class="list">'+zeig.map(a=>'<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button><div class="muted" style="font-size:13px">'+bChip(a.b)+(a.frist?' bis '+fd(a.frist):'')+(a.dauer?' · <span class="chip">wiederkehrend</span>':'')+(isEinsatz(a)&&a.datum?' · Einsatz '+fd(a.datum)+', '+a.von+'–'+a.bis:'')+'</div></div><button class="small primary" data-act="nehmeId" data-id="'+a.id+'">Ich mach das</button></li>').join('')+'</ul>':'<p class="muted">Gerade ist alles verteilt. Wenn dir etwas auffällt: unten als Aufgabe für alle anlegen.</p>';
  if(pool.length>6)h+='<button class="link" data-act="topfAlle">'+(S.topfAlle?'Weniger zeigen':'Alle '+pool.length+' zeigen')+'</button>';
  h+='<div class="row" style="margin-top:10px"><button data-act="form" data-f="topfNeu">Aufgabe für alle anlegen</button><span class="muted" style="font-size:13px">Dir fällt etwas auf? Schreib es auf, statt es einer Person zu sagen. Brauchst du Hilfe bei einer eigenen Aufgabe: dort „Hilfe anfordern“.</span></div>';
  if(S.form==='topfNeu')h+=formNeueAufgabe('').replace('<label>Art<select','<label>Bereich<select id="na-b">'+B.filter(b=>canSee(b.id)).map(b=>'<option value="'+b.id+'">'+esc(b.name)+'</option>').join('')+'</select></label><label>Art<select');
@@ -1770,7 +1772,8 @@ function vBarDruck(){const d=S.bd,one=d!=='alle'&&d!=='karte'?gkG(d):null;
  return h+'</div>'}
 // Vertrag aus der Aufgabe: Aufgabe mit einem Termin verknüpfen, dann Deal und Vertrag
 function vtDarf(){return isMem('vm',S.me)||isMem('va',S.me)||isMem('fi',S.me)}
-function vtKnopf(a){const e=a.ev!=null&&E[a.ev];return e&&canDeal(e)&&open(a)?'<button class="primary" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag öffnen</button>':''}
+function vorgangEv(e){return A.find(x=>!x.parent&&x.ev===e.i)}
+function vtKnopf(a){const e=a.ev!=null&&E[a.ev];return e&&canDeal(e)&&open(a)&&a.parent?'<button class="primary" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag öffnen</button>':''}
 function vtAufg(e){const ts=A.filter(t=>t.ev===e.i);return ts.length?'<p class="row" style="margin:0 0 6px">'+ts.map(t=>'<button class="small" data-act="aufgabe" data-id="'+t.id+'">Zur Aufgabe: '+esc(t.t)+'</button>').join('')+'</p>':''}
 function vtForm(a){const va=a.b==='va',evs=E.filter(e=>isDealEv(e)&&canDeal(e)&&(va?e.cal==='va':e.cal==='rb')).sort((x,y)=>x.d<y.d?-1:1),
   raeume=[...new Set(E.map(e=>e.o).filter(Boolean))],name=a.t.replace(/^Mietvertrag\s*/,'').replace(/\s*vorbereiten$/,''),kern=name.replace(/\s*\(.*\)$/,''),ahn=E.filter(e=>kern&&e.t.includes(kern)).pop(),raum=ahn&&ahn.o?ahn.o:'Saal',erst=(evs.find(e=>e.d>=HEUTE)||{}).i;
@@ -2112,7 +2115,7 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
   {id:belId++,n:'Essen für die Band und Kaffee fürs Café (Supermarkt)',betrag:32.8,teile:[{zweck:'Eigenveranstaltung',va:v1,b:20.8},{zweck:'Café',va:lb,b:12}],bez:'Auslage (eigenes Geld)',datei:'',von:'deniz',am:'14.11.',st:'zu prüfen',pos:[['Brot, Käse, Obst',20.8],['Kaffee, 2 × 500 g',12]]});
  // Aufgaben 14.11.: Vorbereitung erledigt, Nachbereitung offen
  const t1='Musterabend 14.11.: ',tg='2026-11-14';
- const par1=T({t:t1+'Konzert mit Band (Los Ejemplos)',b:'va',p:'mira',frist:tg,fs:'arbeit',vl:3,ks:'Eigenveranstaltung',fn:true,fg:{von:'jona',am:'21.10.2026, 18:02',art:'knopf'},
+ const par1=T({t:t1+'Konzert mit Band (Los Ejemplos)',b:'va',ev:e1.i,p:'mira',frist:tg,fs:'arbeit',vl:3,ks:'Eigenveranstaltung',fn:true,fg:{von:'jona',am:'21.10.2026, 18:02',art:'knopf'},
   notiz:'Musterabend zum Zeigen in der Runde. Der Abend ist vorbei: Vorbereitung, Einsätze und Kassenabrechnung sind erledigt. Offen ist nur die Nachbereitung (Setlist, GEMA-Rechnung, Gage überweisen, Nachbericht). Finanzen findet alle Unterlagen unter „Unterlagen zur Prüfung“.',
   pack:[{t:'Kabeltrommel',ok:true},{t:'Wechselgeld Abendkasse (100 €)',ok:true},{t:'Wechselgeld Theke (100 €)',ok:true},{t:'Stempel und Gästeliste',ok:true},{t:'Getränkekarte ausdrucken',ok:true}]});
  par1.k=[{p:'sam',t:'Getränke sind kalt gestellt, Eis hole ich auf dem Weg.',am:'14.11., 17:20'},{p:'mira',t:'Band ist da, Soundcheck um 18 Uhr.',am:'14.11., 16:40'}];
@@ -2140,7 +2143,7 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
  EK.push({id:ekId++,n:bech.n,m:100,grund:'unter Mindestbestand (nach dem Musterabend)',quelle:'Inventar',o:bech.o,von:'sam',am:'15.11.'});
  // Aufgaben 12.12.: alles offen, Freigabe fehlt noch
  const t2='Musterabend 12.12.: ',tg2='2026-12-12';
- const par2=T({t:t2+'Konzert mit Band (Los Ejemplos)',b:'va',p:'mira',frist:tg2,fs:'arbeit',vl:3,ks:'Eigenveranstaltung',fn:true,wv:'2026-11-24',wvText:'Band fragt nach Schlafplätzen: Rückmeldung geben',rem:'2026-12-01',remAn:'alle',
+ const par2=T({t:t2+'Konzert mit Band (Los Ejemplos)',b:'va',ev:e2.i,p:'mira',frist:tg2,fs:'arbeit',vl:3,ks:'Eigenveranstaltung',fn:true,wv:'2026-11-24',wvText:'Band fragt nach Schlafplätzen: Rückmeldung geben',rem:'2026-12-01',remAn:'alle',
   notiz:'Musterabend zum Zeigen in der Runde: derselbe Abend noch einmal, diesmal in der Planung. Die Zusage an die Band braucht eine Freigabe.',
   pack:[{t:'Kabeltrommel',ok:false},{t:'Wechselgeld Abendkasse (100 €)',ok:false},{t:'Wechselgeld Theke (100 €)',ok:false},{t:'Stempel und Gästeliste',ok:false},{t:'Getränkekarte ausdrucken',ok:false}]});
  par2.k=[{p:'jona',t:'Plakatentwurf liegt im Ordner, bitte bis Freitag anschauen.',am:'19.11., 09:12'}];
