@@ -801,28 +801,28 @@ const BAUST=[
  {k:'K',n:'Theke',h:'Bestand, Thekenkasse, Abendzettel, Thekenkraft',i:[
   ['S','Getränke- und Verbrauchsbestand prüfen, Einkauf anlegen','bg',-7],['S','Thekenkasse mit Wechselgeld vorbereiten, PayPal POS bereitlegen','bg',-1],
   ['S','Abendzettel drucken','bg',0],['E','Theke','bg','theke','Theke'],
-  ['H','„Kasse abrechnen“ entsteht nach der Veranstaltung von selbst bei Finanzen. Am besten zu zweit zählen.']]},
+  ['H','„Kasse abrechnen“ entsteht nach der Veranstaltung von selbst bei Finanzen. Am besten zu zweit zählen.',3]]},
  {k:'E',n:'Eintritt und Einlass',h:'Eintritt klären (auch: Künstler*in nimmt ihn selbst, ohne Vertrag), Abendkasse, Einlass',i:[
   ['S','Eintritt klären: Höhe, wer kassiert, wer ihn bekommt (auch möglich: die Künstler*in nimmt den Eintritt selbst, ohne Vertrag)','va',-28],
   ['S','Abendkasse mit Wechselgeld vorbereiten, PayPal POS bereitlegen','fi',-1],['E','Einlass und Abendkasse','va','kasse'],
   ['S','Bekommt die Künstler*in den Eintritt: Quittung an Finanzen','va',7],
-  ['H','Nimmt die Künstler*in den Eintritt selbst, entfällt unsere Abendkasse. Den Einlass trotzdem besetzen.']]},
+  ['H','Nimmt die Künstler*in den Eintritt selbst, entfällt unsere Abendkasse. Den Einlass trotzdem besetzen.',0]]},
  {k:'S',n:'Schichten und Helfer*innen',h:'Aufbau, Abbau, Helfer*innen suchen',i:[
   ['S','Helfer*innen ansprechen (Zusage: angefragt, zugesagt, abgesagt)','va',-14],['E','Aufbau','va','aufbau'],['E','Abbau und Aufräumen','va','abbau'],
   ['S','Offene Einsätze kurz vorher noch einmal sichtbar machen („Hilfe anfordern“)','va',-3]]},
  {k:'B',n:'Künstler*innen',h:'Band, Lesende, Moderation: Absprache, Technikwünsche, Essen, Betreuung',i:[
   ['S','Absprache mit den Künstler*innen: Gage oder Eintritt, Betreuung, Technikwünsche (Deal)','va',-42],['S','Technikwünsche bzw. Tech-Rider anfordern','va',-28],
   ['S','Essen und Getränke für Künstler*innen und Moderation: wie viele, vegetarisch oder vegan','bg',-3],['E','Betreuung der Künstler*innen am Abend','va','betreuung'],
-  ['H','„Tech-Rider prüfen“ entsteht von selbst, sobald die Mail eingeht.']]},
+  ['H','„Tech-Rider prüfen“ entsteht von selbst, sobald die Mail eingeht.',1]]},
  {k:'M',n:'GEMA',h:'bei Livemusik oder Musik vom Band',i:[
   ['S','Bei der GEMA anmelden (je früher desto besser)','va',-14],['S','Setlist von der Künstler*in anfordern','va',-7],
   ['S','Setlist bei der GEMA einreichen (spätestens 6 Wochen danach, geht auch durch die Künstler*in)','va',42],['S','GEMA-Rechnung an Finanzen weitergeben','va',14],
   ['A','Auch GEMA-freie Musik anmelden und die Setlist einreichen („als GEMA-frei melden“)','va',-14],
-  ['H','Ohne Livemusik und ohne Musik vom Band ist keine GEMA nötig. Spielen Musiker*innen ohne Gage, gibt es eventuell 10 % Benefiznachlass (prüfen).']]},
+  ['H','Ohne Livemusik und ohne Musik vom Band ist keine GEMA nötig. Spielen Musiker*innen ohne Gage, gibt es eventuell 10 % Benefiznachlass (prüfen).',0]]},
  {k:'Ü',n:'KSK',h:'bei Gage an selbstständige Künstler*innen',i:[
   ['S','Unter „GEMA & KSK“ eintragen: Künstler*in, Gage-Art, Gage','va',7],
   ['A','Ist der Verein KSK-abgabepflichtig, zählt ausgezahlter Eintritt mit? (Steuerberatung)','fi',30],
-  ['H','Die Jahresmeldung an die Künstlersozialkasse (bis 31.03.) macht Finanzen gesammelt, nicht je Termin.']]},
+  ['H','Die Jahresmeldung an die Künstlersozialkasse (bis 31.03.) macht Finanzen gesammelt, nicht je Termin.',0]]},
  {k:'T',n:'Technik und Bühne',h:'Mikrofone, Ton, Licht, Beamer, Bühne, Tontechnik extern',i:[
   ['S','Technik klären: Mikrofone (wie viele, Funk oder Kabel, Ständer), Ton, Licht, Beamer','ht',-14],['S','Technik-Blatt erstellen (ohne Beträge)','ht',-7],
   ['S','Ton: extern anfragen oder intern besetzen','ht',-21],['S','Licht: extern anfragen oder intern besetzen','ht',-21],
@@ -830,23 +830,24 @@ const BAUST=[
   ['P','Mikrofone, Ständer, Kabel'],['P','Beamer (VT-054) und Leinwand (VT-055)'],['P','Bühne 6×4 m (VT-056), Molton (VT-057), Podestfläche (VT-058)'],['P','Rednerpult (VT-063, prüfen)']]},
  {k:'D',n:'Draußen',h:'Strom, Pavillons, Wetter',i:[
   ['A','Stromanschluss vor Ort: welche Steckdose, wie weit entfernt?','ht',-14],['S','Wetter prüfen, Plan B bei Regen festlegen','va',-2],
-  ['P','Faltpavillons (HA-017 bis HA-021), Kabeltrommel'],['H','Arbeiten am Strom nur durch eine Elektrofachkraft.']]},
+  ['P','Faltpavillons (HA-017 bis HA-021), Kabeltrommel'],['H','Arbeiten am Strom nur durch eine Elektrofachkraft.',0]]},
  {k:'V',n:'Versammlung anzeigen',h:'bei Kundgebung oder Gedenken unter freiem Himmel',i:[
   ['S','Versammlung bei der Kreispolizeibehörde anzeigen: spätestens 48 Stunden vor der Einladung, also vor der Ankündigung','vb',-28],
   ['A','Zuständige Stelle in Duisburg; gilt ein Gedenken im Freien als Versammlung?','vb',-28]]},
  {k:'F',n:'Filmvorführung',h:'Lizenz für die öffentliche Vorführung',i:[['A','Lizenz für die öffentliche Filmvorführung klären','va',-28]]},
  {k:'A',n:'Auswärts',h:'Absprachen am Ort, Transport',i:[
   ['S','Ansprechperson und Absprachen am Ort klären: Zufahrt, Aufbauzeit, Strom, Wasser','va',-21],['S','Packliste zusammenstellen, Transport planen','va',-3],
-  ['H','Den Platz vorher fotografieren lassen.']]}];
+  ['H','Den Platz vorher fotografieren lassen.',0]]}];
 const tPlus=(t,m)=>{const p=(t||'18:00').split(':').map(Number);let x=((p[0]*60+p[1]+m)%1440+1440)%1440;return String(x/60|0).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
 const dPlus=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 function bstZeit(key,e){const v=e&&e.von||'18:00',b=e&&e.bis||'22:00',z=(e&&DEAL[e.i])||{},zl=z.zl||{};
  return {theke:[v,b],kasse:[z.einlass||tPlus(v,-30),tPlus(v,60)],aufbau:[zl.aufbau||tPlus(v,-120),tPlus(v,-30)],abbau:[zl.abbau?tPlus(zl.abbau,-60):b,zl.abbau||tPlus(b,60)],technik:[zl.soundcheck||tPlus(v,-60),b],betreuung:[tPlus(v,-60),b]}[key]||[v,b]}
 function bstAdd(par,keys){const e=par.ev!=null?E[par.ev]:null,dd=e?e.d:(par.frist||HEUTE),fr=n=>{const x=dPlus(dd,n);return x<HEUTE?HEUTE:x};let n=0;
- keys.forEach(k=>{const B0=BAUST.find(x=>x.k===k);if(!B0)return;B0.i.forEach(i=>{
-  if(i[0]==='S'||i[0]==='A'){T({ersteller:S.me,t:(i[0]==='A'?'Klären: ':'')+i[1],b:i[2],parent:par.id,frist:fr(i[3]),bst:k});n++}
-  else if(i[0]==='E'){const z=bstZeit(i[3],e);T({ersteller:S.me,t:i[1],b:i[2],parent:par.id,art:i[4]||'Einsatz',fach:i[5]||'',datum:dd,von:z[0],bis:z[1],frist:dd,bst:k,notiz:'Uhrzeit ist ein Vorschlag. Bitte nach der Zeitleiste anpassen.'});n++}
-  else if(i[0]==='P'){par.pack=par.pack||[];if(!par.pack.some(x=>x.t===i[1]))par.pack.push({t:i[1],ok:false})}})});
+ keys.forEach(k=>{const B0=BAUST.find(x=>x.k===k);if(!B0)return;const neu={};B0.i.forEach((i,ix)=>{
+  if(i[0]==='S'||i[0]==='A'){neu[ix]=T({ersteller:S.me,t:(i[0]==='A'?'Klären: ':'')+i[1],b:i[2],parent:par.id,frist:fr(i[3]),bst:k});n++}
+  else if(i[0]==='E'){const z=bstZeit(i[3],e);neu[ix]=T({ersteller:S.me,t:i[1],b:i[2],parent:par.id,art:i[4]||'Einsatz',fach:i[5]||'',datum:dd,von:z[0],bis:z[1],frist:dd,bst:k,notiz:'Uhrzeit ist ein Vorschlag. Bitte nach der Zeitleiste anpassen.'});n++}
+  else if(i[0]==='P'){par.pack=par.pack||[];if(!par.pack.some(x=>x.t===i[1]))par.pack.push({t:i[1],ok:false})}});
+  B0.i.forEach(i=>{const z=i[0]==='H'&&neu[i[2]];if(z)z.notiz=(z.notiz?z.notiz+' ':'')+'Tipp: '+i[1]})});
  par.bst=(par.bst||[]).concat(keys);logA(par,'Bausteine hinzugefügt: '+keys.map(k=>BAUST.find(x=>x.k===k).n).join(', '));return n}
 // Saal = immer mit Theke
 const SAAL_BST=o=>/Saal/i.test(o||'')?['K']:[];
