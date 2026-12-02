@@ -1770,7 +1770,7 @@ function vBarDruck(){const d=S.bd,one=d!=='alle'&&d!=='karte'?gkG(d):null;
  return h+'</div>'}
 // Vertrag aus der Aufgabe: Aufgabe mit einem Termin verknüpfen, dann Deal und Vertrag
 function vtDarf(){return isMem('vm',S.me)||isMem('va',S.me)||isMem('fi',S.me)}
-function vtKnopf(a){if(!['vm','va'].includes(a.b))return '';const e=a.ev!=null&&E[a.ev];
+function vtKnopf(a){if(!['vm','va'].includes(a.b)||!open(a)||a.parent)return '';const e=a.ev!=null&&E[a.ev];
  if(e&&canDeal(e))return '<button class="primary" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag öffnen</button>';
  return vtDarf()?'<button data-act="form" data-f="vertrag">Vertrag erstellen</button>':''}
 function vtAufg(e){const ts=A.filter(t=>t.ev===e.i);return ts.length?'<p class="row" style="margin:0 0 6px">'+ts.map(t=>'<button class="small" data-act="aufgabe" data-id="'+t.id+'">Zur Aufgabe: '+esc(t.t)+'</button>').join('')+'</p>':''}
