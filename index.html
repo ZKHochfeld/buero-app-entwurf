@@ -881,6 +881,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me,par=a.parent
  let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › <button class="link" data-act="bereich" data-b="'+b.id+'">'+esc(b.name)+'</button>'+(par?' › <button class="link" data-act="aufgabe" data-id="'+par.id+'">'+esc(par.t)+'</button>':'')+'</div>';
  h+='<h1>'+esc(a.t)+'</h1><div class="chips" style="margin-bottom:12px">'+chipsFor(a)+'</div>';
  h+=(!a.parent&&a.ev!=null&&(E[a.ev].cal==='va'||E[a.ev].miete)&&canDeal(E[a.ev])?'<p style="margin:-2px 0 12px"><button class="go" data-act="deal" data-ev="'+a.ev+'">Deal und Vertrag · Unterlagen</button></p>':'');
+ {const zev=a.ev!=null?a.ev:par&&par.ev!=null?par.ev:null;if(zev!=null&&E[zev]&&/^Abendzettel/.test(a.t))h+='<p style="margin:-2px 0 12px"><button class="primary" data-act="zettel" data-ev="'+zev+'">Abendzettel öffnen und drucken</button></p>'}
  h+='<div class="cols"><section class="panel"><div class="grid2"><span class="muted">Person</span><span>'+wer(a)+'</span>'+
  '<span class="muted">Art</span><span>'+esc(a.art)+'</span>'+(isEinsatz(a)?'<span class="muted">Wann</span><span>'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr</span>':'')+
  '<span class="muted">Frist</span><span>'+fd(a.frist)+(over(a)?' <span class="chip crit">überfällig</span>':'')+'</span>'+
@@ -1981,7 +1982,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   else if(r==='jahr')S.calM={y:S.calM.y+n,m:S.calM.m};
   else{let m=S.calM.m+n,y=S.calM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.calM={y,m}}render()}
  else if(act==='calm'){let m=S.calM.m+(+d.d),y=S.calM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.calM={y,m};render()}
- else if(act==='zettel')abendzettel(VERANST[+d.va]);
+ else if(act==='zettel')abendzettel(d.ev!=null?vaName(E[+d.ev]):VERANST[+d.va]);
  else if(act==='fincsv')finCsv();
  else if(act==='gemacsv'){const rows=[['Datum','Veranstaltung','Ort','Eintritt (EUR)','Zahlende Gäste','Setlist']];VERANST.filter(v=>VD[v]&&VD[v].gema).forEach(v=>{const x=VD[v],e=VA_E[v]||{};rows.push([fd(vaDatum(v)),v.replace(/ \(.*\)$/,''),e.o||'',zahl(x.preis),x.gaeste,SETL[x.setlist]])});csvDl('GEMA-Liste_November_2026.csv',rows)}
  else if(act==='kskcsv'){const rows=[['Datum','Veranstaltung','Künstler*in','Gage-Art','Gage (EUR)']];VERANST.filter(v=>VD[v]&&VD[v].ksk).forEach(v=>{const x=VD[v];rows.push([fd(vaDatum(v)),v.replace(/ \(.*\)$/,''),x.kuenstler,GTYP[x.gtyp],zahl(x.gage)])});csvDl('KSK-Liste_2026.csv',rows)}
