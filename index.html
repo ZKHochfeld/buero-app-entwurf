@@ -30,24 +30,17 @@
   --bg:#1b0d05; --surface:#26140a; --surface-2:#33200f; --fg:#f4e8cb; --muted:#cdb58f; --line:#4a2e18;
   --accent:#ff7a66; --accent-fill:#e63323; --on-accent:#140700; --hi:#f4b740;
   --ok:#8fd6a6; --ok-bg:#16301f; --warn-bg:#3a2d0c; --crit:#ff8f80; --crit-bg:#3d1712; color-scheme:dark }
-/* Farbvarianten zum Vergleich (Umschalter im gelben Entwurf-Hinweis). A = heutiger Stand. Nach der Entscheidung der Runde Umschalter und unbenutzte Varianten entfernen. */
+/* Farbschema B (entschieden 02.12.2026): Rot nur für Warnungen, Knöpfe und Reiter dunkelbraun (im Dunkelmodus creme). */
 :root[data-farbe="b"]{--accent:#3a1c0c;--btn-bg:#3a1c0c;--btn-fg:#fbf4e2;--sel:#3a1c0c;--on-sel:#fbf4e2;--tab-bg:#3a1c0c;--tab-fg:#fbf4e2}
-:root[data-farbe="c"]{--accent:#3a1c0c;--btn-bg:#3a1c0c;--btn-fg:#fbf4e2;--sel:#f4b740;--on-sel:#140700;--tab-bg:#f4b740;--tab-fg:#140700}
 @media (prefers-color-scheme: dark){
- :root[data-farbe="b"]:not([data-theme="light"]){--accent:#f4e8cb;--btn-bg:#f4e8cb;--btn-fg:#1b0d05;--sel:#f4e8cb;--on-sel:#1b0d05;--tab-bg:#f4e8cb;--tab-fg:#1b0d05}
- :root[data-farbe="c"]:not([data-theme="light"]){--accent:#f4e8cb;--btn-bg:#f4e8cb;--btn-fg:#1b0d05;--sel:#f4b740;--on-sel:#140700;--tab-bg:#f4b740;--tab-fg:#140700}}
+ :root[data-farbe="b"]:not([data-theme="light"]){--accent:#f4e8cb;--btn-bg:#f4e8cb;--btn-fg:#1b0d05;--sel:#f4e8cb;--on-sel:#1b0d05;--tab-bg:#f4e8cb;--tab-fg:#1b0d05}}
 :root[data-theme="dark"][data-farbe="b"]{--accent:#f4e8cb;--btn-bg:#f4e8cb;--btn-fg:#1b0d05;--sel:#f4e8cb;--on-sel:#1b0d05;--tab-bg:#f4e8cb;--tab-fg:#1b0d05}
-:root[data-theme="dark"][data-farbe="c"]{--accent:#f4e8cb;--btn-bg:#f4e8cb;--btn-fg:#1b0d05;--sel:#f4b740;--on-sel:#140700;--tab-bg:#f4b740;--tab-fg:#140700}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.45;margin:0}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
 .wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px}
 .demo{background:var(--hi);color:#140700;font-size:13px;font-weight:600;text-align:center;padding:6px 12px;display:flex;justify-content:center;align-items:center;gap:6px 12px;flex-wrap:wrap}
 .demo-text{min-width:0}
-.farbwahl{display:inline-flex;align-items:center;gap:2px;flex:none}
-.farbwahl button{min-height:28px;min-width:30px;padding:2px 6px;border:1px solid rgba(20,7,0,.35);background:transparent;color:#140700;font-weight:700;border-radius:6px}
-.farbwahl button[aria-pressed="true"]{background:#140700;color:#f4b740;border-color:#140700}
-.farbwahl button:focus-visible{outline:3px solid #140700;outline-offset:1px}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
 header.top .in{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .brand{font-weight:800;font-size:18px;letter-spacing:-.01em;margin-right:auto;display:flex;gap:8px;align-items:center}
@@ -245,7 +238,6 @@ details>summary{padding-block:3px}
   .brand{flex-basis:auto}
   .demo{flex-wrap:nowrap;padding:3px 12px;font-size:12px;justify-content:space-between}
   .demo-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .farbwahl button{min-height:30px;min-width:34px}
   .demo .lang{display:none}.demo .kurz{display:inline}
   .tabbar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--surface);border-top:1px solid var(--line);
     padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
@@ -270,7 +262,7 @@ details>summary{padding-block:3px}
 @media print{.tabbar,.pop-mehr{display:none!important}}
 </style>
 
-<aside class="demo" aria-label="Hinweis zum Entwurf"><span class="demo-text"><span class="lang">Klick-Entwurf mit erfundenen Daten · nichts wird gespeichert · Neu laden setzt alles zurück</span><span class="kurz">Klick-Entwurf · erfundene Daten</span></span><span class="farbwahl" role="group" aria-label="Farbvariante zum Vergleich (noch keine Entscheidung)"><span aria-hidden="true">Farben:</span><button data-act="farbe" data-farbe="a" aria-pressed="false" title="A: heutiger Stand, Rot für alles">A</button><button data-act="farbe" data-farbe="b" aria-pressed="true" title="B: Rot nur für Warnungen, Knöpfe und Reiter dunkelbraun">B</button><button data-act="farbe" data-farbe="c" aria-pressed="false" title="C: Rot nur für Warnungen, Knöpfe dunkelbraun, Reiter und Hervorhebungen gold">C</button></span></aside>
+<aside class="demo" aria-label="Hinweis zum Entwurf"><span class="demo-text"><span class="lang">Klick-Entwurf mit erfundenen Daten · nichts wird gespeichert · Neu laden setzt alles zurück</span><span class="kurz">Klick-Entwurf · erfundene Daten</span></span></aside>
 <div id="app"></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -1904,7 +1896,6 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='sttab'){S.stTab=d.t;render()}
  else if(act==='logout'){S.me=null;go('login')}
  // Farbvarianten zum Vergleich fürs Team (nur Farben, keine Logik); gilt für die ganze App, bis neu geladen wird
- else if(act==='farbe'){const f=d.farbe;if(f==='a')delete document.documentElement.dataset.farbe;else document.documentElement.dataset.farbe=f;document.querySelectorAll('.farbwahl [data-farbe]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.farbe===f)))}
  else if(act==='nav')go(d.v);
  else if(act==='bar')go('bar',{bt:S.bt||'karte'});
  else if(act==='bt'){S.bt=d.t;S.form='';render()}
