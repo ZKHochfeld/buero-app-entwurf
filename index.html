@@ -411,7 +411,7 @@ const EX=[
 const exN=id=>{const e=EX.find(x=>x.id===id);return e?e.n:''};
 
 const VL=[
- {id:1,b:'ft',name:'Foodtruck-Einsatz',items:[
+ {id:1,b:'ft',name:'Foodtruck-Einsatz',bst:['A','D'],items:[
   ['Schritt','Anfrage aufnehmen: wer, wann, wo, wie viele Gäste','deniz'],
   ['Schritt','Stellplatz klären: Breite und Länge, Zufahrt','deniz'],
   ['Schritt','Strom- und Wasseranschluss vor Ort klären','deniz'],
@@ -437,19 +437,12 @@ const VL=[
   ['Schritt','Schlüsselübergabe vereinbaren','mira'],
   ['Schritt','Nach der Veranstaltung: Raum abnehmen','mira'],
   ['Tipp','Ende der Veranstaltung und Lautstärke früh klären.','mira']]},
- {id:3,b:'va',name:'Konzert mit Band (GEMA)',items:[
+ {id:3,b:'va',name:'Konzert mit Band (GEMA)',bst:['G','K','E','S','B','M','T'],items:[
   ['Schritt','Mit der Band klären: Gage, Eintritt (wer kassiert, wer bekommt ihn), Setlist','mira'],
-  ['Schritt','Bei der GEMA anmelden (vor der Veranstaltung, je früher desto besser)','mira'],
-  ['Schritt','Setlist von der Band anfordern (Vorlage „E-Mail an die Band“)','mira'],
-  ['Schritt','Setlist bei der GEMA einreichen, spätestens 6 Wochen danach','mira'],
-  ['Schritt','GEMA-Rechnung an Finanzen weitergeben','mira'],
   ['Schritt','Bekommt die Band den Eintritt: Quittung der Band an Finanzen','mira'],
-  ['Anforderung','Spielt die Band nur GEMA-freie Musik? Trotzdem anmelden und Setlist einreichen, Haken „als GEMA frei melden“.','mira'],
-  ['Anforderung','Ohne Livemusik und ohne Musik vom Band: keine GEMA nötig. Im Zweifel nachfragen.','mira'],
-  ['Tipp','Mehrere Bands: für jede Band eine eigene Setlist.','mira'],
-  ['Tipp','Spielen die Musiker ohne Gage, gibt es bei der GEMA eventuell 10 % Benefiznachlass. Danach fragen.','mira']]},
+  ['Tipp','Mehrere Bands: für jede Band eine eigene Setlist.','mira']]},
  // Kinder-Checkliste (Stufe 2 – erst klären): keine Namen von Kindern in der App
- {id:4,b:'kj',name:'Kindernachmittag (Kinder-Checkliste)',items:[
+ {id:4,b:'kj',name:'Kindernachmittag (Kinder-Checkliste)',bst:['G','S'],items:[
   ['Schritt','Raum anfragen: Kinder und Jugend › Anwesenheit › „Raum anfragen“','sam'],
   ['Schritt','Material und Getränke auf die Einkaufsliste','sam'],
   ['Schritt','Am Termin: Kinder zählen und mit den Anmeldebögen auf Papier abgleichen','sam'],
@@ -461,7 +454,7 @@ const VL=[
   ['Anforderung','Fotos von Kindern nur mit schriftlicher Einwilligung der Eltern','sam'],
   ['Packliste','Erste-Hilfe-Kasten','sam'],['Packliste','Ordner mit den Anmeldebögen (Papier)','sam'],['Packliste','Bastelmaterial','sam'],
   ['Tipp','Namen von Kindern nie in die App schreiben, auch nicht in Notizen oder Aufgaben.','sam']]}
-].map(v=>({id:v.id,b:v.b,name:v.name,items:v.items.map(i=>({typ:i[0],t:i[1],von:i[2]}))}));
+].map(v=>({id:v.id,b:v.b,name:v.name,bst:v.bst||[],items:v.items.map(i=>({typ:i[0],t:i[1],von:i[2]}))}));
 
 // Mitglieder in zwei Gruppen. Nur erfundene Beispiele – echte Daten liegen auf der geschützten Seite.
 const IV={monatlich:12,'vierteljährlich':4,'halbjährlich':2,'jährlich':1},POS=['Mitglied','Vorstand','Kassenprüfung'];
@@ -855,10 +848,15 @@ function bstAdd(par,keys){const e=par.ev!=null?E[par.ev]:null,dd=e?e.d:(par.fris
   else if(i[0]==='E'){const z=bstZeit(i[3],e);T({ersteller:S.me,t:i[1],b:i[2],parent:par.id,art:i[4]||'Einsatz',fach:i[5]||'',datum:dd,von:z[0],bis:z[1],frist:dd,bst:k,notiz:'Uhrzeit ist ein Vorschlag. Bitte nach der Zeitleiste anpassen.'});n++}
   else if(i[0]==='P'){par.pack=par.pack||[];if(!par.pack.some(x=>x.t===i[1]))par.pack.push({t:i[1],ok:false})}})});
  par.bst=(par.bst||[]).concat(keys);logA(par,'Bausteine hinzugefügt: '+keys.map(k=>BAUST.find(x=>x.k===k).n).join(', '));return n}
-function bstForm(a){const hat=a.bst||[];return '<form class="panel" data-form="bst" data-id="'+a.id+'" style="width:100%"><h3 style="margin-top:0">Bausteine hinzufügen</h3>'+
- '<p class="muted" style="font-size:13px;margin-top:0">Hake an, was der Abend braucht. Die Teilaufgaben entstehen ohne Person und erscheinen bei allen unter „Was kann ich tun?“. Die Fristen richten sich nach dem Termin und sind Vorschläge.</p>'+
- BAUST.map(x=>{const da=hat.includes(x.k);return '<label class="check" style="flex-direction:row;align-items:center;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.35;color:var(--fg)"><input type="checkbox" name="bst" value="'+x.k+'" style="flex-shrink:0;margin:0"'+(da?' checked disabled':'')+'><span><strong>'+esc(x.n)+'</strong> <span class="muted">· '+esc(x.h)+(da?' · <em>schon hinzugefügt</em>':'')+'</span></span></label>'}).join('')+
+// Saal = immer mit Theke
+const SAAL_BST=o=>/Saal/i.test(o||'')?['K']:[];
+function bstRows(vor,hat){hat=hat||[];return BAUST.map(x=>{const da=hat.includes(x.k),an=da||vor.includes(x.k);return '<label class="check" style="flex-direction:row;align-items:center;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.35;color:var(--fg)"><input type="checkbox" name="bst" value="'+x.k+'" style="flex-shrink:0;margin:0"'+(an?' checked':'')+(da?' disabled':'')+'><span><strong>'+esc(x.n)+'</strong> <span class="muted">· '+esc(x.h)+(da?' · <em>schon hinzugefügt</em>':'')+'</span></span></label>'}).join('')}
+function bstForm(a){const hat=a.bst||[],par=a.parent&&A.find(x=>x.id===a.parent),ev=a.ev!=null?E[a.ev]:par&&par.ev!=null?E[par.ev]:null;return '<form class="panel" data-form="bst" data-id="'+a.id+'" style="width:100%"><h3 style="margin-top:0">Bausteine hinzufügen</h3>'+
+ '<p class="muted" style="font-size:13px;margin-top:0">Hake an, was der Abend braucht. Die Teilaufgaben entstehen ohne Person und erscheinen bei allen unter „Was kann ich tun?“. Die Fristen richten sich nach dem Termin und sind Vorschläge.'+(ev&&SAAL_BST(ev.o).length?' Im Saal ist die Theke immer dabei.':'')+'</p>'+
+ bstRows(ev?SAAL_BST(ev.o):[],hat)+
  '<div class="row" style="margin-top:10px"><button class="primary">Hinzufügen</button><button type="button" data-act="form" data-f="bst">Abbrechen</button></div></form>'}
+// Neuer Vorgang: Häkchen nach Vorlage und Ort setzen
+function nvBst(){const g=id=>(document.getElementById(id)||{}).value,v=VL.find(x=>x.id===+g('nv-v')),o=g('nv-o'),soll=(v?v.bst:[]).concat(SAAL_BST(o));document.querySelectorAll('form[data-form="neu"] input[name=bst]').forEach(c=>c.checked=soll.includes(c.value))}
 // Abgeben: eine Aufgabe (oder alle eigenen in einem Vorgang) wieder frei machen, ohne den Bereich zu verlassen
 const meineHier=par=>[par].concat(A.filter(x=>x.parent===par.id)).filter(x=>x.p===S.me&&open(x));
 function abgebenHtml(f,liste){const n=liste.length,nah=liste.some(x=>x.frist&&(Date.parse(x.frist)-Date.parse(HEUTE))/864e5<=3);
@@ -937,8 +935,10 @@ function freigabeHtml(a){const ok=canFg(a.b),wer=oder(fgWer(a.b));
 
 function vNeu(){const vs=VL.filter(v=>!S.b||v.b===S.b);const sel=S.vorlage||(vs[0]&&vs[0].id);
  return '<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › '+(S.b?'<button class="link" data-act="bereich" data-b="'+S.b+'">'+esc(bb(S.b).name)+'</button> › ':'')+'Neuer Vorgang</div><h1>Neuer Vorgang aus Vorlage</h1>'+
- (vs.length?'<form class="panel" data-form="neu" style="display:flex;flex-direction:column;gap:12px;max-width:560px"><label>Vorlage<select id="nv-v">'+vs.map(v=>'<option value="'+v.id+'"'+(v.id==sel?' selected':'')+'>'+esc(v.name)+' ('+esc(bb(v.b).name)+')</option>').join('')+'</select></label>'+
+ (vs.length?'<form class="panel" data-form="neu" style="display:flex;flex-direction:column;gap:12px;max-width:560px"><label>Vorlage<select id="nv-v" onchange="nvBst()">'+vs.map(v=>'<option value="'+v.id+'"'+(v.id==sel?' selected':'')+'>'+esc(v.name)+' ('+esc(bb(v.b).name)+')</option>').join('')+'</select></label>'+
  '<label>Name des Vorgangs<input id="nv-t" required value="Foodtruck beim Adventsmarkt"></label><label>Datum<input id="nv-d" type="date" value="2026-12-12" required></label>'+
+ '<label>Ort<select id="nv-o" onchange="nvBst()">'+['','Saal','Gruppenraum','Hof','anderer Ort'].map(o=>'<option value="'+o+'">'+(o||'– bitte wählen –')+'</option>').join('')+'</select></label>'+
+ '<div><h3 style="margin:0 0 2px;font-size:15px">Bausteine</h3><p class="muted" style="margin:0 0 4px;font-size:13px">Passend zur Vorlage schon angehakt. Im Saal ist die Theke immer dabei. Du kannst Häkchen dazunehmen oder abwählen.</p>'+bstRows((VL.find(v=>v.id==sel)||{bst:[]}).bst)+'</div>'+
  '<p class="muted" style="margin:0;font-size:13px">Die App legt alle Schritte und Einsätze als Teilaufgaben an und übernimmt die Packliste. Personen trägst du danach ein, für Einsätze schlägt die App passende Leute vor.</p><button class="primary">Vorgang anlegen</button></form>':'<p>Für diesen Bereich gibt es noch keine Vorlage.</p>')+'</div>'}
 
 function evZiel(e){return e.b||({va:'va',rb:'vm'})[e.cal]||null}
@@ -2162,6 +2162,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
   if(!par.pack.length)par.pack=null;logA(par,'Vorgang aus Vorlage „'+v.name+'“ angelegt');
   v.items.filter(i=>i.typ==='Schritt'||i.typ==='Anforderung').forEach(i=>T({t:(i.typ==='Anforderung'?'Klären: ':'')+i.t,b:v.b,parent:par.id,frist:dd}));
   v.items.filter(i=>i.typ==='Einsatz').forEach(i=>T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',datum:dd,von:'14:00',bis:'18:00',frist:dd}));
+  {const o=val('nv-o'),ks=[...f.querySelectorAll('input[name=bst]:checked')].map(x=>x.value);if(o)par.notiz+=' Ort: '+o+'.';if(ks.length)bstAdd(par,ks)}
   toast('Vorgang mit '+A.filter(x=>x.parent===par.id).length+' Teilaufgaben angelegt.');go('aufgabe',{a:par.id})}
  else if(d.form==='bst'){const par=A.find(x=>x.id===+d.id),ks=[...f.querySelectorAll('input[name=bst]:checked:not(:disabled)')].map(x=>x.value);if(!ks.length){toast('Bitte mindestens einen Baustein anhaken.');return}const n=bstAdd(par,ks);S.form='';toast(n+' Teilaufgaben angelegt.');render()}
  else if(d.form==='raum'){const x={o:val('rb-o'),d:val('rb-d'),von:val('rb-von'),bis:val('rb-bis'),t:(val('rb-t')||'').trim(),st:val('rb-st')};
