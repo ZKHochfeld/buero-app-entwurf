@@ -523,6 +523,14 @@ const E=[
  {cal:'rb',d:'2026-12-12',von:'16:00',bis:'23:30',t:'Saal: Musterabend (Aufbau ab 16 Uhr)',o:'Saal',st:'optioniert'},
  {cal:'te',d:'2026-11-26',von:'17:00',bis:'17:30',t:'Musterabend 12.12.: Absprache mit der Band (Telefon)',b:'va'}];
 E.forEach((e,i)=>e.i=i);
+// Jede Aufgabe ist ein Vorgang (mit oder ohne Teilaufgaben). Kiezabend, Lesung und Chorprobe: Hauptaufgabe am Termin, die Einzelaufgaben hängen darunter.
+(function(){const ev=(c,d,re)=>E.find(e=>e.cal===c&&e.d===d&&re.test(e.t));
+ function vg(o,e,re){const h=T(Object.assign({fs:'arbeit'},o,{ev:e.i}));A.filter(x=>x!==h&&!x.parent&&re.test(x.t)).forEach(x=>x.parent=h.id);return h}
+ vg({t:'Kiezabend 22.11. (mit Band)',b:'va',p:'mira',frist:'2026-11-22',ks:'Eigenveranstaltung',notiz:'Hauptaufgabe für den ganzen Abend. Alle Aufgaben zum Kiezabend stehen darunter.'},ev('va','2026-11-22',/Kiezabend/),/Kiezabend/);
+ vg({t:'Lesung am 27.11.: Geschichten aus Hochfeld',b:'va',p:'mira',frist:'2026-11-27',ks:'Eigenveranstaltung',notiz:'Hauptaufgabe für den ganzen Abend. Alle Aufgaben zur Lesung stehen darunter.'},ev('va','2026-11-27',/Lesung/),/Lesung/);
+ vg({t:'Vermietung: Chorprobe',b:'vm',p:'deniz',frist:'2026-11-27',ks:'Vermietung',notiz:'Hauptaufgabe für die Vermietung an den Chor. Mietvertrag und Schlüssel stehen darunter.'},ev('rb','2026-11-27',/Chorprobe/),/Chor/);
+ const bn=A.find(x=>/^Bastelnachmittag am 26\.11\./.test(x.t)),be=ev('rb','2026-11-26',/Bastelnachmittag/);if(bn&&be){bn.ev=be.i;A.filter(x=>x!==bn&&!x.parent&&/^Bastelmaterial/.test(x.t)).forEach(x=>x.parent=bn.id)}
+})();
 // Kasse: Zählprotokoll je Veranstaltung (Beträge in Cent, damit nichts falsch rundet)
 const KASSE={};
 const STUECK=[20000,10000,5000,2000,1000,500,200,100,50,20,10,5,2,1];
@@ -684,7 +692,7 @@ function vaTermineHtml(){const c=CAL.find(x=>x.id==='va'),alle=E.filter(e=>e.cal
   x+=e.web?'<span class="chip ok">auf der Webseite</span>':'<span class="chip warn">noch nicht auf der Webseite</span>'+(e.d>=HEUTE&&canFg('va')?'<button class="small" data-act="web" data-i="'+e.i+'">Für Webseite freigeben</button>':'');
   if(dl)x+=!d?'<span class="chip warn">Deal fehlt</span>':'<span class="chip'+(d.vstat==='unterschrieben'?' ok':' warn')+'">Vertrag: '+VSTAT[d.vstat]+'</span>';
   if(g&&g.gema)x+='<span class="chip'+(g.setlist==='eingereicht'?' ok':' warn')+'">Setlist: '+SETL[g.setlist]+'</span>';
-  return '<div class="ev" style="--c:'+c.c+'"><time>'+fd(e.d)+(e.von?' '+e.von:'')+'</time><span class="main" style="min-width:0;flex:1">'+(vo?'<button class="go" data-act="aufgabe" data-id="'+vo.id+'"><strong>'+esc(e.t)+'</strong></button>':dl?'<button class="go" data-act="deal" data-ev="'+e.i+'"><strong>'+esc(e.t)+'</strong></button>':'<strong>'+esc(e.t)+'</strong>')+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span>'+x+'</div>'};
+  return '<div class="ev" style="--c:'+c.c+'"><time>'+fd(e.d)+(e.von?' '+e.von:'')+'</time><span class="main" style="min-width:0;flex:1">'+(vo?'<button class="go" data-act="aufgabe" data-id="'+vo.id+'"><strong>'+esc(e.t)+'</strong></button>':dl?'<button class="go" data-act="deal" data-ev="'+e.i+'"><strong>'+esc(e.t)+'</strong></button>':'<button class="go" data-act="vgneu" data-ev="'+e.i+'">'+'<strong>'+esc(e.t)+'</strong></button>')+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span>'+x+'</div>'};
  let h='<div class="row" style="margin-bottom:6px"><span class="muted" style="flex:1">Die Veranstaltungen aus dem Kalender. Neue Termine legst du im Kalender an.</span><button class="small" data-act="nav" data-v="kalender">Zum Kalender</button></div>';
  h+=kommt.length?kommt.map(zeile).join(''):'<p class="muted">Gerade ist keine Veranstaltung geplant.</p>';
  if(vorbei.length)h+='<details style="margin-top:14px"><summary style="cursor:pointer"><strong>Vorbei ('+vorbei.length+')</strong> <span class="muted">– zum Nacharbeiten, z. B. Setlist oder Abrechnung</span></summary>'+vorbei.map(zeile).join('')+'</details>';
@@ -810,7 +818,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me,par=a.parent
  if(!canSee(b.id))return '<div class="wrap"><h1>Kein Zugriff</h1><p>Diese Aufgabe liegt in einem geschützten Bereich, in dem du nicht mitmachst.</p></div>';
  let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › <button class="link" data-act="bereich" data-b="'+b.id+'">'+esc(b.name)+'</button>'+(par?' › <button class="link" data-act="aufgabe" data-id="'+par.id+'">'+esc(par.t)+'</button>':'')+'</div>';
  h+='<h1>'+esc(a.t)+'</h1><div class="chips" style="margin-bottom:12px">'+chipsFor(a)+'</div>';
- h+=(!a.parent&&a.ev!=null&&canDeal(E[a.ev])?'<p style="margin:-2px 0 12px"><button class="go" data-act="deal" data-ev="'+a.ev+'">Deal und Vertrag · Unterlagen</button></p>':'');
+ h+=(!a.parent&&a.ev!=null&&(E[a.ev].cal==='va'||E[a.ev].miete)&&canDeal(E[a.ev])?'<p style="margin:-2px 0 12px"><button class="go" data-act="deal" data-ev="'+a.ev+'">Deal und Vertrag · Unterlagen</button></p>':'');
  h+='<div class="cols"><section class="panel"><div class="grid2"><span class="muted">Person</span><span>'+wer(a)+'</span>'+
  '<span class="muted">Art</span><span>'+esc(a.art)+'</span>'+(isEinsatz(a)?'<span class="muted">Wann</span><span>'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr</span>':'')+
  '<span class="muted">Frist</span><span>'+fd(a.frist)+(over(a)?' <span class="chip crit">überfällig</span>':'')+'</span>'+
@@ -877,7 +885,7 @@ function vNeu(){const vs=VL.filter(v=>!S.b||v.b===S.b);const sel=S.vorlage||(vs[
  '<p class="muted" style="margin:0;font-size:13px">Die App legt alle Schritte und Einsätze als Teilaufgaben an und übernimmt die Packliste. Personen trägst du danach ein, für Einsätze schlägt die App passende Leute vor.</p><button class="primary">Vorgang anlegen</button></form>':'<p>Für diesen Bereich gibt es noch keine Vorlage.</p>')+'</div>'}
 
 function evZiel(e){return e.b||({va:'va',rb:'vm'})[e.cal]||null}
-function evTitel(e){if(e.nav)return '<button class="evlink" data-act="nav" data-v="'+e.nav+'">'+esc(e.t)+' ›</button>';const vo=vorgangEv(e);if(vo)return '<button class="evlink" data-act="aufgabe" data-id="'+vo.id+'">'+esc(e.t)+' ›</button>';if((e.cal==='va'||(e.cal==='rb'&&e.miete))&&canDeal(e))return '<button class="evlink" data-act="deal" data-ev="'+e.i+'">'+esc(e.t)+' ›</button>';if(e.cal==='rb'){const m=E.find(x=>x.cal==='va'&&x.d===e.d);if(m){const mv=vorgangEv(m);if(mv)return '<button class="evlink" data-act="aufgabe" data-id="'+mv.id+'">'+esc(e.t)+' ›</button>';if(canDeal(m))return '<button class="evlink" data-act="deal" data-ev="'+m.i+'">'+esc(e.t)+' ›</button>'}}const b=evZiel(e);if(!b||!S.me)return esc(e.t);return '<button class="evlink" data-act="bereich" data-b="'+b+'" aria-label="'+esc(e.t)+': zum Bereich '+esc(bb(b).name)+'">'+esc(e.t)+' ›</button>'}
+function evTitel(e){if(e.nav)return '<button class="evlink" data-act="nav" data-v="'+e.nav+'">'+esc(e.t)+' ›</button>';const vo=vorgangEv(e);if(vo)return '<button class="evlink" data-act="aufgabe" data-id="'+vo.id+'">'+esc(e.t)+' ›</button>';if((e.cal==='va'||(e.cal==='rb'&&e.miete))&&canDeal(e))return '<button class="evlink" data-act="deal" data-ev="'+e.i+'">'+esc(e.t)+' ›</button>';if(e.cal==='rb'){const m=E.find(x=>x.cal==='va'&&x.d===e.d);if(m){const mv=vorgangEv(m);if(mv)return '<button class="evlink" data-act="aufgabe" data-id="'+mv.id+'">'+esc(e.t)+' ›</button>';if(canDeal(m))return '<button class="evlink" data-act="deal" data-ev="'+m.i+'">'+esc(e.t)+' ›</button>'}}if((e.cal==='va'||e.cal==='rb')&&S.me)return '<button class="evlink" data-act="vgneu" data-ev="'+e.i+'">'+esc(e.t)+' ›</button>';const b=evZiel(e);if(!b||!S.me)return esc(e.t);return '<button class="evlink" data-act="bereich" data-b="'+b+'" aria-label="'+esc(e.t)+': zum Bereich '+esc(bb(b).name)+'">'+esc(e.t)+' ›</button>'}
 function evHtml(e){const c=CAL.find(x=>x.id===e.cal);let x='';
  if(e.st)x+='<span class="chip'+(e.st==='fest'?' ok':e.st==='gesperrt'?' crit':' warn')+'">'+ST[e.st]+'</span>'+((e.st==='optioniert'||e.st==='angefragt')&&S.me&&canFg('vm')?'<button class="small" data-act="fest" data-i="'+e.i+'">Fest buchen</button>':'');
  if(c.pub)x+=e.web?'<span class="chip ok">auf der Webseite</span>':'<span class="chip warn">noch nicht auf der Webseite</span>'+(S.me&&canFg('va')?'<button class="small" data-act="web" data-i="'+e.i+'">Für Webseite freigeben</button>':'');
@@ -1629,7 +1637,7 @@ function daNaechst(x){const d=new Date(HEUTE+'T12:00:00');for(let i=0;i<40;i++){
 function daErzeugen(){DA.forEach(x=>{if(daFaellig(x,HEUTE)&&!A.some(a=>a.dauer===x.id&&a.frist===HEUTE))T({t:x.t,b:x.b,frist:HEUTE,dauer:x.id,ersteller:'Daueraufgabe',notiz:'Wiederkehrende Aufgabe ('+RHY[x.r]+'). Sie gehört niemandem, bis jemand „Ich mach das“ drückt.'})})}
 daErzeugen();
 function topfHtml(){const me=S.me,mine=a=>isMem(a.b,me)?0:1;
- const pool=A.filter(a=>open(a)&&ohneP(a)&&canSee(a.b)).sort((x,y)=>mine(x)-mine(y)||(x.frist||'9').localeCompare(y.frist||'9'));
+ const pool=A.filter(a=>open(a)&&ohneP(a)&&!a.sammel&&canSee(a.b)).sort((x,y)=>mine(x)-mine(y)||(x.frist||'9').localeCompare(y.frist||'9'));
  const zeig=S.topfAlle?pool:pool.slice(0,6);
  let h='<section class="panel"><h3>Was kann ich tun? ('+pool.length+')</h3><p class="muted" style="font-size:13px;margin-top:0">Arbeit, die noch niemand übernommen hat. Oben die aus deinen Bereichen. Niemand verteilt hier, jede Person nimmt sich selbst etwas.</p>';
  h+=pool.length?'<ul class="list">'+zeig.map(a=>'<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button><div class="muted" style="font-size:13px">'+bChip(a.b)+(a.frist?' bis '+fd(a.frist):'')+(a.dauer?' · <span class="chip">wiederkehrend</span>':'')+(isEinsatz(a)&&a.datum?' · Einsatz '+fd(a.datum)+', '+a.von+'–'+a.bis:'')+'</div></div><button class="small primary" data-act="nehmeId" data-id="'+a.id+'">Ich mach das</button></li>').join('')+'</ul>':'<p class="muted">Gerade ist alles verteilt. Wenn dir etwas auffällt: unten als Aufgabe für alle anlegen.</p>';
@@ -1774,7 +1782,10 @@ function vBarDruck(){const d=S.bd,one=d!=='alle'&&d!=='karte'?gkG(d):null;
 // Vertrag aus der Aufgabe: Aufgabe mit einem Termin verknüpfen, dann Deal und Vertrag
 function vtDarf(){return isMem('vm',S.me)||isMem('va',S.me)||isMem('fi',S.me)}
 function vorgangEv(e){return A.find(x=>!x.parent&&x.ev===e.i)}
-function evNameLink(e,inner){const vo=vorgangEv(e);if(vo)return '<button class="go" data-act="aufgabe" data-id="'+vo.id+'">'+inner+'</button>';if((e.cal==='va'||(e.cal==='rb'&&e.miete))&&canDeal(e))return '<button class="go" data-act="deal" data-ev="'+e.i+'">'+inner+'</button>';if(e.cal==='rb'){const m=E.find(x=>x.cal==='va'&&x.d===e.d);if(m){const mv=vorgangEv(m);if(mv)return '<button class="go" data-act="aufgabe" data-id="'+mv.id+'">'+inner+'</button>';if(canDeal(m))return '<button class="go" data-act="deal" data-ev="'+m.i+'">'+inner+'</button>'}}return inner}
+function evNameLink(e,inner){const vo=vorgangEv(e);if(vo)return '<button class="go" data-act="aufgabe" data-id="'+vo.id+'">'+inner+'</button>';if((e.cal==='va'||(e.cal==='rb'&&e.miete))&&canDeal(e))return '<button class="go" data-act="deal" data-ev="'+e.i+'">'+inner+'</button>';if(e.cal==='rb'){const m=E.find(x=>x.cal==='va'&&x.d===e.d);if(m){const mv=vorgangEv(m);if(mv)return '<button class="go" data-act="aufgabe" data-id="'+mv.id+'">'+inner+'</button>';if(canDeal(m))return '<button class="go" data-act="deal" data-ev="'+m.i+'">'+inner+'</button>'}}return (e.cal==='va'||e.cal==='rb')&&S.me?'<button class="go" data-act="vgneu" data-ev="'+e.i+'">'+inner+'</button>':inner}
+// Eintrag ohne Vorgang: erst fragen, dann Vorgang anlegen. Er gehört niemandem; wer ihn angelegt hat, steht im Verlauf.
+const vgName=e=>e.o&&e.t.indexOf(e.o+': ')===0?e.t.slice(e.o.length+2):e.t;
+function vgFrageHtml(){const e=E[S.vgFrage];if(!e)return '';return '<div class="wrap" style="padding-bottom:0"><div class="box" role="alertdialog" aria-labelledby="vgf-t"><p id="vgf-t"><strong>Zu „'+esc(vgName(e))+'“ am '+fd(e.d)+' gibt es noch keinen Vorgang.</strong></p><p>Leg ihn an, dann kannst du Teilaufgaben hinzufügen. Der Vorgang gehört niemandem. Teilaufgaben ohne Person erscheinen bei allen auf der Startseite unter „Was kann ich tun?“, dort sucht sich jede Person ihre Arbeit aus. Dass du ihn angelegt hast, steht im Verlauf.</p><div class="row"><button class="primary" data-act="vganlegen" data-ev="'+e.i+'">Vorgang anlegen</button><button data-act="vgabbruch">Abbrechen</button></div></div></div>'}
 function aItemHub(k){const es=isEinsatz(k),frei=open(k)&&!k.p&&!k.ext;let act='';if(open(k)){if(frei)act+='<button class="small primary" data-act="nehme" data-id="'+k.id+'">Ich mach das</button>';if(es&&!k.ext){const pa=EX.filter(x=>!k.fach||x.f===k.fach);if(pa.length)act+='<select data-act="extrow" data-id="'+k.id+'" aria-label="Externe Person anfragen"><option value="">Extern anfragen …</option>'+pa.map(x=>'<option value="'+x.id+'">'+esc(x.n)+' ('+esc(x.f)+')</option>').join('')+'</select>'}act+=erlKnopf(k,true)}return '<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+k.id+'">'+esc(k.t)+'</button><div class="muted" style="font-size:13px">'+wer(k)+(k.frist?' · bis '+fd(k.frist):'')+(es&&k.datum?' · '+fd(k.datum)+' '+k.von+'–'+k.bis:'')+'</div></div><div class="chips">'+chipsFor(k)+'</div>'+(act?'<div class="row">'+act+'</div>':'')+'</li>'}
 function vtKnopf(a){const e=a.ev!=null&&E[a.ev];return e&&canDeal(e)&&open(a)&&a.parent?'<button class="primary" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag öffnen</button>':''}
 function vtAufg(e){const ts=A.filter(t=>t.ev===e.i);return ts.length?'<p class="row" style="margin:0 0 6px">'+ts.map(t=>'<button class="small" data-act="aufgabe" data-id="'+t.id+'">Zur Aufgabe: '+esc(t.t)+'</button>').join('')+'</p>':''}
@@ -1792,7 +1803,7 @@ function render(){let v;
  if(!S.me)v='<main id="inhalt" tabindex="-1">'+vLogin()+'</main>';
  else{const z=zg();if(z!=='team'){const ok=z==='einsatz'?['einsaetze','zeiten','hilfe']:['projekt','einkauf','hilfe','aufgabe'].concat(pp().mittel?['inventar']:[]);if(!ok.includes(S.view)||(S.view==='aufgabe'&&!ownTask(A.find(x=>x.id===S.a))))S.view=ok[0]}
  // Kopf (mit Leiste, Mehr, Hinweise) vor dem Inhalt; Inhalt in <main>, davor ein Sprunglink für die Tastatur
- v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,gema:vGema,zettel:vZettel,deal:vDeal,vertrag:vVertrag,bericht:vBericht,presse:vPresse,externe:vExterne,zeiten:vZeiten,runde:vRunde,hilfe:vHilfe,foodtruck:vFoodtruck,bar:vBar,bardruck:vBarDruck,einsaetze:vEinsaetze,projekt:vProjekt}[S.view]||vStart)()+'</main>'}
+ v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,gema:vGema,zettel:vZettel,deal:vDeal,vertrag:vVertrag,bericht:vBericht,presse:vPresse,externe:vExterne,zeiten:vZeiten,runde:vRunde,hilfe:vHilfe,foodtruck:vFoodtruck,bar:vBar,bardruck:vBarDruck,einsaetze:vEinsaetze,projekt:vProjekt}[S.view]||vStart)()+'</main>'}
  $('#app').innerHTML=v;if(S.view==='presse')spDraw();
  ueberschriften();scrollBereiche();fokusNachRender(merk);
  // Aufklapp-Menüs am PC im Bild halten (rechts nicht über den Rand)
@@ -1818,7 +1829,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const w=S.meh
 
 document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.gemaauf;if(g!==undefined)(S.gemaOffen=S.gemaOffen||{})[g]=e.target.open},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.tagName==='SELECT'||el.type==='checkbox')return;
- const d=el.dataset,act=d.act,a=S.a&&A.find(x=>x.id===S.a);
+ const d=el.dataset,act=d.act,a=S.a&&A.find(x=>x.id===S.a);if(act&&act!=='vgneu'&&act!=='vganlegen')S.vgFrage=null;
  if(act==='form'&&/^gk(del)?\d+$/.test(d.f||''))S.gkOffen=+d.f.replace(/\D/g,'');
  if(act==='login'){S.me=d.p;S.stTab=null;go('start')}
  else if(act==='sttab'){S.stTab=d.t;render()}
@@ -1945,6 +1956,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='topfAlle'){S.topfAlle=!S.topfAlle;render()}
  else if(act==='dadel'){const i=DA.findIndex(x=>x.id===+d.id);if(i>-1)DA.splice(i,1);toast('Daueraufgabe entfernt. Bereits angelegte Aufgaben bleiben.');render()}
  else if(act==='nehme'){const t=d.id?A.find(y=>y.id===+d.id):a;t.ext=null;t.p=S.me;t.z=isEinsatz(t)?'zugesagt':'';if(t.fs==='offen')t.fs='arbeit';logA(t,'Übernommen');toast('Übernommen.');render()}
+ else if(act==='vgneu'){S.vgFrage=+d.ev;render();const x=document.querySelector('[data-act="vganlegen"]');if(x){x.scrollIntoView({block:'center'});x.focus()}}
+ else if(act==='vganlegen'){const e=E[+d.ev];S.vgFrage=null;let vo=vorgangEv(e);if(!vo){vo=T({ersteller:S.me,t:vgName(e)+' '+e.d.slice(8,10)+'.'+e.d.slice(5,7)+'.',b:evZiel(e)||'va',ev:e.i,frist:e.d,sammel:true,notiz:'Vorgang zum Kalendereintrag. Er gehört niemandem. Teilaufgaben ohne Person erscheinen auf der Startseite unter „Was kann ich tun?“.'});logA(vo,'Vorgang zum Kalendereintrag angelegt')}toast('Vorgang angelegt. Jetzt Teilaufgaben hinzufügen.');go('aufgabe',{a:vo.id})}
  else if(act==='nehmealle'){const par=A.find(y=>y.id===+d.id);let n=0;A.filter(k=>k.parent===par.id&&open(k)&&!k.p&&!k.ext).forEach(k=>{k.p=S.me;if(isEinsatz(k))k.z='zugesagt';if(k.fs==='offen')k.fs='arbeit';logA(k,'Übernommen (Sammel)');n++});toast(n+' Teilaufgabe'+(n===1?'':'n')+' übernommen.');render()}
  else if(act==='web'){E[+d.i].web=true;toast('Freigegeben: Der Termin erscheint jetzt auf der Webseite.');render()}
  else if(act==='fest'){E[+d.i].st='fest';toast('Fest gebucht.');render()}
