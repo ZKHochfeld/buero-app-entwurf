@@ -80,6 +80,7 @@ h3{font-size:15px;margin:0 0 8px;font-weight:600}
 }
 .cols>*{min-width:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.chipsin{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);white-space:nowrap}
 .chip.crit{background:var(--crit-bg);color:var(--crit);border-color:transparent;font-weight:600}
 .chip.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
@@ -633,8 +634,8 @@ function erlKnopf(a,klein){const me=S.me;if(!open(a)||!(a.p===me||a.mit.includes
 function aItem(a,showB,knopf){const kids=A.filter(x=>x.parent===a.id);
  return '<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button>'+
  '<div class="muted" style="font-size:13px">'+(showB?bChip(a.b)+' ':'')+wer(a)+
- (a.frist?' · bis '+fd(a.frist):'')+(kids.length?' · '+kids.filter(open).length+' von '+kids.length+' Teilaufgaben offen':'')+'</div></div>'+
- '<div class="chips">'+chipsFor(a)+'</div>'+(knopf?erlKnopf(a,true):'')+'</li>'}
+ (a.frist?' · bis '+fd(a.frist):'')+(kids.length?' · '+kids.filter(open).length+' von '+kids.length+' Teilaufgaben offen':'')+(chipsFor(a)?' <span class="chipsin">'+chipsFor(a)+'</span>':'')+'</div></div>'+
+ (knopf?erlKnopf(a,true):'')+'</li>'}
 
 function header(){const h=hinweise().filter(x=>hOk(x.a));
  const nav=zg()==='einsatz'?[['einsaetze','Meine Einsätze'],['zeiten','Meine Zeiten'],['hilfe','So geht’s']]:zg()==='projekt'?[['projekt','Mein Projekt']].concat(pp().mittel?[['inventar','Inventar']]:[]).concat([['einkauf','Einkauf'],['hilfe','So geht’s']]):[['start','Start'],['hilfe','So geht’s'],['kalender','Kalender'],['inventar','Inventar'],['einkauf','Einkauf'],['presse','Sharepics'],['externe','Externe'],['zeiten','Meine Zeiten'],['runde','Runde']].concat(isMem('va',S.me)||isMem('fi',S.me)?[['gema','GEMA & KSK']]:[]);
