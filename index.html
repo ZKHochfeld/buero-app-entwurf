@@ -107,6 +107,7 @@ h3{font-size:15px;margin:0 0 8px;font-weight:600}
 .grid2{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;align-items:center}
 .grid2 .wz{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .grid2 .wzline{display:contents}
+.grid2 .selrow{display:contents}
 .grid2 .paf{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px 12px;margin:2px 0 4px}
 .paf .pafc{display:flex;flex-direction:column;gap:2px;min-width:0}
 .paf .pafm{align-items:center;text-align:center}
@@ -264,6 +265,8 @@ details>summary{padding-block:3px}
   .grid2{grid-template-columns:minmax(0,1fr);gap:2px 0}
   .grid2>.muted{margin-top:8px}
   .grid2 .wzline{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:8px}
+  .grid2 .selrow{display:flex;align-items:center;gap:8px 12px;margin-top:8px}
+  .grid2 .selrow select{flex:1;min-width:0}
   select{max-width:100%}
 }
 @media print{.tabbar,.pop-mehr{display:none!important}}
@@ -886,12 +889,12 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me,par=a.parent
  {const zev=a.ev!=null?a.ev:par&&par.ev!=null?par.ev:null;if(zev!=null&&E[zev]&&/^Abendzettel/.test(a.t))h+='<p style="margin:-2px 0 12px"><button class="primary" data-act="zettel" data-ev="'+zev+'">Abendzettel öffnen und drucken</button></p>'}
  h+='<div class="cols"><section class="panel"><div class="grid2"><div class="paf"><div class="pafc"><span class="muted">Person</span><span>'+wer(a)+'</span></div><div class="pafc pafm"><span class="muted">Art</span><span>'+esc(a.art)+'</span></div><div class="pafc pafr"><span class="muted">Frist</span><span>'+fd(a.frist)+(over(a)?' <span class="chip crit">überfällig</span>':'')+'</span></div></div>'+
  (isEinsatz(a)?'<span class="wzline"><span class="muted">Wann</span><span>'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr</span></span>':'')+
- (isEK?('<label for="ks" class="muted" style="font-size:15px">Kostenstelle</label><select id="ks" data-act="ks">'+KS.map(k=>'<option'+(a.ks===k||(!a.ks&&k==='–')?' selected':'')+'>'+k+'</option>').join('')+'</select>'):'')+
+ (isEK?('<span class="selrow"><label for="ks" class="muted" style="font-size:15px">Kostenstelle</label><select id="ks" data-act="ks">'+KS.map(k=>'<option'+(a.ks===k||(!a.ks&&k==='–')?' selected':'')+'>'+k+'</option>').join('')+'</select></span>'):'')+
  '<span class="wzline"><span class="muted">Wiedervorlage</span><span class="wz">'+(a.wv?fd(a.wv)+': '+esc(a.wvText)+(a.wv<=HEUTE?' <span class="chip warn">fällig</span>':''):'–')+' <button class="small" data-act="form" data-f="wv">'+(a.wv?'Ändern':'Setzen')+'</button></span></span>'+
  '<span class="wzline"><span class="muted">Erinnerung</span><span class="wz">'+(a.rem?fd(a.rem)+' an '+REMAN[a.remAn]+(a.rem<=HEUTE?' <span class="chip warn">fällig</span>':''):'–')+' <button class="small" data-act="form" data-f="rem">'+(a.rem?'Ändern':'Setzen')+'</button></span></span>'+
- (isES?('<label for="erl" class="muted" style="font-size:15px">Wer hakt ab?</label><select id="erl" data-act="erl">'+Object.keys(ERL).map(k=>'<option value="'+k+'"'+(a.erl===k?' selected':'')+'>'+ERL[k]+'</option>').join('')+'</select>'):'')+
- (isES?('<span class="muted">Weitere Personen</span><span>'+(a.mit.length?a.mit.map(x=>esc(pn(x))).join(', '):'–')+' <select data-act="mitadd" aria-label="Weitere Person dazu"><option value="">+ Person</option>'+P.filter(x=>x.id!==a.p&&!a.mit.includes(x.id)&&planbar(x.id)).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select></span>'):'')+
- '<label for="fs" class="muted" style="font-size:15px">Fortschritt</label><select id="fs" data-act="fs">'+['offen','arbeit','erledigt'].map(k=>'<option value="'+k+'"'+(a.fs===k?' selected':'')+'>'+FS[k]+'</option>').join('')+(a.fs==='abgesagt'?'<option selected>Abgesagt</option>':'')+'</select>'+
+ (isES?('<span class="selrow"><label for="erl" class="muted" style="font-size:15px">Wer hakt ab?</label><select id="erl" data-act="erl">'+Object.keys(ERL).map(k=>'<option value="'+k+'"'+(a.erl===k?' selected':'')+'>'+ERL[k]+'</option>').join('')+'</select></span>'):'')+
+ (isES?('<span class="wzline"><span class="muted">Weitere Personen</span><span>'+(a.mit.length?a.mit.map(x=>esc(pn(x))).join(', '):'–')+' <select data-act="mitadd" aria-label="Weitere Person dazu"><option value="">+ Person</option>'+P.filter(x=>x.id!==a.p&&!a.mit.includes(x.id)&&planbar(x.id)).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select></span></span>'):'')+
+ '<span class="selrow"><label for="fs" class="muted" style="font-size:15px">Fortschritt</label><select id="fs" data-act="fs">'+['offen','arbeit','erledigt'].map(k=>'<option value="'+k+'"'+(a.fs===k?' selected':'')+'>'+FS[k]+'</option>').join('')+(a.fs==='abgesagt'?'<option selected>Abgesagt</option>':'')+'</select></span>'+
  '</div>'+(a.notiz?'<p>'+esc(a.notiz)+'</p>':'')+(a.erl==='jeder'?'<div class="box" style="margin-top:10px"><p><strong>Jede Person hakt für sich ab:</strong></p>'+[a.p].concat(a.mit).filter(Boolean).map(x=>'<label class="check" style="flex-direction:row;color:var(--fg)"><input type="checkbox" data-act="done" data-p="'+x+'"'+(a.done[x]?' checked':'')+(x!==me?' disabled':'')+'> '+esc(pn(x))+(a.done[x]?' <span class="chip ok">erledigt</span>':'')+'</label>').join('')+'</div>':'')+(a.fs==='abgesagt'?'<div class="box crit"><p><strong>Abgesagt.</strong>'+(a.grund?' Grund: '+esc(a.grund):'')+'</p><p class="muted" style="font-size:13px">Die Absage erscheint in der Übersicht für die Runde.</p></div>':'')+
  '<div class="row" style="margin-top:12px">'+erlKnopf(a)+(a.p!==me&&open(a)&&!a.ext?'<button class="primary" data-act="nehme">Ich mach das</button>':'')+(a.p===me&&a.z==='angefragt'?'<button class="primary" data-act="zusage" data-id="'+a.id+'" data-z="zugesagt">Zusagen</button><button data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Absagen</button>':'')+
  (a.p===me&&open(a)&&a.z!=='angefragt'?'<button data-act="form" data-f="abgeben">Abgeben</button>':'')+
