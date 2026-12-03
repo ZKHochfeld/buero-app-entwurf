@@ -82,6 +82,7 @@ h3{font-size:15px;margin:0 0 8px;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chipsin{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
 .hbt{display:none}.hbs{display:none}
+.kf2{display:contents}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);white-space:nowrap}
 .chip.crit{background:var(--crit-bg);color:var(--crit);border-color:transparent;font-weight:600}
 .chip.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
@@ -282,6 +283,9 @@ details>summary{padding-block:3px}
   .hbt:checked ~ .hbs::after{content:'▾'}
   .hbc{display:none}
   .hbt:checked ~ .hbc{display:block}
+  .kf2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;width:100%;margin-top:4px}
+  .kf2 label{display:flex;flex-direction:column;gap:2px;font-size:13px;min-width:0}
+  .kf2 select{width:100%}
 }
 @media print{.tabbar,.pop-mehr{display:none!important}}
 </style>
@@ -981,8 +985,8 @@ function vKalender(){const k=konflikte();let h='<div class="wrap"><h1>Kalender</
  if(S.me)h+='<div class="row" style="margin-top:10px"><button class="'+(S.form==='raum'?'':'primary')+'" data-act="form" data-f="raum">'+(S.form==='raum'?'Schließen':'Raum belegen')+'</button></div>'+(S.form==='raum'?raumFormHtml():'');
  if(k.length)h+='<div class="box crit" style="margin-top:10px">'+k.map(p=>'<p><strong>Mögliche Doppelbelegung:</strong> '+fd(p[0].d)+', '+esc(p[0].o)+': „'+esc(ohneRaum(p[0]))+'“ ('+p[0].von+'–'+p[0].bis+') und „'+esc(ohneRaum(p[1]))+'“ ('+p[1].von+'–'+p[1].bis+')</p>').join('')+'</div>';
  h+='<div class="row" style="margin-top:12px;align-items:flex-end"><div class="row" role="group" aria-label="Ansicht"><button class="small'+(S.calView==='kal'?' primary':'')+'" data-act="calview" data-v="kal">Kalender</button><button class="small'+(S.calView==='liste'?' primary':'')+'" data-act="calview" data-v="liste">Liste</button><button class="small'+(S.calView==='monat'?' primary':'')+'" data-act="calview" data-v="monat">Monat</button></div>'+
- '<label>Raum / Ort<select data-cf="raum"><option value="">alle</option>'+[...new Set(E.map(e=>e.o).filter(Boolean))].map(o=>'<option'+(S.cf.raum===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'+
- '<label>Status<select data-cf="st"><option value="">alle</option>'+Object.keys(ST).map(x=>'<option value="'+x+'"'+(S.cf.st===x?' selected':'')+'>'+ST[x]+'</option>').join('')+'<option value="ohne"'+(S.cf.st==='ohne'?' selected':'')+'>ohne Status</option></select></label></div>';
+ '<div class="kf2"><label>Raum / Ort<select data-cf="raum"><option value="">alle</option>'+[...new Set(E.map(e=>e.o).filter(Boolean))].map(o=>'<option'+(S.cf.raum===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'+
+ '<label>Status<select data-cf="st"><option value="">alle</option>'+Object.keys(ST).map(x=>'<option value="'+x+'"'+(S.cf.st===x?' selected':'')+'>'+ST[x]+'</option>').join('')+'<option value="ohne"'+(S.cf.st==='ohne'?' selected':'')+'>ohne Status</option></select></label></div></div>';
  const days=[];for(let i=0;i<15;i++){const d=new Date(2026,10,15+i);days.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))}
  if(S.calView==='kal')h+=kalTagHtml();else if(S.calView==='monat')h+=monatHtml();else days.forEach(d=>{const ev=E.filter(e=>e.d===d&&evFilter(e)).sort((x,y)=>(x.von||'').localeCompare(y.von||''));if(!ev.length)return;
   h+='<div class="day"><h3>'+fd(d)+(d===HEUTE?' · heute':'')+'</h3>'+ev.map(evHtml).join('')+'</div>'});
