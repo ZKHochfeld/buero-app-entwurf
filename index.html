@@ -107,6 +107,10 @@ h3{font-size:15px;margin:0 0 8px;font-weight:600}
 .grid2{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;align-items:center}
 .grid2 .wz{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .grid2 .wzline{display:contents}
+.grid2 .paf{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px 12px;margin:2px 0 4px}
+.paf .pafc{display:flex;flex-direction:column;gap:2px;min-width:0}
+.paf .pafm{align-items:center;text-align:center}
+.paf .pafr{align-items:flex-end;text-align:right}
 .box{border-radius:var(--r);padding:10px 12px;background:var(--warn-bg)}
 .box.crit{background:var(--crit-bg)}
 .box.ok{background:var(--ok-bg)}
@@ -880,9 +884,8 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me,par=a.parent
  h+='<h1>'+esc(a.t)+'</h1><div class="chips" style="margin-bottom:12px">'+chipsFor(a)+'</div>';
  h+=(!a.parent&&a.ev!=null&&(E[a.ev].cal==='va'||E[a.ev].miete)&&canDeal(E[a.ev])?'<p style="margin:-2px 0 12px"><button class="go" data-act="deal" data-ev="'+a.ev+'">Deal und Vertrag · Unterlagen</button></p>':'');
  {const zev=a.ev!=null?a.ev:par&&par.ev!=null?par.ev:null;if(zev!=null&&E[zev]&&/^Abendzettel/.test(a.t))h+='<p style="margin:-2px 0 12px"><button class="primary" data-act="zettel" data-ev="'+zev+'">Abendzettel öffnen und drucken</button></p>'}
- h+='<div class="cols"><section class="panel"><div class="grid2"><span class="wzline"><span class="muted">Person</span><span>'+wer(a)+'</span></span>'+
- '<span class="wzline"><span class="muted">Art</span><span>'+esc(a.art)+'</span></span>'+(isEinsatz(a)?'<span class="muted">Wann</span><span>'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr</span>':'')+
- '<span class="wzline"><span class="muted">Frist</span><span>'+fd(a.frist)+(over(a)?' <span class="chip crit">überfällig</span>':'')+'</span></span>'+
+ h+='<div class="cols"><section class="panel"><div class="grid2"><div class="paf"><div class="pafc"><span class="muted">Person</span><span>'+wer(a)+'</span></div><div class="pafc pafm"><span class="muted">Art</span><span>'+esc(a.art)+'</span></div><div class="pafc pafr"><span class="muted">Frist</span><span>'+fd(a.frist)+(over(a)?' <span class="chip crit">überfällig</span>':'')+'</span></div></div>'+
+ (isEinsatz(a)?'<span class="wzline"><span class="muted">Wann</span><span>'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr</span></span>':'')+
  (isEK?('<label for="ks" class="muted" style="font-size:15px">Kostenstelle</label><select id="ks" data-act="ks">'+KS.map(k=>'<option'+(a.ks===k||(!a.ks&&k==='–')?' selected':'')+'>'+k+'</option>').join('')+'</select>'):'')+
  '<span class="wzline"><span class="muted">Wiedervorlage</span><span class="wz">'+(a.wv?fd(a.wv)+': '+esc(a.wvText)+(a.wv<=HEUTE?' <span class="chip warn">fällig</span>':''):'–')+' <button class="small" data-act="form" data-f="wv">'+(a.wv?'Ändern':'Setzen')+'</button></span></span>'+
  '<span class="wzline"><span class="muted">Erinnerung</span><span class="wz">'+(a.rem?fd(a.rem)+' an '+REMAN[a.remAn]+(a.rem<=HEUTE?' <span class="chip warn">fällig</span>':''):'–')+' <button class="small" data-act="form" data-f="rem">'+(a.rem?'Ändern':'Setzen')+'</button></span></span>'+
