@@ -81,6 +81,7 @@ h3{font-size:15px;margin:0 0 8px;font-weight:600}
 .cols>*{min-width:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chipsin{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
+.hbt{display:none}.hbs{display:none}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);white-space:nowrap}
 .chip.crit{background:var(--crit-bg);color:var(--crit);border-color:transparent;font-weight:600}
 .chip.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
@@ -276,6 +277,11 @@ details>summary{padding-block:3px}
   .panel{padding:12px}
   .cols{gap:10px}
   .list li{padding:8px 0}
+  .hbs{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 12px;font-size:13px;color:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:999px;cursor:pointer;min-height:44px;box-sizing:border-box}
+  .hbs::after{content:'▸';font-size:11px;opacity:.7}
+  .hbt:checked ~ .hbs::after{content:'▾'}
+  .hbc{display:none}
+  .hbt:checked ~ .hbc{display:block}
 }
 @media print{.tabbar,.pop-mehr{display:none!important}}
 </style>
@@ -968,9 +974,10 @@ function evHtml(e){const c=CAL.find(x=>x.id===e.cal);let x='';
  if(c.pub)x+=e.web?'<span class="chip ok">auf der Webseite</span>':'<span class="chip warn">noch nicht auf der Webseite</span>'+(S.me&&canFg('va')?'<button class="small" data-act="web" data-i="'+e.i+'">Für Webseite freigeben</button>':'');
  if(S.me&&isDealEv(e)&&canDeal(e))x+='<button class="small" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag</button>';
  return '<div class="ev" style="--c:'+c.c+'"><time>'+(e.von?e.von+'–'+e.bis:'ganztägig')+'</time><span class="main" style="min-width:0;flex:1">'+evTitel(e)+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span><span class="chip">'+esc(c.name)+'</span>'+x+'</div>'}
+function hilfe(id,inner){return '<div class="hbox"><input type="checkbox" id="hb-'+id+'" class="hbt"><label for="hb-'+id+'" class="hbs">Infos</label><div class="hbc">'+inner+'</div></div>'}
 function vKalender(){const k=konflikte();let h='<div class="wrap"><h1>Kalender</h1><p class="sub">Alle Kalender des SGDV aus Google, in einer Ansicht. Ein- und ausblenden mit den Schaltern.</p>';
  h+='<div class="row">'+CAL.map(c=>'<label class="chip" style="--c:'+c.c+';cursor:pointer;flex-direction:row;color:var(--fg)"><input type="checkbox" data-act="cal" data-c="'+c.id+'"'+(S.cals[c.id]?' checked':'')+'> <span class="dot"></span> '+esc(c.name)+'</label>').join('')+'</div>';
- h+='<div class="box" style="margin-top:12px"><p><strong>Öffentlich</strong> (Konzert, Vortrag, Fest) → Kalender „Veranstaltungen“. Auf die Webseite kommt ein Termin erst nach „Für Webseite freigeben“.</p><p><strong>Nur ein Raum</strong> (Vermietung, Probe, interne Nutzung, Sperrung) → „Raumbelegung“, mit Status angefragt, optioniert, fest oder gesperrt.</p><p class="muted" style="font-size:13px">Für die Freigabe zur Webseite braucht das Webseiten-Plugin eine kleine Änderung.</p></div>';
+ h+=hilfe('kal','<div class="box" style="margin-top:12px"><p><strong>Öffentlich</strong> (Konzert, Vortrag, Fest) → Kalender „Veranstaltungen“. Auf die Webseite kommt ein Termin erst nach „Für Webseite freigeben“.</p><p><strong>Nur ein Raum</strong> (Vermietung, Probe, interne Nutzung, Sperrung) → „Raumbelegung“, mit Status angefragt, optioniert, fest oder gesperrt.</p><p class="muted" style="font-size:13px">Für die Freigabe zur Webseite braucht das Webseiten-Plugin eine kleine Änderung.</p></div>');
  if(S.me)h+='<div class="row" style="margin-top:10px"><button class="'+(S.form==='raum'?'':'primary')+'" data-act="form" data-f="raum">'+(S.form==='raum'?'Schließen':'Raum belegen')+'</button></div>'+(S.form==='raum'?raumFormHtml():'');
  if(k.length)h+='<div class="box crit" style="margin-top:10px">'+k.map(p=>'<p><strong>Mögliche Doppelbelegung:</strong> '+fd(p[0].d)+', '+esc(p[0].o)+': „'+esc(ohneRaum(p[0]))+'“ ('+p[0].von+'–'+p[0].bis+') und „'+esc(ohneRaum(p[1]))+'“ ('+p[1].von+'–'+p[1].bis+')</p>').join('')+'</div>';
  h+='<div class="row" style="margin-top:12px;align-items:flex-end"><div class="row" role="group" aria-label="Ansicht"><button class="small'+(S.calView==='kal'?' primary':'')+'" data-act="calview" data-v="kal">Kalender</button><button class="small'+(S.calView==='liste'?' primary':'')+'" data-act="calview" data-v="liste">Liste</button><button class="small'+(S.calView==='monat'?' primary':'')+'" data-act="calview" data-v="monat">Monat</button></div>'+
@@ -1107,8 +1114,8 @@ function vEinkauf(){const PR=zg()==='projekt',EKs=PR?EK.filter(e=>(pp().proj||[]
  h+='<h2>Beleg einreichen</h2><section class="panel"><p class="muted" style="margin-top:0">Für Ausgaben ohne Einkaufsliste, z. B. Tanken, Briefmarken, Werkstatt. Du siehst nur deine eigenen Belege, alle Belege sieht nur Finanzen.</p>'+
   (S.bel&&S.bel.key==='frei'?belegFormHtml():'<button class="primary" data-act="belneu">Beleg einreichen</button>')+
   '<h3 style="margin-top:16px">Meine Belege</h3>'+(mine.length?'<ul class="list">'+mine.map(b=>'<li><div class="main"><strong>'+esc(b.n)+'</strong> · '+eur(b.betrag)+'<div class="muted" style="font-size:13px">'+esc(b.am)+' · '+b.teile.map(t=>esc(t.zweck)).join(' + ')+' · '+esc(b.bez)+'</div></div><div class="row">'+(b.datei?'<span class="chip ok">Quittung</span>':'<span class="chip crit">Quittung fehlt</span>')+' <button class="small" data-act="nachreich" data-id="'+b.id+'">'+(b.datei?'Quittung ersetzen':'Quittung einreichen')+'</button>'+'<span class="chip'+(b.st==='geprüft'?' ok':' warn')+'">'+(b.st==='geprüft'?'von Finanzen übernommen':'Finanzen prüft')+'</span></div></li>').join('')+'</ul>':'<p class="muted">Du hast noch keine Belege eingereicht.</p>')+'</section>';
- return h+'<div class="box" style="margin-top:12px"><p><strong>Gekauft</strong> fragt nach Betrag, wofür, wie bezahlt und nach der Quittung. Der Beleg geht an Finanzen. Was aus dem Inventar stammt, kommt dorthin zurück. „Ohne Geld abhaken“ gilt für Wiedergefundenes oder Geschenktes.</p>'+
-  '<p><strong>Vorschlag, noch nicht entschieden:</strong> erst Steuerberatung, dann Runde. <strong>Keine KI:</strong> Wofür etwas war, sagt, wer einkauft. Welche Kategorie und welches Konto, legt Finanzen fest.</p><p><strong>Noch offen für die Runde:</strong> Wer kauft ein, und ab welchem Betrag braucht ein Kauf eine Freigabe?</p></div></div>'}
+ return h+hilfe('ek','<div class="box" style="margin-top:12px"><p><strong>Gekauft</strong> fragt nach Betrag, wofür, wie bezahlt und nach der Quittung. Der Beleg geht an Finanzen. Was aus dem Inventar stammt, kommt dorthin zurück. „Ohne Geld abhaken“ gilt für Wiedergefundenes oder Geschenktes.</p>'+
+  '<p><strong>Vorschlag, noch nicht entschieden:</strong> erst Steuerberatung, dann Runde. <strong>Keine KI:</strong> Wofür etwas war, sagt, wer einkauft. Welche Kategorie und welches Konto, legt Finanzen fest.</p><p><strong>Noch offen für die Runde:</strong> Wer kauft ein, und ab welchem Betrag braucht ein Kauf eine Freigabe?</p></div>')+'</div>'}
 // Beleg-Formular für „Gekauft“, „Beleg einreichen“; ein Bon lässt sich auf mehrere Zwecke aufteilen
 const ZWECKE=()=>zg()==='projekt'?(pp().proj||[]):KS.filter(k=>k!=='–').concat(['weiß ich nicht']);
 function belegFormHtml(){const x=S.bel,mehr=x.teile.length>1,sel=(id,list,v,leer)=>'<select id="'+id+'"'+(leer?' required':'')+'>'+(leer?'<option value="">– bitte wählen –</option>':'')+list.map(o=>'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
@@ -1159,7 +1166,7 @@ function vInventar(){const fin=isMem('fi',S.me),PR=zg()==='projekt';let h='<div 
 // Geld-Reiter im Bereich Finanzen (eine Seite statt zwei: früher eigener Menüpunkt „Finanzen“)
 function finHtml(){
  const sum=(v,art)=>FIN[v].filter(x=>x.art===art).reduce((s,x)=>s+x.b,0);
- let h='<p class="sub">Je Veranstaltung, auch Foodtruck. Nur für Finanzen sichtbar. Ist eine Veranstaltung vorbei, legt die App ihre Übersicht und die Aufgabe „Kasse abrechnen“ von selbst an (im Entwurf: Soli-Café am 15.11.). Verbrauchsrechnungen und die Kassenabrechnung kommen von selbst dazu. Alle Zahlen im Entwurf sind erfunden.</p>';
+ let h=hilfe('fin','<p class="sub">Je Veranstaltung, auch Foodtruck. Nur für Finanzen sichtbar. Ist eine Veranstaltung vorbei, legt die App ihre Übersicht und die Aufgabe „Kasse abrechnen“ von selbst an (im Entwurf: Soli-Café am 15.11.). Verbrauchsrechnungen und die Kassenabrechnung kommen von selbst dazu. Alle Zahlen im Entwurf sind erfunden.</p>');
  h+=belPruefHtml();
  h+=tagesberichtHtml();
  h+='<h2>Alle Veranstaltungen</h2><section class="panel scroll"><table><thead><tr><th>Veranstaltung</th><th>Einnahmen</th><th>Ausgaben</th><th>Ergebnis</th></tr></thead><tbody>'+VERANST.map(v=>{const e=sum(v,'Einnahme'),a=sum(v,'Ausgabe'),r=e-a;return '<tr><td>'+esc(v)+'</td><td>'+eur(e)+'</td><td>'+eur(a)+'</td><td><span class="chip'+(r>=0?' ok':' crit')+'">'+eur(r)+'</span></td></tr>'}).join('')+'</tbody></table></section>';
