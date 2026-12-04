@@ -89,7 +89,7 @@ Der Termin muss dort entstehen, wo die Website ihn liest. Die App hängt nur die
 
 ### Ist-Zustand
 
-- Der Kalender wird aus mehreren Kalendern zusammengeführt (Microsoft 365).
+- Der Kalender wird aus mehreren Google-Kalendern zusammengeführt.
 - Microsoft Bookings ist auf der Website zk-hochfeld eingebunden; Externe fragen darüber Räume an.
 - Die Website (WordPress, Plugin zk-veranstaltungen 1.2.0) importiert Termine per iCal und hat seit 30.11. eine Freigabe-Funktion für den Import.
 - Die Büro-App ist eine Test-App ohne Verbindung zu all dem: eigene erfundene Termine, nichts wird gespeichert.
