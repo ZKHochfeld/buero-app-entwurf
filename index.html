@@ -589,6 +589,9 @@ const hOk=a=>zg()==='team'||(zg()==='einsatz'?isEinsatz(a)&&a.p===S.me:ownTask(a
 const fgWer=b=>M.filter(m=>m.b===b&&m.f&&m.status==='aktiv').map(m=>pn(m.p));
 const oder=l=>l.length>1?l.slice(0,-1).join(', ')+' oder '+l[l.length-1]:(l[0]||'');
 const canFg=b=>M.some(m=>m.b===b&&m.p===S.me&&m.f&&m.status==='aktiv');
+// Vier-Augen bei Entwürfen: Wer bearbeitet (a.p), gibt nicht selbst frei. Gibt es im Bereich sonst niemanden, gibt der Admin frei.
+const fgIds=a=>{const w=M.filter(m=>m.b===a.b&&m.f&&m.status==='aktiv'&&m.p!==a.p).map(m=>m.p);return w.length?w:ADMINS.filter(x=>x!==a.p)};
+const fgWerA=a=>fgIds(a).map(pn),canFgA=a=>!!S.me&&fgIds(a).includes(S.me);
 const FS={offen:'Nicht begonnen',arbeit:'In Arbeit',erledigt:'Erledigt',abgesagt:'Abgesagt'};
 const ARTEN=['Büro','Einsatz','Theke','Einkauf','Putzen','Küche','Sonstiges'];
 const isEinsatz=a=>!!a.datum;
@@ -619,7 +622,7 @@ function hinweise(){const me=S.me,h=[];
  A.forEach(a=>{
   if(a.p===me&&a.z==='angefragt')h.push({a,t:'Du wurdest eingeplant: '+a.t+' ('+fd(a.datum)+', '+a.von+'–'+a.bis+')'});
   else if(a.p===me&&open(a)&&a.frist&&a.frist>=HEUTE&&a.frist<='2026-11-21')h.push({a,t:'Frist naht: '+a.t+' ('+fd(a.frist)+')'});
-  if(a.fn&&!a.fg&&open(a)&&canFg(a.b))h.push({a,t:'Freigabe fehlt: '+a.t});
+  if(a.fn&&!a.fg&&open(a)&&canFgA(a))h.push({a,t:'Freigabe fehlt: '+a.t});
   a.hilfe.forEach(x=>{if(x.an===me&&x.st==='offen'&&open(a))h.push({a,t:pn(x.von)+' braucht Hilfe: '+a.t});else if(x.von===me&&x.st!=='offen')h.push({a,t:pn(x.an)+(x.st==='hilft'?' hilft dir: ':' kann gerade nicht helfen: ')+a.t})});
   if(a.wv&&a.wv<=HEUTE&&open(a)&&a.p===me)h.push({a,t:'Wiedervorlage: '+a.wvText});
   if(a.rechnung&&open(a)&&isMem('fi',me))h.push({a,t:'Neue Verbrauchsrechnung: '+a.rechnung.va});
@@ -634,7 +637,7 @@ function chipsFor(a){let c='';
  if(a.fs!=='offen')c+='<span class="chip'+(a.fs==='erledigt'?' ok':'')+'">'+FS[a.fs]+'</span>';
  if(a.art!=='Büro')c+='<span class="chip">'+esc(a.art)+'</span>';
  if(a.z)c+='<span class="chip'+(a.z==='zugesagt'?' ok':a.z==='abgesagt'?' crit':' warn')+'">'+(a.z==='angefragt'?'Zusage offen':a.z)+'</span>';
- if(a.fn){const w=fgWer(a.b);c+=a.fg?'<span class="chip ok">freigegeben</span>':canFg(a.b)?'<span class="chip warn">Freigabe nötig · du darfst freigeben</span>':w.length?'<span class="chip warn">Freigabe nötig · gibt frei: '+esc(oder(w))+'</span>':'<span class="chip crit">Freigabe nötig · niemand darf freigeben</span>'}
+ if(a.fn){const w=fgWerA(a);c+=a.fg?'<span class="chip ok">freigegeben</span>':canFgA(a)?'<span class="chip warn">Freigabe nötig · du darfst freigeben</span>':w.length?'<span class="chip warn">Freigabe nötig · gibt frei: '+esc(oder(w))+'</span>':'<span class="chip crit">Freigabe nötig · niemand darf freigeben</span>'}
  if(a.abg&&!a.p)c+='<span class="chip warn">abgegeben von '+esc(pn(a.abg.von))+(a.abg.grund?': '+esc(a.abg.grund):'')+'</span>';
  return c}
 const bChip=b=>'<span class="chip bk">'+esc(bb(b).name)+'</span>';
@@ -956,8 +959,9 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me,par=a.parent
  h+='<h2>Verlauf</h2><section class="panel">'+(a.log.length?'<ul class="list">'+a.log.map(l=>'<li><div class="main"><span class="muted" style="font-size:13px">'+esc(l.am)+' · '+esc(pn(l.p))+'</span><div>'+esc(l.t)+'</div></div></li>').join('')+'</ul>':'<p class="muted">Noch keine Einträge.</p>')+'<p class="muted" style="font-size:13px">Die App schreibt hier von selbst mit, wer was geändert hat. Das hilft bei der Übergabe.</p></section>';
  return h+'</div>'}
 
-function freigabeHtml(a){const ok=canFg(a.b),wer=oder(fgWer(a.b));
- let h='<section class="panel"><h3>Freigabe</h3><p style="margin-top:0">Im Bereich '+esc(bb(a.b).name)+' gibt frei: <strong>'+esc(wer||'niemand')+'</strong>.</p><div class="row" role="radiogroup" aria-label="Variante zum Testen" style="margin-bottom:8px"><span class="muted" style="font-size:13px">Variante zum Testen:</span>'+
+function freigabeHtml(a){const ok=canFgA(a),wer=oder(fgWerA(a)),admin=!!wer&&!M.some(m=>m.b===a.b&&m.f&&m.status==='aktiv'&&m.p!==a.p);
+ let h='<section class="panel"><h3>Freigabe</h3><p style="margin-top:0">Hier gibt frei: <strong>'+esc(wer||'niemand')+'</strong>'+(admin?' (Admin, weil im Bereich '+esc(bb(a.b).name)+' sonst niemand freigeben darf)':'')+'.</p>'+
+ (a.p?'<p class="muted" style="font-size:13px;margin-top:0">Vier-Augen-Regel: '+esc(pn(a.p))+' bearbeitet und gibt deshalb nicht selbst frei.'+(!wer?' Bitte eine zweite Person für die Freigabe im Bereich eintragen.':'')+'</p>':'')+'<div class="row" role="radiogroup" aria-label="Variante zum Testen" style="margin-bottom:8px"><span class="muted" style="font-size:13px">Variante zum Testen:</span>'+
  [['knopf','A: Knopf'],['kommentar','B: Kommentar']].map(v=>'<button class="small" role="radio" aria-checked="'+(S.fv===v[0])+'" data-act="fv" data-v="'+v[0]+'"'+(S.fv===v[0]?' style="background:var(--surface-2);font-weight:600"':'')+'>'+v[1]+'</button>').join('')+'</div>';
  if(a.fg)return h+'<div class="box ok"><p><strong>Freigegeben</strong> von '+esc(pn(a.fg.von))+' am '+esc(a.fg.am)+'.</p><p class="muted" style="font-size:13px">'+(a.fg.art==='knopf'?'Name und Uhrzeit hat die App aus dem Konto eingetragen.':'Aus einem Kommentar übernommen. Man sieht, wer ihn geschrieben hat. Ob diese Person freigeben darf, prüft niemand.')+'</p></div></section>';
  if(S.fv==='knopf')h+=ok?'<p>Du darfst in diesem Bereich freigeben. Die App trägt deinen Namen und die Uhrzeit ein.</p><button class="primary" data-act="freigeben">Entwurf freigeben</button>':'<p>Freigeben dürfen hier: <strong>'+esc(wer||'niemand')+'</strong>. Der Knopf erscheint nur bei ihnen.</p>';
@@ -2066,7 +2070,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='zusage'){const t=A.find(x=>x.id===+d.id);t.z=d.z;logA(t,d.z==='zugesagt'?'Zugesagt':'Einsatz abgesagt');toast(d.z==='zugesagt'?'Zugesagt. Danke!':'Abgesagt. Die zuständige Person sieht das.');render()}
  else if(act==='anfragen'){a.ext=null;a.p=d.p;a.z='angefragt';logA(a,pn(d.p)+' angefragt');toast(pn(d.p)+' wurde angefragt und bekommt einen Hinweis.');render()}
  else if(act==='fv'){S.fv=d.v;render()}
- else if(act==='freigeben'){a.fg={von:S.me,am:now(),art:'knopf'};logA(a,'Freigegeben (Knopf)');toast('Freigegeben.');render()}
+ else if(act==='freigeben'){if(!canFgA(a)){toast('Wer bearbeitet, gibt nicht selbst frei.');return}a.fg={von:S.me,am:now(),art:'knopf'};logA(a,'Freigegeben (Knopf)');toast('Freigegeben.');render()}
  else if(act==='zdel'){const i=V.findIndex(x=>x.id===+d.id);if(i>-1)V.splice(i,1);render()}
  else if(act==='neueVorlage'){VL.push({id:VL.length+1,b:d.b,name:'Ablauf '+bb(d.b).name,items:[],bst:[]});S.tab='ablaeufe';render()}
 });
@@ -2123,7 +2127,8 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
  else if(d.form==='fzneu'){const pp=val('fz-p');if(!pp)return;FZ.push({p:pp,am:'',von:''});toast(pn(pp)+' steht auf der Liste. Zeugnis ansehen, dann „Heute eingesehen“ drücken.');render()}
  else if(d.form==='vfrag'){const pp=val('vf-p');if(!pp)return;M.push({b:d.b,p:pp,r:'Vertretung',f:true,seit:HEUTE,status:'gefragt',von:S.me});S.form='';toast(pn(pp)+' wurde gefragt und sieht die Anfrage auf der Startseite.');render()}
  else if(d.form==='kommentar'){const t=val('km').trim();if(!t)return;a.k.push({p:S.me,t,am:now()});
-  if(a.fn&&!a.fg&&S.fv==='kommentar'&&/^Freigegeben:/i.test(t)){a.fg={von:S.me,am:now(),art:'kommentar'};logA(a,'Freigegeben (Kommentar)');toast('Als Freigabe übernommen.')}render()}
+  if(a.fn&&!a.fg&&S.fv==='kommentar'&&/^Freigegeben:/i.test(t)&&S.me===a.p)toast('Kommentar gespeichert. Als Freigabe zählt er nicht: Wer bearbeitet, gibt nicht selbst frei.');
+  else if(a.fn&&!a.fg&&S.fv==='kommentar'&&/^Freigegeben:/i.test(t)){a.fg={von:S.me,am:now(),art:'kommentar'};logA(a,'Freigegeben (Kommentar)');toast('Als Freigabe übernommen.')}render()}
  else if(d.form==='invdel'){const x=INV.find(i=>i.id===+d.x),n=Math.min(Math.max(1,+val('id-m')||1),x.m),g=val('id-g'),cb=document.getElementById('id-ek'),ek=cb?cb.checked:false;
   x.m-=n;let msg=n+' × '+x.n+' ausgetragen';
   if(x.mb){if(g==='verbraucht'){const va=val('id-va');VB.push({inv:x.id,n:x.n,m:n,va,von:S.me,am:'19.11.',gemeldet:false});msg+=' für „'+va+'“'}if(x.m<x.mb&&!EK.some(e=>e.n===x.n)){EK.push({id:ekId++,n:x.n,m:x.mb-x.m,grund:'unter Mindestbestand ('+x.m+' da, mindestens '+x.mb+')',quelle:'Inventar',o:x.o,von:S.me,am:'19.11.'});msg+='. Bestand unter Minimum, steht jetzt auf der Einkaufsliste.'}else msg+='.'}
