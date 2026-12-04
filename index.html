@@ -713,7 +713,7 @@ function vLogin(){return '<div class="wrap"><div class="login panel"><h1>Büro-A
  '<button class="primary ms" disabled><i><span></span><span></span><span></span><span></span></i>Mit Microsoft anmelden</button>'+
  '<p style="margin-top:18px"><strong>Im Klick-Entwurf:</strong> Wähle eine Beispielperson. So siehst du die App aus ihrer Sicht.</p>'+
  '<div class="people">'+P.map(p=>'<button data-act="login" data-p="'+p.id+'"><strong>'+p.name+'</strong><br><span class="muted" style="font-size:13px">'+
- (zg(p.id)!=='team'?'Zugang '+ZUG[zg(p.id)]:(B.filter(b=>isMem(b.id,p.id)).map(b=>b.k).join(', ')||'noch kein Bereich'))+(p.info?' · '+p.info:'')+'</span></button>').join('')+'</div></div></div>'}
+ (zg(p.id)!=='team'?'Zugang '+ZUG[zg(p.id)]:(B.filter(b=>isMem(b.id,p.id)).map(b=>b.name).join(', ')||'noch kein Bereich'))+(p.info?' · '+p.info:'')+'</span></button>').join('')+'</div></div></div>'}
 
 function vStart(){const me=S.me,mine=B.filter(b=>isMem(b.id,me));
  const my=A.filter(a=>a.p===me&&open(a)&&a.z!=='angefragt').sort((x,y)=>(x.frist||'9').localeCompare(y.frist||'9'));
@@ -734,11 +734,11 @@ function vStart(){const me=S.me,mine=B.filter(b=>isMem(b.id,me));
  h+='<p class="muted" style="font-size:13px;margin-top:10px">Neue Bereiche kommen dazu, indem jemand eine Zeile in der Liste „Bereiche“ ergänzt. Die Kachel erscheint dann von selbst.</p></div></div></div>';
  return h}
 function tile(b){const mine=isMem(b.id,S.me);
- if(!canSee(b.id))return '<button class="tile locked" data-act="bereich" data-b="'+b.id+'"><span class="k">'+esc(b.k)+'</span><span class="n">'+esc(b.name)+'</span><span class="meta"><span class="chip">nur für Zuständige</span></span></button>';
+ if(!canSee(b.id))return '<button class="tile locked" data-act="bereich" data-b="'+b.id+'"><span class="k" aria-hidden="true">'+esc(b.k)+'</span><span class="n">'+esc(b.name)+'</span><span class="meta"><span class="chip">nur für Zuständige</span></span></button>';
  const op=A.filter(a=>a.b===b.id&&open(a)),ov=op.filter(over),noP=op.filter(ohneP);
  const ak=M.filter(m=>m.b===b.id&&m.status==='aktiv'),nm=r=>ak.filter(m=>m.r===r).map(m=>esc(pn(m.p))).join(', ');
  const leute=[nm('zuständig'),nm('Vertretung')?'Vertretung: '+nm('Vertretung'):''].filter(Boolean).join(' · ');
- return '<button class="tile'+(mine?' mine':'')+'" data-act="bereich" data-b="'+b.id+'"><span class="k">'+esc(b.k)+'</span><span class="n">'+esc(b.name)+'</span>'+(leute?'<span class="muted" style="font-size:13px">'+leute+'</span>':'')+'<span class="meta"><span class="chip"><span class="big">'+op.length+'</span> offen</span>'+
+ return '<button class="tile'+(mine?' mine':'')+'" data-act="bereich" data-b="'+b.id+'"><span class="k" aria-hidden="true">'+esc(b.k)+'</span><span class="n">'+esc(b.name)+'</span>'+(leute?'<span class="muted" style="font-size:13px">'+leute+'</span>':'')+'<span class="meta"><span class="chip"><span class="big">'+op.length+'</span> offen</span>'+
  (ov.length?'<span class="chip crit">'+ov.length+' überfällig</span>':'')+(noP.length?'<span class="chip warn">'+noP.length+' ohne Person</span>':'')+
  (M.some(m=>m.b===b.id&&m.status==='aktiv'&&m.r==='zuständig')?'':'<span class="chip crit">niemand zuständig</span>')+'</span></button>'}
 
