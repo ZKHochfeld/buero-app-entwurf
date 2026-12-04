@@ -48,6 +48,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .demo{background:var(--hi);color:#140700;font-size:13px;font-weight:600;text-align:center;padding:6px 12px;display:flex;justify-content:center;align-items:center;gap:6px 12px;flex-wrap:wrap}
 .demo-text{min-width:0}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+/* Springt die Seite zu einem Feld (z. B. fehlendes Pflichtfeld), hält sie unter der Kopfleiste (PC, gemessen 105–139 px) bzw. über der Leiste unten (Handy, 57 px) an – Prüfung 03.12., Punkt 6 */
+@media (min-width:961px){html{scroll-padding-top:150px}}
+@media (max-width:699.98px){html{scroll-padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}}
 header.top .in{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .brand{font-weight:800;font-size:18px;letter-spacing:-.01em;margin-right:auto;display:flex;gap:8px;align-items:center}
 .brand i{display:inline-block;width:14px;height:14px;background:var(--accent-fill);border-radius:3px}
