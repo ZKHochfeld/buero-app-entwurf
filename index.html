@@ -985,7 +985,7 @@ function freigabeHtml(a){const ok=canFgA(a),wer=oder(fgWerA(a)),admin=!!wer&&!M.
  (a.p?'<p class="muted" style="font-size:13px;margin-top:0">Vier-Augen-Regel: '+esc(pn(a.p))+' bearbeitet und gibt deshalb nicht selbst frei.'+(!wer?' Bitte eine zweite Person für die Freigabe im Bereich eintragen.':'')+'</p>':'');
  // Freigabe nur per Knopf (Variante „Kommentar“ entfernt 04.12.2026 – sie prüfte das Freigaberecht nicht)
  if(a.fg)return h+'<div class="box ok"><p><strong>Freigegeben</strong> von '+esc(pn(a.fg.von))+' am '+esc(a.fg.am)+'.</p><p class="muted" style="font-size:13px">Name und Uhrzeit hat die App aus dem Konto eingetragen.</p></div></section>';
- h+=ok?'<p>Du darfst in diesem Bereich freigeben. Die App trägt deinen Namen und die Uhrzeit ein.</p><button class="primary" data-act="freigeben">Entwurf freigeben</button>':'<p>Freigeben dürfen hier: <strong>'+esc(wer||'niemand')+'</strong>. Der Knopf erscheint nur bei ihnen.</p>'; return h+'</section>'}
+ h+=ok?'<p>Du darfst in diesem Bereich freigeben. Die App trägt deinen Namen und die Uhrzeit ein.</p><button class="primary" data-act="freigeben">Entwurf freigeben</button>':''; return h+'</section>'}
 
 function vNeu(){const vs=VL.filter(v=>!S.b||v.b===S.b);const sel=S.vorlage||(vs[0]&&vs[0].id);
  return '<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › '+(S.b?'<button class="link" data-act="bereich" data-b="'+S.b+'">'+esc(bb(S.b).name)+'</button> › ':'')+'Neuer Vorgang</div><h1>Neuer Vorgang aus Vorlage</h1>'+
