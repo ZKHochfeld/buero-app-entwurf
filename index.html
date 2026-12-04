@@ -50,7 +50,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
 /* Springt die Seite zu einem Feld (z. B. fehlendes Pflichtfeld), hält sie unter der Kopfleiste (PC, gemessen 105–139 px) bzw. über der Leiste unten (Handy, 57 px) an – Prüfung 03.12., Punkt 6 */
 @media (min-width:961px){html{scroll-padding-top:150px}}
-@media (max-width:699.98px){html{scroll-padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:699.98px){html{scroll-padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+ /* Größere Tippfläche am Handy, ohne zusätzliche Zeilen: unsichtbarer Rand (padding), den ein negativer Außenabstand (margin) wieder ausgleicht – Prüfung 03.12., Punkt 6d */
+ html .link,html .evlink{padding-block:6px;margin-block:-6px}
+ html label:has(>input.z-b){padding-block:6px;margin-block:-6px}
+ html input.z-b{width:18px;height:18px}
+ html button.small[data-d]{min-width:40px}}
 header.top .in{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .brand{font-weight:800;font-size:18px;letter-spacing:-.01em;margin-right:auto;display:flex;gap:8px;align-items:center}
 .brand i{display:inline-block;width:14px;height:14px;background:var(--accent-fill);border-radius:3px}
