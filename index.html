@@ -915,7 +915,7 @@ function gebAb(liste){const g=(document.getElementById('ag-g')||{}).value||'',gr
  liste.forEach(x=>{x.p='';x.z='';x.abg={von:S.me,grund:gr};logA(x,'Abgegeben'+(gr?': '+gr:''))});
  S.form='';toast(liste.length>1?liste.length+' Aufgaben abgegeben. Sie stehen jetzt in der Runde unter „Noch ohne Person“.':'Abgegeben. Die Aufgabe steht jetzt in der Runde unter „Noch ohne Person“.');render()}
 
-function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.ueb.von===me)a.ueb.gesehen=true;constpar=a.parent&&A.find(x=>x.id===a.parent),kids=A.filter(x=>x.parent===a.id); const isEK=a.art==='Einkauf',isES=a.art==='Einsatz',isAdv=isEK||isES;
+function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.ueb.von===me)a.ueb.gesehen=true;const par=a.parent&&A.find(x=>x.id===a.parent),kids=A.filter(x=>x.parent===a.id); const isEK=a.art==='Einkauf',isES=a.art==='Einsatz',isAdv=isEK||isES;
  if(!canSee(b.id))return '<div class="wrap"><h1>Kein Zugriff</h1><p>Diese Aufgabe liegt in einem geschützten Bereich, in dem du nicht mitmachst.</p></div>';
  let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › <button class="link" data-act="bereich" data-b="'+b.id+'">'+esc(b.name)+'</button>'+(par?' › <button class="link" data-act="aufgabe" data-id="'+par.id+'">'+esc(par.t)+'</button>':'')+'</div>';
  h+='<h1>'+esc(a.t)+'</h1><div class="chips" style="margin-bottom:12px">'+chipsFor(a)+'</div>';
