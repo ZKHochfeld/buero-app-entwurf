@@ -384,7 +384,7 @@ T({t:'Ordnungsamt: Straßenfest im Frühjahr anmelden',b:'vb',p:'alex',frist:'20
 T({t:'Bastelnachmittag am 26.11. vorbereiten',b:'kj',p:'sam',frist:'2026-11-25',fs:'arbeit'});
 T({t:'Bastelmaterial einkaufen',b:'kj',art:'Einkauf',p:'mira',frist:'2026-11-24'});
 const ft=T({t:'Foodtruck beim Nachbarschaftsfest am 28.11.',b:'ft',p:'deniz',frist:'2026-11-28',fs:'arbeit',fn:true,
- notiz:'Beispielvorgang aus der Vorlage „Foodtruck-Einsatz“. Die Zusage nach außen braucht eine Freigabe.',vl:1,
+ notiz:'Beispielvorgang aus dem Ablauf „Foodtruck-Einsatz“. Die Zusage nach außen braucht eine Freigabe.',vl:1,
  pack:[{t:'Kochlöffel und Kellen',ok:true},{t:'Kabeltrommel',ok:false},{t:'Wasserkanister',ok:false},{t:'Müllbeutel',ok:true},{t:'Kasse und Wechselgeld',ok:false},{t:'Handschuhe und Desinfektion',ok:false}]});
 T({t:'Anfrage aufnehmen: wer, wann, wo, wie viele Gäste',b:'ft',parent:ft.id,p:'deniz',fs:'erledigt',frist:'2026-11-18'});
 T({t:'Stellplatz klären: Breite und Länge, Zufahrt',b:'ft',parent:ft.id,p:'deniz',fs:'arbeit',frist:'2026-11-21'});
@@ -396,7 +396,7 @@ T({t:'Theke am Foodtruck',b:'ft',parent:ft.id,art:'Theke',p:'mira',z:'zugesagt',
 T({t:'Abbau und Reinigung',b:'ft',parent:ft.id,art:'Einsatz',datum:'2026-11-28',von:'18:00',bis:'20:00',frist:'2026-11-28'});
 ft.k.push({p:'mira',t:'Ich kann die Theke übernehmen, Sam ist an dem Tag nicht da.',am:'18.11., 16:05'});
 ft.ks='Foodtruck';lesung.ks='Eigenveranstaltung';
-ft.log=[{p:'mira',t:'Zugesagt: Theke am Foodtruck',am:'18.11., 16:04'},{p:'deniz',t:'Jona für „Fahren und Aufbau“ angefragt',am:'18.11., 11:30'},{p:'deniz',t:'Vorgang aus Vorlage „Foodtruck-Einsatz“ angelegt',am:'17.11., 10:12'}];
+ft.log=[{p:'mira',t:'Zugesagt: Theke am Foodtruck',am:'18.11., 16:04'},{p:'deniz',t:'Jona für „Fahren und Aufbau“ angefragt',am:'18.11., 11:30'},{p:'deniz',t:'Vorgang aus Ablauf „Foodtruck-Einsatz“ angelegt',am:'17.11., 10:12'}];
 const KS=['–','Eigenveranstaltung','Vermietung','Projekt Nachbarschaft (Fördermittel)','Kinder und Jugend (Fördermittel)','Café','Foodtruck','Verein allgemein'];
 const INV=[
  {id:1,k:'Bühne',n:'Bühne (4 × 3 m, Elemente)',m:1,o:'Lager Keller',res:[{d:'2026-11-28',z:'Nachbarschaftsfest (Foodtruck)',p:'deniz'}]},
@@ -834,7 +834,7 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
  }else if(vmB&&S.tab==='belegung'){h+=vmBelegHtml();
  }else if(S.tab==='aufgaben'){
   const top=A.filter(a=>a.b===b.id&&!a.parent),op=top.filter(open).sort((x,y)=>(x.frist||'9').localeCompare(y.frist||'9')),zu=top.filter(a=>!open(a));
-  h+='<div class="row" style="margin-bottom:10px"><button class="primary" data-act="neu" data-b="'+b.id+'">'+(NV_VA(b.id)?'+ Neue Veranstaltung':'Neuer Vorgang aus Vorlage')+'</button><button data-act="form" data-f="neueAufgabe">Einzelne Aufgabe anlegen</button></div>';
+  h+='<div class="row" style="margin-bottom:10px"><button class="primary" data-act="neu" data-b="'+b.id+'">'+(NV_VA(b.id)?'+ Neue Veranstaltung':'Neuer Vorgang aus Ablauf')+'</button><button data-act="form" data-f="neueAufgabe">Einzelne Aufgabe anlegen</button></div>';
   if(S.form==='neueAufgabe')h+=formNeueAufgabe(b.id,null);
   h+='<section class="panel"><h3>Offen ('+op.length+')</h3>'+(op.length?'<ul class="list">'+op.map(a=>aItem(a)).join('')+'</ul>':'<p class="muted">Nichts offen.</p>')+'</section>';
   if(zu.length)h+='<section class="panel" style="margin-top:12px"><h3>Erledigt und abgesagt ('+zu.length+')</h3><ul class="list">'+zu.map(a=>aItem(a)).join('')+'</ul></section>';
@@ -1040,7 +1040,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.
  }
  if(a.pack){h+='<h2>Packliste</h2><section class="panel">'+a.pack.map((x,i)=>'<label class="check" style="color:var(--fg);font-size:15px;flex-direction:row"><input type="checkbox" data-act="pack" data-i="'+i+'"'+(x.ok?' checked':'')+'><span class="'+(x.ok?'done':'')+'">'+esc(x.t)+'</span></label>').join('')+
   (()=>{const v=a.vl&&VL.find(y=>y.id===a.vl);return '<form class="inline" data-form="packneu"><label style="flex:1 1 220px">Fehlt etwas?<input id="pk-t" required placeholder="z. B. Verlängerungskabel" autocomplete="off"></label>'+
-  (v?'<label class="check" style="flex-direction:row;color:var(--fg);font-size:14px"><input type="checkbox" id="pk-v" checked> Auch in die Vorlage „'+esc(v.name)+'“ (für die nächsten Male)</label>':'')+
+  (v?'<label class="check" style="flex-direction:row;color:var(--fg);font-size:14px"><input type="checkbox" id="pk-v" checked> Auch in den Ablauf „'+esc(v.name)+'“ (für die nächsten Male)</label>':'')+
   '<button class="primary">Hinzufügen</button></form>'})()+'</section>'}
  h+='<h2>Kommentare ('+a.k.length+')</h2><section class="panel">'+(a.k.length?'<ul class="list">'+a.k.map(k=>'<li><div class="main"><strong>'+esc(pn(k.p))+'</strong> <span class="muted" style="font-size:13px">'+esc(k.am)+'</span><div>'+esc(k.t)+'</div></div></li>').join('')+'</ul>':'<p class="muted">Noch keine Kommentare.</p>')+
  '<form class="inline" data-form="kommentar"><label class="grow">Kommentar<input id="km" required placeholder="Rückfrage oder Notiz für die Übergabe"></label><button>Senden</button></form></section>';
@@ -1056,18 +1056,18 @@ function freigabeHtml(a){const ok=canFgA(a),wer=oder(fgWerA(a)),admin=!!wer&&!M.
 
 // Neue Veranstaltung / neuer Vorgang aus Vorlage: legt auch den Kalendereintrag an (Veranstaltung = Google-Kalender „Veranstaltungen“)
 const NV_VA=b=>b==='va'||b==='ft';
-function vNeu(){const vs=VL.filter(v=>!S.b||v.b===S.b);const sel=S.vorlage||(vs[0]&&vs[0].id),tit=S.b&&!NV_VA(S.b)?'Neuer Vorgang aus Vorlage':'Neue Veranstaltung';
+function vNeu(){const vs=VL.filter(v=>!S.b||v.b===S.b);const sel=S.vorlage||(vs[0]&&vs[0].id),tit=S.b&&!NV_VA(S.b)?'Neuer Vorgang aus Ablauf':'Neue Veranstaltung';
  return '<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › '+(S.b?'<button class="link" data-act="bereich" data-b="'+S.b+'">'+esc(bb(S.b).name)+'</button> › ':'')+tit+'</div><h1>'+tit+'</h1>'+
  (vs.length?'<form class="panel" data-form="neu" style="display:flex;flex-direction:column;gap:12px;max-width:560px"><div><div class="row" role="radiogroup" aria-label="Öffentlich oder privat" style="gap:10px">'+
  ['oeffentlich','privat'].map(k=>'<label style="flex:1;flex-direction:row;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600;color:var(--fg)"><input type="radio" name="nv-pub" value="'+k+'" required onchange="nvBst();nvNeuPruefen()" style="margin:0"> '+NV_REGEL[k].name+'</label>').join('')+
  '</div><p id="nv-pub-info" class="muted" style="margin:6px 0 0;font-size:13px">Bitte wählen. Davon hängt ab, welcher Kalender und welche Aufgaben entstehen.</p></div>'+
- '<label>Vorlage<select id="nv-v" onchange="nvBst()">'+vs.map(v=>'<option value="'+v.id+'"'+(v.id==sel?' selected':'')+'>'+esc(v.name)+' ('+esc(bb(v.b).name)+')</option>').join('')+'</select></label>'+
+ '<label>Ablauf<select id="nv-v" onchange="nvBst()">'+vs.map(v=>'<option value="'+v.id+'"'+(v.id==sel?' selected':'')+'>'+esc(v.name)+' ('+esc(bb(v.b).name)+')</option>').join('')+'</select></label>'+
  '<label>'+(tit==='Neue Veranstaltung'?'Name der Veranstaltung<input id="nv-t" required placeholder="z. B. Konzert: Latin Night">':'Name<input id="nv-t" required placeholder="z. B. Geburtstag Familie Yilmaz">')+'</label><label>Datum<input id="nv-d" type="date" value="2026-12-12" required oninput="nvNeuPruefen()"></label>'+
  '<div class="row" style="gap:12px"><label style="flex:1">Von<input id="nv-von" type="time" value="18:00" required oninput="nvNeuPruefen()"></label><label style="flex:1">Bis<input id="nv-bis" type="time" value="22:00" required oninput="nvNeuPruefen()"></label></div>'+
  '<label>Ort<select id="nv-o" onchange="nvBst();nvNeuPruefen()">'+['','Saal','Gruppenraum','Hof','anderer Ort'].map(o=>'<option value="'+o+'">'+(o||'– bitte wählen –')+'</option>').join('')+'</select></label>'+
  '<div id="nv-warn"></div>'+
- '<div><h3 style="margin:0 0 2px;font-size:15px">Bausteine</h3><p class="muted" style="margin:0 0 4px;font-size:13px">Passend zur Vorlage schon angehakt. Im Saal ist die Theke immer dabei. Du kannst Häkchen dazunehmen oder abwählen.</p>'+bstRows((VL.find(v=>v.id==sel)||{bst:[]}).bst)+'</div>'+
- '<p class="muted" style="margin:0;font-size:13px">Die App trägt den Termin in den Kalender ein, je nach „Öffentlich“ oder „Privat“ (siehe oben). Mit Raum prüft sie vorher, ob er frei ist, und merkt ihn vor. Dann legt sie alle Schritte und Einsätze als Teilaufgaben an und übernimmt die Packliste. Personen trägst du danach ein, für Einsätze schlägt die App passende Leute vor.</p><button class="primary">Anlegen</button></form>':'<p>Für diesen Bereich gibt es noch keine Vorlage.</p>')+'</div>'}
+ '<div><h3 style="margin:0 0 2px;font-size:15px">Bausteine</h3><p class="muted" style="margin:0 0 4px;font-size:13px">Passend zum Ablauf schon angehakt. Im Saal ist die Theke immer dabei. Du kannst Häkchen dazunehmen oder abwählen.</p>'+bstRows((VL.find(v=>v.id==sel)||{bst:[]}).bst)+'</div>'+
+ '<p class="muted" style="margin:0;font-size:13px">Die App trägt den Termin in den Kalender ein, je nach „Öffentlich“ oder „Privat“ (siehe oben). Mit Raum prüft sie vorher, ob er frei ist, und merkt ihn vor. Dann legt sie alle Schritte und Einsätze als Teilaufgaben an und übernimmt die Packliste. Personen trägst du danach ein, für Einsätze schlägt die App passende Leute vor.</p><button class="primary">Anlegen</button></form>':'<p>Für diesen Bereich gibt es noch keinen Ablauf.</p>')+'</div>'}
 
 function evZiel(e){return e.b||({va:'va',rb:'vm'})[e.cal]||null}
 // Thekenschichten: kommen von selbst aus den Einsätzen mit Art „Theke“ – kein eigener Google-Kalender nötig
@@ -1173,7 +1173,7 @@ function vHilfe(){if(zg()==='einsatz')return '<div class="wrap help"><h1>So geht
  (pp().mittel?'<li><strong>Inventar und Fahrzeug:</strong> Projektmittel laut Vertrag reservieren, Kaputtes melden, Fahrten ins Fahrtenbuch.</li>':'')+'</ol>'+
  '<p class="muted" style="font-size:13px">Andere Vorgänge, Bereiche, Dienstpläne und Finanzen siehst du nicht.</p></section></div>';
  return '<div class="wrap help"><h1>So geht’s</h1><p class="sub">Hier steht Schritt für Schritt, wie die wichtigsten Abläufe in der App gehen.</p><div class="cols"><section class="panel"><h3>Ein Vorgang von Anfang bis Ende</h3><ol>'+
- '<li>Eine Anfrage kommt rein, zum Beispiel über Bookings oder per E-Mail.</li><li>Die zuständige Person startet einen <strong>Vorgang aus der Vorlage</strong>. Die App legt alle Schritte an.</li>'+
+ '<li>Eine Anfrage kommt rein, zum Beispiel über Bookings oder per E-Mail.</li><li>Die zuständige Person startet einen <strong>Vorgang aus dem Ablauf</strong>. Die App legt alle Schritte an.</li>'+
  '<li>Für Einsätze schlägt die App Leute vor, deren Zeiten passen. Die Leute <strong>sagen zu oder ab</strong>.</li><li>Die KI hilft beim Vorbereiten, etwa beim Entwurf einer Antwort oder eines Vertrags. Sie verschickt nichts.</li>'+
  '<li>Was nach außen geht, braucht eine <strong>Freigabe</strong>. Erst danach wird es verschickt.</li><li>Wer ausfällt: Alles steht in der Aufgabe. Eine andere Person kann weitermachen.</li></ol>'+
  '<p><button class="link" data-act="aufgabe" data-id="'+ft.id+'">Beispiel ansehen: Foodtruck beim Nachbarschaftsfest</button></p></section>'+
@@ -1803,7 +1803,7 @@ function serie(start,art,n){const d=dt(start),nth=Math.ceil(d.getDate()/7),wd=d.
  for(let k=0;k<n;k++){let x;
   if(art==='monat'){const m=new Date(d.getFullYear(),d.getMonth()+k,1),off=(wd-m.getDay()+7)%7;x=new Date(m.getFullYear(),m.getMonth(),1+off+7*(nth-1));if(x.getMonth()!==m.getMonth())x=new Date(m.getFullYear(),m.getMonth(),1+off+7*(nth-2))}
   else x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+(art==='2wochen'?14:7)*k);r.push(iso(x))}return r}
-function vorgangAus(v,titel,dd){const par=T({ersteller:S.me,t:titel+': '+v.name,b:v.b,p:S.me,frist:dd,notiz:'Von selbst angelegt beim Kopieren des Termins (Vorlage „'+v.name+'“).',pack:v.items.filter(i=>i.typ==='Packliste').map(i=>({t:i.t,ok:false})),vl:v.id});
+function vorgangAus(v,titel,dd){const par=T({ersteller:S.me,t:titel+': '+v.name,b:v.b,p:S.me,frist:dd,notiz:'Von selbst angelegt beim Kopieren des Termins (Ablauf „'+v.name+'“).',pack:v.items.filter(i=>i.typ==='Packliste').map(i=>({t:i.t,ok:false})),vl:v.id});
  if(!par.pack.length)par.pack=null;logA(par,'Beim Kopieren des Termins angelegt');
  v.items.filter(i=>i.typ==='Schritt'||i.typ==='Anforderung').forEach(i=>T({t:(i.typ==='Anforderung'?'Klären: ':'')+i.t,b:v.b,parent:par.id,frist:dd}));
  v.items.filter(i=>i.typ==='Einsatz').forEach(i=>T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',datum:dd,von:'14:00',bis:'18:00',frist:dd}));return par}
@@ -1816,7 +1816,7 @@ function kopiere(e,dates,mitRaum,vl){let n=0;
 function kopHtml(e){const vls=VL.filter(v=>v.b===(e.cal==='va'?'va':'vm'));
  return '<section class="panel"><h3>Termin kopieren oder als Serie anlegen</h3><form class="inline" data-form="kopie" data-ev="'+e.i+'"><label>Wie oft<select id="ko-a"><option value="einmal">einmal</option><option value="woche">jede Woche</option><option value="2wochen">alle 2 Wochen</option><option value="monat">jeden Monat, gleicher Wochentag</option></select></label>'+
   '<label>Erster neuer Termin<input id="ko-d" type="date" required></label><label>Anzahl<input id="ko-n" type="number" min="1" max="12" value="1" style="width:80px"></label>'+
-  '<label>Aufgaben aus Vorlage<select id="ko-v"><option value="">keine</option>'+vls.map(v=>'<option value="'+v.id+'">'+esc(v.name)+'</option>').join('')+'</select></label>'+
+  '<label>Aufgaben aus Ablauf<select id="ko-v"><option value="">keine</option>'+vls.map(v=>'<option value="'+v.id+'">'+esc(v.name)+'</option>').join('')+'</select></label>'+
   (e.cal==='va'&&e.o?'<label style="flex-direction:row;gap:6px;align-items:center;color:var(--fg)"><input id="ko-r" type="checkbox" checked> Raum vormerken</label>':'')+'<button>Kopieren</button></form>'+
   '<p class="muted" style="font-size:13px">Mit kommen: Deal, Zeitleiste, Freifelder und Kalkulation (Plan). Neu beginnen: Vertrag, Webseiten-Freigabe, Gäste, Kasse. Jeder Termin steht einzeln im Kalender, so liest ihn auch die Webseite ein.</p></section>'}
 // Berichte
@@ -2376,7 +2376,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
   toast('Termin im Kalender angelegt ('+(va?'Veranstaltungen':'Raumbelegung, angefragt')+') und mit der Aufgabe verknüpft.');go('deal',{ev:e.i})}
  else if(d.form==='packneu'&&a){const t=(val('pk-t')||'').trim();if(!t)return;a.pack.push({t,ok:false});logA(a,'Packliste ergänzt: '+t);
   const cb=document.getElementById('pk-v'),v=a.vl&&VL.find(y=>y.id===a.vl);let m='Zur Packliste hinzugefügt.';
-  if(cb&&cb.checked&&v&&!v.items.some(i=>i.typ==='Packliste'&&i.t===t)){v.items.push({typ:'Packliste',t,von:S.me});m='Hinzugefügt, auch in der Vorlage „'+v.name+'“.'}
+  if(cb&&cb.checked&&v&&!v.items.some(i=>i.typ==='Packliste'&&i.t===t)){v.items.push({typ:'Packliste',t,von:S.me});m='Hinzugefügt, auch im Ablauf „'+v.name+'“.'}
   toast(m);render()}
  else if(d.form==='mg'){let m=MG.find(x=>x.id===S.mgEdit);const neu=!m;if(neu){m={id:Math.max(0,...MG.map(x=>x.id))+1,g:d.g};MG.push(m)}
   Object.assign(m,{name:val('mg-name').trim(),adr:val('mg-adr').trim(),mail:val('mg-mail').trim(),tel:val('mg-tel').trim(),seit:val('mg-seit')});
@@ -2398,8 +2398,8 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
   else if(raum){ev=rbE();kal='„Raumbelegung“ – '+ST[rbSt]}
   else{ev={cal:'te',d:dd,von,bis,t:name,b:v.b,i:E.length,wer:S.me};E.push(ev);kal='„Allgemein“'}
   const weg=t=>rg.ohne.some(re=>re.test(t));
-  const par=T({ersteller:S.me,t:name,b:v.b,p:S.me,frist:dd,fs:'arbeit',fn:true,notiz:rg.name+'. Angelegt aus der Vorlage „'+v.name+'“.',pub,pack:v.items.filter(i=>i.typ==='Packliste').map(i=>({t:i.t,ok:false})),vl:v.id});
-  if(ev)par.ev=ev.i;else par.zt={d:dd,von,bis};if(!par.pack.length)par.pack=null;logA(par,'Vorgang aus Vorlage „'+v.name+'“ angelegt'+(ev?'; Termin '+fd(dd)+' '+von+'–'+bis+' in '+kal:''));
+  const par=T({ersteller:S.me,t:name,b:v.b,p:S.me,frist:dd,fs:'arbeit',fn:true,notiz:rg.name+'. Angelegt aus dem Ablauf „'+v.name+'“.',pub,pack:v.items.filter(i=>i.typ==='Packliste').map(i=>({t:i.t,ok:false})),vl:v.id});
+  if(ev)par.ev=ev.i;else par.zt={d:dd,von,bis};if(!par.pack.length)par.pack=null;logA(par,'Vorgang aus Ablauf „'+v.name+'“ angelegt'+(ev?'; Termin '+fd(dd)+' '+von+'–'+bis+' in '+kal:''));
   v.items.filter(i=>(i.typ==='Schritt'||i.typ==='Anforderung')&&!weg(i.t)).forEach(i=>T({t:(i.typ==='Anforderung'?'Klären: ':'')+i.t,b:v.b,parent:par.id,frist:dd}));
   v.items.filter(i=>i.typ==='Einsatz').forEach(i=>T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',datum:dd,von,bis,frist:dd,notiz:'Uhrzeit ist die Zeit der Veranstaltung. Bitte nach der Zeitleiste anpassen.'}));
   {const ks=[...f.querySelectorAll('input[name=bst]:checked')].map(x=>x.value);if(o)par.notiz+=' Ort: '+o+'.';if(ks.length)bstAdd(par,ks,weg)}
@@ -2439,7 +2439,7 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
   notiz:'Musterabend zum Zeigen in der Runde. Der Abend ist vorbei: Vorbereitung, Einsätze und Kassenabrechnung sind erledigt. Offen ist nur die Nachbereitung (Setlist, GEMA-Rechnung, Gage überweisen, Nachbericht). Finanzen findet alle Unterlagen unter „Unterlagen zur Prüfung“.',
   pack:[{t:'Kabeltrommel',ok:true},{t:'Wechselgeld Abendkasse (100 €)',ok:true},{t:'Wechselgeld Theke (100 €)',ok:true},{t:'Stempel und Gästeliste',ok:true},{t:'Getränkekarte ausdrucken',ok:true}]});
  par1.k=[{p:'sam',t:'Getränke sind kalt gestellt, Eis hole ich auf dem Weg.',am:'14.11., 17:20'},{p:'mira',t:'Band ist da, Soundcheck um 18 Uhr.',am:'14.11., 16:40'}];
- par1.log=[{p:'mira',t:'Kasse zu zweit abgerechnet (mit Sam)',am:'14.11., 23:40'},{p:'jona',t:'Freigegeben: Zusage an die Band',am:'21.10., 18:02'},{p:'mira',t:'Vorgang aus Vorlage „Konzert mit Band (GEMA)“ angelegt',am:'20.10., 10:05'}];
+ par1.log=[{p:'mira',t:'Kasse zu zweit abgerechnet (mit Sam)',am:'14.11., 23:40'},{p:'jona',t:'Freigegeben: Zusage an die Band',am:'21.10., 18:02'},{p:'mira',t:'Vorgang aus Ablauf „Konzert mit Band (GEMA)“ angelegt',am:'20.10., 10:05'}];
  const k1=o=>T(Object.assign({b:'va',parent:par1.id,fs:'erledigt'},o,{t:t1+o.t}));
  k1({t:'Mit der Band klären: Gage, Eintritt, Setlist',p:'mira',frist:'2026-10-20'});
  k1({t:'Bei der GEMA anmelden',p:'mira',frist:'2026-11-07',notiz:'Am 21.10. im GEMA Onlineportal angemeldet.'});
@@ -2467,7 +2467,7 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
   notiz:'Musterabend zum Zeigen in der Runde: derselbe Abend noch einmal, diesmal in der Planung. Die Zusage an die Band braucht eine Freigabe.',
   pack:[{t:'Kabeltrommel',ok:false},{t:'Wechselgeld Abendkasse (100 €)',ok:false},{t:'Wechselgeld Theke (100 €)',ok:false},{t:'Stempel und Gästeliste',ok:false},{t:'Getränkekarte ausdrucken',ok:false}]});
  par2.k=[{p:'jona',t:'Plakatentwurf liegt im Ordner, bitte bis Freitag anschauen.',am:'19.11., 09:12'}];
- par2.log=[{p:'mira',t:'Vertrag an die Band verschickt',am:'17.11., 15:30'},{p:'mira',t:'Termin vom 14.11. kopiert, Vorgang aus Vorlage „Konzert mit Band (GEMA)“ angelegt',am:'16.11., 12:00'}];
+ par2.log=[{p:'mira',t:'Vertrag an die Band verschickt',am:'17.11., 15:30'},{p:'mira',t:'Termin vom 14.11. kopiert, Vorgang aus Ablauf „Konzert mit Band (GEMA)“ angelegt',am:'16.11., 12:00'}];
  const k2=o=>T(Object.assign({b:'va',parent:par2.id},o,{t:t2+o.t}));
  k2({t:'Mit der Band klären: Gage, Eintritt, Setlist',p:'mira',fs:'arbeit',frist:'2026-11-24'});
  k2({t:'Bei der GEMA anmelden',frist:'2026-12-01'});
