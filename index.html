@@ -546,7 +546,7 @@ const E=[
  {cal:'te',d:'2026-11-19',von:'16:00',bis:'17:00',t:'Telefonat mit der Chorleitung',b:'vm'},
  {cal:'te',d:'2026-11-20',von:'15:00',bis:'16:00',t:'Gespräch beim Ordnungsamt',b:'vb'},
  {cal:'te',d:'2026-11-23',von:'10:00',bis:'11:00',t:'Büro-Runde',nav:'runde'},
- {cal:'ur',d:'2026-11-21',t:'Mira – abwesend',p:'mira'},
+ {cal:'ur',d:'2026-11-20',ende:'2026-11-23',t:'Mira – abwesend',p:'mira'},
  {cal:'ur',d:'2026-11-28',t:'Sam – abwesend',p:'sam'},
  {cal:'rb',d:'2026-11-22',von:'17:00',bis:'23:00',t:'Saal: Kiezabend',o:'Saal',st:'fest'},
  {cal:'rb',d:'2026-11-24',von:'08:00',bis:'20:00',t:'Saal gesperrt: Boden wird versiegelt',o:'Saal',st:'gesperrt',b:'ht'},
@@ -647,7 +647,13 @@ function logA(a,t){a.log.unshift({p:S.me,t,am:now()})}
 const wer=a=>a.ext?esc(exN(a.ext))+' <span class="chip">extern</span>':(a.p?esc(pn(a.p)):'<strong>noch niemand</strong>');
 const ohneP=a=>!a.p&&!a.ext;
 
-function abwesend(p,d){return E.some(e=>e.cal==='ur'&&e.p===p&&e.d===d)}
+// Kalendereintrag liegt an Tag d (Urlaub kann über mehrere Tage gehen: e.ende = letzter Tag)
+const eAn=(e,d)=>e.d===d||(!!e.ende&&e.d<d&&d<=e.ende);
+function abwesend(p,d){return !!d&&E.some(e=>e.cal==='ur'&&e.p===p&&eAn(e,d))}
+// Urlaub: Einsätze an Urlaubstagen sind gesperrt, bei Fristen im Urlaub kommt eine Rückfrage
+const urlaubSperre=t=>isEinsatz(t)&&abwesend(S.me,t.datum),URL_CHIP='<span class="chip warn">Du bist an dem Tag abwesend</span>';
+function urlaubOk(t){if(urlaubSperre(t)){toast('Am '+fd(t.datum)+' bist du laut Urlaubskalender abwesend. Diesen Einsatz kannst du nicht übernehmen.');return false}
+ if(!isEinsatz(t)&&t.frist&&abwesend(S.me,t.frist))return confirm('Die Frist ('+fd(t.frist)+') fällt in deinen Urlaub. Trotzdem übernehmen?');return true}
 function verfuegbar(p,a){
  if(abwesend(p,a.datum))return {ok:false,txt:'abwesend'};
  const vs=V.filter(x=>x.p===p&&x.tag===wt(a.datum)&&x.von<=a.von&&x.bis>=a.bis);
@@ -665,6 +671,8 @@ function hinweise(){const me=S.me,h=[];
  A.forEach(a=>{
   if(a.p===me&&a.z==='angefragt')h.push({a,t:'Du wurdest eingeplant: '+a.t+' ('+fd(a.datum)+', '+a.von+'–'+a.bis+')'});
   else if(a.p===me&&open(a)&&a.frist&&a.frist>=HEUTE&&a.frist<='2026-11-21')h.push({a,t:'Frist naht: '+a.t+' ('+fd(a.frist)+')'});
+  if(a.p===me&&open(a)&&isEinsatz(a)&&a.datum>=HEUTE&&abwesend(me,a.datum))h.push({a,t:'Einsatz in deinem Urlaub: '+a.t+' ('+fd(a.datum)+') – bitte abgeben'});
+  else if(a.p===me&&open(a)&&!isEinsatz(a)&&a.frist&&a.frist>=HEUTE&&abwesend(me,a.frist))h.push({a,t:'Frist fällt in deinen Urlaub: '+a.t+' ('+fd(a.frist)+') – abgeben?'});
   if(a.ueb&&a.ueb.von===me&&!a.ueb.gesehen)h.push({a,t:pn(a.ueb.an)+' hat deine Aufgabe übernommen: '+a.t});
   if(a.fn&&!a.fg&&open(a)&&canFgA(a))h.push({a,t:'Freigabe fehlt: '+a.t});
   a.hilfe.forEach(x=>{if(x.an===me&&x.st==='offen'&&open(a))h.push({a,t:pn(x.von)+' braucht Hilfe: '+a.t,z:x.am});else if(x.von===me&&x.st!=='offen')h.push({a,t:pn(x.an)+(x.st==='hilft'?' hilft dir: ':' kann gerade nicht helfen: ')+a.t,z:x.am})});
@@ -734,7 +742,7 @@ function vLogin(){return '<div class="wrap"><div class="login panel"><h1>Büro-A
 function vStart(){const me=S.me,mine=B.filter(b=>isMem(b.id,me));
  const my=A.filter(a=>a.p===me&&open(a)&&a.z!=='angefragt').sort((x,y)=>(x.frist||'9').localeCompare(y.frist||'9'));
  const req=A.filter(a=>a.p===me&&a.z==='angefragt'),vreq=M.filter(m=>m.p===me&&m.status==='gefragt'),hreq=[];A.forEach(a=>a.hilfe.forEach((x,i)=>{if(x.an===me&&x.st==='offen'&&open(a))hreq.push({a,x,i})}));
- const today=E.filter(e=>e.d===HEUTE),wvs=A.filter(a=>a.wv&&a.wv<=HEUTE&&open(a)&&(a.p===me||isMem(a.b,me)));
+ const today=E.filter(e=>eAn(e,HEUTE)),wvs=A.filter(a=>a.wv&&a.wv<=HEUTE&&open(a)&&(a.p===me||isMem(a.b,me)));
  const nReq=req.length+vreq.length+hreq.length,nFuer=nReq+my.length+wvs.length,nTopf=A.filter(a=>open(a)&&ohneP(a)&&canSee(a.b)).length;
  // Handy: Reiter. Ohne eigene Arbeit öffnet „Mitmachen“, damit niemand nach Arbeit fragen muss.
  const st=S.stTab||(nFuer?'fuer':'mit');
@@ -987,7 +995,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.
  (isES?('<span class="wzline"><span class="muted">Weitere Personen</span><span>'+(a.mit.length?a.mit.map(x=>esc(pn(x))).join(', '):'–')+' <select data-act="mitadd" aria-label="Weitere Person dazu"><option value="">+ Person</option>'+P.filter(x=>x.id!==a.p&&!a.mit.includes(x.id)&&planbar(x.id)).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select></span></span>'):'')+
  '<span class="selrow"><label for="fs" class="muted" style="font-size:15px">Fortschritt</label><select id="fs" data-act="fs">'+['offen','arbeit','erledigt'].map(k=>'<option value="'+k+'"'+(a.fs===k?' selected':'')+'>'+FS[k]+'</option>').join('')+(a.fs==='abgesagt'?'<option selected>Abgesagt</option>':'')+'</select></span>'+
  '</div>'+(a.notiz?'<p>'+esc(a.notiz)+'</p>':'')+(a.erl==='jeder'?'<div class="box" style="margin-top:10px"><p><strong>Jede Person hakt für sich ab:</strong></p>'+[a.p].concat(a.mit).filter(Boolean).map(x=>'<label class="check" style="flex-direction:row;color:var(--fg)"><input type="checkbox" data-act="done" data-p="'+x+'"'+(a.done[x]?' checked':'')+(x!==me?' disabled':'')+'> '+esc(pn(x))+(a.done[x]?' <span class="chip ok">erledigt</span>':'')+'</label>').join('')+'</div>':'')+(a.fs==='abgesagt'?'<div class="box crit"><p><strong>Abgesagt.</strong>'+(a.grund?' Grund: '+esc(a.grund):'')+'</p><p class="muted" style="font-size:13px">Die Absage erscheint in der Übersicht für die Runde.</p></div>':'')+
- '<div class="row" style="margin-top:12px">'+erlKnopf(a)+(a.p!==me&&open(a)&&!a.ext?'<button class="primary" data-act="nehme">Ich mach das</button>':'')+(a.p===me&&a.z==='angefragt'?'<button class="primary" data-act="zusage" data-id="'+a.id+'" data-z="zugesagt">Zusagen</button><button data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Absagen</button>':'')+
+ '<div class="row" style="margin-top:12px">'+erlKnopf(a)+(a.p!==me&&open(a)&&!a.ext?(urlaubSperre(a)?URL_CHIP:'<button class="primary" data-act="nehme">Ich mach das</button>'):'')+(a.p===me&&a.z==='angefragt'?'<button class="primary" data-act="zusage" data-id="'+a.id+'" data-z="zugesagt">Zusagen</button><button data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Absagen</button>':'')+
  (a.p===me&&open(a)&&a.z!=='angefragt'?'<button data-act="form" data-f="abgeben">Abgeben</button>':'')+
  (open(a)&&!a.parent&&isMem(b.id,me)?'<button data-act="form" data-f="absage">'+(/anfrage/i.test(a.t)||a.ks==='Vermietung'?'Anfrage absagen':'Aufgabe absagen')+'</button>':'')+(open(a)?'<button data-act="form" data-f="hilfe">Hilfe</button><button data-act="form" data-f="ekauf">Einkaufen</button>':'')+(a.art==='Theke'?'<button data-act="bar">Getränkekarte und Rezepte</button>':'')+vtKnopf(a)+'</div>';
  if(a.hilfe.length)h+='<div class="box" style="margin-top:10px"><p><strong>Hilfe angefordert</strong></p><ul class="list">'+a.hilfe.map(x=>'<li><div class="main">'+esc(pn(x.von))+' fragt '+esc(pn(x.an))+': „'+esc(x.t)+'“<div class="muted" style="font-size:13px">'+esc(x.am)+'</div></div><span class="chip'+(x.st==='hilft'?' ok':x.st==='nein'?' warn':'')+'">'+({offen:'wartet auf Antwort',hilft:'hilft',nein:'kann gerade nicht'})[x.st]+'</span></li>').join('')+'</ul></div>';
@@ -1056,7 +1064,7 @@ function evHtml(e){const c=CAL.find(x=>x.id===e.cal);let x='';
  if(e.st)x+='<span class="chip'+(e.st==='fest'?' ok':e.st==='gesperrt'?' crit':' warn')+'">'+ST[e.st]+'</span>'+((e.st==='optioniert'||e.st==='angefragt')&&S.me&&canFg('vm')?'<button class="small" data-act="fest" data-i="'+e.i+'">Fest buchen</button>':'');
  if(c.pub)x+=e.web?'<span class="chip ok">auf der Webseite</span>':'<span class="chip warn">noch nicht auf der Webseite</span>'+(S.me&&canFg('va')?'<button class="small" data-act="web" data-i="'+e.i+'">Für Webseite freigeben</button>':'');
  if(S.me&&isDealEv(e)&&canDeal(e))x+='<button class="small" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag</button>';
- return '<div class="ev" style="--c:'+c.c+'"><time>'+(e.von?e.von+'–'+e.bis:'ganztägig')+'</time><span class="main" style="min-width:0;flex:1">'+evTitel(e)+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span><span class="chip">'+esc(c.name)+'</span>'+x+'</div>'}
+ return '<div class="ev" style="--c:'+c.c+'"><time>'+(e.von?e.von+'–'+e.bis:e.ende?'bis '+fd(e.ende):'ganztägig')+'</time><span class="main" style="min-width:0;flex:1">'+evTitel(e)+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span><span class="chip">'+esc(c.name)+'</span>'+x+'</div>'}
 function hilfe(id,inner){return '<div class="hbox"><input type="checkbox" id="hb-'+id+'" class="hbt"><label for="hb-'+id+'" class="hbs">Infos</label><div class="hbc">'+inner+'</div></div>'}
 function vKalender(){const k=konflikte();let h='<div class="wrap"><h1>Kalender</h1><p class="sub">Alle Kalender des SGDV aus Google, in einer Ansicht. Ein- und ausblenden mit den Schaltern.</p>';
  h+='<div class="row">'+CAL.map(c=>'<label class="chip" style="--c:'+c.c+';cursor:pointer;flex-direction:row;color:var(--fg)"><input type="checkbox" data-act="cal" data-c="'+c.id+'"'+(S.cals[c.id]?' checked':'')+'> <span class="dot"></span> '+esc(c.name)+'</label>').join('')+'</div>';
@@ -1067,12 +1075,15 @@ function vKalender(){const k=konflikte();let h='<div class="wrap"><h1>Kalender</
  '<div class="kf2"><label>Raum / Ort<select data-cf="raum"><option value="">alle</option>'+[...new Set(E.map(e=>e.o).filter(Boolean))].map(o=>'<option'+(S.cf.raum===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'+
  '<label>Status<select data-cf="st"><option value="">alle</option>'+Object.keys(ST).map(x=>'<option value="'+x+'"'+(S.cf.st===x?' selected':'')+'>'+ST[x]+'</option>').join('')+'<option value="ohne"'+(S.cf.st==='ohne'?' selected':'')+'>ohne Status</option></select></label></div></div>';
  const days=[];for(let i=0;i<15;i++){const d=new Date(2026,10,15+i);days.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))}
- if(S.calView==='kal')h+=kalTagHtml();else if(S.calView==='monat')h+=monatHtml();else days.forEach(d=>{const ev=E.filter(e=>e.d===d&&evFilter(e)).sort((x,y)=>(x.von||'').localeCompare(y.von||''));if(!ev.length)return;
+ if(S.calView==='kal')h+=kalTagHtml();else if(S.calView==='monat')h+=monatHtml();else days.forEach(d=>{const ev=E.filter(e=>eAn(e,d)&&evFilter(e)).sort((x,y)=>(x.von||'').localeCompare(y.von||''));if(!ev.length)return;
   h+='<div class="day"><h3>'+fd(d)+(d===HEUTE?' · heute':'')+'</h3>'+ev.map(evHtml).join('')+'</div>'});
  return h+'<p class="muted" style="font-size:13px;margin-top:16px">Im Urlaubskalender steht nur „abwesend“, nie ein Grund.</p></div>'}
 
+function urlaubHtml(p){const u=E.filter(e=>e.cal==='ur'&&e.p===p&&(e.ende||e.d)>=HEUTE).sort((a,b)=>a.d.localeCompare(b.d));
+ return '<section class="panel" style="margin-bottom:12px"><h2 style="margin-top:0">Abwesend (Urlaub)</h2>'+(u.length?'<ul class="list">'+u.map(e=>'<li>'+(e.ende&&e.ende!==e.d?fd(e.d)+' bis '+fd(e.ende):fd(e.d))+'</li>').join('')+'</ul>':'<p class="muted">Kein Urlaub eingetragen.</p>')+
+ '<p class="muted" style="font-size:13px;margin-bottom:0">Das kommt aus dem Google-Kalender „SGDV Urlaub“. Eintragen dort: ganztägig, Titel „Name – Urlaub“, ohne Grund. An diesen Tagen kannst du keine Einsätze übernehmen, und niemand kann dich dafür einplanen. <span class="nurentw">Nur im Entwurf</span> Die Einträge sind erfunden.</p></section>'}
 function vZeiten(){const me=S.me,mine=V.filter(v=>v.p===me).sort((a,b)=>TAGE.indexOf(a.tag)-TAGE.indexOf(b.tag)||a.von.localeCompare(b.von));
- let h='<div class="wrap"><h1>Meine Zeiten</h1><p class="sub">Trag ein, wann du regelmäßig da bist und wann du einspringen kannst. Eingeplant wirst du nur in diesen Zeiten, und nur mit deiner Zusage.</p>';
+ let h='<div class="wrap"><h1>Meine Zeiten</h1><p class="sub">Trag ein, wann du regelmäßig da bist und wann du einspringen kannst. Eingeplant wirst du nur in diesen Zeiten, und nur mit deiner Zusage.</p>'+urlaubHtml(me);
  h+='<section class="panel scroll"><table><thead><tr><th>Tag</th><th>Von</th><th>Bis</th><th>Art</th><th>Bereiche</th><td></td></tr></thead><tbody>'+(mine.length?mine.map(v=>'<tr><td>'+v.tag+'</td><td>'+v.von+'</td><td>'+v.bis+'</td><td><span class="chip'+(v.art==='fest'?'':' warn')+'">'+(v.art==='fest'?'Feste Zeit':'Kann einspringen')+'</span></td><td style="font-size:13px">'+((v.b||[]).length?v.b.map(k=>esc(bb(k).name)).join(', '):'<span class="muted">egal</span>')+'</td><td><button class="small" data-act="zdel" data-id="'+v.id+'">Entfernen</button></td></tr>').join(''):'<tr><td colspan="6" class="muted">Noch keine Zeiten eingetragen.</td></tr>')+'</tbody></table>'+
  '<form class="inline" data-form="zeit"><label>Tag<select id="z-tag">'+TAGE.map(t=>'<option>'+t+'</option>').join('')+'</select></label><label>Von<input id="z-von" type="time" value="11:00" required></label><label>Bis<input id="z-bis" type="time" value="17:00" required></label><label>Art<select id="z-art"><option value="fest">Feste Zeit</option><option value="freiwillig">Kann einspringen</option></select></label><button class="primary">Hinzufügen</button>'+
  '<details style="flex-basis:100%"><summary>In welchen Bereichen? (ohne Auswahl: egal)</summary><div class="row" style="flex-wrap:wrap;gap:4px 14px;margin-top:6px">'+B.map(b=>'<label style="flex-direction:row;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" class="z-b" value="'+b.id+'">'+esc(b.name)+'</label>').join('')+'</div></details></form><p class="muted" style="font-size:13px;margin-bottom:0"><strong>Feste Zeit:</strong> Da bist du regelmäßig da. <strong>Kann einspringen:</strong> Da hilfst du aus, wenn jemand gebraucht wird. Beides gilt für Ehrenamtliche und Angestellte.</p></section>';
@@ -1109,7 +1120,7 @@ function vEinsaetze(){const me=S.me,fa=pp().fach||'',byD=(x,y)=>(x.datum+x.von).
  let h='<div class="wrap"><h1>Meine Einsätze</h1><p class="sub">Dein Dienstplan'+(fa?' · Fach '+esc(fa):'')+'. Du wirst nur mit deiner Zusage eingeplant.</p>';
  h+=sec('Anfragen an dich',anfr,a=>card(a,'<button class="small primary" data-act="zusage" data-id="'+a.id+'" data-z="zugesagt">Zusagen</button><button class="small" data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Absagen</button>'),'Keine offenen Anfragen.');
  h+=sec('Zugesagt',zu,a=>card(a,'<button class="small" data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Doch absagen</button>'),'Noch keine Einsätze.');
- h+=sec('Offen'+(fa?' für '+esc(fa):''),frei,a=>card(a,'<button class="small primary" data-act="einNehme" data-id="'+a.id+'">Ich mach das</button>'),'Gerade fehlt niemand.');
+ h+=sec('Offen'+(fa?' für '+esc(fa):''),frei,a=>card(a,urlaubSperre(a)?URL_CHIP:'<button class="small primary" data-act="einNehme" data-id="'+a.id+'">Ich mach das</button>'),'Gerade fehlt niemand.');
  return h+'<p class="muted" style="font-size:13px">Aufgaben, Finanzen und Kontaktdaten bleiben beim Team. Telefonnummern stehen hier nicht.</p></div>'}
 
 function vProjekt(){const me=S.me,pr=pp().proj||[],tops=A.filter(a=>!a.parent&&pr.includes(a.ks));
@@ -1536,7 +1547,7 @@ function evFilter(e){const f=S.cf||{};return S.cals[e.cal]&&(!f.raum||e.o===f.ra
 function monatHtml(){const y=S.calM.y,m=S.calM.m,erster=new Date(y,m,1),off=(erster.getDay()+6)%7,tage=new Date(y,m+1,0).getDate();
  let h='<div class="row" style="justify-content:space-between;margin:12px 0 6px"><button class="small" data-act="calm" data-d="-1" aria-label="Vormonat">‹</button><strong>'+erster.toLocaleDateString('de-DE',{month:'long',year:'numeric'})+'</strong><button class="small" data-act="calm" data-d="1" aria-label="Nächster Monat">›</button></div><div class="mon">'+
  TAGE.map(t=>'<div class="kopf">'+t+'</div>').join('')+'<div class="leer"></div>'.repeat(off);
- for(let d=1;d<=tage;d++){const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),ev=E.filter(e=>e.d===iso&&evFilter(e)).sort((a,b)=>(a.von||'').localeCompare(b.von||''));
+ for(let d=1;d<=tage;d++){const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),ev=E.filter(e=>eAn(e,iso)&&evFilter(e)).sort((a,b)=>(a.von||'').localeCompare(b.von||''));
   h+='<div class="tag'+(iso===HEUTE?' heute':'')+'"><div class="nr">'+d+'</div>'+ev.map(e=>{const c=CAL.find(x=>x.id===e.cal);return '<div class="mev" style="--c:'+c.c+'" title="'+esc((e.von?e.von+' ':'')+e.t)+'">'+evTitel(e)+'</div>'}).join('')+'</div>'}
  return h+'</div>'}
 // Kompakter Monatskalender (Tagesbericht und Kalender): ‹ Monatsauswahl ›, Tage mit Punkt, Zahl bei mehreren an einem Tag
@@ -1554,8 +1565,8 @@ function kalBereich(r,t,y,m){if(r==='tag')return [t,t,fd(t)+t.slice(0,4)+(t===HE
  if(r==='woche'){const d=new Date(t+'T12:00');d.setDate(d.getDate()-(d.getDay()+6)%7);const von=isoD(d);d.setDate(d.getDate()+6);const bis=isoD(d);return [von,bis,'Woche '+fd(von)+' – '+fd(bis)+bis.slice(0,4)]}
  if(r==='jahr')return [y+'-01-01',y+'-12-31','Jahr '+y];
  return [isoD(new Date(y,m,1)),isoD(new Date(y,m+1,0)),MONATE[m]+' '+y]}
-function kalTagHtml(){const t=S.calTag||HEUTE,r=S.calBer||'monat',y=S.calM.y,m=S.calM.m,amTag=iso=>E.filter(e=>e.d===iso&&evFilter(e)).sort((a,b)=>(a.von||'').localeCompare(b.von||'')),
-  [von,bis,titel]=kalBereich(r,t,y,m),imZr=(a,b)=>E.filter(e=>e.d>=a&&e.d<=b&&evFilter(e)).sort((p,q)=>p.d.localeCompare(q.d)||(p.von||'').localeCompare(q.von||'')),ev=imZr(von,bis),
+function kalTagHtml(){const t=S.calTag||HEUTE,r=S.calBer||'monat',y=S.calM.y,m=S.calM.m,amTag=iso=>E.filter(e=>eAn(e,iso)&&evFilter(e)).sort((a,b)=>(a.von||'').localeCompare(b.von||'')),
+  [von,bis,titel]=kalBereich(r,t,y,m),imZr=(a,b)=>E.filter(e=>(e.ende||e.d)>=a&&e.d<=b&&evFilter(e)).sort((p,q)=>p.d.localeCompare(q.d)||(p.von||'').localeCompare(q.von||'')),ev=imZr(von,bis),
   WEG={tag:['Vortag','Nächster Tag'],woche:['Vorwoche','Nächste Woche'],monat:['Vormonat','Nächster Monat'],jahr:['Vorjahr','Nächstes Jahr']}[r];
  let h='<section class="panel" style="margin-top:12px"><div class="finwrap"><div class="fincal">'+
  miniCalHtml(y,m,t,'caltag','calm','calmsel',iso=>amTag(iso).map(e=>(e.von?e.von+' ':'')+e.t),['Termin','Termine'])+
@@ -1564,8 +1575,8 @@ function kalTagHtml(){const t=S.calTag||HEUTE,r=S.calBer||'monat',y=S.calM.y,m=S
  '<div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin:10px 0 6px"><button class="small" data-act="calsh" data-d="-1" aria-label="'+WEG[0]+'">‹</button><h3 style="margin:0;text-align:center">'+titel+' · '+(ev.length?ev.length+' Termin'+(ev.length>1?'e':''):'kein Termin')+'</h3><button class="small" data-act="calsh" data-d="1" aria-label="'+WEG[1]+'">›</button></div>';
  if(r==='tag')h+=ev.length?ev.map(evHtml).join(''):'<p class="muted">An diesem Tag steht nichts in den eingeblendeten Kalendern.</p>';
  else if(!ev.length)h+='<p class="muted">In diesem Zeitraum steht nichts in den eingeblendeten Kalendern.</p>';
- else{let mon=-1;[...new Set(ev.map(e=>e.d))].forEach(d=>{const mm=+d.slice(5,7)-1;if(r==='jahr'&&mm!==mon){mon=mm;h+='<h3 style="margin:16px 0 4px">'+MONATE[mm]+'</h3>'}
-  h+='<div class="day"><h3>'+fd(d)+(d===HEUTE?' · heute':'')+'</h3>'+ev.filter(e=>e.d===d).map(evHtml).join('')+'</div>'})}
+ else{let mon=-1;[...new Set(ev.map(e=>e.d<von?von:e.d))].forEach(d=>{const mm=+d.slice(5,7)-1;if(r==='jahr'&&mm!==mon){mon=mm;h+='<h3 style="margin:16px 0 4px">'+MONATE[mm]+'</h3>'}
+  h+='<div class="day"><h3>'+fd(d)+(d===HEUTE?' · heute':'')+'</h3>'+ev.filter(e=>(e.d<von?von:e.d)===d).map(evHtml).join('')+'</div>'})}
  if(r==='jahr'){const n=imZr((y+1)+'-01-01',(y+1)+'-12-31').length;if(n)h+='<div class="box" style="margin-top:12px"><p>Im Jahr '+(y+1)+' '+(n>1?'stehen':'steht')+' schon '+n+' Termin'+(n>1?'e':'')+'. <button class="small" data-act="calsh" data-d="1">'+(y+1)+' ansehen</button></p></div>'}
  return h+'</div></div></section>'}
 // Kalender: „Raum belegen“ – direkt in den Kalender „Raumbelegung“, mit Prüfung auf Doppelbelegung
@@ -1844,7 +1855,7 @@ function topfHtml(){const me=S.me,mine=a=>isMem(a.b,me)?0:1;
  const pool=A.filter(a=>open(a)&&ohneP(a)&&!a.sammel&&canSee(a.b)).sort((x,y)=>mine(x)-mine(y)||(x.frist||'9').localeCompare(y.frist||'9'));
  const zeig=S.topfAlle?pool:pool.slice(0,6);
  let h='<section class="panel"><h3>Was kann ich tun? ('+pool.length+')</h3><p class="muted" style="font-size:13px;margin-top:0">Arbeit, die noch niemand übernommen hat. Oben die aus deinen Bereichen. Niemand verteilt hier, jede Person nimmt sich selbst etwas.</p>';
- h+=pool.length?'<ul class="list">'+zeig.map(a=>'<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button><div class="muted" style="font-size:13px">'+bChip(a.b)+(a.frist?' bis '+fd(a.frist):'')+(a.dauer?' · <span class="chip">wiederkehrend</span>':'')+(isEinsatz(a)&&a.datum?' · Einsatz '+fd(a.datum)+', '+a.von+'–'+a.bis:'')+'</div></div><button class="small primary" data-act="nehmeId" data-id="'+a.id+'">Ich mach das</button></li>').join('')+'</ul>':'<p class="muted">Gerade ist alles verteilt. Wenn dir etwas auffällt: unten als Aufgabe für alle anlegen.</p>';
+ h+=pool.length?'<ul class="list">'+zeig.map(a=>'<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button><div class="muted" style="font-size:13px">'+bChip(a.b)+(a.frist?' bis '+fd(a.frist):'')+(a.dauer?' · <span class="chip">wiederkehrend</span>':'')+(isEinsatz(a)&&a.datum?' · Einsatz '+fd(a.datum)+', '+a.von+'–'+a.bis:'')+'</div></div>'+(urlaubSperre(a)?URL_CHIP:'<button class="small primary" data-act="nehmeId" data-id="'+a.id+'">Ich mach das</button>')+'</li>').join('')+'</ul>':'<p class="muted">Gerade ist alles verteilt. Wenn dir etwas auffällt: unten als Aufgabe für alle anlegen.</p>';
  if(pool.length>6)h+='<button class="link" data-act="topfAlle">'+(S.topfAlle?'Weniger zeigen':'Alle '+pool.length+' zeigen')+'</button>';
  h+='<div class="row" style="margin-top:10px"><button data-act="form" data-f="topfNeu">Aufgabe für alle anlegen</button><span class="muted" style="font-size:13px">Dir fällt etwas auf? Schreib es auf, statt es einer Person zu sagen. Brauchst du Hilfe bei einer eigenen Aufgabe: dort „Hilfe anfordern“.</span></div>';
  if(S.form==='topfNeu')h+=formNeueAufgabe('').replace('<label>Art<select','<label>Bereich<select id="na-b">'+B.filter(b=>canSee(b.id)).map(b=>'<option value="'+b.id+'">'+esc(b.name)+'</option>').join('')+'</select></label><label>Art<select');
@@ -1990,7 +2001,7 @@ function evNameLink(e,inner){const vo=vorgangEv(e);if(vo)return '<button class="
 // Eintrag ohne Vorgang: erst fragen, dann Vorgang anlegen. Er gehört niemandem; wer ihn angelegt hat, steht im Verlauf.
 const vgName=e=>e.o&&e.t.indexOf(e.o+': ')===0?e.t.slice(e.o.length+2):e.t;
 function vgFrageHtml(){const e=E[S.vgFrage];if(!e)return '';return '<div class="wrap" style="padding-bottom:0"><div class="box" role="alertdialog" aria-labelledby="vgf-t"><p id="vgf-t"><strong>Zu „'+esc(vgName(e))+'“ am '+fd(e.d)+' gibt es noch keinen Vorgang.</strong></p><p>Leg ihn an, dann kannst du Teilaufgaben hinzufügen. Der Vorgang gehört niemandem. Teilaufgaben ohne Person erscheinen bei allen auf der Startseite unter „Was kann ich tun?“, dort sucht sich jede Person ihre Arbeit aus. Dass du ihn angelegt hast, steht im Verlauf.</p><div class="row"><button class="primary" data-act="vganlegen" data-ev="'+e.i+'">Vorgang anlegen</button><button data-act="vgabbruch">Abbrechen</button></div></div></div>'}
-function aItemHub(k){const es=isEinsatz(k),frei=open(k)&&!k.p&&!k.ext;let act='';if(open(k)){if(frei)act+='<button class="small primary" data-act="nehme" data-id="'+k.id+'">Ich mach das</button>';if(es&&!k.ext){const pa=EX.filter(x=>!k.fach||x.f===k.fach);if(pa.length)act+='<select data-act="extrow" data-id="'+k.id+'" aria-label="Externe Person anfragen"><option value="">Extern anfragen …</option>'+pa.map(x=>'<option value="'+x.id+'">'+esc(x.n)+' ('+esc(x.f)+')</option>').join('')+'</select>'}act+=erlKnopf(k,true)}if(k.parent)act+='<button class="small" data-act="teilweg" data-id="'+k.id+'" aria-label="Entfernen: '+esc(k.t)+'">Entfernen</button>';return '<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+k.id+'">'+esc(k.t)+'</button><div class="muted" style="font-size:13px">'+wer(k)+(k.frist?' · bis '+fd(k.frist):'')+(es&&k.datum?' · '+fd(k.datum)+' '+k.von+'–'+k.bis:'')+'</div></div><div class="chips">'+chipsFor(k)+'</div>'+(act?'<div class="row">'+act+'</div>':'')+'</li>'}
+function aItemHub(k){const es=isEinsatz(k),frei=open(k)&&!k.p&&!k.ext;let act='';if(open(k)){if(frei)act+=urlaubSperre(k)?URL_CHIP:'<button class="small primary" data-act="nehme" data-id="'+k.id+'">Ich mach das</button>';if(es&&!k.ext){const pa=EX.filter(x=>!k.fach||x.f===k.fach);if(pa.length)act+='<select data-act="extrow" data-id="'+k.id+'" aria-label="Externe Person anfragen"><option value="">Extern anfragen …</option>'+pa.map(x=>'<option value="'+x.id+'">'+esc(x.n)+' ('+esc(x.f)+')</option>').join('')+'</select>'}act+=erlKnopf(k,true)}if(k.parent)act+='<button class="small" data-act="teilweg" data-id="'+k.id+'" aria-label="Entfernen: '+esc(k.t)+'">Entfernen</button>';return '<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+k.id+'">'+esc(k.t)+'</button><div class="muted" style="font-size:13px">'+wer(k)+(k.frist?' · bis '+fd(k.frist):'')+(es&&k.datum?' · '+fd(k.datum)+' '+k.von+'–'+k.bis:'')+'</div></div><div class="chips">'+chipsFor(k)+'</div>'+(act?'<div class="row">'+act+'</div>':'')+'</li>'}
 function vtKnopf(a){const e=a.ev!=null&&E[a.ev];return e&&canDeal(e)&&open(a)&&a.parent?'<button class="primary" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag öffnen</button>':''}
 function vtAufg(e){const ts=A.filter(t=>t.ev===e.i);return ts.length?'<p class="row" style="margin:0 0 6px">'+ts.map(t=>'<button class="small" data-act="aufgabe" data-id="'+t.id+'">Zur Aufgabe: '+esc(t.t)+'</button>').join('')+'</p>':''}
 function vtForm(a){const va=a.b==='va',evs=E.filter(e=>isDealEv(e)&&canDeal(e)&&(va?e.cal==='va':e.cal==='rb')).sort((x,y)=>x.d<y.d?-1:1),
@@ -2182,22 +2193,24 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='hilfe'){const t=A.find(y=>y.id===+d.id),x=t&&t.hilfe[+d.i];if(!x)return;x.st=d.z;
   if(d.z==='hilft'){if(t.p!==S.me&&!t.mit.includes(S.me))t.mit.push(S.me);logA(t,pn(S.me)+' hilft');toast('Danke! '+pn(x.von)+' bekommt sofort Bescheid. Du stehst jetzt bei „Weitere Personen“.')}
   else{logA(t,pn(S.me)+' kann gerade nicht helfen');toast(pn(x.von)+' bekommt sofort Bescheid und kann jemand anderen fragen.')}render()}
- else if(act==='nehmeId'){const t=A.find(x=>x.id===+d.id),st=aStand(t);t.ext=null;t.p=S.me;t.z=isEinsatz(t)?'zugesagt':'';if(t.fs==='offen')t.fs='arbeit';logA(t,'Übernommen');merke('Übernommen: „'+t.t+'“',()=>aZurueck(t,st,'nicht mehr übernommen'),aZust(t));toastUndo('Übernommen. Steht jetzt unter „Meine Aufgaben“.');render()}
+ else if(act==='nehmeId'){const t=A.find(x=>x.id===+d.id),st=aStand(t);if(!urlaubOk(t))return;t.ext=null;t.p=S.me;t.z=isEinsatz(t)?'zugesagt':'';if(t.fs==='offen')t.fs='arbeit';logA(t,'Übernommen');merke('Übernommen: „'+t.t+'“',()=>aZurueck(t,st,'nicht mehr übernommen'),aZust(t));toastUndo('Übernommen. Steht jetzt unter „Meine Aufgaben“.');render()}
  else if(act==='topfAlle'){S.topfAlle=!S.topfAlle;render()}
  else if(act==='dadel'){const i=DA.findIndex(x=>x.id===+d.id);if(i<0)return;const x=DA[i];
   if(!canDa(x)){toast('Entfernen darf, wer im Bereich '+bb(x.b).name+' freigeben darf.');return}
   if(!confirm('Daueraufgabe „'+x.t+'“ entfernen? Sie wird dann nicht mehr neu angelegt. Bereits angelegte Aufgaben bleiben.'))return;
   DA.splice(i,1);merke('Daueraufgabe entfernt: „'+x.t+'“',()=>{if(!DA.includes(x))DA.splice(Math.min(i,DA.length),0,x)},()=>DA.includes(x)?'da':'weg');toastUndo('Daueraufgabe entfernt: '+x.t);render()}
- else if(act==='nehme'){const t=d.id?A.find(y=>y.id===+d.id):a,vor=t.p&&t.p!==S.me?t.p:'',st=aStand(t);
+ else if(act==='nehme'){const t=d.id?A.find(y=>y.id===+d.id):a,vor=t.p&&t.p!==S.me?t.p:'',st=aStand(t);if(!urlaubOk(t))return;
   // Fremde Aufgabe: erst nachfragen, danach bekommt die bisherige Person einen Hinweis (Prüfung 03.12., Punkt 2)
   if(vor){if(!confirm(pn(vor)+' arbeitet an „'+t.t+'“. Wirklich übernehmen? '+pn(vor)+' bekommt dann einen Hinweis.'))return;t.ueb={von:vor,an:S.me,am:now()}}
   t.ext=null;t.p=S.me;t.z=isEinsatz(t)?'zugesagt':'';if(t.fs==='offen')t.fs='arbeit';logA(t,'Übernommen');merke('Übernommen: „'+t.t+'“'+(vor?' (vorher '+pn(vor)+')':''),()=>aZurueck(t,st,'nicht mehr übernommen'),aZust(t));toastUndo('Übernommen.');render()}
  else if(act==='vgneu'){S.vgFrage=+d.ev;render();const x=document.querySelector('[data-act="vganlegen"]');if(x){x.scrollIntoView({block:'center'});x.focus()}}
  else if(act==='vganlegen'){const e=E[+d.ev];S.vgFrage=null;let vo=vorgangEv(e);if(!vo){vo=T({ersteller:S.me,t:vgName(e)+' '+e.d.slice(8,10)+'.'+e.d.slice(5,7)+'.',b:evZiel(e)||'va',ev:e.i,frist:e.d,sammel:true,notiz:'Vorgang zum Kalendereintrag. Er gehört niemandem. Teilaufgaben ohne Person erscheinen auf der Startseite unter „Was kann ich tun?“.'});logA(vo,'Vorgang zum Kalendereintrag angelegt')}toast('Vorgang angelegt. Jetzt Teilaufgaben hinzufügen.');go('aufgabe',{a:vo.id,form:vo.bst?'':'bst'})}
- else if(act==='nehmealle'){const par=A.find(y=>y.id===+d.id);let n=0;A.filter(k=>k.parent===par.id&&open(k)&&!k.p&&!k.ext).forEach(k=>{k.p=S.me;if(isEinsatz(k))k.z='zugesagt';if(k.fs==='offen')k.fs='arbeit';logA(k,'Übernommen (Sammel)');n++});toast(n+' Teilaufgabe'+(n===1?'':'n')+' übernommen.');render()}
+ else if(act==='nehmealle'){const par=A.find(y=>y.id===+d.id),ks=A.filter(k=>k.parent===par.id&&open(k)&&!k.p&&!k.ext),gesp=ks.filter(urlaubSperre),fr=ks.filter(k=>!isEinsatz(k)&&k.frist&&abwesend(S.me,k.frist));
+  if(fr.length&&!confirm(fr.length+(fr.length===1?' Teilaufgabe hat':' Teilaufgaben haben')+' eine Frist in deinem Urlaub. Trotzdem alle übernehmen?'))return;
+  let n=0;ks.filter(k=>!gesp.includes(k)).forEach(k=>{k.p=S.me;if(isEinsatz(k))k.z='zugesagt';if(k.fs==='offen')k.fs='arbeit';logA(k,'Übernommen (Sammel)');n++});toast(n+' Teilaufgabe'+(n===1?'':'n')+' übernommen.'+(gesp.length?' '+gesp.length+' Einsatz'+(gesp.length===1?'':'e')+' an Urlaubstagen nicht übernommen.':''));render()}
  else if(act==='web'){E[+d.i].web=true;toast('Freigegeben: Der Termin erscheint jetzt auf der Webseite.');render()}
  else if(act==='fest'){E[+d.i].st='fest';toast('Fest gebucht.');render()}
- else if(act==='einNehme'){const t=A.find(x=>x.id===+d.id);if(t&&!t.p){t.p=S.me;t.z='zugesagt';logA(t,'Übernommen');toast('Eingetragen. Danke!')}render()}
+ else if(act==='einNehme'){const t=A.find(x=>x.id===+d.id);if(t&&!urlaubOk(t))return;if(t&&!t.p){t.p=S.me;t.z='zugesagt';logA(t,'Übernommen');toast('Eingetragen. Danke!')}render()}
  else if(act==='mittel'){const q=P.find(x=>x.id===d.p);q.mittel=!q.mittel;toast(q.name+': Projektmittel '+(q.mittel?'ja':'nein')+'.');render()}
  else if(act==='zugang'){const q=P.find(x=>x.id===d.p);q.zugang=d.z;if(d.z==='einsatz'&&!q.fach)q.fach='Theke';if(d.z==='projekt'&&!(q.proj||[]).length)q.proj=['Projekt Nachbarschaft (Fördermittel)'];toast(q.name+': Zugang '+ZUG[d.z]+'.');render()}
  else if(act==='zusage'){const t=A.find(x=>x.id===+d.id);t.z=d.z;logA(t,d.z==='zugesagt'?'Zugesagt':'Einsatz abgesagt');toast(d.z==='zugesagt'?'Zugesagt. Danke!':'Abgesagt. Die zuständige Person sieht das.');render()}
