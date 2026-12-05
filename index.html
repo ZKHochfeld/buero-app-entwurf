@@ -370,6 +370,7 @@ T({t:'Kiezabend 22.11.: Setlist bei der GEMA einreichen',b:'va',frist:'2027-01-0
 T({t:'Getränke für Dezember bestellen',b:'bg',art:'Einkauf',p:'sam',frist:'2026-11-24',rem:'2026-11-19',remAn:'zust'});
 T({t:'Neue Hygieneregeln lesen und abhaken',b:'bg',p:'sam',mit:['mira','deniz'],erl:'jeder',frist:'2026-11-27',ersteller:'sam',notiz:'Jede Person liest die Regeln und hakt für sich ab.'});
 T({t:'Kiezabend 22.11.: Abendkasse',b:'va',art:'Einsatz',p:'mira',z:'zugesagt',datum:'2026-11-22',von:'17:30',bis:'22:00',frist:'2026-11-22'});
+T({t:'Theke beim Spieleabend',b:'bg',art:'Theke',p:'nele',z:'zugesagt',datum:'2026-11-19',von:'18:00',bis:'22:00',frist:'2026-11-19'});
 T({t:'Theke beim Kiezabend',b:'bg',art:'Theke',p:'nele',z:'angefragt',datum:'2026-11-22',von:'18:00',bis:'22:00',frist:'2026-11-22'});
 T({t:'Barkasse November abrechnen',b:'fi',p:'alex',frist:'2026-11-30'});
 T({t:'Dienstplan Dezember abstimmen',b:'pe',p:'alex',frist:'2026-11-26'});
@@ -1147,6 +1148,12 @@ function vRunde(){const op=A.filter(open);const sec=(t,arr,f)=>'<section class="
  h+=sec('Mögliche Doppelbelegungen',k,p=>'<li>'+fd(p[0].d)+', '+esc(p[0].o)+': '+esc(ohneRaum(p[0]))+' / '+esc(ohneRaum(p[1]))+'</li>');
  return h+'</div></div>'}
 
+// Stempeln (Arbeitszeit): freiwillig, am Tag des Einsatzes; die App merkt die echte Uhrzeit. Wer nicht stempelt, traegt die Zeit spaeter im Monatszettel ein.
+function stempelBtn(a){const z=a.stz||{},ab='<button class="small" data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Doch absagen</button>';
+ if(a.datum!==HEUTE)return ab;
+ if(!z.an)return '<button class="small primary" data-act="stempel" data-id="'+a.id+'" data-w="an">Ich fange an</button>'+ab;
+ if(!z.ab)return '<span class="chip">Angefangen '+z.an+' Uhr</span><button class="small primary" data-act="stempel" data-id="'+a.id+'" data-w="ab">Ich bin fertig</button>';
+ return '<span class="chip ok">Gestempelt '+z.an+'–'+z.ab+' Uhr</span>'}
 function vEinsaetze(){const me=S.me,fa=pp().fach||'',byD=(x,y)=>(x.datum+x.von).localeCompare(y.datum+y.von);
  const ein=A.filter(a=>isEinsatz(a)&&open(a)),passt=a=>!!fa&&(a.fach===fa||(fa==='Theke'&&a.art==='Theke'));
  const anfr=ein.filter(a=>a.p===me&&a.z==='angefragt').sort(byD),zu=ein.filter(a=>a.p===me&&a.z==='zugesagt'&&a.datum>=HEUTE).sort(byD),frei=ein.filter(a=>!a.p&&!a.ext&&a.datum>=HEUTE&&passt(a)).sort(byD);
@@ -1157,7 +1164,8 @@ function vEinsaetze(){const me=S.me,fa=pp().fach||'',byD=(x,y)=>(x.datum+x.von).
  const sec=(t,l,f,leer)=>'<section class="panel" style="margin-bottom:12px"><h3 style="margin-top:0">'+t+' ('+l.length+')</h3>'+(l.length?'<ul class="list">'+l.map(f).join('')+'</ul>':'<p class="muted">'+leer+'</p>')+'</section>';
  let h='<div class="wrap"><h1>Meine Einsätze</h1><p class="sub">Dein Dienstplan'+(fa?' · Fach '+esc(fa):'')+'. Du wirst nur mit deiner Zusage eingeplant.</p>';
  h+=sec('Anfragen an dich',anfr,a=>card(a,(urlaubSperre(a)?URL_CHIP:'<button class="small primary" data-act="zusage" data-id="'+a.id+'" data-z="zugesagt">Zusagen</button>')+'<button class="small" data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Absagen</button>'),'Keine offenen Anfragen.');
- h+=sec('Zugesagt',zu,a=>card(a,'<button class="small" data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Doch absagen</button>'),'Noch keine Einsätze.');
+ h+=sec('Zugesagt',zu,a=>card(a,stempelBtn(a)),'Noch keine Einsätze.');
+ h+='<p class="muted" style="font-size:13px;margin-top:-4px">Am Tag des Einsatzes kannst du mit „Ich fange an“ und „Ich bin fertig“ deine Zeit stempeln. Das ist freiwillig.</p>';
  h+=sec('Offen'+(fa?' für '+esc(fa):''),frei,a=>card(a,urlaubSperre(a)?URL_CHIP:'<button class="small primary" data-act="einNehme" data-id="'+a.id+'">Ich mach das</button>'),'Gerade fehlt niemand.');
  return h+'<p class="muted" style="font-size:13px">Aufgaben, Finanzen und Kontaktdaten bleiben beim Team. Telefonnummern stehen hier nicht.</p></div>'}
 
@@ -2338,6 +2346,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='einNehme'){const t=A.find(x=>x.id===+d.id);if(t&&!urlaubOk(t))return;if(t&&!t.p){t.p=S.me;t.z='zugesagt';logA(t,'Übernommen');toast('Eingetragen. Danke!')}render()}
  else if(act==='mittel'){const q=P.find(x=>x.id===d.p);q.mittel=!q.mittel;toast(q.name+': Projektmittel '+(q.mittel?'ja':'nein')+'.');render()}
  else if(act==='zugang'){const q=P.find(x=>x.id===d.p);q.zugang=d.z;if(d.z==='einsatz'&&!q.fach)q.fach='Theke';if(d.z==='projekt'&&!(q.proj||[]).length)q.proj=['Projekt Nachbarschaft (Fördermittel)'];toast(q.name+': Zugang '+ZUG[d.z]+'.');render()}
+ else if(act==='stempel'){const a=A.find(x=>x.id===+d.id);if(!a||a.p!==S.me)return;const w=d.w==='ab'?'ab':'an',t=now().slice(-5);a.stz=a.stz||{};a.stz[w]=t;
+  logA(a,(w==='an'?'Angefangen':'Fertig')+' um '+t+' Uhr (gestempelt)');merke((w==='an'?'Angefangen gestempelt: ':'Fertig gestempelt: ')+a.t,()=>{delete a.stz[w];return true},()=>JSON.stringify(a.stz));
+  toast(w==='an'?'Gestempelt: angefangen um '+t+' Uhr.':'Gestempelt: fertig um '+t+' Uhr. Danke!');render()}
  else if(act==='zusage'){const t=A.find(x=>x.id===+d.id);if(!t)return;
   if(d.z==='zugesagt'&&urlaubSperre(t)){toast('Am '+fd(t.datum)+' bist du laut Urlaubskalender abwesend. Zusagen geht nicht, bitte absagen.');return}
   t.z=d.z;logA(t,d.z==='zugesagt'?'Zugesagt':'Einsatz abgesagt');toast(d.z==='zugesagt'?'Zugesagt. Danke!':'Abgesagt. Die zuständige Person sieht das.');render()}
