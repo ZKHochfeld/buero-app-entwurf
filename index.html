@@ -176,6 +176,14 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute
 .fincal{flex:0 1 290px;min-width:0}
 .finber{flex:1 1 380px;min-width:0}
 @media (max-width:640px){.ev .main{flex:1 1 9em!important}}
+/* Zählprotokoll am Handy: je Schein / Münze ein Block, darunter Vorher und Nachher untereinander (Stück links, Euro rechts) */
+@media (max-width:640px){.kprot thead{display:none}.kprot,.kprot tbody{display:block}
+ .kprot tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+ .kprot td{border:0;padding:0}.kprot td:first-child{grid-column:1/-1;font-weight:600}
+ .kprot td[data-l]::before{content:attr(data-l);display:inline-block;min-width:5.2em;color:var(--muted)}
+ .kprot td:nth-child(3),.kprot td:nth-child(5){text-align:right}
+ .kprot input{width:96px!important;font-size:16px}
+ .kprot .ksum td:nth-child(2),.kprot .ksum td:nth-child(4){display:none}.kprot .ksum td:nth-child(3),.kprot .ksum td:nth-child(5){grid-column:1/-1;display:flex;justify-content:space-between}}
 .minical{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
 .minical .kopf{font-size:12px;text-align:center;color:var(--muted);padding:2px 0}
 .minical button{position:relative;height:36px;padding:0;font:inherit;font-size:15px;font-variant-numeric:tabular-nums;color:var(--fg);background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer}
@@ -1621,9 +1629,9 @@ function kAktiv(k){if(k.ft)return ['ft'];return k.modus==='band_selbst'||k.modus
 function kAlle(k){const r={};let ges=0;kAktiv(k).forEach(s=>{r[s]=kCalc(k[s]);ges+=r[s].ges});r.ges=ges;return r}
 function ergHtml(r,s){return '<p>Kasse nachher '+cent(r.e)+' − Wechselgeld vorher '+cent(r.a)+' + Barausgaben '+cent(r.aus)+' = <strong>bar '+cent(r.ein)+'</strong></p><p>+ Karte (PayPal POS) '+cent(r.karte)+' = <strong>'+POS2[s]+' gesamt '+cent(r.ges)+'</strong></p>'+(r.ein<0?'<p>Achtung: Nachher ist weniger Geld in der Kasse als vorher. Bitte noch einmal zählen und Barausgaben prüfen.</p>':'')}
 function kProtokoll(kk,edit,i,s){const r=kCalc(kk),inp=(w,c)=>'<input type="number" min="0" step="1" inputmode="numeric" style="width:70px;text-align:right" data-kz="'+w+'" data-ks="'+s+'" data-c="'+c+'" data-va="'+i+'" value="'+(kk[w][c]||'')+'" aria-label="'+KS2[s]+', '+stLbl(c)+(w==='a'?' vorher':' nachher')+', Stückzahl">';
- return '<div class="scroll"><table><thead><tr><th>Schein / Münze</th><th>Vorher (Stück)</th><th>Vorher (€)</th><th>Nachher (Stück)</th><th>Nachher (€)</th></tr></thead><tbody>'+
- STUECK.filter(c=>edit||kk.a[c]||kk.e[c]).map(c=>'<tr><td>'+stLbl(c)+'</td><td>'+(edit?inp('a',c):(kk.a[c]||0))+'</td><td id="kz-'+s+'-a-'+c+'">'+cent(c*(+kk.a[c]||0))+'</td><td>'+(edit?inp('e',c):(kk.e[c]||0))+'</td><td id="kz-'+s+'-e-'+c+'">'+cent(c*(+kk.e[c]||0))+'</td></tr>').join('')+
- '<tr><td><strong>Summe</strong></td><td></td><td><strong id="kz-'+s+'-sa">'+cent(r.a)+'</strong></td><td></td><td><strong id="kz-'+s+'-se">'+cent(r.e)+'</strong></td></tr></tbody></table></div>'}
+ return '<div class="scroll"><table class="kprot"><thead><tr><th>Schein / Münze</th><th>Vorher (Stück)</th><th>Vorher (€)</th><th>Nachher (Stück)</th><th>Nachher (€)</th></tr></thead><tbody>'+
+ STUECK.filter(c=>edit||kk.a[c]||kk.e[c]).map(c=>'<tr><td>'+stLbl(c)+'</td><td data-l="Vorher">'+(edit?inp('a',c):(kk.a[c]||0))+'</td><td id="kz-'+i+'-'+s+'-a-'+c+'">'+cent(c*(+kk.a[c]||0))+'</td><td data-l="Nachher">'+(edit?inp('e',c):(kk.e[c]||0))+'</td><td id="kz-'+i+'-'+s+'-e-'+c+'">'+cent(c*(+kk.e[c]||0))+'</td></tr>').join('')+
+ '<tr class="ksum"><td><strong>Summe</strong></td><td></td><td data-l="Vorher"><strong id="kz-'+i+'-'+s+'-sa">'+cent(r.a)+'</strong></td><td></td><td data-l="Nachher"><strong id="kz-'+i+'-'+s+'-se">'+cent(r.e)+'</strong></td></tr></tbody></table></div>'}
 function kTeil(k,s,i){const kk=k[s],r=kCalc(kk);
  return '<div class="panel" style="margin-top:12px"><h4 style="margin:0 0 4px">'+KS2[s]+'</h4>'+
  '<label style="max-width:220px">Mehrwertsteuer '+POS2[s]+'<select data-act="kmw" data-ks="'+s+'" data-va="'+i+'">'+MWST.map(m=>'<option value="'+m+'"'+(m===k.mw[s]?' selected':'')+'>'+(m||'bitte wählen')+'</option>').join('')+'</select></label>'+
@@ -1633,7 +1641,7 @@ function kTeil(k,s,i){const kk=k[s],r=kCalc(kk);
  '<div class="row" style="align-items:flex-end"><label class="grow">Wofür<input id="k-'+s+'-ap" placeholder="z. B. Eis an der Tankstelle"></label><label>Betrag (€)<input id="k-'+s+'-ab" type="number" step="0.01" min="0" style="width:110px"></label><label>Beleg-Nr.<input id="k-'+s+'-ag" style="width:100px" placeholder="z. B. 1"></label><button type="button" data-act="kaus" data-ks="'+s+'" data-va="'+i+'">Barausgabe dazu</button></div>'+
  '<label style="margin-top:10px;max-width:320px">Kartenzahlungen laut PayPal POS (€)<input type="number" step="0.01" min="0" data-kk="karte" data-ks="'+s+'" data-va="'+i+'" value="'+(kk.karte?kk.karte/100:'')+'" placeholder="aus dem Tagesbericht"></label>'+
  '<p class="muted" style="font-size:13px;margin:4px 0 0">Den Tagesbericht aus PayPal POS als PDF in die Aufgabe hängen. Nur den Kartenanteil eintragen, damit Bargeld nicht doppelt zählt.</p>'+
- '<div class="box ok" id="kz-'+s+'-erg" style="margin-top:10px">'+ergHtml(r,s)+'</div></div>'}
+ '<div class="box ok" id="kz-'+i+'-'+s+'-erg" style="margin-top:10px">'+ergHtml(r,s)+'</div></div>'}
 function ftVa(v){return /Foodtruck/.test(v)||(VA_E[v]&&VA_E[v].b==='ft')}
 function kasseHtml(v){if(!(isMem('fi',S.me)||(ftVa(v)&&isMem('ft',S.me))))return '<div class="box"><p>Die Kassenabrechnung sehen nur die Personen, die Finanzen machen.</p></div>';
  const i=VERANST.indexOf(v),neu=()=>({a:{},e:{},aus:[],karte:0}),k=KASSE[v]||(KASSE[v]={abend:neu(),theke:neu(),ft:ftVa(v)?neu():null,modus:ftVa(v)?'kein':'verein',mw:{abend:'',theke:'19 %',ft:''},von:S.me,zweit:'',fertig:null});
@@ -2632,8 +2640,8 @@ document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  if(!d.kz&&!d.kk)return;
  const kk=KASSE[VERANST[+d.va]][d.ks],s=d.ks,set=(id,t)=>{const x=document.getElementById(id);if(x)x.innerHTML=t};
  if(d.kk)kk.karte=Math.max(0,Math.round((+el.value||0)*100));
- else{kk[d.kz][d.c]=Math.max(0,Math.floor(+el.value||0));set('kz-'+s+'-'+d.kz+'-'+d.c,cent(d.c*kk[d.kz][d.c]))}
- const r=kCalc(kk);set('kz-'+s+'-sa',cent(r.a));set('kz-'+s+'-se',cent(r.e));set('kz-'+s+'-erg',ergHtml(r,s))});
+ else{kk[d.kz][d.c]=Math.max(0,Math.floor(+el.value||0));set('kz-'+d.va+'-'+s+'-'+d.kz+'-'+d.c,cent(d.c*kk[d.kz][d.c]))}
+ const r=kCalc(kk);set('kz-'+d.va+'-'+s+'-sa',cent(r.a));set('kz-'+d.va+'-'+s+'-se',cent(r.e));set('kz-'+d.va+'-'+s+'-erg',ergHtml(r,s))});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.dataset,a=S.a&&A.find(x=>x.id===S.a),val=id=>(document.getElementById(id)||{}).value;
  if(d.form==='zx'){const u=val('zx-u'),t=(val('zx-t')||'').trim();if(!u||!t)return;dl(E[+d.ev]).zx.push({u,t});render()}
  else if(d.form==='konto'){const q=pp();if(!q.id)return;const iban=(val('kt-iban')||'').toUpperCase().replace(/\s+/g,'');if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(iban)){toast('Die IBAN sieht nicht richtig aus. Bitte prüfen.');return}
