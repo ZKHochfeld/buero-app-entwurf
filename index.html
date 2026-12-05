@@ -1936,7 +1936,7 @@ const NUM='type="number" min="0" step="0.01" style="width:110px"';
 function vDeal(){const e=E[S.ev];if(!e)return vStart();
  if(!canDeal(e))return '<div class="wrap"><h1>Deal und Vertrag</h1><div class="box"><p>Diese Seite sehen Veranstaltungen und Finanzen (bei Vermietungen auch Vermietung).</p></div></div>';
  const i=e.i,d=dl(e),v=e.cal==='va'?vaName(e):e.t,band=d.art!=='miete',bv=d.art==='band';
- let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="kalender">Kalender</button> › '+esc(v)+'</div><h1>Deal und Vertrag</h1>'+vtAufg(e)+'<p class="sub">'+fd(e.d)+(e.von?', '+e.von+'–'+e.bis+' Uhr':'')+(e.o?' · '+esc(e.o):'')+'. Was hier steht, landet in der Kalkulation, an der Kasse, bei GEMA &amp; KSK und als Platzhalter im Vertrag. Beträge sehen nur Veranstaltungen und Finanzen.</p>';
+ let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="kalender">Kalender</button> › '+esc(v)+'</div><h1>Deal und Vertrag</h1>'+vtAufg(e)+'<p class="sub">'+fd(e.d)+(e.von?', '+e.von+'–'+e.bis+' Uhr':'')+(e.o?' · '+esc(e.o):'')+'. Was hier steht, landet in der Kalkulation, an der Kasse, bei GEMA &amp; KSK und als Platzhalter im Vertrag. Beträge sehen nur Veranstaltungen und Finanzen. Abschnitte, in denen für den Vertrag noch etwas fehlt, sind offen; die anderen zum Aufklappen.</p>';
  h+=unterlagenHtml(e);
  h+='<section class="panel"><h3>Termin</h3><div class="row" style="align-items:flex-end">'+dSel(i,'art','Art',DART)+dInp(i,'vtyp','Veranstaltungs-Typ','placeholder="z. B. Konzert, Lesung"')+dInp(i,'genre','Genre','style="width:120px"')+dInp(i,'einlass','Einlass','type="time"')+'<label>Beginn<input value="'+esc(e.von||'')+'" disabled style="width:90px"></label>'+dInp(i,'ende','Ende','type="time"')+'</div>'+(bv?'<div class="row" style="align-items:flex-end;margin-top:8px">'+dInp(i,'eintr','Band ist da um','type="time"')+dInp(i,'dauer','Spieldauer (Min.)','type="number" min="0" style="width:110px"')+dInp(i,'sets','Sets und Pausen','placeholder="z. B. 2 Sets, 20 Min. Pause"','grow')+'</div>':'')+'</section>';
  // Technik: einfach eintragen, was gebraucht wird – egal ob per E-Mail, WhatsApp oder Telefon abgesprochen
@@ -1967,7 +1967,7 @@ function vDeal(){const e=E[S.ev];if(!e)return vStart();
  h+=zeitHtml(e,d);h+=kalkHtml(e,d,v);
  h+='<section class="panel"><h3>Vertrag</h3><div class="row" style="align-items:flex-end">'+dSel(i,'vstat','Stand',VSTAT)+'<label>Vertragsnummer<input value="'+esc(d.vnr||'kommt beim Erzeugen')+'" disabled style="width:150px"></label><button class="primary" data-act="vertrag" data-ev="'+i+'">Vertrag erzeugen</button></div><p class="muted" style="font-size:13px">Die App füllt die Vorlage mit den Feldern oben. Was fehlt, ist rot markiert. Ein Mensch prüft, bevor er rausgeht.</p></section>';
  h+=berHtml(e)+kopHtml(e);
- return h+'</div>'}
+ return dGliedern(h,e,d)+'</div>'}
 // Deal und Vertrag: alle Unterlagen zum Termin an einer Stelle (Tech-Rider, Vertrag, Belege nur für Finanzen, Pressematerial, GEMA)
 function unterlagenHtml(e){const d=dl(e),v=e.cal==='va'?vaName(e):'',x=VD[v]||{},fi=isMem('fi',S.me),rows=[];
  const z=(titel,text,knopf)=>rows.push('<li><div class="main"><strong>'+titel+'</strong><div class="muted" style="font-size:13px">'+text+'</div></div><div class="row">'+knopf+'</div></li>');
@@ -2024,8 +2024,30 @@ function phWerte(e,d){const n=x=>x===''||x==null?'':zahl(x),dd=x=>x?x.slice(8)+'
   'Mietposten':[['Raummiete','miete'],['PA','pa'],['Technik-Personal','techniker'],['Ordner*innen','ordner'],['Catering','mcat'],['Licht','licht'],['Sonstiges','msonst']].filter(([,k])=>+d[k]>0).map(([l,k])=>l+' '+zahl(d[k])+' €').join(', '),'Summe netto':n(ms),'MwSt-Satz':d.mw,'MwSt-Betrag':d.mw?n(ms*mwp/100):'','Summe brutto':d.mw?n(ms*(1+mwp/100)):'','Prozente Verein':d.pVer,
   'Sonstige Vereinbarungen':d.vereinb||'keine','Vertragsnummer':d.vnr,'Vertragsdatum':d.vdat?d.vdat.slice(8)+'.'+d.vdat.slice(5,7)+'.'+d.vdat.slice(0,4):'','Verein':VEREIN.name,'Verein Anschrift':VEREIN.anschrift,'Verein Bankverbindung':VEREIN.konto,'Haus':VEREIN.haus};
  FF.forEach(f=>w['Freifeld: '+f]=d.ff[f]||'');return w}
-function vVertrag(){const e=E[S.ev];if(!e||!canDeal(e))return vStart();const d=dl(e),w=phWerte(e,d),k=S.vo||(d.art==='miete'?(d.mart==='ohne'?'nutzung':d.mart==='proz'?'miete_proz':'miete_fest'):d.art==='koop'?'koop':d.dtyp==='tuer'?'eintritt':'band'),vo=VORL[k];
- let fehlt=0;const FREI=['Firma','Ansprechperson','Genre','Gage-Bemerkung','E-Mail','Gage und Umsatzsteuer','Zahlung','Vorschuss','Ausländersteuer','Soundcheck','Sets und Pausen'],L='\u0001';
+// Vertrag: passende Vorlage zum Deal, freiwillige Platzhalter, was im Vertrag noch fehlt (für Deal-Seite und Vertragsseite)
+const VT_FREI=['Firma','Ansprechperson','Genre','Gage-Bemerkung','E-Mail','Gage und Umsatzsteuer','Zahlung','Vorschuss','Ausländersteuer','Soundcheck','Sets und Pausen'];
+function vtStd(d){return d.art==='miete'?(d.mart==='ohne'?'nutzung':d.mart==='proz'?'miete_proz':'miete_fest'):d.art==='koop'?'koop':d.dtyp==='tuer'?'eintritt':'band'}
+function vtFehlt(e,d){const w=phWerte(e,d),f=[];VORL[vtStd(d)].t.replace(/\{\{([^}]+)\}\}/g,(m,p)=>w[p]&&/\{\{/.test(w[p])?w[p]:m).replace(/\{\{([^}]+)\}\}/g,(m,p)=>{const x=w[p];if((x===undefined||x==='')&&!VT_FREI.includes(p)&&!f.includes(p))f.push(p);return m});return f}
+// Deal-Seite gegliedert: Abschnitte zum Aufklappen mit Kurzinfo. Offen bleibt, wo für den Vertrag noch etwas fehlt; Zahlung und Steuer (Finanzen) und Vertrag sind nie zugeklappt.
+const D_OFFEN=['Zahlung und Steuer','Vertrag'];
+const DSEK={'Termin':['Einlass','Ende','Veranstaltungs-Typ','Eintreffen','Spieldauer'],'Technik':['Tech-Rider bis'],'Band / Veranstalter':['Band','Straße','PLZ / Ort','Vertreten durch'],'Mieter*in':['Name','Straße','PLZ / Ort'],
+ 'Eintritt':['Eintritt AK','Eintritt ermäßigt','Eintritt VVK','VVK-Kontingent'],'Deal':['Gage','Garantie','Prozente Band','Abzugskosten'],'Betreuung':['Unterkunft Bemerkung','Catering'],'Besetzung und Fotos':['Besetzung'],
+ 'Mietzins':['Mietzeit von','Mietzeit bis','Raummiete','Prozente Verein','MwSt-Satz']};
+function dSekInfo(t,b){if(/^Kalkulation/.test(t)){const sp=(b.match(/Saldo Plan: ([^<]+)</)||[])[1],be=(b.match(/Ab <strong>(\d+) zahlenden G/)||[])[1];return [sp&&'Saldo Plan '+sp,be&&'Break-Even ab '+be+' zahlenden Gästen'].filter(Boolean).join(' · ')}
+ const r=[];b.split('<label').slice(1).forEach(c=>{c=c.split('</label>')[0];const l=c.slice(c.indexOf('>')+1).split('<')[0].trim();let m;
+  if(/type="checkbox"/.test(c)){if(/data-dl=/.test(c)&&/ checked/.test(c))r.push(c.slice(c.indexOf('>')+1).replace(/<[^>]*>/g,'').trim());return}
+  if(/<select data-dl/.test(c)){m=c.match(/<option value="[^"]*" selected>([^<]*)</);if(m&&m[1]&&!/^–/.test(m[1]))r.push((l&&l!=='Art'?l+' ':'')+m[1]);return}
+  if((m=c.match(/<textarea data-dl[^>]*>([^<]+)</))){const x=m[1].trim();if(x)r.push(x.length>40?x.slice(0,40)+' …':x);return}
+  if(/<input[^>]*data-(?:dl|zl|dlf)=/.test(c)&&(m=c.match(/value="([^"]+)"/))&&m[1]!=='0'){const v=/^\d{4}-\d\d-\d\d$/.test(m[1])?m[1].slice(8)+'.'+m[1].slice(5,7)+'.'+m[1].slice(0,4):m[1];
+   r.push(l.replace(/\s*\(.*\)\s*$/,'')+' '+v+(/\(€\)/.test(l)?' €':/\(Min\.\)/.test(l)?' Min.':/^Prozent/.test(l)?' %':''))}});
+ const x=r.join(' · ');return x.length>160?x.slice(0,160)+' …':x}
+function dGliedern(h,e,d){const f=vtFehlt(e,d),st=S.dealAuf||{};
+ return h.replace(/<section class="panel"><h3>([^<]*)(.*?)<\/h3>([\s\S]*?)<\/section>/g,(all,t,rest,body)=>{t=t.trim();if(D_OFFEN.includes(t))return all;
+  const key=e.i+'|'+t,n=(DSEK[t]||[]).filter(p=>f.includes(p)).length,auf=st[key]!==undefined?st[key]:n>0,info=dSekInfo(t,body);
+  return '<details class="panel" data-dealauf="'+esc(key)+'"'+(auf?' open':'')+'><summary style="cursor:pointer"><strong>'+t+'</strong>'+rest+(n?' <span class="chip warn">'+n+' fehlt im Vertrag</span>':'')+
+   (info?'<div class="muted" style="font-size:13px;margin-top:2px">'+info+'</div>':'')+'</summary><div style="margin-top:10px">'+body+'</div></details>'})}
+function vVertrag(){const e=E[S.ev];if(!e||!canDeal(e))return vStart();const d=dl(e),w=phWerte(e,d),k=S.vo||vtStd(d),vo=VORL[k];
+ let fehlt=0;const FREI=VT_FREI,L='\u0001';
  const txt=esc(vo.t.replace(/\{\{([^}]+)\}\}/g,(m,p)=>w[p]&&/\{\{/.test(w[p])?w[p]:m)).replace(/\{\{([^}]+)\}\}/g,(m,p)=>{const x=w[p];if(x===undefined||x===''){if(FREI.includes(p))return L;fehlt++;return '<mark class="fehlt">['+esc(p)+' fehlt]</mark>'}return '<b>'+esc(x)+'</b>'})
   .replace(new RegExp(', '+L,'g'),'').replace(new RegExp(L+', ','g'),'').replace(new RegExp(' ?'+L,'g'),'');
  // Schluss zusammenhalten: letzter Paragraf + Ort/Datum + Unterschriften nie getrennt (sonst rutschen die Unterschriften allein auf Seite 2)
@@ -2340,6 +2362,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||document.getElement
  const b=[...document.querySelectorAll('[data-act="'+w+'"]')].find(x=>x.offsetWidth>0);if(b)b.focus()});
 
 document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.gemaauf;if(g!==undefined)(S.gemaOffen=S.gemaOffen||{})[g]=e.target.open},true);
+document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.dealauf;if(g!==undefined)(S.dealAuf=S.dealAuf||{})[g]=e.target.open},true);
 // Rückfrage im eigenen Fenster statt Browser-„confirm“ (das hält die ganze Seite an und sieht je Browser anders aus).
 // Ablauf: frag() zeigt die Frage und bricht die Aktion erst einmal ab. Bei „Ja“ läuft derselbe Klick noch einmal, jetzt ist die Frage beantwortet.
 const JA=new Set();let fragOffen=null,fragNochmal=false,fragQuelle=null;
