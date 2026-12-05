@@ -138,6 +138,15 @@ Drei Wege, vom kleinsten zum größten Umbau. In allen bleibt die Oberfläche de
 
 **Nachteile von B und C:** Es braucht eine Person oder einen Dienstleister für den Server, sonst hängt alles an einer ehrenamtlichen Person, wie bei Flows unter einem persönlichen Konto. Die Anmeldung von n8n bei Microsoft 365 muss eine Admin-Person einmal einrichten. Bei C kommt der Umzug aller Kalender und Konten dazu; das lohnt sich nur, wenn Microsoft ganz verlassen werden soll.
 
+### Eigener Server: das NAS des Vereins
+
+Der Verein hat ein NAS (Netzwerkspeicher) **Synology DS920+**: Intel Celeron J4125 mit 4 Kernen, 4 GB Arbeitsspeicher fest eingebaut, ein freier Steckplatz, 4 Festplatten-Schächte. Es kann Docker (bei Synology „Container Manager“). Damit kann es für Weg B oder C der Server sein: NocoDB oder Baserow für die Daten der App und n8n für die Automatisierung. Die Server-Miete fällt weg, die Daten bleiben im Haus.
+
+- **Arbeitsspeicher:** 4 GB reichen fürs Erste (entschieden 05.12.2026). Im „Ressourcen-Monitor“ von DSM prüfen; ist der Speicher dauerhaft über etwa 85 % oder wird die App langsam, einen günstigen Markenriegel nachrüsten (DDR4-SO-DIMM 2666, z. B. Crucial oder Kingston 8 GB). Der Synology-Riegel (199 €) lohnt sich nicht.
+- **Offen: Zugang von außen.** Handys müssen die App am Abend und unterwegs erreichen, sicher und verschlüsselt, z. B. über Tailscale oder einen eigenen Namen mit HTTPS. Das NAS nicht ungeschützt ins Internet stellen.
+- **Offen: Sicherung.** Eine Kopie muss außer Haus liegen, z. B. mit Hyper Backup in OneDrive oder auf einer USB-Platte, die jemand mitnimmt.
+- **Offen: Pflege.** Wer spielt Updates für DSM und die Container ein und merkt, wenn etwas nicht läuft? Fallen im Büro Strom oder Internet aus, ist die App für alle weg.
+
 **Für die Test-App heute:** keine Änderung nötig. Sie sollte aber zeigen, woher ein Termin kommt (z. B. „aus Bookings“, „aus Outlook“), damit die Runde den Ablauf richtig beurteilt.
 
 ## Lösungen zu den Befunden
@@ -186,5 +195,5 @@ Erst die kleinen Reparaturen, dann die Begriffe, dann der große Umbau. Die Begr
 - [ ] **Hauptmenü:** Einkauf oben lassen und den Rest unter „Mehr“, oder alle zehn Punkte behalten?
 - [ ] **Fremde Einkäufe:** Dürfen alle fremde Einträge löschen (mit Rückfrage), oder nur, wer sie eingetragen hat, und Finanzen?
 - [x] **Zusammengelegte Aufgaben:** Theke- und Abendkasse als eine Aufgabe, oder getrennt lassen, weil oft zwei Leute zuständig sind? – entschieden 05.12.2026: Vorbereitung der Kassen ist eine Aufgabe; die Einsätze am Abend (Theke, Einlass und Abendkasse) bleiben getrennt. Einzelne Teilaufgaben lassen sich entfernen und hinzufügen.
-- [ ] **System:** Weg A (nur Microsoft), B (Mischform, empfohlen) oder C (offener Baukasten)? Wer pflegt bei B oder C den Server?
+- [ ] **System:** Weg A (nur Microsoft), B (Mischform, empfohlen) oder C (offener Baukasten)? Wer pflegt bei B oder C den Server? (Als Server kommt das NAS DS920+ des Vereins in Frage, siehe „Eigener Server“.)
 - [ ] **Termine auf der Website:** Woran erkennt die Website, ob ein Termin öffentlich ist? Und kommt der iCal-Import aus Outlook oder noch aus einem anderen Kalender?
