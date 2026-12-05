@@ -1071,6 +1071,23 @@ function phasenHtml(kids,d){const of=k=>{const t=k.datum||k.frist;return !t||t<d
  return [['vorher','Vorher','bis zum Tag davor'],['abend','Am Abend',fd(d)],['danach','Danach','Nacharbeit, z. B. Abrechnung und Setlist']].map(([id,n,h])=>{
   const l=kids.filter(k=>of(k)===id).sort((p,q)=>dt(p).localeCompare(dt(q)));if(!l.length)return '';const o=l.filter(open).length;
   return '<details'+(o?' open':'')+' style="margin:4px 0"><summary style="cursor:pointer;padding:6px 0"><strong>'+n+'</strong> <span class="muted">· '+(o?o+' offen von '+l.length:'alles erledigt')+' · '+h+'</span></summary><ul class="list">'+l.map(aItemHub).join('')+'</ul></details>'}).join('')}
+// Seite des Abends: Abschnitte "Abendzettel und Kasse" und "Einkauf und Belege" zum Aufklappen
+function abendExtraHtml(a){const e=E[a.ev],v=vaName(e),kids=A.filter(x=>x.parent===a.id),ids=new Set([a.id,...kids.map(x=>x.id)]),
+  kt=A.find(x=>x.kasse&&x.kasse.va===v),k=KASSE[v],dl=canDeal(e),
+  ek=EK.filter(x=>ids.has(x.aufgabe)||x.va===v),bel=BEL.filter(x=>ids.has(x.aufgabe)||(dl&&x.teile.some(t=>t.va===v)));
+ const sum=(t,z)=>'<summary style="cursor:pointer;padding:6px 0"><strong>'+t+'</strong> <span class="muted">· '+z+'</span></summary>';
+ let st,ko=false;
+ if(k&&k.fertig)st='<span class="chip ok">Kasse abgerechnet</span> <span class="muted">von '+esc(pn(k.fertig.von))+(k.fertig.zweit?' und '+esc(pn(k.fertig.zweit)):'')+', '+esc(k.fertig.am)+'</span>';
+ else if(kt&&open(kt)){ko=true;st='<span class="chip warn">Kasse noch nicht abgerechnet</span> <button class="small" data-act="aufgabe" data-id="'+kt.id+'">Zur Aufgabe „Kasse abrechnen“</button>'}
+ else st='<span class="muted">Nach dem Abend legt die App bei Finanzen von selbst die Aufgabe „Kasse abrechnen“ an.</span>';
+ let h='<h2>Rund um den Abend</h2><section class="panel">';
+ h+='<details'+(ko?' open':'')+' style="margin:4px 0">'+sum('Abendzettel und Kasse',k&&k.fertig?'abgerechnet':ko?'Abrechnung offen':'Zählprotokoll und Strichliste für den Abend')+
+  '<p style="margin:4px 0 8px">'+st+'</p><p style="margin:0 0 8px"><button data-act="zettel" data-ev="'+e.i+'">Abendzettel öffnen und drucken</button></p></details>';
+ h+='<details'+(ek.length?' open':'')+' style="margin:4px 0">'+sum('Einkauf und Belege',(ek.length?ek.length+' auf der Einkaufsliste':'nichts auf der Einkaufsliste')+', '+(bel.length?bel.length+(bel.length===1?' Beleg':' Belege'):'keine Belege'))+
+  (ek.length?'<p style="margin:6px 0 2px"><strong>Noch zu kaufen</strong></p><ul class="list">'+ek.map(x=>'<li><div class="main">'+esc(x.n)+' · '+x.m+' Stück<div class="muted" style="font-size:13px">'+esc(x.grund||'')+'</div></div><button class="small" data-act="nav" data-v="einkauf">Zur Einkaufsliste</button></li>').join('')+'</ul>':'')+
+  (bel.length?'<p style="margin:6px 0 2px"><strong>Gekauft und bei Finanzen</strong></p><ul class="list">'+bel.map(x=>'<li><div class="main">'+esc(x.n)+' · '+eur(x.betrag)+'<div class="muted" style="font-size:13px">von '+esc(pn(x.von))+', '+esc(x.am)+'</div></div><span class="chip'+(x.st==='geprüft'?' ok':' warn')+'">'+(x.st==='geprüft'?'bei Finanzen übernommen':'Finanzen prüft')+'</span></li>').join('')+'</ul>':'')+
+  (!ek.length&&!bel.length?'<p class="muted" style="margin:4px 0 8px">Noch nichts. Wer für diesen Abend etwas braucht, drückt in der passenden Teilaufgabe auf „Einkaufen“.</p>':'')+'</details>';
+ return h+'</section>'}
 function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.ueb.von===me)a.ueb.gesehen=true;const par=a.parent&&A.find(x=>x.id===a.parent),kids=A.filter(x=>x.parent===a.id); const isEK=a.art==='Einkauf',isES=a.art==='Einsatz',isAdv=isEK||isES;
  if(!canSee(b.id))return '<div class="wrap"><h1>Kein Zugriff</h1><p>Diese Aufgabe liegt in einem geschützten Bereich, in dem du nicht mitmachst.</p></div>';
  let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › <button class="link" data-act="bereich" data-b="'+b.id+'">'+esc(b.name)+'</button>'+(par?' › <button class="link" data-act="aufgabe" data-id="'+par.id+'">'+esc(par.t)+'</button>':'')+'</div>';
@@ -1120,6 +1137,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.
   (meine.some(x=>x!==a)?'<div style="margin-top:10px">'+(S.form==='abgebenalle'?abgebenHtml('abgebenalle',meine):'<button data-act="form" data-f="abgebenalle">Meine Aufgaben hier abgeben ('+meine.length+')</button>')+'</div>':'')+
   '<div class="row" style="margin-top:10px">'+(S.form==='teil'?formNeueAufgabe(b.id,a.id):S.form==='bst'?bstForm(a):bstPasst(a)?'<button class="primary" data-act="form" data-f="bst">Bausteine hinzufügen</button><button data-act="form" data-f="teil">Einzelne Teilaufgabe hinzufügen</button>':'<button class="primary" data-act="form" data-f="teil">Teilaufgabe hinzufügen</button>')+'</div>';
  }
+ if(!a.parent&&a.ev!=null&&E[a.ev]&&E[a.ev].cal==='va')h+=abendExtraHtml(a);
  if(a.pack){h+='<h2>Packliste</h2><section class="panel">'+a.pack.map((x,i)=>'<label class="check" style="color:var(--fg);font-size:15px;flex-direction:row"><input type="checkbox" data-act="pack" data-i="'+i+'"'+(x.ok?' checked':'')+'><span class="'+(x.ok?'done':'')+'">'+esc(x.t)+'</span></label>').join('')+
   (()=>{const v=a.vl&&VL.find(y=>y.id===a.vl);return '<form class="inline" data-form="packneu"><label style="flex:1 1 220px">Fehlt etwas?<input id="pk-t" required placeholder="z. B. Verlängerungskabel" autocomplete="off"></label>'+
   (v?'<label class="check" style="flex-direction:row;color:var(--fg);font-size:14px"><input type="checkbox" id="pk-v" checked> Auch in den Ablauf „'+esc(v.name)+'“ (für die nächsten Male)</label>':'')+
