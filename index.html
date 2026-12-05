@@ -727,8 +727,8 @@ function vStart(){const me=S.me,mine=B.filter(b=>isMem(b.id,me));
  const nReq=req.length+vreq.length+hreq.length,nFuer=nReq+my.length+wvs.length,nTopf=A.filter(a=>open(a)&&ohneP(a)&&canSee(a.b)).length;
  // Handy: Reiter. Ohne eigene Arbeit öffnet „Mitmachen“, damit niemand nach Arbeit fragen muss.
  const st=S.stTab||(nFuer?'fuer':'mit');
- let h='<div class="wrap"><p class="sub">'+fd(HEUTE)+'2026</p><h1>Hallo '+esc(pn(me))+'</h1>';
- h+='<div class="row" style="margin-top:6px"><span class="muted">Meine Bereiche:</span>'+(mine.length?mine.map(b=>'<button class="chip" data-act="bereich" data-b="'+b.id+'">'+esc(b.name)+'</button>').join(''):'<span class="muted">noch keiner. Bei „Alle Bereiche“ einen öffnen und beitreten.</span>')+'</div>';
+ let h='<div class="wrap"><p class="sub">'+fd(HEUTE)+'2026</p><h1>Hallo '+esc(pn(me))+'</h1><p class="sub" style="margin-top:2px">Hier siehst du, was für dich ansteht (Für mich), wo noch jemand gebraucht wird (Mitmachen), was heute los ist (Heute) und alle Bereiche.</p>';
+ h+='<div class="row" style="margin-top:6px"><span class="muted">Meine Bereiche:</span>'+(mine.length?mine.map(b=>'<button class="chip" data-act="bereich" data-b="'+b.id+'">'+esc(b.name)+'</button>').join(''):'<span class="muted">noch keiner. Bei „Bereiche“ einen öffnen und beitreten.</span>')+'</div>';
  h+='<div class="tabs st-tabs" role="tablist" aria-label="Startseite">'+[['fuer','Für mich',nFuer],['mit','Mitmachen',nTopf],['heute','Heute',''],['ber','Bereiche','']].map(t=>'<button role="tab" aria-selected="'+(st===t[0])+'" data-act="sttab" data-t="'+t[0]+'">'+t[1]+(t[2]!==''?' '+t[2]:'')+'</button>').join('')+'</div>';
  h+='<div class="st-body st-'+st+'"><div class="cols" style="margin-top:14px">'+topfHtml().replace('<section class="panel">','<section class="panel" data-st="mit" data-o="4">');
  h+='<section class="panel" data-st="fuer" data-o="2"><h3>Meine Aufgaben ('+my.length+')</h3>'+(my.length?'<ul class="list">'+my.map(a=>aItem(a,true,true)).join('')+'</ul>':'<p class="muted">Keine offenen Aufgaben.</p>')+'</section></div>';
@@ -1119,19 +1119,19 @@ function vProjekt(){const me=S.me,pr=pp().proj||[],tops=A.filter(a=>!a.parent&&p
  h+='<div class="row" style="margin-top:12px">'+(pp().mittel?'<button data-act="nav" data-v="inventar">Inventar und Fahrzeug</button>':'')+'<button data-act="nav" data-v="einkauf">Für das Projekt einkaufen</button></div>';
  return h+'<div class="box" style="margin-top:12px"><p style="margin:0;font-size:13px"><strong>Selbstständig, nicht angestellt.</strong> Das Team teilt dir keine Aufgaben zu, plant dich nicht in Dienste ein und gibt dir keine Arbeitszeiten vor. Du siehst keine Team-Bereiche und keine Runde. <em>Entwurf: mit der Steuerberatung prüfen.</em></p></div></div>'}
 
-function vHilfe(){if(zg()==='einsatz')return '<div class="wrap help"><h1>So geht’s</h1><section class="panel"><ol>'+
+function vHilfe(){if(zg()==='einsatz')return '<div class="wrap help"><h1>So geht’s</h1><p class="sub">Hier steht Schritt für Schritt, wie die wichtigsten Abläufe in der App gehen.</p><section class="panel"><ol>'+
  '<li><strong>Anfragen an dich:</strong> Jemand aus dem Team hat dich für einen Einsatz eingeplant. Du sagst zu oder ab.</li>'+
  '<li><strong>Offen in deinem Fach:</strong> Einsätze, für die noch jemand fehlt. Mit „Ich mach das“ trägst du dich ein.</li>'+
  '<li><strong>Meine Zeiten:</strong> Trag ein, wann du kannst. Eingeplant wirst du nur in diesen Zeiten und nur mit deiner Zusage.</li>'+
  '<li><strong>Fragen:</strong> An die Ansprechperson, die beim Einsatz steht.</li></ol>'+
  '<p class="muted" style="font-size:13px">Du siehst nur deine Einsätze und wer am selben Tag mitarbeitet. Aufgaben, Finanzen und Kontaktdaten bleiben beim Team.</p></section></div>';
- if(zg()==='projekt')return '<div class="wrap help"><h1>So geht’s</h1><section class="panel"><ol>'+
+ if(zg()==='projekt')return '<div class="wrap help"><h1>So geht’s</h1><p class="sub">Hier steht Schritt für Schritt, wie die wichtigsten Abläufe in der App gehen.</p><section class="panel"><ol>'+
  '<li><strong>Mein Projekt:</strong> Du legst deine Aufgaben selbst an und hakst sie ab. Das Team teilt dir nichts zu.</li>'+
  '<li><strong>Meine Rechnungen:</strong> Du stellst deine Rechnung selbst (deine Nummer, wie im Vertrag vereinbart) und lädst sie hoch. Sie geht an Finanzen.</li>'+
  '<li><strong>Einkauf:</strong> „Gekauft“ fragt nach Betrag und Quittung. „Wofür“ ist schon dein Projekt.</li>'+
  (pp().mittel?'<li><strong>Inventar und Fahrzeug:</strong> Projektmittel laut Vertrag reservieren, Kaputtes melden, Fahrten ins Fahrtenbuch.</li>':'')+'</ol>'+
  '<p class="muted" style="font-size:13px">Andere Vorgänge, Bereiche, Dienstpläne und Finanzen siehst du nicht.</p></section></div>';
- return '<div class="wrap help"><h1>So geht’s</h1><div class="cols"><section class="panel"><h3>Ein Vorgang von Anfang bis Ende</h3><ol>'+
+ return '<div class="wrap help"><h1>So geht’s</h1><p class="sub">Hier steht Schritt für Schritt, wie die wichtigsten Abläufe in der App gehen.</p><div class="cols"><section class="panel"><h3>Ein Vorgang von Anfang bis Ende</h3><ol>'+
  '<li>Eine Anfrage kommt rein, zum Beispiel über Bookings oder per E-Mail.</li><li>Die zuständige Person startet einen <strong>Vorgang aus der Vorlage</strong>. Die App legt alle Schritte an.</li>'+
  '<li>Für Einsätze schlägt die App Leute vor, deren Zeiten passen. Die Leute <strong>sagen zu oder ab</strong>.</li><li>Die KI hilft beim Vorbereiten, etwa beim Entwurf einer Antwort oder eines Vertrags. Sie verschickt nichts.</li>'+
  '<li>Was nach außen geht, braucht eine <strong>Freigabe</strong>. Erst danach wird es verschickt.</li><li>Wer ausfällt: Alles steht in der Aufgabe. Eine andere Person kann weitermachen.</li></ol>'+
