@@ -2373,6 +2373,10 @@ function fragZu(ok){const f=fragOffen,dlg=document.getElementById('frag');fragOf
  const b=document.createElement('button');b.type='button';b.hidden=true;Object.assign(b.dataset,f.ds);document.body.appendChild(b);
  fragNochmal=true;try{b.click()}finally{fragNochmal=false;b.remove()}}
 document.getElementById('frag').addEventListener('cancel',e=>{e.preventDefault();fragZu(false)});
+// Aufgeklapptes Menü (Mehr, Hinweise, Namens-Menü): Klick daneben schließt es. Der Klick selbst wirkt weiter (z. B. ein Knopf auf der Seite).
+document.addEventListener('click',e=>{if(!(S.mehr||S.bell||S.ichMenu))return;if(e.target.closest('.pop-mehr,.pop-mehr-pc,.pop-h,.pop-ich,[data-act="mehr"],[data-act="bell"],[data-act="ichmenu"]'))return;
+ S.mehr=false;S.bell=false;S.ichMenu=false;document.querySelectorAll('.pop-mehr,.pop-mehr-pc,.pop-h,.pop-ich').forEach(x=>x.remove());
+ document.querySelectorAll('[data-act="mehr"],[data-act="bell"],[data-act="ichmenu"]').forEach(b=>{if(b.hasAttribute('aria-expanded'))b.setAttribute('aria-expanded','false')})},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.tagName==='SELECT'||el.type==='checkbox')return;
  if(el.dataset.act==='fragja'||el.dataset.act==='fragnein'){fragZu(el.dataset.act==='fragja');return}
  if(!fragNochmal){JA.clear();if(KLICK_SCHUTZ.includes(el.dataset.act)&&Date.now()-renderZeit<400)return}
