@@ -1047,11 +1047,31 @@ function gebAb(liste){const g=(document.getElementById('ag-g')||{}).value||'',gr
  merke(liste.length>1?liste.length+' Aufgaben abgegeben':'Abgegeben: „'+liste[0].t+'“',()=>liste.forEach((x,i)=>aZurueck(x,sts[i],'wieder bei '+pn(sts[i].p))),()=>liste.map(x=>aZust(x)()).join('#'));
  S.form='';toastUndo(liste.length>1?liste.length+' Aufgaben abgegeben. Sie stehen jetzt in der Runde unter „Noch ohne Person“.':'Abgegeben. Die Aufgabe steht jetzt in der Runde unter „Noch ohne Person“.');render()}
 
+// Seite des Abends: Kasten "Auf einen Blick" (Termin, Raum, Webseite, Deal, Einsaetze, Aufgaben, Belege)
+function blickHtml(a){const e=E[a.ev];if(!e)return '';
+ const kids=A.filter(x=>x.parent===a.id&&x.fs!=='abgesagt'),ein=kids.filter(isEinsatz),auf=kids.filter(x=>!isEinsatz(x)&&open(x)),
+  dl=canDeal(e),d=DEAL[e.i],va=e.cal==='va',g=va?VD[vaName(e)]:null,
+  kf=e.von?konflikte().filter(p=>p.some(x=>x.d===e.d&&x.o===e.o&&x.von<(e.bis||'24:00')&&e.von<x.bis)):[];
+ let c='';
+ if(va)c+=e.web?'<span class="chip ok">auf der Webseite</span>':'<span class="chip warn">noch nicht auf der Webseite</span>'+(e.d>=HEUTE&&canFg('va')?'<button class="small" data-act="web" data-i="'+e.i+'">Für Webseite freigeben</button>':'');
+ if(dl)c+=!d?'<span class="chip warn">Deal fehlt</span>':'<span class="chip'+(d.vstat==='unterschrieben'?' ok':' warn')+'">Vertrag: '+VSTAT[d.vstat]+'</span>';
+ if(g&&g.gema)c+='<span class="chip'+(g.setlist==='eingereicht'?' ok':' warn')+'">Setlist: '+SETL[g.setlist]+'</span>';
+ if(kf.length)c+='<span class="chip warn">Raum doppelt belegt</span>';
+ const li=(k,v)=>'<li><span class="muted">'+k+':</span> '+v+'</li>';
+ let r=li('Termin','<strong>'+fd(e.d)+'</strong>'+(e.von?', '+e.von+(e.bis?'–'+e.bis:'')+' Uhr':''))+li('Raum',e.o?esc(e.o)+(kf.length?ausnHtml(kf[0]):''):'noch kein Raum eingetragen');
+ const mitP=ein.filter(x=>!ohneP(x)&&x.z!=='angefragt').length,ang=ein.filter(x=>x.p&&x.z==='angefragt').length,off=ein.filter(ohneP).length;
+ r+=li('Einsätze',ein.length?ein.length+' geplant: '+mitP+' zugesagt'+(ang?', '+ang+' angefragt':'')+(off?', <strong>'+off+' noch ohne Person</strong>':''):'keine Einsätze eingeplant');
+ const oP=auf.filter(ohneP).length,bl=auf.filter(x=>x.blk).length,fr=auf.filter(x=>x.fn&&!x.fg).length;
+ r+=li('Teilaufgaben',auf.length?auf.length+' offen'+(oP?', <strong>'+oP+' ohne Person</strong>':'')+(bl?', '+bl+' blockiert':'')+(fr?', '+fr+' brauchen Freigabe':''):'alles erledigt');
+ if(dl&&va){const bel=BEL.filter(b=>b.teile.some(t=>t.va===vaName(e))),zp=bel.filter(b=>b.st==='zu prüfen').length;
+  r+=li('Belege',bel.length?bel.length+(bel.length===1?' Beleg':' Belege')+(zp?', '+zp+' noch zu prüfen':', alle geprüft'):'noch keine Belege')}
+ return '<section class="panel" style="margin-bottom:14px"><h2 style="margin-top:0">Auf einen Blick</h2>'+(c?'<div class="chips" style="margin-bottom:8px">'+c+'</div>':'')+'<ul style="margin:0;padding-left:18px;line-height:1.7">'+r+'</ul></section>'}
 function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.ueb.von===me)a.ueb.gesehen=true;const par=a.parent&&A.find(x=>x.id===a.parent),kids=A.filter(x=>x.parent===a.id); const isEK=a.art==='Einkauf',isES=a.art==='Einsatz',isAdv=isEK||isES;
  if(!canSee(b.id))return '<div class="wrap"><h1>Kein Zugriff</h1><p>Diese Aufgabe liegt in einem geschützten Bereich, in dem du nicht mitmachst.</p></div>';
  let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › <button class="link" data-act="bereich" data-b="'+b.id+'">'+esc(b.name)+'</button>'+(par?' › <button class="link" data-act="aufgabe" data-id="'+par.id+'">'+esc(par.t)+'</button>':'')+'</div>';
  h+='<h1>'+esc(a.t)+'</h1><div class="chips" style="margin-bottom:12px">'+chipsFor(a)+'</div>';
  h+=(!a.parent&&a.ev!=null&&(E[a.ev].cal==='va'||E[a.ev].miete)&&canDeal(E[a.ev])?'<p style="margin:-2px 0 12px"><button class="go" data-act="deal" data-ev="'+a.ev+'">Deal und Vertrag · Unterlagen</button></p>':'');
+  h+=(!a.parent&&a.ev!=null&&E[a.ev]?blickHtml(a):'');
  {const zev=a.ev!=null?a.ev:par&&par.ev!=null?par.ev:null;if(zev!=null&&E[zev]&&/^Abendzettel/.test(a.t))h+='<p style="margin:-2px 0 12px"><button class="primary" data-act="zettel" data-ev="'+zev+'">Abendzettel öffnen und drucken</button></p>'}
  h+='<div class="cols"><section class="panel"><div class="grid2"><div class="paf"><div class="pafc"><span class="muted">Person</span><span>'+wer(a)+'</span></div><div class="pafc pafm"><span class="muted">Art</span><span>'+esc(a.art)+'</span></div><div class="pafc pafr"><span class="muted">Frist</span><span>'+fd(a.frist)+(over(a)?' <span class="chip crit">überfällig</span>':'')+'</span></div></div>'+
  (isEinsatz(a)?'<span class="wzline"><span class="muted">Wann</span><span>'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr</span></span>':'')+
