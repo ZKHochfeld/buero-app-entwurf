@@ -978,7 +978,15 @@ const NV_REGEL={
   info:'Kommt nie auf die Webseite: mit Raum in „Raumbelegung“, ohne Raum in „Allgemein“. Keine Ankündigung, kein Sharepic, kein Nachbericht; Eintritt und Versammlung anzeigen sind nicht vorab angehakt.'}};
 const nvPub=()=>{const x=document.querySelector('form[data-form="neu"] input[name=nv-pub]:checked');return x?x.value:''};
 function nvBst(){const g=id=>(document.getElementById(id)||{}).value,v=VL.find(x=>x.id===+g('nv-v')),o=g('nv-o'),rg=NV_REGEL[nvPub()],soll=(v?v.bst:[]).concat(SAAL_BST(o)).filter(k=>!rg||!rg.nichtAnhaken.includes(k));
- const inf=document.getElementById('nv-pub-info');if(inf)inf.textContent=rg?rg.info:'Bitte wählen. Davon hängt ab, welcher Kalender und welche Aufgaben entstehen.';document.querySelectorAll('form[data-form="neu"] input[name=bst]').forEach(c=>c.checked=soll.includes(c.value))}
+ const inf=document.getElementById('nv-pub-info');if(inf)inf.textContent=rg?rg.info:'Bitte wählen. Davon hängt ab, welcher Kalender und welche Aufgaben entstehen.';document.querySelectorAll('form[data-form="neu"] input[name=bst]').forEach(c=>c.checked=soll.includes(c.value));
+ const ft=document.getElementById('nv-ft');if(ft){ft.style.display=v&&v.b==='ft'?'':'none';nvFtEk()}}
+// Foodtruck: Portionen je Gericht frei eintragen, die Einkaufsliste rechnet sich sofort mit
+function nvFtHtml(){return '<h3 style="margin:0 0 2px;font-size:15px">Gerichte und Portionen</h3><p class="muted" style="margin:0 0 6px;font-size:13px">Trag je Gericht ein, wie viele Portionen du für diesen Auftrag brauchst. Leer lassen heißt: nicht dabei. Daraus rechnet die App die Einkaufsliste. Neue Gerichte legst du im Reiter „Foodtruck“ ganz unten unter „Unsere Gerichte“ an.</p>'+
+ GER.map(g=>'<label style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px;max-width:380px;color:var(--fg)"><span>'+esc(g.n)+'</span><input type="number" min="0" step="1" data-ftg="'+g.id+'" oninput="nvFtEk()" style="width:100px" placeholder="Portionen" aria-label="Portionen '+esc(g.n)+'"></label>').join('')+'<div id="nv-ftek" style="margin-top:8px" aria-live="polite"></div>'}
+function nvFtGs(){return [...document.querySelectorAll('form[data-form="neu"] input[data-ftg]')].map(i=>({g:+i.dataset.ftg,port:Math.max(0,Math.round(+i.value||0))})).filter(x=>x.port>0&&gg(x.g)).map(x=>({g:x.g,preis:gg(x.g).preis,port:x.port,verk:''}))}
+function nvFtEk(){const el=document.getElementById('nv-ftek');if(!el)return;const gs=nvFtGs();if(!gs.length){el.innerHTML='';return}
+ const zut=ftZut({gs}),sum=gs.reduce((s,x)=>s+x.port,0);
+ el.innerHTML='<p style="margin:0 0 4px"><strong>Einkaufsliste</strong> <span class="muted">('+sum+' Portionen)</span></p>'+(zut.length?'<ul class="list">'+zut.map(z=>'<li><span>'+esc(z.n)+': '+(z.kauf?menge(z.kauf.m)+' '+esc(z.kauf.e)+(z.kauf.e!==z.u&&z.u!=='Packung'?' <span class="muted">('+menge(z.q)+' '+esc(z.u)+')</span>':''):menge(z.q)+' '+esc(z.u))+(z.warn&&z.warn!=='Preis fehlt'?' <span class="chip warn">'+esc(z.warn)+'</span>':'')+'</span></li>').join('')+'</ul>':'<p class="muted" style="margin:0">Für diese Gerichte sind noch keine Zutaten eingetragen.</p>')}
 // Abgeben: eine Aufgabe (oder alle eigenen in einem Vorgang) wieder frei machen, ohne den Bereich zu verlassen
 const meineHier=par=>[par].concat(A.filter(x=>x.parent===par.id)).filter(x=>x.p===S.me&&open(x));
 function abgebenHtml(f,liste){const n=liste.length,nah=liste.some(x=>x.frist&&(Date.parse(x.frist)-Date.parse(HEUTE))/864e5<=3);
@@ -1056,17 +1064,18 @@ function freigabeHtml(a){const ok=canFgA(a),wer=oder(fgWerA(a)),admin=!!wer&&!M.
 
 // Neue Veranstaltung / neuer Vorgang aus Vorlage: legt auch den Kalendereintrag an (Veranstaltung = Google-Kalender „Veranstaltungen“)
 const NV_VA=b=>b==='va'||b==='ft';
-function vNeu(){const vs=VL.filter(v=>!S.b||v.b===S.b);const sel=S.vorlage||(vs[0]&&vs[0].id),tit=S.b&&!NV_VA(S.b)?'Neuer Vorgang aus Ablauf':'Neue Veranstaltung';
+function vNeu(){const vs=VL.filter(v=>!S.b||v.b===S.b);const sel=S.vorlage||(vs[0]&&vs[0].id),tit=S.b==='ft'?'Neuer Foodtruck-Einsatz':S.b&&!NV_VA(S.b)?'Neuer Vorgang aus Ablauf':'Neue Veranstaltung';
  return '<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › '+(S.b?'<button class="link" data-act="bereich" data-b="'+S.b+'">'+esc(bb(S.b).name)+'</button> › ':'')+tit+'</div><h1>'+tit+'</h1>'+
  (vs.length?'<form class="panel" data-form="neu" style="display:flex;flex-direction:column;gap:12px;max-width:560px"><div><div class="row" role="radiogroup" aria-label="Öffentlich oder privat" style="gap:10px">'+
  ['oeffentlich','privat'].map(k=>'<label style="flex:1;flex-direction:row;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600;color:var(--fg)"><input type="radio" name="nv-pub" value="'+k+'" required onchange="nvBst();nvNeuPruefen()" style="margin:0"> '+NV_REGEL[k].name+'</label>').join('')+
  '</div><p id="nv-pub-info" class="muted" style="margin:6px 0 0;font-size:13px">Bitte wählen. Davon hängt ab, welcher Kalender und welche Aufgaben entstehen.</p></div>'+
  '<label>Ablauf<select id="nv-v" onchange="nvBst()">'+vs.map(v=>'<option value="'+v.id+'"'+(v.id==sel?' selected':'')+'>'+esc(v.name)+' ('+esc(bb(v.b).name)+')</option>').join('')+'</select></label>'+
- '<label>'+(tit==='Neue Veranstaltung'?'Name der Veranstaltung<input id="nv-t" required placeholder="z. B. Konzert: Latin Night">':'Name<input id="nv-t" required placeholder="z. B. Geburtstag Familie Yilmaz">')+'</label><label>Datum<input id="nv-d" type="date" value="2026-12-12" required oninput="nvNeuPruefen()"></label>'+
+ '<label>'+(tit==='Neuer Foodtruck-Einsatz'?'Name des Einsatzes<input id="nv-t" required placeholder="z. B. Catering Firma Yilmaz">':tit==='Neue Veranstaltung'?'Name der Veranstaltung<input id="nv-t" required placeholder="z. B. Konzert: Latin Night">':'Name<input id="nv-t" required placeholder="z. B. Geburtstag Familie Yilmaz">')+'</label><label>Datum<input id="nv-d" type="date" value="2026-12-12" required oninput="nvNeuPruefen()"></label>'+
  '<div class="row" style="gap:12px"><label style="flex:1">Von<input id="nv-von" type="time" value="18:00" required oninput="nvNeuPruefen()"></label><label style="flex:1">Bis<input id="nv-bis" type="time" value="22:00" required oninput="nvNeuPruefen()"></label></div>'+
  '<label>Ort<select id="nv-o" onchange="nvBst();nvNeuPruefen()">'+['','Saal','Gruppenraum','Hof','anderer Ort'].map(o=>'<option value="'+o+'">'+(o||'– bitte wählen –')+'</option>').join('')+'</select></label>'+
  '<div id="nv-warn"></div>'+
  '<div><h3 style="margin:0 0 2px;font-size:15px">Bausteine</h3><p class="muted" style="margin:0 0 4px;font-size:13px">Passend zum Ablauf schon angehakt. Im Saal ist die Theke immer dabei. Du kannst Häkchen dazunehmen oder abwählen.</p>'+bstRows((VL.find(v=>v.id==sel)||{bst:[]}).bst)+'</div>'+
+ '<div id="nv-ft"'+((VL.find(v=>v.id==sel)||{}).b==='ft'?'':' style="display:none"')+'>'+nvFtHtml()+'</div>'+
  '<p class="muted" style="margin:0;font-size:13px">Die App trägt den Termin in den Kalender ein, je nach „Öffentlich“ oder „Privat“ (siehe oben). Mit Raum prüft sie vorher, ob er frei ist, und merkt ihn vor. Dann legt sie alle Schritte und Einsätze als Teilaufgaben an und übernimmt die Packliste. Personen trägst du danach ein, für Einsätze schlägt die App passende Leute vor.</p><button class="primary">Anlegen</button></form>':'<p>Für diesen Bereich gibt es noch keinen Ablauf.</p>')+'</div>'}
 
 function evZiel(e){return e.b||({va:'va',rb:'vm'})[e.cal]||null}
@@ -1923,11 +1932,12 @@ function vFtAlle(){const evs=ftEvents().filter(e=>e.d>=HEUTE),vg=e=>A.find(x=>!x
   '<p style="margin:0 0 4px"><strong>Freie Schichten</strong></p>'+(fr.length?'<ul class="list">'+fr.map(a=>'<li class="row" style="justify-content:space-between"><span>'+esc(a.t)+' · '+a.von+'–'+a.bis+' Uhr</span>'+(urlaubSperre(a)?URL_CHIP:'<button class="small primary" data-act="nehmeId" data-id="'+a.id+'">Ich mach das</button>')+'</li>').join('')+'</ul>':'<p class="muted" style="margin:0">Gerade fehlt niemand.</p>')+'</section>'}).join('');
  return h+'</div>'}
 function vFoodtruck(){if(!canFt())return vFtAlle();
- const evs=ftEvents();if(!evs.length)return '<div class="wrap"><h1>Foodtruck</h1><p class="muted">Noch keine Foodtruck-Termine im Kalender.</p></div>';
+ const evs=ftEvents();if(!evs.length)return '<div class="wrap"><h1>Foodtruck</h1><p class="muted">Noch keine Foodtruck-Termine im Kalender.</p><p><button class="primary" data-act="neu" data-b="ft">+ Neuer Einsatz</button></p></div>';
  let e=E[S.ftv];if(!e||e.b!=='ft')e=evs.find(x=>x.d>=HEUTE)||evs[evs.length-1];S.ftv=e.i;
  const v=ftNeuVa(e),k=ftk(v),pl=ftPlan(k),i=VERANST.indexOf(v),fi=isMem('fi',S.me);
  let h='<div class="wrap"><div class="crumb"><button class="link" data-act="bereich" data-b="ft">Foodtruck</button> › Einsätze</div><h1>Foodtruck: Einsatz planen und abrechnen</h1>'+
   '<p class="sub">Aus dem Foodtruck heraus wird verkauft. Je Einsatz: Speisekarte mit Preisen, Einkaufsliste und Inventar aus den Gerichten, Kalkulation, Einnahmen und Ausgaben, Kasse (Barkasse und PayPal POS). Sehen alle im Bereich Foodtruck und Finanzen. <span class="nurentw">Nur im Entwurf</span> Alle Zahlen sind erfunden.</p>'+
+  '<p class="row"><button class="primary" data-act="neu" data-b="ft">+ Neuer Einsatz</button></p>'+
   '<label style="max-width:460px">Einsatz<select data-act="ftwahl">'+evs.map(x=>'<option value="'+x.i+'"'+(x.i===e.i?' selected':'')+'>'+esc(vaName(x))+(x.d<HEUTE?' · vorbei':'')+'</option>').join('')+'</select></label>';
  // Speisekarte
  const frei=GER.filter(g=>!k.gs.some(x=>+x.g===g.id));
@@ -2418,7 +2428,8 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
   v.items.filter(i=>(i.typ==='Schritt'||i.typ==='Anforderung')&&!weg(i.t)).forEach(i=>T({t:(i.typ==='Anforderung'?'Klären: ':'')+i.t,b:v.b,parent:par.id,frist:dd}));
   v.items.filter(i=>i.typ==='Einsatz').forEach(i=>T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',datum:dd,von,bis,frist:dd,notiz:'Uhrzeit ist die Zeit der Veranstaltung. Bitte nach der Zeitleiste anpassen.'}));
   {const ks=[...f.querySelectorAll('input[name=bst]:checked')].map(x=>x.value);if(o)par.notiz+=' Ort: '+o+'.';if(ks.length)bstAdd(par,ks,weg)}
-  toast((ev?'Termin eingetragen in '+kal+'. ':'')+A.filter(x=>x.parent===par.id).length+' Teilaufgaben angelegt.');go('aufgabe',{a:par.id})}
+  if(v.b==='ft'&&ev){const gs=nvFtGs();if(gs.length)ftk(vaName(ev)).gs=gs}
+  toast((ev?'Termin eingetragen in '+kal+'. ':'')+A.filter(x=>x.parent===par.id).length+' Teilaufgaben angelegt.');if(v.b==='ft'&&ev&&canFt())go('foodtruck',{ftv:ev.i});else go('aufgabe',{a:par.id})}
  else if(d.form==='bst'){const par=A.find(x=>x.id===+d.id),ks=[...f.querySelectorAll('input[name=bst]:checked:not(:disabled)')].map(x=>x.value);if(!ks.length){toast('Bitte mindestens einen Baustein anhaken.');return}const n=bstAdd(par,ks);S.form='';toast(n+' Teilaufgaben angelegt.');render()}
  else if(d.form==='raum'){const x={o:val('rb-o'),d:val('rb-d'),von:val('rb-von'),bis:val('rb-bis'),t:(val('rb-t')||'').trim(),st:val('rb-st')};
   if(!x.t||!x.d){toast('Bitte Datum und „Wofür?“ eintragen.');return}if(x.von>=x.bis){toast('„Bis“ muss nach „Von“ liegen.');return}
