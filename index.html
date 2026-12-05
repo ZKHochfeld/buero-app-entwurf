@@ -450,7 +450,7 @@ let invId=100,ekId=1;
 const EK=[
  {id:ekId++,n:'Kabeltrommel 25 m',m:1,grund:'kaputt (Kabel beschädigt)',quelle:'Inventar',o:'Lager Keller',von:'jona',am:'17.11.'},
  {id:ekId++,n:'Müllbeutel, groß',m:2,grund:'Packungen fast leer',quelle:'eingetragen',o:'',von:'sam',am:'18.11.'}];
-// Belege (Vorschlag 2 und 3): Wer einkauft, sagt wofür; Finanzen wählt die Kategorie und übernimmt. Keine KI.
+// Belege (Vorschlag 2 und 3): Wer einkauft, sagt die Veranstaltung; Finanzen legt Topf und Kategorie fest und übernimmt. Keine KI.
 let belId=1;
 const BEL=[{id:belId++,n:'Getränke (Großmarkt)',betrag:80,teile:[{zweck:'Café',va:'Ohne Veranstaltung (laufender Betrieb)',b:60},{zweck:'Kinder und Jugend (Fördermittel)',va:'Ohne Veranstaltung (laufender Betrieb)',b:20}],bez:'Auslage (eigenes Geld)',datei:'bon_getraenke.jpg',von:'mira',am:'18.11.',st:'zu prüfen',pos:[['Cola 24 x 0,33 l',22.8],['Apfelschorle 24 x 0,5 l',25.2],['Mineralwasser 12 x 1 l',12],['Apfelsaft 10 x 1 l',20]]}];
 const BEZ=['Barkasse','Auslage (eigenes Geld)','Karte des Vereins','Überweisung (Rechnung)'];
@@ -1276,22 +1276,23 @@ function vEinkauf(){const PR=zg()==='projekt',EKs=PR?EK.filter(e=>(pp().proj||[]
  return h+hilfe('ek','<div class="box" style="margin-top:12px"><p><strong>Gekauft</strong> fragt nach Betrag, wofür, wie bezahlt und nach der Quittung. Der Beleg geht an Finanzen. Was aus dem Inventar stammt, kommt dorthin zurück. „Ohne Geld abhaken“ gilt für Wiedergefundenes oder Geschenktes.</p>'+
   '<p><strong>Vorschlag, noch nicht entschieden:</strong> erst Steuerberatung, dann Runde. <strong>Keine KI:</strong> Wofür etwas war, sagt, wer einkauft. Welche Kategorie und welches Konto, legt Finanzen fest.</p><p><strong>Noch offen für die Runde:</strong> Wer kauft ein, und ab welchem Betrag braucht ein Kauf eine Freigabe?</p></div>')+'</div>'}
 // Beleg-Formular für „Gekauft“, „Beleg einreichen“; ein Bon lässt sich auf mehrere Zwecke aufteilen
-const ZWECKE=()=>zg()==='projekt'?(pp().proj||[]):KS.filter(k=>k!=='–').concat(['weiß ich nicht']);
+// Topf (Kostenstelle) legt Finanzen fest; die App schlägt ihn aus der Veranstaltung vor
+function ksVorschlag(t){if(t.zweck&&t.zweck!=='weiß ich nicht')return t.zweck;const e=VA_E[t.va];return e?(e.b==='ft'?'Foodtruck':'Eigenveranstaltung'):'Verein allgemein'}
 function belegFormHtml(){const x=S.bel,mehr=x.teile.length>1,sel=(id,list,v,leer)=>'<select id="'+id+'"'+(leer?' required':'')+'>'+(leer?'<option value="">– bitte wählen –</option>':'')+list.map(o=>'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
  let h='<form data-form="beleg" class="panel" style="background:var(--bg);margin:6px 0"><div class="row" style="flex-wrap:wrap;align-items:flex-end">'+
   '<label class="grow">Was wurde gekauft?<input id="bl-n" value="'+esc(x.n)+'" required placeholder="z. B. Tanken Foodtruck"></label>'+
   '<label>Betrag auf dem Bon (€)<input id="bl-betrag" type="number" step="0.01" min="0.01" value="'+esc(x.betrag)+'" required style="width:130px"></label>'+
   '<label>Bezahlt mit'+sel('bl-bez',BEZ,x.bez)+'</label>'+
   '<label class="grow">Quittung (Foto oder PDF)<input id="bl-datei" type="file" accept="image/*,application/pdf" capture="environment">'+(x.datei?'<span class="muted" style="font-size:12px">gewählt: '+esc(x.datei)+'</span>':'')+'</label></div>'+
-  '<h3 style="margin:12px 0 4px">Wofür?</h3><p class="muted" style="font-size:13px;margin:0 0 6px">Das weißt nur du. Für mehrere Zwecke auf einem Bon „Bon aufteilen“ drücken, z. B. 60 € Café und 20 € Kinder.</p>';
- x.teile.forEach((t,j)=>{h+='<div class="row" style="flex-wrap:wrap;align-items:flex-end;margin-bottom:6px"><label>Wofür'+sel('bl-z-'+j,ZWECKE(),t.zweck,true)+'</label><label>Veranstaltung'+sel('bl-v-'+j,VERANST,t.va)+'</label>'+
+  '<h3 style="margin:12px 0 4px">Zu welcher Veranstaltung gehört das?</h3><p class="muted" style="font-size:13px;margin:0 0 6px">Den Rest ordnet Finanzen zu. Gehört ein Teil vom Bon zu einer anderen Veranstaltung, „Bon aufteilen“ drücken.</p>';
+ x.teile.forEach((t,j)=>{h+='<div class="row" style="flex-wrap:wrap;align-items:flex-end;margin-bottom:6px"><label>Veranstaltung'+sel('bl-v-'+j,VERANST,t.va)+'</label>'+
   (mehr?'<label>Betrag (€)<input id="bl-b-'+j+'" type="number" step="0.01" min="0.01" value="'+esc(t.b)+'" required style="width:110px"></label><button type="button" class="small" data-act="belminus" data-j="'+j+'" aria-label="Teil entfernen">Entfernen</button>':'')+'</div>'});
  h+='<div class="row" style="margin-top:8px"><button type="button" data-act="belplus">Bon aufteilen</button><button class="primary">'+(x.ekId?'Gekauft – Beleg an Finanzen':'Beleg an Finanzen')+'</button>'+(x.ekId?'<button type="button" data-act="eknur" data-e="'+x.ekId+'">Ohne Geld abhaken</button>':'')+'<button type="button" data-act="belzu">Abbrechen</button></div>'+
   '<p class="muted" style="font-size:12px;margin:8px 0 0">Ohne Quittung geht es auch, dann steht bei Finanzen „Quittung fehlt“. Papierbelege bitte aufheben, bis das ersetzende Scannen geklärt ist.</p></form>';
  return h}
 function belLesen(){const x=S.bel,g=id=>document.getElementById(id);if(!x||!g('bl-n'))return x;
  x.n=g('bl-n').value;x.betrag=g('bl-betrag').value;x.bez=g('bl-bez').value;const f=g('bl-datei');if(f&&f.files&&f.files[0]){const fl=f.files[0];x.datei=fl.name;x.typ=fl.type;x.url=URL.createObjectURL(fl)}
- x.teile.forEach((t,j)=>{t.zweck=g('bl-z-'+j).value;t.va=g('bl-v-'+j).value;if(g('bl-b-'+j))t.b=g('bl-b-'+j).value});return x}
+ x.teile.forEach((t,j)=>{t.va=g('bl-v-'+j).value;if(g('bl-b-'+j))t.b=g('bl-b-'+j).value});return x}
 function ekZurueck(e){if(e.quelle==='Inventar'){const x=INV.find(y=>y.n===e.n);if(x)x.m+=e.m;else INV.push({id:invId++,n:e.n,m:e.m,o:e.o||'noch festlegen',res:[]});return ' '+e.n+' ist wieder im Inventar.'}return ''}
 function vaVon(a){return a&&a.ev!=null?VERANST.find(v=>VA_E[v]&&VA_E[v].i===a.ev)||'':''}
 
@@ -1339,14 +1340,14 @@ function finHtml(){
  return h}
 // Finanzen: eingereichte Belege prüfen – Wofür kommt von der einkaufenden Person, Kategorie wählt Finanzen
 function belPruefHtml(){const offen=BEL.filter(b=>b.st==='zu prüfen'),fertig=BEL.length-offen.length;
- let h='<h2>Belege zu prüfen'+(offen.length?' <span class="chip warn">'+offen.length+'</span>':'')+'</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:13px"><strong>Vorschlag.</strong> Wofür etwas war, sagt die Person, die eingekauft hat. Du wählst die Kategorie und übernimmst. Erst dann steht es unter Einnahmen und Ausgaben. Keine KI ordnet zu.</p>';
+ let h='<h2>Belege zu prüfen'+(offen.length?' <span class="chip warn">'+offen.length+'</span>':'')+'</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:13px"><strong>Vorschlag.</strong> Wer einkauft, sagt nur die Veranstaltung. Du legst den Topf fest (die App schlägt einen vor), wählst die Kategorie und übernimmst. Erst dann steht es unter Einnahmen und Ausgaben. Keine KI ordnet zu.</p>';
  if(!offen.length)h+='<p class="muted">Nichts zu prüfen.</p>';
- offen.forEach(b=>{const unklar=b.teile.some(t=>t.zweck==='weiß ich nicht');
+ offen.forEach(b=>{
   h+='<div class="panel" style="background:var(--bg);margin-top:10px"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><strong>'+esc(b.n)+' · '+eur(b.betrag)+'</strong><span class="muted" style="font-size:13px">eingereicht von '+esc(pn(b.von))+', '+esc(b.am)+'</span></div>'+
   '<div class="row" style="margin:6px 0">'+(b.datei?'<span class="chip ok">Quittung: '+esc(b.datei)+'</span><button class="small" data-act="belzeig" data-id="'+b.id+'">'+(S.belZeig===b.id?'Quittung schließen':'Quittung ansehen')+'</button>':'<span class="chip crit">Quittung fehlt</span>')+'<span class="chip'+(b.bez.startsWith('Auslage')?' warn':'')+'">'+esc(b.bez)+(b.bez.startsWith('Auslage')?': an '+esc(pn(b.von))+' zurückzahlen':'')+'</span></div>'+(S.belZeig===b.id?quittungHtml(b):'')+vertragVergleich(b)+
-  '<div class="scroll"><table><thead><tr><th>Wofür</th><th>Veranstaltung</th><th>Betrag</th></tr></thead><tbody>'+b.teile.map((t,j)=>'<tr><td>'+(t.zweck==='weiß ich nicht'?'<select data-act="belzw" data-id="'+b.id+'" data-j="'+j+'" aria-label="Zweck festlegen"><option>weiß ich nicht</option>'+KS.filter(k=>k!=='–').map(k=>'<option>'+esc(k)+'</option>').join('')+'</select> <span class="chip crit">unklar</span>':esc(t.zweck))+'</td><td>'+esc(t.va)+'</td><td>'+eur(t.b)+'</td></tr>').join('')+'</tbody></table></div>'+
+  '<div class="scroll"><table><thead><tr><th>Topf</th><th>Veranstaltung</th><th>Betrag</th></tr></thead><tbody>'+b.teile.map((t,j)=>'<tr><td>'+(()=>{const v=ksVorschlag(t),fest=t.zweck&&t.zweck!=='weiß ich nicht',ls=KS.filter(k=>k!=='–');if(!ls.includes(v))ls.push(v);return '<select id="bz-'+b.id+'-'+j+'" data-act="belzw" data-id="'+b.id+'" data-j="'+j+'" aria-label="Topf festlegen">'+ls.map(k=>'<option'+(k===v?' selected':'')+'>'+esc(k)+'</option>').join('')+'</select>'+(fest?'':' <span class="chip warn">Vorschlag</span>')})()+'</td><td>'+esc(t.va)+'</td><td>'+eur(t.b)+'</td></tr>').join('')+'</tbody></table></div>'+
   '<div class="row" style="align-items:flex-end;margin-top:8px"><label>Kategorie<select id="bk-'+b.id+'"><option value="">– bitte wählen –</option>'+KPOS.Ausgabe.map(k=>'<option>'+esc(k)+'</option>').join('')+'</select></label>'+
-  (unklar?'<button data-act="belfrag" data-id="'+b.id+'">Bei '+esc(pn(b.von))+' nachfragen</button><span class="muted" style="font-size:13px">Erst den Zweck klären, dann übernehmen.</span>':'<button class="primary" data-act="belok" data-id="'+b.id+'">Prüfen und übernehmen</button>')+'</div></div>'});
+  '<button class="primary" data-act="belok" data-id="'+b.id+'">Prüfen und übernehmen</button><button class="small" data-act="belfrag" data-id="'+b.id+'">Bei '+esc(pn(b.von))+' nachfragen</button>'+'</div></div>'});
  return h+(fertig?'<p class="muted" style="font-size:13px">'+fertig+' Beleg'+(fertig>1?'e':'')+' schon übernommen.</p>':'')+'</section>'}
 // Finanzen: Unterlagen zur Prüfung je Veranstaltung – alles an einer Stelle, mit Abgleich Rechnung ↔ Vertrag
 function pruefMappeHtml(v){const e=VA_E[v];if(!e)return '';const d=dealVon(v),x=VD[v]||{},k=KASSE[v],bel=BEL.filter(b=>b.teile.some(t=>t.va===v)),vorbei=e.d<HEUTE,rows=[];
@@ -2252,15 +2253,15 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   if(h.undo()===false)return;HIST.splice(i,1);$('#toast').hidden=true;toast('Rückgängig gemacht: '+h.txt);render()}
  else if(act==='ekok'){const e=EK.find(x=>x.id===+d.e);S.bel={key:'ek'+e.id,ekId:e.id,n:e.n+(e.m>1?' ('+e.m+' Stück)':''),betrag:'',bez:'Barkasse',datei:'',aufgabe:e.aufgabe||null,teile:[{zweck:e.zweck||'',va:e.va||VERANST[VERANST.length-1],b:''}]};render()}
  else if(act==='eksel0'){S.ekSel=[];render()}
- else if(act==='ekzus'){const es=EK.filter(x=>(S.ekSel||[]).includes(x.id));if(es.length<2)return;const g=[];es.forEach(e=>{const k=(e.zweck||'')+'|'+(e.va||'');if(!g.some(x=>x.k===k))g.push({k,zweck:e.zweck||'',va:e.va||VERANST[VERANST.length-1],b:''})});
+ else if(act==='ekzus'){const es=EK.filter(x=>(S.ekSel||[]).includes(x.id));if(es.length<2)return;const g=[];es.forEach(e=>{const k=e.va||VERANST[VERANST.length-1],y=g.find(x=>x.k===k);if(!y)g.push({k,zweck:e.zweck||'',va:k,b:''});else if(y.zweck!==(e.zweck||''))y.zweck=''});
   S.bel={key:'ekm',ekIds:es.map(e=>e.id),n:es.map(e=>e.n).join(', '),betrag:'',bez:'Barkasse',datei:'',aufgabe:null,teile:g.map(x=>({zweck:x.zweck,va:x.va,b:''}))};render()}
  else if(act==='eknur'){const i=EK.findIndex(x=>x.id===+d.e);const e=EK[i];EK.splice(i,1);S.bel=null;toast('Abgehakt, ohne Beleg.'+ekZurueck(e));render()}
  else if(act==='belneu'){S.bel={key:'frei',n:'',betrag:'',bez:'Barkasse',datei:'',teile:[{zweck:zg()==='projekt'?(pp().proj||[''])[0]:'',va:VERANST[VERANST.length-1],b:''}]};render()}
  else if(act==='nachreich'){const b=BEL.find(x=>x.id===+d.id);if(!b)return;if(b.datei&&b.st==='geprüft'&&!frag('Dieser Beleg wurde von Finanzen schon übernommen. Quittung wirklich ersetzen?'))return;const inp=document.createElement('input');inp.type='file';inp.accept='image/*,application/pdf';inp.onchange=()=>{const fl=inp.files[0];if(!fl)return;if(b.url&&b.url.startsWith('blob:'))URL.revokeObjectURL(b.url);b.datei=fl.name;b.typ=fl.type;b.url=URL.createObjectURL(fl);toast('Quittung gespeichert: '+fl.name);render()};inp.click()}
  else if(act==='belzu'){S.bel=null;render()}
- else if(act==='belplus'){const x=belLesen();if(x.teile.length===1)x.teile[0].b=x.betrag;x.teile.push({zweck:'',va:x.teile[0].va,b:''});render()}
+ else if(act==='belplus'){const x=belLesen();if(x.teile.length===1)x.teile[0].b=x.betrag;x.teile.push({zweck:zg()==='projekt'?x.teile[0].zweck:'',va:x.teile[0].va,b:''});render()}
  else if(act==='belminus'){const x=belLesen();x.teile.splice(+d.j,1);if(x.teile.length===1)x.teile[0].b='';render()}
- else if(act==='belok'){const b=BEL.find(x=>x.id===+d.id),kat=(document.getElementById('bk-'+b.id)||{}).value;if(!kat){toast('Bitte zuerst die Kategorie wählen.');return}
+ else if(act==='belok'){const b=BEL.find(x=>x.id===+d.id),kat=(document.getElementById('bk-'+b.id)||{}).value;if(!kat){toast('Bitte zuerst die Kategorie wählen.');return}b.teile.forEach((t,j)=>{const s=document.getElementById('bz-'+b.id+'-'+j);t.zweck=s?s.value:ksVorschlag(t)});
   if(kat==='Gagen')b.teile.forEach(t=>{FIN[t.va]=FIN[t.va].filter(f=>f.q!=='Gage laut GEMA und KSK'&&f.q!=='Gage laut Deal')});
   b.teile.forEach(t=>FIN[t.va].push({art:'Ausgabe',p:kat+': '+b.n+(b.teile.length>1?' (Anteil '+t.zweck+')':''),b:t.b,q:'Beleg von '+pn(b.von)+', '+t.zweck+(b.bez.startsWith('Auslage')?', Auslage zurückzahlen':'')}));
   b.st='geprüft';b.kat=kat;toast('Übernommen in Einnahmen und Ausgaben'+(b.teile.length>1?' ('+b.teile.length+' Anteile)':'')+'.');render()}
