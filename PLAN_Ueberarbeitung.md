@@ -6,6 +6,8 @@ Die Test-App funktioniert, aber eine Veranstaltung zu planen ist heute auf vier 
 
 ## Begriffe
 
+**Entschieden 05.12.2026 (Özkan), umgesetzt in Commit 80bbb7e:** **Baustein** bleibt · **Ablauf** = fertige Auswahl von Bausteinen (statt „Paket“) · **Vorgang** bleibt (statt „Planung“, weil auch Aufgaben ohne Termin Vorgänge sind) · **Teilaufgabe** bleibt (statt „Aufgabe“, weil „Aufgabe“ in der App meist den ganzen Vorgang meint) · **Vorlage** = nur noch Texte (Vertrag, E-Mail, Setlist). Die Tabelle unten ist der ursprüngliche Vorschlag.
+
 Empfehlung: vier Wörter mit je genau einer Bedeutung – **Baustein, Paket, Planung, Aufgabe**. „Vorlage“ heißt nur noch ein Text oder Dokument.
 
 Heute ist „Vorlage“ doppeldeutig: Das Wort steht für den Ablauf „Konzert mit Band“, aber auch für den Vertrag und die „E-Mail an die Band“. „Abläufe“ und „Vorlage“ meinen dasselbe, und „Vorgang“ klingt nach Behörde.
@@ -167,7 +169,7 @@ Erst die kleinen Reparaturen, dann die Begriffe, dann der große Umbau. Die Begr
 - [x] Absturz beheben (Nr. 1) – erledigt 02.12.2026, Commit 6207cfd
 - [x] Vorbelegung „Foodtruck“ entfernen (Nr. 2) – erledigt 02.12.2026, Commit 6207cfd
 - [x] Kleine Rückfragen: Löschen mit „Rückgängig“, Abschließen mit offenen Aufgaben, „Ich mach das“ bei extern (Nr. 6, 7, 12) – erledigt 02.12.2026, Commit 6207cfd
-- [ ] Begriffe entscheiden und umbenennen: Paket, Planung, Aufgabe, Vorlage nur für Texte
+- [x] Begriffe entscheiden und umbenennen: Ablauf statt Vorlage, Vorgang und Teilaufgabe bleiben, Vorlage nur für Texte – erledigt 05.12.2026, Commit 80bbb7e
 - [ ] „+ Neue Veranstaltung“: ein Formular, legt Termin, Raum und Planung an (Nr. 3, 4)
 - [ ] Bausteine entdoppeln, Aufgaben nach vorher / am Abend / danach gruppieren (Nr. 5)
 - [ ] Deal-Seite und Planung mit Abschnitten zum Aufklappen (Nr. 8)
@@ -179,7 +181,7 @@ Erst die kleinen Reparaturen, dann die Begriffe, dann der große Umbau. Die Begr
 
 ## Offene Entscheidungen
 
-- [ ] **Begriffe:** „Paket“ und „Planung“ übernehmen, oder andere Wörter? (Alternativen: Zusammenstellung, Mischung; Vorgang behalten)
+- [x] **Begriffe:** „Paket“ und „Planung“ übernehmen, oder andere Wörter? (Alternativen: Zusammenstellung, Mischung; Vorgang behalten) – entschieden 05.12.2026: Ablauf, Vorgang, Teilaufgabe
 - [ ] **Deal automatisch:** Soll „Neue Veranstaltung“ mit dem Baustein Künstler\*innen gleich einen Deal anlegen, oder erst auf Knopfdruck?
 - [ ] **Hauptmenü:** Einkauf oben lassen und den Rest unter „Mehr“, oder alle zehn Punkte behalten?
 - [ ] **Fremde Einkäufe:** Dürfen alle fremde Einträge löschen (mit Rückfrage), oder nur, wer sie eingetragen hat, und Finanzen?
