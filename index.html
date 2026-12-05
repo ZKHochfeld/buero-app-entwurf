@@ -335,6 +335,9 @@ const P=[
  {id:'alex',name:'Alex',info:'Admin'},{id:'deniz',name:'Deniz'},{id:'mira',name:'Mira'},{id:'sam',name:'Sam'},{id:'jona',name:'Jona'},
  {id:'nele',name:'Nele',info:'Thekenkraft',zugang:'einsatz',fach:'Theke',lohn:13.9,ausw:'ueb',kinh:'Nele Beispiel',iban:'DE00 1234 5678 9012 3456 78'},{id:'bora',name:'Bora',info:'Sicherheit',zugang:'einsatz',fach:'Sicherheit'},{id:'kim',name:'Kim',info:'Honorarkraft',zugang:'projekt',mittel:true,proj:['Projekt Nachbarschaft (Fördermittel)']}];
 const ADMINS=['alex'];
+// Sonderwerkzeuge (Gerichte/Portionen, Prüftermine, Barlager, Sharepics, Führungszeugnisse, Fördermitglieder, Anwesenheit, Fahrtenbuch):
+// in echt nur Özkan und Lena, im Entwurf steht Alex für beide. Alle anderen sehen sie nicht.
+const WZ=['alex'],wz=()=>WZ.includes(S.me);
 const B=[
  {id:'vm',name:'Vermietung',k:'VM'},{id:'va',name:'Veranstaltungen',k:'VA'},{id:'bg',name:'Bar und Gastronomie',k:'BG'},
  {id:'fi',name:'Finanzen',k:'FI',s:1},{id:'fm',name:'Fördermittel',k:'FM'},{id:'pe',name:'Personal',k:'PE',s:1},
@@ -744,21 +747,25 @@ function aItem(a,showB,knopf){const kids=A.filter(x=>x.parent===a.id);
  (knopf?erlKnopf(a,true):'')+'</li>'}
 
 function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)),ha=h.filter(hGel);
- const nav=zg()==='einsatz'?[['einsaetze','Meine Einsätze'],['zeiten','Meine Zeiten'],['hilfe','So geht’s']]:zg()==='projekt'?[['projekt','Mein Projekt']].concat(pp().mittel?[['inventar','Inventar']]:[]).concat([['einkauf','Einkauf'],['hilfe','So geht’s']]):[['start','Start'],['hilfe','So geht’s'],['kalender','Kalender'],['foodtruck','Foodtruck'],['bereiche','Bereiche'],['inventar','Inventar'],['einkauf','Einkauf'],['presse','Sharepics'],['externe','Externe'],['zeiten','Meine Zeiten'],['runde','Runde']].concat(isMem('va',S.me)||isMem('fi',S.me)?[['gema','GEMA & KSK']]:[]);
+ const nav=zg()==='einsatz'?[['einsaetze','Meine Einsätze'],['zeiten','Meine Zeiten'],['hilfe','So geht’s']]:zg()==='projekt'?[['projekt','Mein Projekt']].concat(pp().mittel?[['inventar','Inventar']]:[]).concat([['einkauf','Einkauf'],['hilfe','So geht’s']]):[['start','Start'],['kalender','Kalender'],['bereiche','Bereiche'],['einkauf','Einkauf'],['runde','Büro-Runde'],['zeiten','Meine Zeiten'],['foodtruck','Foodtruck'],['inventar','Inventar']].concat(wz()?[['presse','Sharepics']]:[]).concat([['externe','Externe']]).concat(isMem('va',S.me)||isMem('fi',S.me)?[['gema','GEMA & KSK']]:[]).concat([['hilfe','So geht’s']]);
  // Handy (unter 700 px): Leiste unten mit wenigen Hauptpunkten, Rest unter „Mehr“. PC: Menü oben, Abmelden im Namensmenü.
- const haupt=zg()==='einsatz'?['einsaetze','zeiten','hilfe']:zg()==='projekt'?['projekt','einkauf','inventar']:['start','kalender','einkauf'],
+ const haupt=zg()==='einsatz'?['einsaetze','zeiten','hilfe']:zg()==='projekt'?['projekt','einkauf','inventar']:['start','kalender','bereiche','einkauf'],
   kurz={einsaetze:'Einsätze',zeiten:'Zeiten',hilfe:'So geht’s',projekt:'Projekt'},
   unten=nav.filter(n=>haupt.includes(n[0])),mehr=nav.filter(n=>!haupt.includes(n[0])),
   // „Bereiche“ ist eine eigene Seite; markiert auch auf Bereich-Seiten
   cur=v=>v==='foodtruck'?(S.view==='foodtruck'||S.view==='gerichte'):v==='bereiche'?S.view==='bereiche'||S.view==='bereich':v==='einkauf'?(S.view==='einkauf'||S.view==='ekdruck'):v==='zeiten'?(S.view==='zeiten'||S.view==='zdruck'):v===S.view,
-  imMehr=mehr.some(n=>cur(n[0]))||S.view==='rueck',ich=esc(pn(S.me)),rueckBtn='<button data-act="nav" data-v="rueck"'+(S.view==='rueck'?' aria-current="page"':'')+'>Rückgängig</button>';
+  imMehr=mehr.some(n=>cur(n[0]))||S.view==='rueck'||S.view==='zugang',
+  mehrPop=k=>'<div class="pop '+k+'" role="dialog" aria-label="Mehr"><ul class="mehr-list">'+mehr.map(n=>'<li><button data-act="nav" data-v="'+n[0]+'"'+(cur(n[0])?' aria-current="page"':'')+'>'+n[1]+'</button></li>').join('')+(ADMINS.includes(S.me)?'<li><button data-act="nav" data-v="zugang"'+(cur('zugang')?' aria-current="page"':'')+'>Zugänge</button></li>':'')+'<li>'+rueckBtn+'</li>'+
+  '</ul><div class="mehr-ich"><span class="muted">Angemeldet als <strong>'+ich+'</strong></span><button data-act="logout">Abmelden</button></div></div>',
+ ich=esc(pn(S.me)),rueckBtn='<button data-act="nav" data-v="rueck"'+(S.view==='rueck'?' aria-current="page"':'')+'>Rückgängig</button>';
  const hinw='<div class="pop pop-h" role="dialog" aria-label="Hinweise für dich"><h3>Hinweise für dich</h3>'+
   (hn.length>1?'<p style="margin:0 0 6px"><button class="small" data-act="hgelalle">Alle als gelesen markieren</button></p>':'')+
   (hn.length?'<ul class="list">'+hn.map(x=>'<li class="row" style="flex-wrap:nowrap;align-items:center;gap:8px"><button class="go" style="flex:1" data-act="hinweis" data-id="'+x.a.id+'" data-k="'+esc(x.k)+'"'+(x.ziel?' data-ziel="'+esc(JSON.stringify(x.ziel))+'"':'')+'>'+esc(x.t)+'</button><button class="small" data-act="hgel" data-k="'+esc(x.k)+'" aria-label="Gelesen: '+esc(x.t)+'">✓ Gelesen</button></li>').join('')+'</ul>':'<p class="muted">Nichts Neues.</p>')+
   (ha.length?'<details style="margin-top:8px"><summary class="muted">Schon gesehen ('+ha.length+')</summary><ul class="list">'+ha.map(x=>'<li><button class="go muted" data-act="hinweis" data-id="'+x.a.id+'" data-k="'+esc(x.k)+'"'+(x.ziel?' data-ziel="'+esc(JSON.stringify(x.ziel))+'"':'')+'>'+esc(x.t)+'</button></li>').join('')+'</ul></details>':'')+
   '<p class="muted" style="font-size:12px;margin-bottom:0">In der echten App kommen diese Hinweise zusätzlich per Teams oder E-Mail.</p></div>';
  return '<header class="top"><div class="in" style="position:relative"><div class="brand"><i></i>Büro-App</div><nav class="nav-oben" aria-label="Hauptmenü">'+
- nav.map(n=>'<button data-act="nav" data-v="'+n[0]+'"'+(cur(n[0])?' aria-current="page"':'')+'>'+n[1]+'</button>').join('')+
+ unten.map(n=>'<button data-act="nav" data-v="'+n[0]+'"'+(cur(n[0])?' aria-current="page"':'')+'>'+n[1]+'</button>').join('')+
+ (mehr.length?'<span class="anker"><button data-act="mehr" aria-expanded="'+!!S.mehr+'"'+(imMehr?' aria-current="page"':'')+'>Mehr <span aria-hidden="true">▾</span></button>'+(S.mehr?mehrPop('pop-mehr-pc'):'')+'</span>':'')+
  '</nav>'+(zg()==='einsatz'?'':'<button class="such" data-act="suche"'+(S.view==='suche'?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Suchen</button>')+'<span class="anker"><button class="bell" data-act="bell" aria-expanded="'+S.bell+'">Hinweise'+(hn.length?' <b>'+hn.length+'</b>':'')+'</button>'+(S.bell?hinw:'')+'</span>'+
  '<span class="anker"><button class="ich" data-act="ichmenu" aria-expanded="'+!!S.ichMenu+'" aria-haspopup="true">'+ich+' <span aria-hidden="true">▾</span></button>'+
  (S.ichMenu?'<div class="pop pop-ich"><p class="muted" style="margin:0 0 8px">Angemeldet als <strong>'+ich+'</strong></p><div class="row" style="gap:8px">'+(ADMINS.includes(S.me)?'<button data-act="nav" data-v="zugang">Zugänge</button>':'')+rueckBtn+'<button data-act="logout">Abmelden</button></div></div>':'')+'</span>'+
@@ -767,8 +774,7 @@ function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)
  '<button class="tb-bell" data-act="bell" aria-expanded="'+S.bell+'">Hinweise'+(hn.length?' <b>'+hn.length+'</b>':'')+'</button>'+
  '<button data-act="mehr" aria-expanded="'+!!S.mehr+'"'+(imMehr?' aria-current="page"':'')+'>Mehr</button></nav>'+
  (S.mehr||S.bell?'<button class="sheet-bg" data-act="zu" aria-label="Schließen" tabindex="-1"></button>':'')+
- (S.mehr?'<div class="pop pop-mehr" role="dialog" aria-label="Mehr"><ul class="mehr-list">'+mehr.map(n=>'<li><button data-act="nav" data-v="'+n[0]+'"'+(cur(n[0])?' aria-current="page"':'')+'>'+n[1]+'</button></li>').join('')+(ADMINS.includes(S.me)?'<li><button data-act="nav" data-v="zugang"'+(cur('zugang')?' aria-current="page"':'')+'>Zugänge</button></li>':'')+'<li>'+rueckBtn+'</li>'+
-  '</ul><div class="mehr-ich"><span class="muted">Angemeldet als <strong>'+ich+'</strong></span><button data-act="logout">Abmelden</button></div></div>':'')}
+ (S.mehr?mehrPop('pop-mehr'):'')}
 
 function vLogin(){return '<div class="wrap"><div class="login panel"><h1>Büro-App Kulturzentrum</h1>'+
  '<p class="sub">In der echten App meldest du dich mit deinem Microsoft-Konto des Vereins an. Ein eigenes Passwort für die App gibt es nicht.</p>'+
@@ -848,7 +854,7 @@ function vmBelegHtml(){const c=CAL.find(x=>x.id==='rb'),alle=E.filter(e=>e.cal==
 // Leiste „Deine Bereiche“: direkt zwischen den eigenen Bereichen wechseln (ab zwei Bereichen)
 function bLeiste(id){const mine=B.filter(x=>isMem(x.id,S.me));if(mine.length<2)return '';return '<nav class="row" aria-label="Deine Bereiche" style="margin:-4px 0 12px;gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:13px">Deine Bereiche:</span>'+mine.map(x=>x.id===id?'<span class="chip ok" aria-current="page">'+esc(x.name)+'</span>':'<button class="chip" data-act="bereich" data-b="'+x.id+'">'+esc(x.name)+'</button>').join('')+'</nav>'}
 function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
- let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="bereiche">Bereiche</button> › '+esc(b.name)+'</div><h1>'+esc(b.name)+'</h1>'+bLeiste(b.id)+(b.id==='ft'&&canFt()?'<p><button class="primary" data-act="ftopen">Einsätze: Speisekarte, Einkauf, Kasse</button></p>':'')+(b.id==='bg'?'<p><button class="primary" data-act="bar">Getränke: Karte, Rezepte, Lager</button></p>':'');
+ let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="bereiche">Bereiche</button> › '+esc(b.name)+'</div><h1>'+esc(b.name)+'</h1>'+bLeiste(b.id)+(b.id==='ft'&&canFt()&&wz()?'<p><button class="primary" data-act="ftopen">Einsätze: Speisekarte, Einkauf, Kasse</button></p>':'')+(b.id==='bg'?'<p><button class="primary" data-act="bar">Getränke: Karte, Rezepte, Lager</button></p>':'');
  const pending=mem.find(m=>m.p===me&&m.status==='angefragt');
  if(!canSee(b.id)){
   return h+'<div class="box"><p><strong>Dieser Bereich ist nur für Zuständige sichtbar.</strong> Die Aufgaben liegen auf einer eigenen, geschützten SharePoint-Seite.</p>'+
@@ -869,7 +875,7 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
  // Finanzen, Veranstaltungen und Vermietung: Arbeit zuerst, Team hinten (Handy: kein langer Kopf über jedem Reiter)
  const vaB=b.id==='va',vmB=b.id==='vm',az=fin||vaB||vmB;
  if(!az)h+=k;
- h+='<div class="tabs" role="tablist">'+(fin?[['geld','Geld'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:vaB?[['termine','Termine'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:vmB?[['belegung','Belegungen'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben']].concat(b.id==='mi'?[['verein','Vereinsmitglieder'],['foerder','Fördermitglieder']]:b.id==='pe'?[['fz','Führungszeugnisse'],['stz','Stundenzettel']]:b.id==='kj'?[['anw','Anwesenheit']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map(t=>'<button role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+ h+='<div class="tabs" role="tablist">'+(fin?[['geld','Geld'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:vaB?[['termine','Termine'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:vmB?[['belegung','Belegungen'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben']].concat(b.id==='mi'?[['verein','Vereinsmitglieder']].concat(wz()?[['foerder','Fördermitglieder']]:[]):b.id==='pe'?(wz()?[['fz','Führungszeugnisse']]:[]).concat([['stz','Stundenzettel']]):b.id==='kj'&&wz()?[['anw','Anwesenheit']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map(t=>'<button role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
  if(fin&&S.tab==='geld'){h+=finHtml();
  }else if(vaB&&S.tab==='termine'){h+=vaTermineHtml();
  }else if(vmB&&S.tab==='belegung'){h+=vmBelegHtml();
@@ -1341,7 +1347,7 @@ function vHilfe(){if(zg()==='einsatz')return '<div class="wrap help"><h1>So geht
  '<li><strong>Meine Rechnungen:</strong> Du stellst deine Rechnung selbst (deine Nummer, wie im Vertrag vereinbart) und lädst sie hoch. Sie geht an Finanzen.</li>'+
  '<li><strong>Einkauf:</strong> „Gekauft“ fragt nach Betrag und Quittung. Der Beleg geht von selbst auf dein Projekt.</li>'+
  '<li><strong>Suchen:</strong> Der Knopf oben findet deine Aufgaben'+(pp().mittel?' und das Inventar':'')+'. Orange Schrift kannst du anklicken.</li>'+
- (pp().mittel?'<li><strong>Inventar und Fahrzeug:</strong> Projektmittel laut Vertrag reservieren, Kaputtes melden, Fahrten ins Fahrtenbuch.</li>':'')+'</ol>'+
+ (pp().mittel?'<li><strong>Inventar und Fahrzeug:</strong> Projektmittel laut Vertrag reservieren, Kaputtes melden.</li>':'')+'</ol>'+
  '<p class="muted" style="font-size:13px">Andere Vorgänge, Bereiche, Dienstpläne und Finanzen siehst du nicht.</p></section></div>';
  return '<div class="wrap help"><h1>So geht’s</h1><p class="sub">Hier steht Schritt für Schritt, wie die wichtigsten Abläufe in der App gehen.</p><div class="cols"><section class="panel"><h3>Ein Vorgang von Anfang bis Ende</h3><ol>'+
  '<li>Eine Anfrage kommt rein, zum Beispiel über Bookings oder per E-Mail.</li><li>Die zuständige Person startet einen <strong>Vorgang aus dem Ablauf</strong>. Die App legt alle Schritte an.</li>'+
@@ -1485,10 +1491,10 @@ function belLesen(){const x=S.bel,g=id=>document.getElementById(id);if(!x||!g('b
 function ekZurueck(e){if(e.quelle==='Inventar'){const x=INV.find(y=>y.n===e.n);if(x)x.m+=e.m;else INV.push({id:invId++,n:e.n,m:e.m,o:e.o||'noch festlegen',res:[]});return ' '+e.n+' ist wieder im Inventar.'}return ''}
 function vaVon(a){return a&&a.ev!=null?VERANST.find(v=>VA_E[v]&&VA_E[v].i===a.ev)||'':''}
 
-function vInventar(){const fin=isMem('fi',S.me),PR=zg()==='projekt';let h='<div class="wrap"><h1>Inventar und Verleih</h1>'+(PR?'<p class="sub">Projektmittel laut deinem Honorarvertrag: ansehen, reservieren, Kaputtes melden. Fahrten mit dem Fahrzeug unten ins Fahrtenbuch.</p>':'')+'<p class="sub">Was wir haben, wo es steht und wann es gebraucht wird. Wer etwas reserviert, sieht sofort, ob es an dem Tag schon weg ist.</p>';
+function vInventar(){const fin=isMem('fi',S.me),PR=zg()==='projekt';let h='<div class="wrap"><h1>Inventar und Verleih</h1>'+(PR?'<p class="sub">Projektmittel laut deinem Honorarvertrag: ansehen, reservieren, Kaputtes melden.</p>':'')+'<p class="sub">Was wir haben, wo es steht und wann es gebraucht wird. Wer etwas reserviert, sieht sofort, ob es an dem Tag schon weg ist.</p>';
  // Inventar kompakt: PC-Tabelle mit wenigen Spalten, Handy (unter 700 px) als Liste; ein Knopf „Melden“ statt zwei
  const schmal=matchMedia('(max-width:699.98px)').matches,liste=INV.slice().sort((p,q)=>(p.k||'').localeCompare(q.k||'')||p.n.localeCompare(q.n));
- const zust=x=>(x.mb&&x.m<x.mb?'<span class="chip crit">unter Mindestbestand</span> ':'')+(x.st==='reparatur'?'<span class="chip crit">in Reparatur</span> ':'')+(x.pr?'<span class="chip'+(x.pr<='2026-12-03'?' warn':'')+'">Prüfung '+fd(x.pr)+'</span>':''),
+ const zust=x=>(x.mb&&x.m<x.mb?'<span class="chip crit">unter Mindestbestand</span> ':'')+(x.st==='reparatur'?'<span class="chip crit">in Reparatur</span> ':'')+(x.pr&&wz()?'<span class="chip'+(x.pr<='2026-12-03'?' warn':'')+'">Prüfung '+fd(x.pr)+'</span>':''),
   menge=x=>'<strong>'+x.m+'</strong>'+(x.o?' · '+esc(x.o):'')+(x.mb?' <span class="muted" style="font-size:12px">(min. '+x.mb+')</span>':''),
   resL=x=>x.res.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(r=>'<div><strong>'+fd(r.d)+'</strong> '+esc(r.z)+' <span class="muted">('+esc(pn(r.p))+')</span></div>').join(''),
   meld=x=>'<button class="small inv-meld" data-act="melden" data-x="'+x.id+'" aria-expanded="'+(S.invMeld===x.id||S.invDel===x.id)+'">Melden</button>',
@@ -1838,7 +1844,7 @@ const ZM=[];
 function pruefAufgaben(){INV.filter(x=>x.pr&&x.pr<='2026-12-03').forEach(x=>{if(A.some(a=>a.inv===x.id))return;
  const t=T({t:'Prüfung fällig: '+x.n,b:'ht',frist:x.pr,inv:x.id,notiz:'Von selbst angelegt, weil im Inventar der Prüftermin naht. Elektrische Geräte prüft eine Elektrofachkraft. Danach im Inventar den nächsten Prüftermin eintragen.'});
  t.log=[{p:'auto',t:'Aus dem Inventar angelegt (Prüftermin '+x.pr.split('-').reverse().join('.')+')',am:'19.11., 06:00'}]})}
-function fahrtHtml(){const alle=isMem('fi',S.me)||isMem('ht',S.me),fz=INV.filter(x=>x.k==='Fahrzeug'),L=FB.filter(f=>alle||f.von===S.me);
+function fahrtHtml(){if(!wz())return '';const alle=isMem('fi',S.me)||isMem('ht',S.me),fz=INV.filter(x=>x.k==='Fahrzeug'),L=FB.filter(f=>alle||f.von===S.me);
  return '<h2>Fahrtenbuch</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:13px">Jede Fahrt mit einem Fahrzeug des Vereins eintragen, das Fahrzeug vorher oben reservieren. '+(alle?'Du siehst alle Fahrten.':'Du siehst nur deine eigenen Fahrten. Alle sehen Finanzen und Haus und Technik.')+'</p>'+
  (L.length?'<div class="scroll"><table><thead><tr><th>Datum</th><th>Fahrzeug</th><th>Wer</th><th>km</th><th>Zweck</th></tr></thead><tbody>'+L.map(f=>'<tr><td>'+fd(f.d)+'</td><td>'+esc((INV.find(x=>x.id===f.fz)||{}).n||'')+'</td><td>'+esc(pn(f.von))+'</td><td>'+(f.km2-f.km1)+' km <span class="muted" style="font-size:12px">('+f.km1+'–'+f.km2+')</span></td><td>'+esc(f.zweck)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">Noch keine Fahrten.</p>')+
  '<form class="inline" data-form="fahrt"><label>Fahrzeug<select id="fb-fz">'+fz.map(x=>'<option value="'+x.id+'">'+esc(x.n)+'</option>').join('')+'</select></label><label>Datum<input id="fb-d" type="date" value="'+HEUTE+'" required></label><label>km Start<input id="fb-k1" type="number" min="0" required style="width:110px"></label><label>km Ende<input id="fb-k2" type="number" min="0" required style="width:110px"></label><label class="grow">Zweck<input id="fb-z" required placeholder="z. B. Material für das Projekt holen"></label><button>Eintragen</button></form>'+
@@ -1944,7 +1950,7 @@ function unterlagenHtml(e){const d=dl(e),v=e.cal==='va'?vaName(e):'',x=VD[v]||{}
  if(d.vstat&&d.vstat!=='keiner')z('Vertrag'+(d.vnr?' Nr. '+esc(d.vnr):''),VSTAT[d.vstat]+(d.vdat?' · vom '+fd(d.vdat)+d.vdat.slice(0,4):''),'<button class="small" data-act="vertrag" data-ev="'+e.i+'">Ansehen</button>');
  const bel=v&&fi?BEL.filter(b=>b.datei&&b.teile.some(t=>t.va===v)):[];
  bel.forEach(b=>z(esc(b.n),esc(b.datei)+' · '+eur(b.betrag),'<button class="small" data-act="belzeig" data-id="'+b.id+'">'+(S.belZeig===b.id?'Schließen':'Ansehen')+'</button>'));
- if(v)PM.filter(p=>p.va===v).forEach(p=>z('Pressematerial',esc(p.titel),'<button class="small" data-act="nav" data-v="presse">Sharepics</button>'));
+ if(v&&wz())PM.filter(p=>p.va===v).forEach(p=>z('Pressematerial',esc(p.titel),'<button class="small" data-act="nav" data-v="presse">Sharepics</button>'));
  if(x.gema)z('GEMA-Setlist',SETL[x.setlist]||'offen','<button class="small" data-act="nav" data-v="gema">GEMA &amp; KSK</button>');
  const zb=bel.find(b=>b.id===S.belZeig);
  return '<details class="panel" open><summary style="cursor:pointer"><strong>Unterlagen</strong> <span class="chip">'+rows.length+'</span></summary>'+(rows.length?'<ul class="list" style="margin-top:8px">'+rows.join('')+'</ul>':'<p class="muted" style="margin:8px 0 0">Noch keine Unterlagen.</p>')+(zb?quittungHtml(zb):'')+'</details>'}
@@ -2128,7 +2134,7 @@ function zpForm(n,key){const p=ZP[n]||{pe:'kg',preis:'',inh:'',inhE:'kg'},o=(arr
  '<label class="row" style="gap:6px;align-items:center"><input type="checkbox" id="zp-t-'+key+'"'+(p.tag?' checked':'')+'> Tagespreis (z. B. Obst, Gemüse)</label>'+
  '<button class="primary">Preis speichern</button></form>'}
 // Unsere Gerichte: alle sehen Zubereitung und Zutaten je Portion; Preise und Bearbeiten nur Foodtruck und Finanzen
-function vGerichte(){const ed=canFt(),zl=['g','kg','ml','l','Stück'],opt=(arr,sel)=>arr.map(x=>'<option'+(x===sel?' selected':'')+'>'+x+'</option>').join('');
+function vGerichte(){if(!wz())return vFtAlle();const ed=canFt(),zl=['g','kg','ml','l','Stück'],opt=(arr,sel)=>arr.map(x=>'<option'+(x===sel?' selected':'')+'>'+x+'</option>').join('');
  let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › <button class="link" data-act="nav" data-v="foodtruck">Foodtruck</button> › Unsere Gerichte</div><h1>Unsere Gerichte</h1><p class="sub">Einmal anlegen, immer wieder nutzen: Zubereitung, Zutaten je Portion und das Inventar, das man dafür braucht.'+(ed?'':' Ändern können die Leute aus dem Bereich Foodtruck.')+'</p>';
  h+=GER.map(g=>'<details class="panel" style="margin-bottom:8px" data-gid="'+g.id+'" ontoggle="if(this.open)S.gOffen=+this.dataset.gid"'+(S.gOffen===g.id?' open':'')+'><summary><strong>'+esc(g.n)+'</strong>'+(ed?' · üblich '+eur(g.preis):'')+' · '+g.zut.length+' Zutaten, '+g.inv.length+' Gegenstände</summary>'+
   '<p style="margin:8px 0 4px"><strong>Zubereitung</strong></p>'+(ed?'<form data-form="ftzub" data-g="'+g.id+'" style="display:flex;flex-direction:column;gap:6px"><textarea id="ftzub-'+g.id+'" rows="5" aria-label="Zubereitung '+esc(g.n)+'" placeholder="z. B. Fett auf 175 °C, Pommes 4 Minuten frittieren, salzen. Allergene: …">'+esc(g.zub||'')+'</textarea><div><button>Zubereitung speichern</button></div></form>':(g.zub?'<p style="white-space:pre-wrap;margin:0">'+esc(g.zub)+'</p>':'<p class="muted" style="margin:0">Noch keine Zubereitung eingetragen.</p>'))+
@@ -2144,14 +2150,14 @@ function vGerichte(){const ed=canFt(),zl=['g','kg','ml','l','Stück'],opt=(arr,s
 // Foodtruck für alle außerhalb von Foodtruck und Finanzen: kommende Einsätze, Speisekarte, freie Schichten – keine Preise, keine Kasse
 function vFtAlle(){const evs=ftEvents().filter(e=>e.d>=HEUTE),vg=e=>A.find(x=>!x.parent&&x.ev===e.i),
  frei=e=>{const p=vg(e);return A.filter(x=>isEinsatz(x)&&open(x)&&!x.p&&(x.ev===e.i||(p&&x.parent===p.id)))};
- let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › Foodtruck</div><h1>Foodtruck</h1><p class="sub">Wann und wo der Foodtruck unterwegs ist, was es gibt und wo noch Leute fehlen. Speisekarte, Einkauf und Kasse planen die Leute aus dem Bereich Foodtruck.</p><p><button data-act="nav" data-v="gerichte">Unsere Gerichte (Rezepte)</button></p>';
+ let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › Foodtruck</div><h1>Foodtruck</h1><p class="sub">Wann und wo der Foodtruck unterwegs ist, was es gibt und wo noch Leute fehlen.</p>'+(wz()?'<p><button data-act="nav" data-v="gerichte">Unsere Gerichte (Rezepte)</button></p>':'')+'';
  if(!evs.length)return h+'<div class="box"><p>Gerade ist kein Einsatz geplant.</p></div></div>';
  h+=evs.map(e=>{const k=FTK[vaName(e)],gs=k?k.gs.map(x=>gg(x.g)).filter(Boolean).map(g=>g.n):[],fr=frei(e);
   return '<section class="panel" style="margin-bottom:12px"><h2 style="margin-top:0">'+esc(e.t)+'</h2><p class="muted" style="margin:0 0 8px">'+fd(e.d)+(e.von?', '+e.von+'–'+e.bis+' Uhr':'')+(e.o?' · '+esc(e.o):'')+' · '+(e.cal==='va'||e.pub?'öffentlich':'privat')+(e.st==='angefragt'?' <span class="chip warn">angefragt</span>':'')+'</p>'+
   '<p style="margin:0 0 8px"><strong>Speisekarte:</strong> '+(gs.length?esc(gs.join(', ')):'<span class="muted">noch nicht geplant</span>')+'</p>'+
   '<p style="margin:0 0 4px"><strong>Freie Schichten</strong></p>'+(fr.length?'<ul class="list">'+fr.map(a=>'<li class="row" style="justify-content:space-between"><span>'+esc(a.t)+' · '+a.von+'–'+a.bis+' Uhr</span>'+(urlaubSperre(a)?URL_CHIP:'<button class="small primary" data-act="nehmeId" data-id="'+a.id+'">Ich mach das</button>')+'</li>').join('')+'</ul>':'<p class="muted" style="margin:0">Gerade fehlt niemand.</p>')+'</section>'}).join('');
  return h+'</div>'}
-function vFoodtruck(){if(!canFt())return vFtAlle();
+function vFoodtruck(){if(!canFt()||!wz())return vFtAlle();
  const evs=ftEvents();if(!evs.length)return '<div class="wrap"><h1>Foodtruck</h1><p class="muted">Noch keine Foodtruck-Termine im Kalender.</p><p class="row"><button class="primary" data-act="neu" data-b="ft">+ Neuer Einsatz</button><button data-act="nav" data-v="gerichte">Unsere Gerichte</button></p></div>';
  let e=E[S.ftv];if(!e||e.b!=='ft')e=evs.find(x=>x.d>=HEUTE)||evs[evs.length-1];S.ftv=e.i;
  const v=ftNeuVa(e),k=ftk(v),pl=ftPlan(k),i=VERANST.indexOf(v),fi=isMem('fi',S.me);
@@ -2200,8 +2206,8 @@ function lagFehl(l){return l.soll!==''&&l.ist!==''?Math.max(0,(+l.soll)-(+l.ist)
 function vBar(){const ed=barEdit(),t=S.bt||'karte';
  return '<div class="wrap"><div class="crumb"><button class="link" data-act="bereich" data-b="bg">Bar und Gastronomie</button> › Getränke</div><h1>Getränke: Karte, Rezepte, Lager</h1>'+
  '<p class="sub">Die Rezepte stehen hier, damit niemand sie auswendig wissen muss. Jedes Rezept lässt sich sofort drucken, auch wenn der Zettel an der Theke wieder weg ist. '+(ed?'Getränke anlegen, ändern und löschen können die Leute aus Bar und Gastronomie und Finanzen.':'Ändern können die Leute aus Bar und Gastronomie.')+'</p>'+
- '<div class="row"><button class="'+(t==='karte'?'primary':'')+'" data-act="bt" data-t="karte" aria-pressed="'+(t==='karte')+'">Karte und Rezepte</button><button class="'+(t==='lager'?'primary':'')+'" data-act="bt" data-t="lager" aria-pressed="'+(t==='lager')+'">Lager</button>'+(ed?'<button data-act="barkalk">Kalkulation (Excel)</button>':'')+'</div>'+
- (t==='lager'?barLager(ed):barKarte(ed))+'</div>'}
+ '<div class="row"><button class="'+(t==='karte'?'primary':'')+'" data-act="bt" data-t="karte" aria-pressed="'+(t==='karte')+'">Karte und Rezepte</button>'+(wz()?'<button class="'+(t==='lager'?'primary':'')+'" data-act="bt" data-t="lager" aria-pressed="'+(t==='lager')+'">Lager</button>':'')+''+(ed?'<button data-act="barkalk">Kalkulation (Excel)</button>':'')+'</div>'+
+ (t==='lager'&&wz()?barLager(ed):barKarte(ed))+'</div>'}
 function barKarte(ed){let h='<div class="row" style="margin:12px 0"><button class="primary" data-act="bardruck" data-d="alle">Alle Rezepte drucken</button><button data-act="bardruck" data-d="karte">Getränkekarte drucken</button>'+(ed?'<button data-act="form" data-f="gkneu">Neues Getränk</button>':'')+'</div>';
  if(ed&&S.form==='gkneu')h+=gkForm(null);
  BKAT.concat([...new Set(GK.map(g=>g.k))].filter(k=>!BKAT.includes(k))).forEach(k=>{const gs=GK.filter(g=>g.k===k);if(!gs.length)return;
@@ -2352,7 +2358,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='hinweis'){hMark(d.k);if(d.ziel){const {v,...o}=JSON.parse(d.ziel);go(v,o)}else go('aufgabe',{a:+d.id})}
  else if(act==='hgel'){hMark(d.k);render();fokusIn('.pop-h')}
  else if(act==='hgelalle'){hinweise().forEach(x=>hMark(x.k));render();fokusIn('.pop-h')}
- else if(act==='mehr'){S.mehr=!S.mehr;S.bell=false;S.ichMenu=false;render();if(S.mehr)fokusIn('.pop-mehr')}
+ else if(act==='mehr'){S.mehr=!S.mehr;S.bell=false;S.ichMenu=false;render();if(S.mehr)fokusIn(innerWidth>960?'.pop-mehr-pc':'.pop-mehr')}
  else if(act==='zu'){S.mehr=false;S.bell=false;S.ichMenu=false;render()}
  else if(act==='erledigt'){const x=A.find(y=>y.id===+d.id);if(!x||!erlKnopf(x))return;const offen=A.filter(k=>k.parent===x.id&&open(k)).length,liste=el.closest('ul'),nr=liste?[...liste.querySelectorAll('.erl-knopf')].indexOf(el):-1,lsel=liste&&liste.closest('[data-st]')?'[data-st="'+liste.closest('[data-st]').dataset.st+'"] ul':null;
   const st=aStand(x);let msg='';
