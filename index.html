@@ -686,7 +686,7 @@ function konflikte(){const r=[],rb=E.filter(e=>e.cal==='rb'&&e.von);
   if(x.d===y.d&&x.o===y.o&&x.von<y.bis&&y.von<x.bis)r.push([x,y])}return r}
 function hinweise(){const me=S.me,h=[];
  A.forEach(a=>{
-  if(a.p===me&&a.z==='angefragt')h.push({a,t:'Du wurdest eingeplant: '+a.t+' ('+fd(a.datum)+', '+a.von+'–'+a.bis+')'});
+  if(a.p===me&&a.z==='angefragt')h.push({a,t:'Neue Einsatzanfrage: '+a.t+' ('+fd(a.datum)+', '+a.von+'–'+a.bis+')'});
   else if(a.p===me&&open(a)&&a.frist&&a.frist>=HEUTE&&a.frist<=dPlus(HEUTE,2))h.push({a,t:'Frist naht: '+a.t+' ('+fd(a.frist)+')'});
   if(a.p===me&&open(a)&&isEinsatz(a)&&a.datum>=HEUTE&&abwesend(me,a.datum))h.push({a,t:'Einsatz in deinem Urlaub: '+a.t+' ('+fd(a.datum)+') – bitte abgeben'});
   else if(a.p===me&&open(a)&&!isEinsatz(a)&&a.frist&&a.frist>=HEUTE&&abwesend(me,a.frist))h.push({a,t:'Frist fällt in deinen Urlaub: '+a.t+' ('+fd(a.frist)+') – abgeben?'});
@@ -1135,7 +1135,7 @@ function vKalender(){const k=konflikte();let h='<div class="wrap"><h1>Kalender</
 
 function urlaubHtml(p){const u=E.filter(e=>e.cal==='ur'&&e.p===p&&(e.ende||e.d)>=HEUTE).sort((a,b)=>a.d.localeCompare(b.d));
  return '<section class="panel" style="margin-bottom:12px"><h2 style="margin-top:0">Abwesend (Urlaub)</h2>'+(u.length?'<ul class="list">'+u.map(e=>'<li>'+(e.ende&&e.ende!==e.d?fd(e.d)+' bis '+fd(e.ende):fd(e.d))+'</li>').join('')+'</ul>':'<p class="muted">Kein Urlaub eingetragen.</p>')+
- '<p class="muted" style="font-size:13px;margin-bottom:0">Das kommt aus dem Google-Kalender „SGDV Urlaub“. Eintragen dort: ganztägig, Titel „Name – Urlaub“, ohne Grund. An diesen Tagen kannst du keine Einsätze übernehmen, und niemand kann dich dafür einplanen. <span class="nurentw">Nur im Entwurf</span> Die Einträge sind erfunden.</p></section>'}
+ '<p class="muted" style="font-size:13px;margin-bottom:0">Das kommt aus dem Google-Kalender „SGDV Urlaub“. Eintragen dort: ganztägig, Titel „Name – Urlaub“, ohne Grund. An diesen Tagen kannst du keine Einsätze übernehmen, und niemand kann dich dafür einplanen. Kein Zugriff auf den Urlaubskalender? Frag deine Ansprechperson. <span class="nurentw">Nur im Entwurf</span> Die Einträge sind erfunden.</p></section>'}
 // Monatszettel (Arbeitszeit): Einsaetze des Monats bis heute. Gestempelte Zeit oder geplante Zeit, die Person korrigiert (a.stk) und schickt an Personal.
 const ZETTEL={},zVorbei=a=>a.datum<HEUTE||(a.datum===HEUTE&&!!(a.stz&&a.stz.ab));const zMin=t=>{const[h,m]=(t||'0:0').split(':');return +h*60+ +m},zHm=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 function zZeile(a){const z=a.stz||{},k=a.stk||{},gest=!!(z.an&&z.ab),an=k.an||(gest?z.an:a.von),ab=k.ab||(gest?z.ab:a.bis),pause=k.pause!=null&&k.pause!==''?+k.pause:0;
@@ -1178,7 +1178,7 @@ function lohnHtml(){const ks=Object.keys(ZETTEL).filter(k=>ZETTEL[k].st==='besta
 // Stundenzettel zum Drucken (oder im Druckfenster als PDF speichern)
 function vZDruck(){const me=S.me,mon=S.zMon||HEUTE.slice(0,7),{zt,zl,sum}=zDaten(me,mon),fa=pp().fach||'';
  let h='<div class="wrap zettel"><div class="row noprint" style="margin-bottom:12px"><button class="primary" onclick="window.print()">Drucken</button><button data-act="nav" data-v="zeiten">Zurück</button><span class="muted" style="font-size:13px">Im Druckfenster kannst du auch „Als PDF speichern“ wählen.</span></div>'+
-  '<h1>Stundenzettel '+zMonN(mon)+'</h1><p class="k">'+esc(pn(me))+(fa?' · Fach '+esc(fa):'')+'</p>';
+  '<h1>Stundenzettel '+zMonN(mon)+'</h1><p class="k">'+esc(pn(me))+(fa?' · Einsatzbereich: '+esc(fa):'')+'</p>';
  h+=zl.length?'<table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">Tag</th><th style="text-align:left">Einsatz</th><th>Beginn</th><th>Ende</th><th>Pause</th><th>Stunden</th></tr></thead><tbody>'+zl.map(r=>'<tr><td style="white-space:nowrap">'+fd(r.a.datum)+'</td><td>'+esc(r.a.t)+(r.geaend?' <span class="k">(geändert)</span>':r.gest?'':' <span class="k">(geplante Zeit)</span>')+(r.bar?' <span class="k">(bar ausgezahlt '+eur(r.bar/100)+')</span>':'')+'</td><td style="text-align:center">'+r.an+'</td><td style="text-align:center">'+r.ab+'</td><td style="text-align:center">'+(r.pause||0)+' min</td><td style="text-align:right"><strong>'+zHm(r.min)+'</strong></td></tr>').join('')+'</tbody><tfoot><tr><th colspan="5" style="text-align:left">Summe</th><th style="text-align:right">'+zHm(sum)+' Std.</th></tr></tfoot></table>':'<p>In diesem Monat gab es keinen Einsatz.</p>';
  h+='<p class="k">'+(!zt||zt.st==='zurueck'?'Noch nicht an Personal geschickt (Stand '+fd(HEUTE)+').':zt.st==='bestaetigt'?'Bestätigt von '+esc(pn(zt.okVon))+' (Personal) am '+esc(zt.okAm):'An Personal geschickt am '+esc(zt.am))+'</p>';
  return h+'<div class="row zpk" style="gap:40px;margin-top:36px;align-items:flex-end"><div style="flex:1"><div class="l"></div><span class="k">Datum, Unterschrift '+esc(pn(me))+'</span></div><div style="flex:1"><div class="l"></div><span class="k">Datum, Unterschrift Personal</span></div></div></div>'}
@@ -1211,7 +1211,7 @@ function vRunde(){const op=A.filter(open);const sec=(t,arr,f)=>'<section class="
  const req=M.filter(m=>m.status==='angefragt');
  h+=sec('Beitrittsanfragen (sensible Bereiche)',req,m=>'<li><div class="main">'+esc(pn(m.p))+' möchte zu <strong>'+esc(bb(m.b).name)+'</strong>'+(m.r==='Vertretung'?' (als Vertretung)':'')+'</div>'+(ADMINS.includes(S.me)?'<button class="small primary" data-act="bestaetigen" data-b="'+m.b+'" data-p="'+m.p+'">Bestätigen</button>':'<span class="muted" style="font-size:13px">Admin bestätigt</span>')+'</li>');
  h+=sec('Einkaufsliste',EK,e=>'<li><button class="link" data-act="nav" data-v="einkauf">'+esc(e.n)+'</button> <span class="muted">· '+e.m+' Stück · '+esc(e.grund)+'</span></li>');
- if(ADMINS.includes(S.me))h+=sec('Zugang (nur Admins)',P,q=>{const z=zg(q.id);return '<li><div class="main"><strong>'+esc(q.name)+'</strong><div class="muted" style="font-size:13px">'+(z==='einsatz'?'nur eigene Einsätze · Fach '+esc(q.fach||'–'):z==='projekt'?'selbstständig, nur eigene Aufgaben: '+esc((q.proj||[]).join(', '))+' · keine Zuteilung, keine Dienste · Inventar und Fahrzeug nur laut Honorarvertrag: '+(q.mittel?'ja':'nein'):'alles außer geschützten Bereichen')+'</div></div><div class="row">'+(q.id===S.me?'<span class="muted" style="font-size:13px">du selbst</span>':['team','einsatz','projekt'].map(x=>'<button class="small'+(z===x?' primary':'')+'" data-act="zugang" data-p="'+q.id+'" data-z="'+x+'" aria-pressed="'+(z===x)+'">'+ZUG[x]+'</button>').join('')+(z==='projekt'?'<button class="small" data-act="mittel" data-p="'+q.id+'" aria-pressed="'+!!q.mittel+'">Projektmittel: '+(q.mittel?'ja':'nein')+'</button>':''))+'</div></li>'});
+ if(ADMINS.includes(S.me))h+=sec('Zugang (nur Admins)',P,q=>{const z=zg(q.id);return '<li><div class="main"><strong>'+esc(q.name)+'</strong><div class="muted" style="font-size:13px">'+(z==='einsatz'?'nur eigene Einsätze · Einsatzbereich: '+esc(q.fach||'–'):z==='projekt'?'selbstständig, nur eigene Aufgaben: '+esc((q.proj||[]).join(', '))+' · keine Zuteilung, keine Dienste · Inventar und Fahrzeug nur laut Honorarvertrag: '+(q.mittel?'ja':'nein'):'alles außer geschützten Bereichen')+'</div></div><div class="row">'+(q.id===S.me?'<span class="muted" style="font-size:13px">du selbst</span>':['team','einsatz','projekt'].map(x=>'<button class="small'+(z===x?' primary':'')+'" data-act="zugang" data-p="'+q.id+'" data-z="'+x+'" aria-pressed="'+(z===x)+'">'+ZUG[x]+'</button>').join('')+(z==='projekt'?'<button class="small" data-act="mittel" data-p="'+q.id+'" aria-pressed="'+!!q.mittel+'">Projektmittel: '+(q.mittel?'ja':'nein')+'</button>':''))+'</div></li>'});
  const k=konflikte();
  h+=sec('Mögliche Doppelbelegungen',k,p=>'<li>'+fd(p[0].d)+', '+esc(p[0].o)+': '+esc(ohneRaum(p[0]))+' / '+esc(ohneRaum(p[1]))+'</li>');
  return h+'</div></div>'}
@@ -1228,10 +1228,10 @@ function vEinsaetze(){const me=S.me,fa=pp().fach||'',byD=(x,y)=>(x.datum+x.von).
  const anfr=ein.filter(a=>a.p===me&&a.z==='angefragt').sort(byD),zu=ein.filter(a=>a.p===me&&a.z==='zugesagt'&&a.datum>=HEUTE).sort(byD),frei=ein.filter(a=>!a.p&&!a.ext&&a.datum>=HEUTE&&passt(a)).sort(byD);
  const par=a=>a.parent&&A.find(x=>x.id===a.parent);
  const mit=a=>[...new Set(A.filter(x=>x!==a&&isEinsatz(x)&&x.datum===a.datum&&x.z==='zugesagt'&&x.p&&x.p!==me).map(x=>pn(x.p)).concat(A.filter(x=>isEinsatz(x)&&x.datum===a.datum&&x.ext).map(x=>exN(x.ext)+' (extern)')))];
- const card=(a,btn)=>{const v=par(a),m=mit(a),an=v&&v.p?pn(v.p):'';return '<li><div class="main"><strong>'+esc(a.t)+'</strong><div class="muted" style="font-size:13px">'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr'+(v?' · '+esc(v.t):'')+'</div>'+
-  (m.length?'<div class="muted" style="font-size:13px">Am selben Tag dabei: '+m.map(esc).join(', ')+'</div>':'')+(an?'<div class="muted" style="font-size:13px">Fragen an: '+esc(an)+'</div>':'')+'</div><div class="row">'+btn+'</div></li>'};
+ const card=(a,btn)=>{const v=par(a),m=mit(a),an=v&&v.p?pn(v.p):'',teams=v&&v.p?' <button class="link" data-act="teams" data-p="'+v.p+'">Im Teams-Chat schreiben</button>':'';return '<li><div class="main"><strong>'+esc(a.t)+'</strong><div class="muted" style="font-size:13px">'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr'+(v?' · '+esc(v.t):'')+'</div>'+
+  (m.length?'<div class="muted" style="font-size:13px">Am selben Tag dabei: '+m.map(esc).join(', ')+'</div>':'')+(an?'<div class="muted" style="font-size:13px">Fragen an: '+esc(an)+teams+'</div>':'')+'</div><div class="row">'+btn+'</div></li>'};
  const sec=(t,l,f,leer)=>'<section class="panel" style="margin-bottom:12px"><h3 style="margin-top:0">'+t+' ('+l.length+')</h3>'+(l.length?'<ul class="list">'+l.map(f).join('')+'</ul>':'<p class="muted">'+leer+'</p>')+'</section>';
- let h='<div class="wrap"><h1>Meine Einsätze</h1><p class="sub">Dein Dienstplan'+(fa?' · Fach '+esc(fa):'')+'. Du wirst nur mit deiner Zusage eingeplant.</p>';
+ let h='<div class="wrap"><h1>Meine Einsätze</h1><p class="sub">'+(fa?'Dein Einsatzbereich: '+esc(fa)+'. ':'')+'Du wirst nur mit deiner Zusage eingeplant.</p>';
  h+=sec('Anfragen an dich',anfr,a=>card(a,(urlaubSperre(a)?URL_CHIP:'<button class="small primary" data-act="zusage" data-id="'+a.id+'" data-z="zugesagt">Zusagen</button>')+'<button class="small" data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Absagen</button>'),'Keine offenen Anfragen.');
  h+=sec('Zugesagt',zu,a=>card(a,stempelBtn(a)),'Noch keine Einsätze.');
  h+='<p class="muted" style="font-size:13px;margin-top:-4px">Am Tag des Einsatzes kannst du mit „Ich fange an“ und „Ich bin fertig“ deine Zeit stempeln. Das ist freiwillig.</p>';
@@ -1260,14 +1260,14 @@ function vProjekt(){const me=S.me,pr=pp().proj||[],tops=A.filter(a=>!a.parent&&p
  return h+'<div class="box" style="margin-top:12px"><p style="margin:0;font-size:13px"><strong>Selbstständig, nicht angestellt.</strong> Das Team teilt dir keine Aufgaben zu, plant dich nicht in Dienste ein und gibt dir keine Arbeitszeiten vor. Du siehst keine Team-Bereiche und keine Runde. <span class="nurentw">Noch prüfen</span> Mit der Steuerberatung klären.</p></div></div>'}
 
 function vHilfe(){if(zg()==='einsatz')return '<div class="wrap help"><h1>So geht’s</h1><p class="sub">Hier steht Schritt für Schritt, wie die wichtigsten Abläufe in der App gehen.</p><section class="panel"><ol>'+
- '<li><strong>Anfragen an dich:</strong> Jemand aus dem Team hat dich für einen Einsatz eingeplant. Du sagst zu oder ab.</li>'+
- '<li><strong>Offen in deinem Fach:</strong> Einsätze, für die noch jemand fehlt. Mit „Ich mach das“ trägst du dich ein.</li>'+
+ '<li><strong>Anfragen an dich:</strong> Jemand aus dem Team fragt dich für einen Einsatz an. Du sagst zu oder ab.</li>'+
+ '<li><strong>Offen in deinem Einsatzbereich:</strong> Einsätze, für die noch jemand fehlt. Mit „Ich mach das“ trägst du dich ein.</li>'+
  '<li><strong>Meine Zeiten:</strong> Trag ein, wann du kannst. Eingeplant wirst du nur in diesen Zeiten und nur mit deiner Zusage.</li>'+
  '<li><strong>Stempeln:</strong> Am Tag des Einsatzes drückst du unter „Meine Einsätze“ auf „Ich fange an“ und am Ende auf „Ich bin fertig“. Das ist freiwillig.</li>'+
  '<li><strong>Stundenzettel:</strong> Unter „Meine Zeiten“ stehen deine Einsätze des Monats mit der gestempelten oder der geplanten Zeit. Stimmt etwas nicht, änderst du es. Am Monatsende drückst du „An Personal schicken“. Mit ‹ › siehst du frühere Monate, mit „Drucken“ bekommst du den Zettel auf Papier oder als PDF.</li>'+
  '<li><strong>Danach:</strong> Personal prüft deinen Zettel. Gibt Personal ihn zurück, steht der Grund dabei: ändern und neu schicken. Ob er bestätigt und ausgezahlt ist, siehst du unter „Hinweise“.</li>'+
  '<li><strong>Auszahlung:</strong> Unter „Meine Zeiten“ wählst du, wie du deinen Lohn bekommst: Überweisung am Monatsende oder bar am Abend aus der Kasse. Dort trägst du auch deine Bankverbindung ein. Am Einsatztag kannst du bei „Lohn heute“ für diesen Abend umstellen. Bei bar zeigt dir die App nach „Ich bin fertig“ den Betrag. Den bekommst du aus der Kasse und unterschreibst eine Quittung.</li>'+
- '<li><strong>Fragen:</strong> An die Ansprechperson, die beim Einsatz steht.</li></ol>'+
+ '<li><strong>Fragen:</strong> An die Ansprechperson, die beim Einsatz steht. Mit „Im Teams-Chat schreiben“ erreichst du sie direkt.</li></ol>'+
  '<p class="muted" style="font-size:13px">Du siehst nur deine Einsätze und wer am selben Tag mitarbeitet. Aufgaben, Finanzen und Kontaktdaten bleiben beim Team.</p></section></div>';
  if(zg()==='projekt')return '<div class="wrap help"><h1>So geht’s</h1><p class="sub">Hier steht Schritt für Schritt, wie die wichtigsten Abläufe in der App gehen.</p><section class="panel"><ol>'+
  '<li><strong>Mein Projekt:</strong> Du legst deine Aufgaben selbst an und hakst sie ab. Das Team teilt dir nichts zu.</li>'+
@@ -2433,6 +2433,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   merke('Ausgezahlt: '+pn(z.p)+', '+zMonN(z.mon),()=>{delete z.aus;return true});toast('Als ausgezahlt vermerkt. '+pn(z.p)+' bekommt einen Hinweis.');render()}
  else if(act==='stzok'){const z=ZETTEL[d.k];if(!z||z.st!=='eingereicht'||!isMem('pe',S.me)||z.p===S.me)return;z.st='bestaetigt';z.okVon=S.me;z.okAm=now().slice(0,6);z.lohn=zLohn(z);
   merke('Stundenzettel bestätigt: '+pn(z.p)+', '+zMonN(z.mon),()=>{z.st='eingereicht';delete z.okVon;delete z.okAm;delete z.lohn;return true});toast('Bestätigt. '+pn(z.p)+' bekommt einen Hinweis.');render()}
+ else if(act==='teams'){toast('In der echten App öffnet sich hier der Teams-Chat mit '+pn(d.p)+'.')}
  else if(act==='zmon'){const n=zMonPlus(S.zMon||HEUTE.slice(0,7),+d.d);if(n>HEUTE.slice(0,7))return;S.zMon=n;render()}
  else if(act==='stempel'){const a=A.find(x=>x.id===+d.id);if(!a||a.p!==S.me)return;const w=d.w==='ab'?'ab':'an',t=now().slice(-5);a.stz=a.stz||{};a.stz[w]=t;
   logA(a,(w==='an'?'Angefangen':'Fertig')+' um '+t+' Uhr (gestempelt)');merke((w==='an'?'Angefangen gestempelt: ':'Fertig gestempelt: ')+a.t,()=>{delete a.stz[w];if(w==='ab'&&a.barAus&&!a.barAus.drin)delete a.barAus;return true},()=>JSON.stringify(a.stz));
