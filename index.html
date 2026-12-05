@@ -681,6 +681,8 @@ function verfuegbar(p,a){
 }
 // Titel ohne vorangestellten Raum („Saal: Chorprobe“ → „Chorprobe“), wenn der Raum schon daneben steht
 const ohneRaum=e=>e.o&&e.t.indexOf(e.o+': ')===0?e.t.slice(e.o.length+2):e.t;
+// Doppelbelegung mit Begründung („Trotzdem eintragen“): wer und warum
+function ausnHtml(p){const a=p[0].ausn||p[1].ausn;return a?'<br><span class="muted" style="font-size:13px">Bewusst so eingetragen von '+esc(pn(a.wer))+', '+esc(a.am)+': „'+esc(a.grund)+'“</span>':''}
 function konflikte(){const r=[],rb=E.filter(e=>e.cal==='rb'&&e.von);
  for(let i=0;i<rb.length;i++)for(let j=i+1;j<rb.length;j++){const x=rb[i],y=rb[j];
   if(x.d===y.d&&x.o===y.o&&x.von<y.bis&&y.von<x.bis)r.push([x,y])}return r}
@@ -821,7 +823,7 @@ function vmBelegHtml(){const c=CAL.find(x=>x.id==='rb'),alle=E.filter(e=>e.cal==
   if(e.d>=HEUTE&&(e.st==='optioniert'||e.st==='angefragt')&&canFg('vm'))x+='<button class="small" data-act="fest" data-i="'+e.i+'">Fest buchen</button>';
   return '<div class="ev" style="--c:'+c.c+'"><time>'+fd(e.d)+(e.von?' '+e.von+'–'+e.bis:'')+'</time><span class="main" style="min-width:0;flex:1">'+evNameLink(e,'<strong>'+esc(ohneRaum(e))+'</strong>')+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span>'+x+'</div>'};
  let h='';
- if(k.length)h+='<div class="box crit" style="margin-bottom:10px">'+k.map(p=>'<p><strong>Mögliche Doppelbelegung:</strong> '+fd(p[0].d)+', '+esc(p[0].o)+': „'+esc(ohneRaum(p[0]))+'“ ('+p[0].von+'–'+p[0].bis+') und „'+esc(ohneRaum(p[1]))+'“ ('+p[1].von+'–'+p[1].bis+')</p>').join('')+'</div>';
+ if(k.length)h+='<div class="box crit" style="margin-bottom:10px">'+k.map(p=>'<p><strong>Mögliche Doppelbelegung:</strong> '+fd(p[0].d)+', '+esc(p[0].o)+': „'+esc(ohneRaum(p[0]))+'“ ('+p[0].von+'–'+p[0].bis+') und „'+esc(ohneRaum(p[1]))+'“ ('+p[1].von+'–'+p[1].bis+')'+ausnHtml(p)+'</p>').join('')+'</div>';
  h+='<div class="row" style="margin-bottom:6px"><button class="'+(S.form==='raum'?'':'primary')+'" data-act="form" data-f="raum">'+(S.form==='raum'?'Schließen':'Raum belegen')+'</button><span class="muted" style="flex:1 1 220px">Alle Räume aus dem Kalender „Raumbelegung“, auch interne Nutzung und Sperrungen. Nichts davon kommt auf die Webseite.</span></div>'+(S.form==='raum'?raumFormHtml():'');
  h+=kommt.length?kommt.map(zeile).join(''):'<p class="muted">Gerade ist kein Raum belegt.</p>';
  if(vorbei.length)h+='<details style="margin-top:14px"><summary style="cursor:pointer"><strong>Vorbei ('+vorbei.length+')</strong> <span class="muted">– zum Nacharbeiten, z. B. Abrechnung der Miete</span></summary>'+vorbei.map(zeile).join('')+'</details>';
@@ -996,9 +998,9 @@ function bstForm(a){const hat=a.bst||[],par=a.parent&&A.find(x=>x.id===a.parent)
  '<div class="row" style="margin-top:10px"><button class="primary">Hinzufügen</button><button type="button" data-act="form" data-f="bst">Abbrechen</button></div></form>'}
 // Neue Veranstaltung: Raum prüfen gegen Raumbelegung UND Veranstaltungen (eine Veranstaltung ohne eigene Raumbelegung zählt auch)
 function nvKonflikt(x){const rb=rbKonflikt(x),va=E.filter(e=>e.cal==='va'&&e.d===x.d&&e.o===x.o&&e.von&&e.von<x.bis&&x.von<e.bis&&!rb.some(r=>r.von<e.bis&&e.von<r.bis));return rb.concat(va)}
-function nvNeuPruefen(){const f=document.querySelector('form[data-form="neu"]');if(!f)return;delete f.dataset.trotz;const w=document.getElementById('nv-warn');if(w)w.innerHTML=''}
+function nvNeuPruefen(){const f=document.querySelector('form[data-form="neu"]');if(!f)return;delete f.dataset.trotz;delete f.dataset.grund;const w=document.getElementById('nv-warn');if(w)w.innerHTML=''}
 function nvWarnHtml(k){const gesp=k.some(e=>e.st==='gesperrt');return '<div class="box crit"><p><strong>'+(gesp?'Der Raum ist zu der Zeit gesperrt.':'Der Raum ist zu der Zeit schon belegt:')+'</strong></p>'+k.map(e=>'<p>'+fd(e.d)+' '+e.von+'–'+e.bis+' · '+esc(e.t)+' · '+(e.cal==='va'?'Veranstaltung':ST[e.st])+'</p>').join('')+
- '<div class="row"><button type="button" class="primary" data-act="nvaendern">Zeit oder Raum ändern</button>'+(gesp?'':'<button type="button" data-act="nvtrotz">Trotzdem anlegen</button>')+'</div></div>'}
+ (gesp?'':'<label style="display:block;margin:8px 0">Warum trotzdem? <span class="muted">(Pflicht. Steht danach im Kalender und in der Büro-Runde.)</span><input id="nv-grund" style="width:100%" placeholder="z. B. Mit Vermietung abgesprochen, die Probe endet früher"></label>')+'<div class="row"><button type="button" class="primary" data-act="nvaendern">Zeit oder Raum ändern</button>'+(gesp?'':'<button type="button" data-act="nvtrotz">Trotzdem anlegen</button>')+'</div></div>'}
 // Neuer Vorgang: Häkchen nach Vorlage und Ort setzen
 // Regeln „Öffentlich / Privat“ an einer Stelle (Wenn → Dann). In der echten App später auf einer Einstellungsseite „Regeln“.
 const NV_REGEL={
@@ -1124,7 +1126,7 @@ function vKalender(){const k=konflikte();let h='<div class="wrap"><h1>Kalender</
  h+='<div class="row">'+CAL.map(c=>'<label class="chip" style="--c:'+c.c+';cursor:pointer;flex-direction:row;color:var(--fg)"><input type="checkbox" data-act="cal" data-c="'+c.id+'"'+(S.cals[c.id]?' checked':'')+'> <span class="dot"></span> '+esc(c.name)+'</label>').join('')+'</div>';
  h+=hilfe('kal','<div class="box" style="margin-top:12px"><p><strong>Öffentlich</strong> (Konzert, Vortrag, Fest) → Kalender „Veranstaltungen“. Auf die Webseite kommt ein Termin erst nach „Für Webseite freigeben“.</p><p><strong>Nur ein Raum</strong> (Vermietung, Probe, interne Nutzung, Sperrung) → „Raumbelegung“, mit Status angefragt, optioniert, fest oder gesperrt.</p><p><strong>Alles andere</strong> (Gedenken, Treffen mit Initiativen und Personen, Presse, Handwerker) → „Allgemein“. <strong>Urlaub</strong> → Google-Kalender „SGDV Urlaub“. Die <strong>Thekenschichten</strong> kommen von selbst aus den Einsätzen.</p><p class="muted" style="font-size:13px">Für die Freigabe zur Webseite braucht das Webseiten-Plugin eine kleine Änderung.</p></div>');
  if(S.me)h+='<div class="row" style="margin-top:10px"><button class="primary" data-act="neu">+ Neue Veranstaltung</button><button data-act="form" data-f="raum">'+(S.form==='raum'?'Schließen':'Raum belegen')+'</button></div>'+(S.form==='raum'?raumFormHtml():'');
- if(k.length)h+='<div class="box crit" style="margin-top:10px">'+k.map(p=>'<p><strong>Mögliche Doppelbelegung:</strong> '+fd(p[0].d)+', '+esc(p[0].o)+': „'+esc(ohneRaum(p[0]))+'“ ('+p[0].von+'–'+p[0].bis+') und „'+esc(ohneRaum(p[1]))+'“ ('+p[1].von+'–'+p[1].bis+')</p>').join('')+'</div>';
+ if(k.length)h+='<div class="box crit" style="margin-top:10px">'+k.map(p=>'<p><strong>Mögliche Doppelbelegung:</strong> '+fd(p[0].d)+', '+esc(p[0].o)+': „'+esc(ohneRaum(p[0]))+'“ ('+p[0].von+'–'+p[0].bis+') und „'+esc(ohneRaum(p[1]))+'“ ('+p[1].von+'–'+p[1].bis+')'+ausnHtml(p)+'</p>').join('')+'</div>';
  h+='<div class="row" style="margin-top:12px;align-items:flex-end"><div class="row" role="group" aria-label="Ansicht"><button class="small'+(S.calView==='kal'?' primary':'')+'" data-act="calview" data-v="kal">Kalender</button><button class="small'+(S.calView==='liste'?' primary':'')+'" data-act="calview" data-v="liste">Liste</button><button class="small'+(S.calView==='monat'?' primary':'')+'" data-act="calview" data-v="monat">Monatsblatt</button></div>'+
  '<div class="kf2"><label>Raum / Ort<select data-cf="raum"><option value="">alle</option>'+[...new Set(E.map(e=>e.o).filter(Boolean))].map(o=>'<option'+(S.cf.raum===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'+
  '<label>Status<select data-cf="st"><option value="">alle</option>'+Object.keys(ST).map(x=>'<option value="'+x+'"'+(S.cf.st===x?' selected':'')+'>'+ST[x]+'</option>').join('')+'<option value="ohne"'+(S.cf.st==='ohne'?' selected':'')+'>ohne Status</option></select></label></div></div>';
@@ -1213,7 +1215,7 @@ function vRunde(){const op=A.filter(open);const sec=(t,arr,f)=>'<section class="
  h+=sec('Einkaufsliste',EK,e=>'<li><button class="link" data-act="nav" data-v="einkauf">'+esc(e.n)+'</button> <span class="muted">· '+e.m+' Stück · '+esc(e.grund)+'</span></li>');
  if(ADMINS.includes(S.me))h+=sec('Zugang (nur Admins)',P,q=>{const z=zg(q.id);return '<li><div class="main"><strong>'+esc(q.name)+'</strong><div class="muted" style="font-size:13px">'+(z==='einsatz'?'nur eigene Einsätze · Einsatzbereich: '+esc(q.fach||'–'):z==='projekt'?'selbstständig, nur eigene Aufgaben: '+esc((q.proj||[]).join(', '))+' · keine Zuteilung, keine Dienste · Inventar und Fahrzeug nur laut Honorarvertrag: '+(q.mittel?'ja':'nein'):'alles außer geschützten Bereichen')+'</div></div><div class="row">'+(q.id===S.me?'<span class="muted" style="font-size:13px">du selbst</span>':['team','einsatz','projekt'].map(x=>'<button class="small'+(z===x?' primary':'')+'" data-act="zugang" data-p="'+q.id+'" data-z="'+x+'" aria-pressed="'+(z===x)+'">'+ZUG[x]+'</button>').join('')+(z==='projekt'?'<button class="small" data-act="mittel" data-p="'+q.id+'" aria-pressed="'+!!q.mittel+'">Projektmittel: '+(q.mittel?'ja':'nein')+'</button>':''))+'</div></li>'});
  const k=konflikte();
- h+=sec('Mögliche Doppelbelegungen',k,p=>'<li>'+fd(p[0].d)+', '+esc(p[0].o)+': '+esc(ohneRaum(p[0]))+' / '+esc(ohneRaum(p[1]))+'</li>');
+ h+=sec('Mögliche Doppelbelegungen',k,p=>'<li>'+fd(p[0].d)+', '+esc(p[0].o)+': '+esc(ohneRaum(p[0]))+' / '+esc(ohneRaum(p[1]))+ausnHtml(p)+'</li>');
  return h+'</div></div>'}
 
 // Stempeln (Arbeitszeit): freiwillig, am Tag des Einsatzes; die App merkt die echte Uhrzeit. Wer nicht stempelt, traegt die Zeit spaeter im Monatszettel ein.
@@ -1750,6 +1752,7 @@ function raumFormHtml(){const x=S.rbDraft||{o:rbProj()?'Gruppenraum':'Saal',d:S.
   sts=['angefragt'].concat(vm?['optioniert']:[],canFg('vm')?['fest']:[],vm||isMem('ht',S.me)?['gesperrt']:[]),k=S.rbWarn?rbKonflikt(x):[],gesp=k.some(e=>e.st==='gesperrt');
  let h='<section class="panel" style="margin-top:10px"><h3 style="margin-top:0">'+(rbProj()?'Raum anfragen':'Raum belegen')+'</h3><p class="muted" style="font-size:13px;margin-top:0">Für Vermietung, Probe, interne Nutzung oder Sperrung. Der Eintrag kommt in den Kalender „Raumbelegung“, nie auf die Webseite. Öffentliche Veranstaltungen gehören in „Veranstaltungen“.</p>';
  if(k.length)h+='<div class="box crit" style="margin-bottom:10px"><p><strong>'+(gesp?'Der Raum ist zu der Zeit gesperrt.':'Der Raum ist zu der Zeit schon belegt:')+'</strong></p>'+k.map(e=>'<p>'+fd(e.d)+' '+e.von+'–'+e.bis+' · '+esc(e.t)+' · '+ST[e.st]+'</p>').join('')+
+  (gesp?'':'<label style="display:block;margin:8px 0">Warum trotzdem? <span class="muted">(Pflicht. Steht danach im Kalender und in der Büro-Runde.)</span><input id="rb-grund" style="width:100%" placeholder="z. B. Mit dem Chor abgesprochen, sie brauchen nur die Bühne"></label>')+
   '<div class="row"><button class="primary" data-act="rbaendern">Zeit oder Raum ändern</button>'+(gesp?'':'<button data-act="rbok">Trotzdem eintragen</button>')+'</div></div>';
  h+='<form class="inline" data-form="raum"><label>Raum<select id="rb-o">'+RAEUME.map(r=>'<option'+(r===x.o?' selected':'')+'>'+r+'</option>').join('')+'</select></label>'+
   '<label>Datum<input id="rb-d" type="date" value="'+x.d+'" required></label><label>Von<input id="rb-von" type="time" value="'+x.von+'" required></label><label>Bis<input id="rb-bis" type="time" value="'+x.bis+'" required></label>'+
@@ -1758,7 +1761,7 @@ function raumFormHtml(){const x=S.rbDraft||{o:rbProj()?'Gruppenraum':'Saal',d:S.
   '<p class="muted" style="font-size:13px;margin-bottom:0">'+(canFg('vm')?'Du darfst auch „fest gebucht“ eintragen.':'Ohne Freigabe in Vermietung trägst du „angefragt“'+(vm?' oder „optioniert“':'')+' ein. Fest bucht, wer in Vermietung freigeben darf.')+'</p>';
  return h+'</section>'}
 function rbSpeichern(x){const n={cal:'rb',d:x.d,von:x.von,bis:x.bis,t:x.o+': '+x.t,o:x.o,st:x.st,i:E.length,wer:S.me};
- if(S.view==='bereich'&&S.b==='kj')n.b='kj';if(S.view==='bereich'&&S.b==='vm'&&x.st!=='gesperrt')n.b='vm';if(S.view==='projekt')n.proj=(pp().proj||[])[0];E.push(n);
+ if(S.view==='bereich'&&S.b==='kj')n.b='kj';if(S.view==='bereich'&&S.b==='vm'&&x.st!=='gesperrt')n.b='vm';if(S.view==='projekt')n.proj=(pp().proj||[])[0];if(x.ausn)n.ausn=x.ausn;E.push(n);
  Object.assign(S,{form:'',rbDraft:null,rbWarn:false,calView:'kal',calBer:'tag',calTag:x.d,calM:{y:+x.d.slice(0,4),m:+x.d.slice(5,7)-1}});S.cals.rb=1;
  toast('Eingetragen in „Raumbelegung“: '+ST[x.st]+'.');render()}
 // ---- Erinnerungen und wer abhakt ----
@@ -2337,10 +2340,10 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='kfertig')kFertig(+d.va);
  else if(act==='calview'){S.calView=d.v;render()}
  else if(act==='caltag'){S.calTag=d.d;S.calBer='tag';S.calM={y:+d.d.slice(0,4),m:+d.d.slice(5,7)-1};render()}
- else if(act==='rbok')rbSpeichern(S.rbDraft);
+ else if(act==='rbok'){const g=((document.getElementById('rb-grund')||{}).value||'').trim();if(!g){toast('Bitte kurz begründen, warum trotzdem.');const x=document.getElementById('rb-grund');if(x)x.focus();return}S.rbDraft.ausn={grund:g,wer:S.me,am:now()};rbSpeichern(S.rbDraft)}
  else if(act==='rbaendern'){S.rbWarn=false;render()}
  else if(act==='nvaendern'){nvNeuPruefen();const x=document.getElementById('nv-von');if(x)x.focus()}
- else if(act==='nvtrotz'){const f=document.querySelector('form[data-form="neu"]');if(f){f.dataset.trotz='1';f.requestSubmit()}}
+ else if(act==='nvtrotz'){const f=document.querySelector('form[data-form="neu"]'),g=((document.getElementById('nv-grund')||{}).value||'').trim();if(!g){toast('Bitte kurz begründen, warum trotzdem.');const x=document.getElementById('nv-grund');if(x)x.focus();return}if(f){f.dataset.trotz='1';f.dataset.grund=g;f.requestSubmit()}}
  else if(act==='calber'){S.calBer=d.v;if(d.v==='tag'){S.calTag=HEUTE;S.calM={y:+HEUTE.slice(0,4),m:+HEUTE.slice(5,7)-1}}render()}
  else if(act==='calsh'){const n=+d.d,r=S.calBer||'monat';
   if(r==='tag'||r==='woche'){const x=new Date((S.calTag||HEUTE)+'T12:00');x.setDate(x.getDate()+n*(r==='woche'?7:1));S.calTag=isoD(x);S.calM={y:x.getFullYear(),m:x.getMonth()}}
@@ -2595,14 +2598,14 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
   if(!name||!dd)return;if(!von||!bis||von>=bis){toast('„Bis“ muss nach „Von“ liegen.');return}
   if(raum&&!f.dataset.trotz){const k=nvKonflikt({d:dd,o,von,bis});if(k.length){const w=document.getElementById('nv-warn');w.innerHTML=nvWarnHtml(k);w.scrollIntoView({block:'center'});return}}
   // Kalendereintrag nach Regel: Öffentlich → „Veranstaltungen“ (nicht auf der Webseite, bis freigegeben) + Raum vormerken; Privat → „Raumbelegung“, ohne Raum „Allgemein“
-  let ev=null,kal='';const rbSt=v.b==='vm'?'angefragt':'optioniert',rbE=()=>{const x={cal:'rb',d:dd,von,bis,t:o+': '+name,o,st:rbSt,b:v.b,i:E.length,wer:S.me};if(v.b==='vm')x.miete=true;E.push(x);return x};
+  let ev=null,kal='';const rbSt=v.b==='vm'?'angefragt':'optioniert',rbE=()=>{const x={cal:'rb',d:dd,von,bis,t:o+': '+name,o,st:rbSt,b:v.b,i:E.length,wer:S.me};if(v.b==='vm')x.miete=true;if(f.dataset.trotz&&f.dataset.grund)x.ausn={grund:f.dataset.grund,wer:S.me,am:now()};E.push(x);return x};
   if(rg.kal==='va'){ev={cal:'va',d:dd,von,bis,t:name,o:o==='anderer Ort'?'':o,web:false,b:v.b,i:E.length,wer:S.me};E.push(ev);VA_E[vaName(ev)]=ev;kal='„Veranstaltungen“';
    if(raum){rbE();kal+=' und „Raumbelegung“ – '+ST[rbSt]}}
   else if(raum){ev=rbE();kal='„Raumbelegung“ – '+ST[rbSt]}
   else{ev={cal:'te',d:dd,von,bis,t:name,b:v.b,i:E.length,wer:S.me};E.push(ev);kal='„Allgemein“'}
   const weg=t=>rg.ohne.some(re=>re.test(t));
   const par=T({ersteller:S.me,t:name,b:v.b,p:S.me,frist:dd,fs:'arbeit',fn:true,notiz:rg.name+'. Angelegt aus dem Ablauf „'+v.name+'“.',pub,pack:v.items.filter(i=>i.typ==='Packliste').map(i=>({t:i.t,ok:false})),vl:v.id});
-  if(ev)par.ev=ev.i;else par.zt={d:dd,von,bis};if(!par.pack.length)par.pack=null;logA(par,'Vorgang aus Ablauf „'+v.name+'“ angelegt'+(ev?'; Termin '+fd(dd)+' '+von+'–'+bis+' in '+kal:''));
+  if(ev)par.ev=ev.i;else par.zt={d:dd,von,bis};if(!par.pack.length)par.pack=null;logA(par,'Vorgang aus Ablauf „'+v.name+'“ angelegt'+(ev?'; Termin '+fd(dd)+' '+von+'–'+bis+' in '+kal:'')+(f.dataset.trotz&&f.dataset.grund?'; Raum trotz Belegung eingetragen, Grund: „'+f.dataset.grund+'“':''));
   v.items.filter(i=>(i.typ==='Schritt'||i.typ==='Anforderung')&&!weg(i.t)).forEach(i=>T({t:(i.typ==='Anforderung'?'Klären: ':'')+i.t,b:v.b,parent:par.id,frist:dd}));
   v.items.filter(i=>i.typ==='Einsatz').forEach(i=>T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',datum:dd,von,bis,frist:dd,notiz:'Uhrzeit ist die Zeit der Veranstaltung. Bitte nach der Zeitleiste anpassen.'}));
   {const ks=[...f.querySelectorAll('input[name=bst]:checked')].map(x=>x.value);if(o)par.notiz+=' Ort: '+o+'.';if(ks.length)bstAdd(par,ks,weg)}
