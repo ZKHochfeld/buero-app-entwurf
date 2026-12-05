@@ -941,7 +941,8 @@ const BAUST=[
  {k:'F',n:'Filmvorführung',h:'Lizenz für die öffentliche Vorführung',i:[['A','Lizenz für die öffentliche Filmvorführung klären','va',-28]]},
  {k:'A',n:'Auswärts',h:'Absprachen am Ort, Transport',i:[
   ['S','Ansprechperson und Absprachen am Ort klären: Zufahrt, Aufbauzeit, Strom, Wasser','va',-21],['S','Packliste zusammenstellen, Transport planen','va',-3],
-  ['H','Den Platz vorher fotografieren lassen.',0]]}];
+  ['H','Den Platz vorher fotografieren lassen.',0]]},
+ {k:'FT',n:'Foodtruck',h:'Foodtruck dazubuchen: Anfrage an das Foodtruck-Team',i:[]}];
 const tPlus=(t,m)=>{const p=(t||'18:00').split(':').map(Number);let x=((p[0]*60+p[1]+m)%1440+1440)%1440;return String(x/60|0).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
 const dPlus=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 function bstZeit(key,e){const v=e&&e.von||'18:00',b=e&&e.bis||'22:00',z=(e&&DEAL[e.i])||{},zl=z.zl||{};
@@ -953,7 +954,12 @@ function bstAdd(par,keys,weg){weg=weg||(()=>false);const e=par.ev!=null?E[par.ev
   else if(i[0]==='E'){const z=bstZeit(i[3],e);neu[ix]=T({ersteller:S.me,t:i[1],b:i[2],parent:par.id,art:i[4]||'Einsatz',fach:i[5]||'',datum:dd,von:z[0],bis:z[1],frist:dd,bst:k,notiz:'Uhrzeit ist ein Vorschlag. Bitte nach der Zeitleiste anpassen.'});n++}
   else if(i[0]==='P'){par.pack=par.pack||[];if(!par.pack.some(x=>x.t===i[1]))par.pack.push({t:i[1],ok:false})}});
   B0.i.forEach(i=>{const z=i[0]==='H'&&neu[i[2]];if(z)z.notiz=(z.notiz?z.notiz+' ':'')+'Tipp: '+i[1]})});
- par.bst=(par.bst||[]).concat(keys);logA(par,'Bausteine hinzugefügt: '+keys.map(k=>BAUST.find(x=>x.k===k).n).join(', '));return n}
+ if(keys.includes('FT')&&par.b!=='ft')ftAnfrage(par,e,dd);par.bst=(par.bst||[]).concat(keys);logA(par,'Bausteine hinzugefügt: '+keys.map(k=>BAUST.find(x=>x.k===k).n).join(', '));return n}
+// Baustein „Foodtruck“: Anfrage an das Foodtruck-Team – Einsatz „angefragt“ + Aufgabe ohne Person im Bereich Foodtruck
+function ftAnfrage(par,e,dd){const ev={cal:'te',d:dd,von:(e&&e.von)||'18:00',bis:(e&&e.bis)||'22:00',t:'Foodtruck: '+par.t,o:(e&&e.o)||'',b:'ft',st:'angefragt',i:E.length,wer:S.me,anf:par.id,pub:!!(e&&e.cal==='va')};E.push(ev);
+ const fr=dPlus(dd,-14),a=T({ersteller:S.me,t:'Foodtruck-Anfrage: '+par.t+' ('+fd(dd)+')',b:'ft',frist:fr<HEUTE?HEUTE:fr,notiz:'Angefragt von '+pn(S.me)+'. Bitte im Reiter „Foodtruck“ zusagen oder absagen.'});ev.anfA=a.id;logA(par,'Foodtruck angefragt')}
+function ftAnfHtml(){const an=E.filter(e=>e.b==='ft'&&e.anf!=null&&e.st==='angefragt'&&!e.weg);if(!an.length)return '';
+ return '<div class="box" style="margin:10px 0"><p style="margin-top:0"><strong>Offene Anfragen</strong></p>'+an.map(e=>{const par=A.find(x=>x.id===e.anf);return '<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><span>'+esc(par?par.t:e.t)+' · '+fd(e.d)+(e.von?', '+e.von+'–'+e.bis+' Uhr':'')+(e.o?' · '+esc(e.o):'')+' <span class="muted">· angefragt von '+esc(pn(e.wer))+'</span></span><span class="row"><button class="small primary" data-act="ftanf" data-ev="'+e.i+'" data-z="ja">Zusagen</button><button class="small" data-act="ftanf" data-ev="'+e.i+'" data-z="nein">Absagen</button></span></div>'}).join('')+'</div>'}
 // Saal = immer mit Theke
 const SAAL_BST=o=>/Saal/i.test(o||'')?['K']:[];
 function bstRows(vor,hat){vor=vor||[];hat=hat||[];return BAUST.map(x=>{const da=hat.includes(x.k),an=da||vor.includes(x.k);return '<label class="check" style="flex-direction:row;align-items:center;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.35;color:var(--fg)"><input type="checkbox" name="bst" value="'+x.k+'" style="flex-shrink:0;margin:0"'+(an?' checked':'')+(da?' disabled':'')+'><span><strong>'+esc(x.n)+'</strong> <span class="muted">· '+esc(x.h)+(da?' · <em>schon hinzugefügt</em>':'')+'</span></span></label>'}).join('')}
@@ -1082,7 +1088,7 @@ function evZiel(e){return e.b||({va:'va',rb:'vm'})[e.cal]||null}
 // Thekenschichten: kommen von selbst aus den Einsätzen mit Art „Theke“ – kein eigener Google-Kalender nötig
 function thekeEv(){return A.filter(a=>a.art==='Theke'&&a.datum&&a.fs!=='abgesagt').map(a=>{const wer=[a.p].concat(a.mit||[]).filter(Boolean).map(pn).join(', ');
  return {cal:'th',d:a.datum,von:a.von,bis:a.bis,aid:a.id,t:'Theke: '+(wer?wer+(a.z==='angefragt'?' (angefragt)':''):a.ext?exN(a.ext)+' (extern)':'noch offen')}})}
-const kalE=()=>E.concat(thekeEv());
+const kalE=()=>E.filter(e=>!e.weg).concat(thekeEv());
 function evTitel(e){if(e.aid)return '<button class="evlink" data-act="aufgabe" data-id="'+e.aid+'">'+esc(e.t)+' ›</button>';if(e.nav)return '<button class="evlink" data-act="nav" data-v="'+e.nav+'">'+esc(e.t)+' ›</button>';const vo=vorgangEv(e);if(vo)return '<button class="evlink" data-act="aufgabe" data-id="'+vo.id+'">'+esc(e.t)+' ›</button>';if((e.cal==='va'||(e.cal==='rb'&&e.miete))&&canDeal(e))return '<button class="evlink" data-act="deal" data-ev="'+e.i+'">'+esc(e.t)+' ›</button>';if(e.cal==='rb'){const m=E.find(x=>x.cal==='va'&&x.d===e.d);if(m){const mv=vorgangEv(m);if(mv)return '<button class="evlink" data-act="aufgabe" data-id="'+mv.id+'">'+esc(e.t)+' ›</button>';if(canDeal(m))return '<button class="evlink" data-act="deal" data-ev="'+m.i+'">'+esc(e.t)+' ›</button>'}}if((e.cal==='va'||e.cal==='rb')&&S.me)return '<button class="evlink" data-act="vgneu" data-ev="'+e.i+'">'+esc(e.t)+' ›</button>';const b=evZiel(e);if(!b||!S.me)return esc(e.t);return '<button class="evlink" data-act="bereich" data-b="'+b+'" aria-label="'+esc(e.t)+': zum Bereich '+esc(bb(b).name)+'">'+esc(e.t)+' ›</button>'}
 function evHtml(e){const c=CAL.find(x=>x.id===e.cal);let x='';
  if(e.st)x+='<span class="chip'+(e.st==='fest'?' ok':e.st==='gesperrt'?' crit':' warn')+'">'+ST[e.st]+'</span>'+((e.st==='optioniert'||e.st==='angefragt')&&S.me&&canFg('vm')?'<button class="small" data-act="fest" data-i="'+e.i+'">Fest buchen</button>':'');
@@ -1895,7 +1901,7 @@ dealSeed();
 // Foodtruck: Speisekarte je Einsatz, Einkaufsliste und Inventar aus den Gerichten, Kalkulation, Kasse
 function canFt(){return isMem('ft',S.me)||isMem('fi',S.me)}
 function menge(m){return (+m||0).toLocaleString('de-DE',{maximumFractionDigits:2})}
-function ftEvents(){return E.filter(e=>e.b==='ft'&&(e.cal==='va'||e.cal==='te'||(e.cal==='rb'&&!E.some(x=>x.cal==='va'&&x.b==='ft'&&x.d===e.d&&x.von===e.von)))).sort((a,b)=>a.d<b.d?-1:1)}
+function ftEvents(){return E.filter(e=>e.b==='ft'&&!e.weg&&(e.cal==='va'||e.cal==='te'||(e.cal==='rb'&&!E.some(x=>x.cal==='va'&&x.b==='ft'&&x.d===e.d&&x.von===e.von)))).sort((a,b)=>a.d<b.d?-1:1)}
 function ftk(v){return FTK[v]||(FTK[v]={gs:[],ek:null,res:null,diesel:''})}
 function gg(id){return GER.find(g=>g.id===+id)}
 const UST_SP=0.07; // Speisen 7 % (Getränke 19 %) – mit der Steuerberatung bestätigen
@@ -1941,7 +1947,7 @@ function vFtAlle(){const evs=ftEvents().filter(e=>e.d>=HEUTE),vg=e=>A.find(x=>!x
  let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › Foodtruck</div><h1>Foodtruck</h1><p class="sub">Wann und wo der Foodtruck unterwegs ist, was es gibt und wo noch Leute fehlen. Speisekarte, Einkauf und Kasse planen die Leute aus dem Bereich Foodtruck.</p><p><button data-act="nav" data-v="gerichte">Unsere Gerichte (Rezepte)</button></p>';
  if(!evs.length)return h+'<div class="box"><p>Gerade ist kein Einsatz geplant.</p></div></div>';
  h+=evs.map(e=>{const k=FTK[vaName(e)],gs=k?k.gs.map(x=>gg(x.g)).filter(Boolean).map(g=>g.n):[],fr=frei(e);
-  return '<section class="panel" style="margin-bottom:12px"><h2 style="margin-top:0">'+esc(e.t)+'</h2><p class="muted" style="margin:0 0 8px">'+fd(e.d)+(e.von?', '+e.von+'–'+e.bis+' Uhr':'')+(e.o?' · '+esc(e.o):'')+' · '+(e.cal==='va'?'öffentlich':'privat')+'</p>'+
+  return '<section class="panel" style="margin-bottom:12px"><h2 style="margin-top:0">'+esc(e.t)+'</h2><p class="muted" style="margin:0 0 8px">'+fd(e.d)+(e.von?', '+e.von+'–'+e.bis+' Uhr':'')+(e.o?' · '+esc(e.o):'')+' · '+(e.cal==='va'||e.pub?'öffentlich':'privat')+(e.st==='angefragt'?' <span class="chip warn">angefragt</span>':'')+'</p>'+
   '<p style="margin:0 0 8px"><strong>Speisekarte:</strong> '+(gs.length?esc(gs.join(', ')):'<span class="muted">noch nicht geplant</span>')+'</p>'+
   '<p style="margin:0 0 4px"><strong>Freie Schichten</strong></p>'+(fr.length?'<ul class="list">'+fr.map(a=>'<li class="row" style="justify-content:space-between"><span>'+esc(a.t)+' · '+a.von+'–'+a.bis+' Uhr</span>'+(urlaubSperre(a)?URL_CHIP:'<button class="small primary" data-act="nehmeId" data-id="'+a.id+'">Ich mach das</button>')+'</li>').join('')+'</ul>':'<p class="muted" style="margin:0">Gerade fehlt niemand.</p>')+'</section>'}).join('');
  return h+'</div>'}
@@ -1951,8 +1957,8 @@ function vFoodtruck(){if(!canFt())return vFtAlle();
  const v=ftNeuVa(e),k=ftk(v),pl=ftPlan(k),i=VERANST.indexOf(v),fi=isMem('fi',S.me);
  let h='<div class="wrap"><div class="crumb"><button class="link" data-act="bereich" data-b="ft">Foodtruck</button> › Einsätze</div><h1>Foodtruck: Einsatz planen und abrechnen</h1>'+
   '<p class="sub">Aus dem Foodtruck heraus wird verkauft. Je Einsatz: Speisekarte mit Preisen, Einkaufsliste und Inventar aus den Gerichten, Kalkulation, Einnahmen und Ausgaben, Kasse (Barkasse und PayPal POS). Sehen alle im Bereich Foodtruck und Finanzen. <span class="nurentw">Nur im Entwurf</span> Alle Zahlen sind erfunden.</p>'+
-  '<p class="row"><button class="primary" data-act="neu" data-b="ft">+ Neuer Einsatz</button><button data-act="nav" data-v="gerichte">Unsere Gerichte</button></p>'+
-  '<label style="max-width:460px">Einsatz<select data-act="ftwahl">'+evs.map(x=>'<option value="'+x.i+'"'+(x.i===e.i?' selected':'')+'>'+esc(vaName(x))+(x.d<HEUTE?' · vorbei':'')+'</option>').join('')+'</select></label>';
+  ftAnfHtml()+'<p class="row"><button class="primary" data-act="neu" data-b="ft">+ Neuer Einsatz</button><button data-act="nav" data-v="gerichte">Unsere Gerichte</button></p>'+
+  '<label style="max-width:460px">Einsatz<select data-act="ftwahl">'+evs.map(x=>'<option value="'+x.i+'"'+(x.i===e.i?' selected':'')+'>'+esc(vaName(x))+(x.d<HEUTE?' · vorbei':'')+(x.st==='angefragt'?' · angefragt':'')+'</option>').join('')+'</select></label>';
  // Speisekarte
  const frei=GER.filter(g=>!k.gs.some(x=>+x.g===g.id));
  h+='<h2>Speisekarte</h2><section class="panel"><p class="muted" style="font-size:13px;margin-top:0">Die Preise gelten nur für diesen Einsatz. Der übliche Preis steht unter „Unsere Gerichte“. „Verkauft“ nach dem Einsatz laut Strichliste eintragen, dann lässt sich die Menge beim nächsten Mal besser planen.</p>'+
@@ -2127,6 +2133,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   toast(fe.length+' Produkte stehen auf der Einkaufsliste.');render()}
  else if(act==='lagdel'){const i=LAG.findIndex(l=>l.id===+d.id);toast(LAG[i].n+' ist aus der Lagerliste entfernt.');LAG.splice(i,1);render()}
  else if(act==='ftopen')go('foodtruck',{ftv:d.ev!==undefined?+d.ev:S.ftv});
+ else if(act==='ftanf'){const e=E[+d.ev],par=A.find(x=>x.id===e.anf),a=A.find(x=>x.id===e.anfA);
+  if(d.z==='ja'){e.st='fest';if(a){a.fs='erledigt';logA(a,'Zugesagt')}if(par)logA(par,'Foodtruck zugesagt von '+pn(S.me));S.ftv=e.i;toast('Zugesagt. Der Einsatz ist fest, jetzt Gerichte und Portionen planen.')}
+  else{e.st='abgesagt';e.weg=true;if(a){a.fs='abgesagt';logA(a,'Abgesagt')}if(par)logA(par,'Foodtruck abgesagt von '+pn(S.me));if(S.ftv===e.i)S.ftv=null;toast('Abgesagt. Im Vorgang der Veranstaltung steht jetzt „Foodtruck abgesagt“.')}render()}
  else if(act==='ftxdel'){const k=ftk(vaName(E[S.ftv])),x=(k.extra||[]).splice(+d.j,1)[0];if(x)toast('„'+x.n+'“ ist von der Einkaufsliste entfernt.');render()}
  else if(act==='ftgdel'){const k=ftk(vaName(E[S.ftv]));k.gs.splice(+d.j,1);render()}
  else if(act==='ftzdel'){gg(d.g).zut.splice(+d.j,1);render()}
