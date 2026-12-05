@@ -170,13 +170,13 @@ Erst die kleinen Reparaturen, dann die Begriffe, dann der große Umbau. Die Begr
 - [x] Vorbelegung „Foodtruck“ entfernen (Nr. 2) – erledigt 02.12.2026, Commit 6207cfd
 - [x] Kleine Rückfragen: Löschen mit „Rückgängig“, Abschließen mit offenen Aufgaben, „Ich mach das“ bei extern (Nr. 6, 7, 12) – erledigt 02.12.2026, Commit 6207cfd
 - [x] Begriffe entscheiden und umbenennen: Ablauf statt Vorlage, Vorgang und Teilaufgabe bleiben, Vorlage nur für Texte – erledigt 05.12.2026, Commit 80bbb7e
-- [ ] „+ Neue Veranstaltung“: ein Formular, legt Termin, Raum und Planung an (Nr. 3, 4)
-- [ ] Bausteine entdoppeln, Aufgaben nach vorher / am Abend / danach gruppieren (Nr. 5)
-- [ ] Deal-Seite und Planung mit Abschnitten zum Aufklappen (Nr. 8)
-- [ ] Hauptmenü kürzen: Start · Kalender · Bereiche · Einkauf · Mehr
-- [ ] Am Handy: Zählprotokoll untereinander (Nr. 9)
-- [ ] Beleg: Quittung nachreichen, eine Frage „Wofür?“ (Nr. 10, 11) – Nr. 10 erledigt 02.12.2026 (Commit 6207cfd), Nr. 11 noch offen
-- [ ] Kalender: ein Umschalter (Nr. 13)
+- [x] „+ Neue Veranstaltung“: ein Formular, legt Termin, Raum und Planung an (Nr. 3, 4) – erledigt 05.12.2026, Commit f7cd45e
+- [ ] Bausteine entdoppeln, Aufgaben nach vorher / am Abend / danach gruppieren (Nr. 5) – Gruppieren erledigt 05.12.2026 (Commit b57406f), Entdoppeln noch offen
+- [x] Deal-Seite und Planung mit Abschnitten zum Aufklappen (Nr. 8) – erledigt 05.12.2026, Commits b57406f (Planung), c21fedd (Deal-Seite), d94f54c (für Finanzen alles offen)
+- [x] Hauptmenü kürzen: Start · Kalender · Bereiche · Einkauf · Mehr – erledigt 05.12.2026, Commit 9e593d2; Menüs schließen beim Klick daneben (Commit c92180b)
+- [x] Am Handy: Zählprotokoll untereinander (Nr. 9) – erledigt 05.12.2026, Commit 38757ab
+- [x] Beleg: Quittung nachreichen, eine Frage „Wofür?“ (Nr. 10, 11) – Nr. 10 erledigt 02.12.2026 (Commit 6207cfd), Nr. 11 erledigt 05.12.2026 (Commit 078d6bb; „Bezahlt mit“ startet auf „Karte des Vereins“ statt leer)
+- [x] Kalender: ein Umschalter (Nr. 13) – erledigt 05.12.2026, Commit f224673
 - [ ] Danach: Beamer-Schulung und lokale Kopien nachziehen
 
 ## Offene Entscheidungen
