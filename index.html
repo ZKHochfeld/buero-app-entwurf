@@ -1842,7 +1842,7 @@ const REMAN={zust:'die zuständige Person',alle:'alle Beteiligten',bereich:'alle
 const VERL=['Technikverleih','Zeltverleih','Getränkehandel'];
 const ZM=[];
 function pruefAufgaben(){INV.filter(x=>x.pr&&x.pr<='2026-12-03').forEach(x=>{if(A.some(a=>a.inv===x.id))return;
- const t=T({t:'Prüfung fällig: '+x.n,b:'ht',frist:x.pr,inv:x.id,notiz:'Von selbst angelegt, weil im Inventar der Prüftermin naht. Elektrische Geräte prüft eine Elektrofachkraft. Danach im Inventar den nächsten Prüftermin eintragen.'});
+ const t=T({t:'Prüfung fällig: '+x.n,b:'ht',p:WZ[0],frist:x.pr,inv:x.id,notiz:'Von selbst angelegt, weil im Inventar der Prüftermin naht. Elektrische Geräte prüft eine Elektrofachkraft. Danach im Inventar den nächsten Prüftermin eintragen.'});
  t.log=[{p:'auto',t:'Aus dem Inventar angelegt (Prüftermin '+x.pr.split('-').reverse().join('.')+')',am:'19.11., 06:00'}]})}
 function fahrtHtml(){if(!wz())return '';const alle=isMem('fi',S.me)||isMem('ht',S.me),fz=INV.filter(x=>x.k==='Fahrzeug'),L=FB.filter(f=>alle||f.von===S.me);
  return '<h2>Fahrtenbuch</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:13px">Jede Fahrt mit einem Fahrzeug des Vereins eintragen, das Fahrzeug vorher oben reservieren. '+(alle?'Du siehst alle Fahrten.':'Du siehst nur deine eigenen Fahrten. Alle sehen Finanzen und Haus und Technik.')+'</p>'+
