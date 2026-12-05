@@ -99,6 +99,11 @@ Der Termin muss dort entstehen, wo die Website ihn liest. Die App hängt nur die
 - **E-Mail bleibt bei Microsoft 365.** Im Google-Konto Gmail nicht einschalten und die MX-Einträge der Domain nicht ändern; für die Domain-Bestätigung reicht ein TXT-Eintrag.
 - **Jede Person, die die App nutzt, braucht ein Google-Konto des Vereins** (im Nonprofit-Paket kostenlos).
 - **Datenschutz:** Sobald echte Daten in der App stehen, in der Google-Verwaltung den Vertrag zur Auftragsverarbeitung (Data Processing Amendment) annehmen.
+- **Sicherheit, bevor echte Daten hineinkommen** (Ideen aus dem Repo Claude-BugHunter, ohne Installation):
+  - [ ] **Rechte im Hintergrund prüfen:** Jede Abfrage an den Google-Teil prüft, wer fragt, und schickt nur, was diese Person sehen darf (z. B. Beträge, IBAN und Belege nur an Finanzen). Knöpfe nur auszublenden reicht nicht; im Klick-Entwurf steckt heute alles in der Seite.
+  - [ ] **Tabelle privat:** Die App läuft unter dem Vereinskonto. Die Google-Tabelle wird nicht mit dem Team geteilt; alle sehen die Daten nur über die App.
+  - [ ] **Uploads begrenzen:** Quittungen nur als Bild oder PDF, mit Größengrenze, in einem Drive-Ordner, den nur Finanzen sieht.
+  - [ ] Vor dem Start eine eigene Prüfung des Codes nach den zehn häufigsten Web-Schwachstellen (OWASP Top 10).
 - **Offen:** Ersatz für Microsoft Bookings (Raumanfragen von außen), z. B. Google-Formular oder Buchungsseite, oder Abgleich per n8n auf dem NAS. Die Webseite bekommt die Kalender-Adresse des neuen Kalenders „Veranstaltungen“.
 
 Die folgenden Abschnitte bis „Eigener Server“ sind der **bisherige Vorschlag** (Microsoft 365, Wege A–C) und bleiben zum Nachlesen stehen.
