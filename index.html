@@ -717,7 +717,7 @@ function aItem(a,showB,knopf){const kids=A.filter(x=>x.parent===a.id);
  (knopf?erlKnopf(a,true):'')+'</li>'}
 
 function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)),ha=h.filter(hGel);
- const nav=zg()==='einsatz'?[['einsaetze','Meine Einsätze'],['zeiten','Meine Zeiten'],['hilfe','So geht’s']]:zg()==='projekt'?[['projekt','Mein Projekt']].concat(pp().mittel?[['inventar','Inventar']]:[]).concat([['einkauf','Einkauf'],['hilfe','So geht’s']]):[['start','Start'],['hilfe','So geht’s'],['kalender','Kalender'],['bereiche','Bereiche'],['inventar','Inventar'],['einkauf','Einkauf'],['presse','Sharepics'],['externe','Externe'],['zeiten','Meine Zeiten'],['runde','Runde']].concat(isMem('va',S.me)||isMem('fi',S.me)?[['gema','GEMA & KSK']]:[]);
+ const nav=zg()==='einsatz'?[['einsaetze','Meine Einsätze'],['zeiten','Meine Zeiten'],['hilfe','So geht’s']]:zg()==='projekt'?[['projekt','Mein Projekt']].concat(pp().mittel?[['inventar','Inventar']]:[]).concat([['einkauf','Einkauf'],['hilfe','So geht’s']]):[['start','Start'],['hilfe','So geht’s'],['kalender','Kalender'],['foodtruck','Foodtruck'],['bereiche','Bereiche'],['inventar','Inventar'],['einkauf','Einkauf'],['presse','Sharepics'],['externe','Externe'],['zeiten','Meine Zeiten'],['runde','Runde']].concat(isMem('va',S.me)||isMem('fi',S.me)?[['gema','GEMA & KSK']]:[]);
  // Handy (unter 700 px): Leiste unten mit wenigen Hauptpunkten, Rest unter „Mehr“. PC: Menü oben, Abmelden im Namensmenü.
  const haupt=zg()==='einsatz'?['einsaetze','zeiten','hilfe']:zg()==='projekt'?['projekt','einkauf','inventar']:['start','kalender','einkauf'],
   kurz={einsaetze:'Einsätze',zeiten:'Zeiten',hilfe:'So geht’s',projekt:'Projekt'},
@@ -1886,7 +1886,7 @@ dealSeed();
 // Foodtruck: Speisekarte je Einsatz, Einkaufsliste und Inventar aus den Gerichten, Kalkulation, Kasse
 function canFt(){return isMem('ft',S.me)||isMem('fi',S.me)}
 function menge(m){return (+m||0).toLocaleString('de-DE',{maximumFractionDigits:2})}
-function ftEvents(){return E.filter(e=>e.b==='ft'&&e.cal==='va').sort((a,b)=>a.d<b.d?-1:1)}
+function ftEvents(){return E.filter(e=>e.b==='ft'&&(e.cal==='va'||e.cal==='te'||(e.cal==='rb'&&!E.some(x=>x.cal==='va'&&x.b==='ft'&&x.d===e.d&&x.von===e.von)))).sort((a,b)=>a.d<b.d?-1:1)}
 function ftk(v){return FTK[v]||(FTK[v]={gs:[],ek:null,res:null,diesel:''})}
 function gg(id){return GER.find(g=>g.id===+id)}
 const UST_SP=0.07; // Speisen 7 % (Getränke 19 %) – mit der Steuerberatung bestätigen
@@ -1912,7 +1912,17 @@ function zpForm(n,key){const p=ZP[n]||{pe:'kg',preis:'',inh:'',inhE:'kg'},o=(arr
  '<label>je<select id="zp-e-'+key+'" data-act="zpe" data-k="'+key+'">'+o(['kg','l','Stück','Packung'],p.pe)+'</select></label>'+
  '<span id="zp-pk-'+key+'" class="row"'+(p.pe==='Packung'?'':' style="display:none"')+'><label>Inhalt der Packung<input id="zp-i-'+key+'" type="number" step="0.001" min="0" style="width:90px" value="'+esc(p.inh||'')+'" placeholder="z. B. 2,5"></label><label>Einheit<select id="zp-ie-'+key+'">'+o(['kg','l','Stück'],p.inhE||'kg')+'</select></label></span>'+
  '<button class="primary">Preis speichern</button></form>'}
-function vFoodtruck(){if(!canFt())return '<div class="wrap"><h1>Foodtruck</h1><div class="box"><p>Diese Seite sehen die Leute aus dem Bereich Foodtruck und Finanzen.</p></div></div>';
+// Foodtruck für alle außerhalb von Foodtruck und Finanzen: kommende Einsätze, Speisekarte, freie Schichten – keine Preise, keine Kasse
+function vFtAlle(){const evs=ftEvents().filter(e=>e.d>=HEUTE),vg=e=>A.find(x=>!x.parent&&x.ev===e.i),
+ frei=e=>{const p=vg(e);return A.filter(x=>isEinsatz(x)&&open(x)&&!x.p&&(x.ev===e.i||(p&&x.parent===p.id)))};
+ let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › Foodtruck</div><h1>Foodtruck</h1><p class="sub">Wann und wo der Foodtruck unterwegs ist, was es gibt und wo noch Leute fehlen. Speisekarte, Einkauf und Kasse planen die Leute aus dem Bereich Foodtruck.</p>';
+ if(!evs.length)return h+'<div class="box"><p>Gerade ist kein Einsatz geplant.</p></div></div>';
+ h+=evs.map(e=>{const k=FTK[vaName(e)],gs=k?k.gs.map(x=>gg(x.g)).filter(Boolean).map(g=>g.n):[],fr=frei(e);
+  return '<section class="panel" style="margin-bottom:12px"><h2 style="margin-top:0">'+esc(e.t)+'</h2><p class="muted" style="margin:0 0 8px">'+fd(e.d)+(e.von?', '+e.von+'–'+e.bis+' Uhr':'')+(e.o?' · '+esc(e.o):'')+' · '+(e.cal==='va'?'öffentlich':'privat')+'</p>'+
+  '<p style="margin:0 0 8px"><strong>Speisekarte:</strong> '+(gs.length?esc(gs.join(', ')):'<span class="muted">noch nicht geplant</span>')+'</p>'+
+  '<p style="margin:0 0 4px"><strong>Freie Schichten</strong></p>'+(fr.length?'<ul class="list">'+fr.map(a=>'<li class="row" style="justify-content:space-between"><span>'+esc(a.t)+' · '+a.von+'–'+a.bis+' Uhr</span>'+(urlaubSperre(a)?URL_CHIP:'<button class="small primary" data-act="nehmeId" data-id="'+a.id+'">Ich mach das</button>')+'</li>').join('')+'</ul>':'<p class="muted" style="margin:0">Gerade fehlt niemand.</p>')+'</section>'}).join('');
+ return h+'</div>'}
+function vFoodtruck(){if(!canFt())return vFtAlle();
  const evs=ftEvents();if(!evs.length)return '<div class="wrap"><h1>Foodtruck</h1><p class="muted">Noch keine Foodtruck-Termine im Kalender.</p></div>';
  let e=E[S.ftv];if(!e||e.b!=='ft')e=evs.find(x=>x.d>=HEUTE)||evs[evs.length-1];S.ftv=e.i;
  const v=ftNeuVa(e),k=ftk(v),pl=ftPlan(k),i=VERANST.indexOf(v),fi=isMem('fi',S.me);
