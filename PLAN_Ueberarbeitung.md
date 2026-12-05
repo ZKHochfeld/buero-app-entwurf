@@ -164,16 +164,16 @@ Nicht aufgenommen, weil es in einer Test-App gewollt oder ohne Folgen ist: feste
 
 Erst die kleinen Reparaturen, dann die Begriffe, dann der große Umbau. Die Begriffe stehen vor dem Umbau, damit neue Knöpfe gleich richtig heißen. Jeder Schritt einzeln, mit Test und Freigabe vor dem Hochladen.
 
-- [ ] Absturz beheben (Nr. 1)
-- [ ] Vorbelegung „Foodtruck“ entfernen (Nr. 2)
-- [ ] Kleine Rückfragen: Löschen mit „Rückgängig“, Abschließen mit offenen Aufgaben, „Ich mach das“ bei extern (Nr. 6, 7, 12)
+- [x] Absturz beheben (Nr. 1) – erledigt 02.12.2026, Commit 6207cfd
+- [x] Vorbelegung „Foodtruck“ entfernen (Nr. 2) – erledigt 02.12.2026, Commit 6207cfd
+- [x] Kleine Rückfragen: Löschen mit „Rückgängig“, Abschließen mit offenen Aufgaben, „Ich mach das“ bei extern (Nr. 6, 7, 12) – erledigt 02.12.2026, Commit 6207cfd
 - [ ] Begriffe entscheiden und umbenennen: Paket, Planung, Aufgabe, Vorlage nur für Texte
 - [ ] „+ Neue Veranstaltung“: ein Formular, legt Termin, Raum und Planung an (Nr. 3, 4)
 - [ ] Bausteine entdoppeln, Aufgaben nach vorher / am Abend / danach gruppieren (Nr. 5)
 - [ ] Deal-Seite und Planung mit Abschnitten zum Aufklappen (Nr. 8)
 - [ ] Hauptmenü kürzen: Start · Kalender · Bereiche · Einkauf · Mehr
 - [ ] Am Handy: Zählprotokoll untereinander (Nr. 9)
-- [ ] Beleg: Quittung nachreichen, eine Frage „Wofür?“ (Nr. 10, 11)
+- [ ] Beleg: Quittung nachreichen, eine Frage „Wofür?“ (Nr. 10, 11) – Nr. 10 erledigt 02.12.2026 (Commit 6207cfd), Nr. 11 noch offen
 - [ ] Kalender: ein Umschalter (Nr. 13)
 - [ ] Danach: Beamer-Schulung und lokale Kopien nachziehen
 
