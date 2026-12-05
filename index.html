@@ -806,8 +806,10 @@ function vmBelegHtml(){const c=CAL.find(x=>x.id==='rb'),alle=E.filter(e=>e.cal==
  if(vorbei.length)h+='<details style="margin-top:14px"><summary style="cursor:pointer"><strong>Vorbei ('+vorbei.length+')</strong> <span class="muted">– zum Nacharbeiten, z. B. Abrechnung der Miete</span></summary>'+vorbei.map(zeile).join('')+'</details>';
  return h}
 
+// Leiste „Deine Bereiche“: direkt zwischen den eigenen Bereichen wechseln (ab zwei Bereichen)
+function bLeiste(id){const mine=B.filter(x=>isMem(x.id,S.me));if(mine.length<2)return '';return '<nav class="row" aria-label="Deine Bereiche" style="margin:-4px 0 12px;gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:13px">Deine Bereiche:</span>'+mine.map(x=>x.id===id?'<span class="chip ok" aria-current="page">'+esc(x.name)+'</span>':'<button class="chip" data-act="bereich" data-b="'+x.id+'">'+esc(x.name)+'</button>').join('')+'</nav>'}
 function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
- let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › '+esc(b.name)+'</div><h1>'+esc(b.name)+'</h1>'+(b.id==='ft'&&canFt()?'<p><button class="primary" data-act="ftopen">Einsätze: Speisekarte, Einkauf, Kasse</button></p>':'')+(b.id==='bg'?'<p><button class="primary" data-act="bar">Getränke: Karte, Rezepte, Lager</button></p>':'');
+ let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › '+esc(b.name)+'</div><h1>'+esc(b.name)+'</h1>'+bLeiste(b.id)+(b.id==='ft'&&canFt()?'<p><button class="primary" data-act="ftopen">Einsätze: Speisekarte, Einkauf, Kasse</button></p>':'')+(b.id==='bg'?'<p><button class="primary" data-act="bar">Getränke: Karte, Rezepte, Lager</button></p>':'');
  const pending=mem.find(m=>m.p===me&&m.status==='angefragt');
  if(!canSee(b.id)){
   return h+'<div class="box"><p><strong>Dieser Bereich ist nur für Zuständige sichtbar.</strong> Die Aufgaben liegen auf einer eigenen, geschützten SharePoint-Seite.</p>'+
