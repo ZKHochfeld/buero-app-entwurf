@@ -370,8 +370,10 @@ T({t:'Kiezabend 22.11.: Setlist bei der GEMA einreichen',b:'va',frist:'2027-01-0
 T({t:'Getränke für Dezember bestellen',b:'bg',art:'Einkauf',p:'sam',frist:'2026-11-24',rem:'2026-11-19',remAn:'zust'});
 T({t:'Neue Hygieneregeln lesen und abhaken',b:'bg',p:'sam',mit:['mira','deniz'],erl:'jeder',frist:'2026-11-27',ersteller:'sam',notiz:'Jede Person liest die Regeln und hakt für sich ab.'});
 T({t:'Kiezabend 22.11.: Abendkasse',b:'va',art:'Einsatz',p:'mira',z:'zugesagt',datum:'2026-11-22',von:'17:30',bis:'22:00',frist:'2026-11-22'});
-T({t:'Theke beim Café-Nachmittag',b:'bg',art:'Theke',p:'nele',z:'zugesagt',datum:'2026-11-07',von:'14:00',bis:'18:00',frist:'2026-11-07'});
-T({t:'Theke beim Musterabend',b:'bg',art:'Theke',p:'nele',z:'zugesagt',datum:'2026-11-14',von:'18:00',bis:'23:00',frist:'2026-11-14',stz:{an:'17:52',ab:'23:20'}});
+T({t:'Theke beim Café-Nachmittag',b:'bg',art:'Theke',p:'nele',z:'zugesagt',datum:'2026-11-07',von:'14:00',bis:'18:00',frist:'2026-11-07',fs:'erledigt'});
+T({t:'Theke beim Musterabend',b:'bg',art:'Theke',p:'nele',z:'zugesagt',datum:'2026-11-14',von:'18:00',bis:'23:00',frist:'2026-11-14',fs:'erledigt',stz:{an:'17:52',ab:'23:20'}});
+T({t:'Theke beim Erntefest',b:'bg',art:'Theke',p:'nele',z:'zugesagt',datum:'2026-10-10',von:'14:00',bis:'19:00',frist:'2026-10-10',fs:'erledigt',stz:{an:'13:55',ab:'19:10'}});
+T({t:'Theke beim Filmabend',b:'bg',art:'Theke',p:'nele',z:'zugesagt',datum:'2026-10-24',von:'19:00',bis:'23:00',frist:'2026-10-24',fs:'erledigt'});
 T({t:'Theke beim Spieleabend',b:'bg',art:'Theke',p:'nele',z:'zugesagt',datum:'2026-11-19',von:'18:00',bis:'22:00',frist:'2026-11-19'});
 T({t:'Theke beim Kiezabend',b:'bg',art:'Theke',p:'nele',z:'angefragt',datum:'2026-11-22',von:'18:00',bis:'22:00',frist:'2026-11-22'});
 T({t:'Barkasse November abrechnen',b:'fi',p:'alex',frist:'2026-11-30'});
@@ -728,7 +730,7 @@ function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)
   kurz={einsaetze:'Einsätze',zeiten:'Zeiten',hilfe:'So geht’s',projekt:'Projekt'},
   unten=nav.filter(n=>haupt.includes(n[0])),mehr=nav.filter(n=>!haupt.includes(n[0])),
   // „Bereiche“ ist eine eigene Seite; markiert auch auf Bereich-Seiten
-  cur=v=>v==='foodtruck'?(S.view==='foodtruck'||S.view==='gerichte'):v==='bereiche'?S.view==='bereiche'||S.view==='bereich':v==='einkauf'?(S.view==='einkauf'||S.view==='ekdruck'):v===S.view,
+  cur=v=>v==='foodtruck'?(S.view==='foodtruck'||S.view==='gerichte'):v==='bereiche'?S.view==='bereiche'||S.view==='bereich':v==='einkauf'?(S.view==='einkauf'||S.view==='ekdruck'):v==='zeiten'?(S.view==='zeiten'||S.view==='zdruck'):v===S.view,
   imMehr=mehr.some(n=>cur(n[0]))||S.view==='rueck',ich=esc(pn(S.me)),rueckBtn='<button data-act="nav" data-v="rueck"'+(S.view==='rueck'?' aria-current="page"':'')+'>Rückgängig</button>';
  const hinw='<div class="pop pop-h" role="dialog" aria-label="Hinweise für dich"><h3>Hinweise für dich</h3>'+
   (hn.length>1?'<p style="margin:0 0 6px"><button class="small" data-act="hgelalle">Alle als gelesen markieren</button></p>':'')+
@@ -1127,15 +1129,26 @@ function urlaubHtml(p){const u=E.filter(e=>e.cal==='ur'&&e.p===p&&(e.ende||e.d)>
 const ZETTEL={},zVorbei=a=>a.datum<HEUTE||(a.datum===HEUTE&&!!(a.stz&&a.stz.ab));const zMin=t=>{const[h,m]=(t||'0:0').split(':');return +h*60+ +m},zHm=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 function zZeile(a){const z=a.stz||{},k=a.stk||{},gest=!!(z.an&&z.ab),an=k.an||(gest?z.an:a.von),ab=k.ab||(gest?z.ab:a.bis),pause=k.pause!=null&&k.pause!==''?+k.pause:0;
  let d=zMin(ab)-zMin(an);if(d<0)d+=1440;return {a,an,ab,pause,min:Math.max(0,d-pause),gest,geaend:!!(k.an||k.ab||k.pause)}}
-function zettelHtml(me){const mon=HEUTE.slice(0,7),key=me+'|'+mon,zt=ZETTEL[key],mn=MONATE[+mon.slice(5)-1]+' '+mon.slice(0,4);
- const ein=A.filter(a=>isEinsatz(a)&&a.p===me&&a.z==='zugesagt'&&a.fs!=='abgesagt'&&a.datum.slice(0,7)===mon&&zVorbei(a)).sort((x,y)=>x.datum.localeCompare(y.datum));
- const zl=zt?zt.zeilen:ein.map(zZeile),sum=zl.reduce((n,r)=>n+r.min,0),ed=!zt;
- let h='<h2>Mein Stundenzettel '+mn+'</h2><section class="panel scroll"><p class="muted" style="margin-top:0;font-size:13px">Deine Einsätze in diesem Monat (ein Einsatz von heute erst, wenn du „Ich bin fertig“ gedrückt hast). Hast du gestempelt, steht hier die gestempelte Zeit. Sonst steht die geplante Zeit da: bitte prüfen und ändern, wenn es anders war. Am Monatsende schickst du den Zettel an Personal.</p>';
- if(!zl.length)return h+'<p class="muted">In diesem Monat hattest du noch keinen Einsatz.</p></section>';
+const zMonN=mon=>MONATE[+mon.slice(5)-1]+' '+mon.slice(0,4),zMonPlus=(mon,d)=>{let y=+mon.slice(0,4),m=+mon.slice(5)-1+d;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+String(m+1).padStart(2,'0')};
+function zDaten(me,mon){const zt=ZETTEL[me+'|'+mon],zl=zt?zt.zeilen:A.filter(a=>isEinsatz(a)&&a.p===me&&a.z==='zugesagt'&&a.fs!=='abgesagt'&&a.datum.slice(0,7)===mon&&zVorbei(a)).sort((x,y)=>x.datum.localeCompare(y.datum)).map(zZeile);return {zt,zl,sum:zl.reduce((n,r)=>n+r.min,0)}}
+// Beispiel (erfunden): Nele hat den Oktober schon an Personal geschickt
+(()=>{const zl=zDaten('nele','2026-10').zl;if(zl.length)ZETTEL['nele|2026-10']={p:'nele',mon:'2026-10',zeilen:zl,am:'02.11.',st:'eingereicht'}})();
+function zettelHtml(me){const mon=S.zMon||HEUTE.slice(0,7),{zt,zl,sum}=zDaten(me,mon),ed=!zt,jetzt=mon===HEUTE.slice(0,7);
+ let h='<h2>Mein Stundenzettel</h2><section class="panel scroll"><div class="row" style="justify-content:space-between;margin:0 0 8px"><button class="small" data-act="zmon" data-d="-1" aria-label="Vormonat">‹</button><strong>'+zMonN(mon)+'</strong>'+(jetzt?'<span style="width:34px"></span>':'<button class="small" data-act="zmon" data-d="1" aria-label="Nächster Monat">›</button>')+'</div>'+
+  '<p class="muted" style="margin-top:0;font-size:13px">Deine Einsätze im Monat (ein Einsatz von heute erst, wenn du „Ich bin fertig“ gedrückt hast). Hast du gestempelt, steht hier die gestempelte Zeit. Sonst steht die geplante Zeit da: bitte prüfen und ändern, wenn es anders war. Am Monatsende schickst du den Zettel an Personal. Mit ‹ › siehst du frühere Monate.</p>';
+ if(!zl.length)return h+'<p class="muted">In diesem Monat hattest du '+(jetzt?'noch ':'')+'keinen Einsatz.</p></section>';
  const inp=(r,w,typ)=>ed?'<input type="'+typ+'" data-stk="'+w+'" data-id="'+r.a.id+'" value="'+(w==='pause'?(r.pause||''):r[w])+'"'+(typ==='number'?' min="0" step="5" style="width:70px"':'')+' aria-label="'+esc(r.a.t)+', '+(w==='an'?'Beginn':w==='ab'?'Ende':'Pause in Minuten')+'">':(w==='pause'?(r.pause||0)+' min':r[w]);
  h+='<table><thead><tr><th>Tag</th><th>Einsatz</th><th>Beginn</th><th>Ende</th><th>Pause (min)</th><th>Stunden</th><th></th></tr></thead><tbody>'+zl.map(r=>'<tr><td>'+fd(r.a.datum)+'</td><td>'+esc(r.a.t)+'</td><td>'+inp(r,'an','time')+'</td><td>'+inp(r,'ab','time')+'</td><td>'+inp(r,'pause','number')+'</td><td><strong>'+zHm(r.min)+'</strong></td><td>'+(r.geaend?'<span class="chip">geändert</span>':r.gest?'<span class="chip ok">gestempelt</span>':'<span class="chip warn">geplant, bitte prüfen</span>')+'</td></tr>').join('')+'</tbody><tfoot><tr><th colspan="5">Summe</th><th>'+zHm(sum)+' Std.</th><th></th></tr></tfoot></table>';
- h+=zt?'<p style="margin-bottom:0"><span class="chip warn">An Personal geschickt am '+esc(zt.am)+'</span> <span class="muted" style="font-size:13px">Personal prüft und bestätigt den Zettel.</span></p>':'<p class="row" style="margin-bottom:0"><button class="primary" data-act="zsend">An Personal schicken</button></p>';
+ h+=zt?'<p style="margin-bottom:6px"><span class="chip warn">An Personal geschickt am '+esc(zt.am)+'</span> <span class="muted" style="font-size:13px">Personal prüft und bestätigt den Zettel.</span></p>':'';
+ h+='<p class="row" style="margin-bottom:0">'+(zt?'':'<button class="primary" data-act="zsend" data-mon="'+mon+'">An Personal schicken</button>')+'<button data-act="nav" data-v="zdruck">Drucken</button></p>';
  return h+'</section>'}
+// Stundenzettel zum Drucken (oder im Druckfenster als PDF speichern)
+function vZDruck(){const me=S.me,mon=S.zMon||HEUTE.slice(0,7),{zt,zl,sum}=zDaten(me,mon),fa=pp().fach||'';
+ let h='<div class="wrap zettel"><div class="row noprint" style="margin-bottom:12px"><button class="primary" onclick="window.print()">Drucken</button><button data-act="nav" data-v="zeiten">Zurück</button><span class="muted" style="font-size:13px">Im Druckfenster kannst du auch „Als PDF speichern“ wählen.</span></div>'+
+  '<h1>Stundenzettel '+zMonN(mon)+'</h1><p class="k">'+esc(pn(me))+(fa?' · Fach '+esc(fa):'')+'</p>';
+ h+=zl.length?'<table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">Tag</th><th style="text-align:left">Einsatz</th><th>Beginn</th><th>Ende</th><th>Pause</th><th>Stunden</th></tr></thead><tbody>'+zl.map(r=>'<tr><td style="white-space:nowrap">'+fd(r.a.datum)+'</td><td>'+esc(r.a.t)+(r.geaend?' <span class="k">(geändert)</span>':r.gest?'':' <span class="k">(geplante Zeit)</span>')+'</td><td style="text-align:center">'+r.an+'</td><td style="text-align:center">'+r.ab+'</td><td style="text-align:center">'+(r.pause||0)+' min</td><td style="text-align:right"><strong>'+zHm(r.min)+'</strong></td></tr>').join('')+'</tbody><tfoot><tr><th colspan="5" style="text-align:left">Summe</th><th style="text-align:right">'+zHm(sum)+' Std.</th></tr></tfoot></table>':'<p>In diesem Monat gab es keinen Einsatz.</p>';
+ h+='<p class="k">'+(zt?'An Personal geschickt am '+esc(zt.am):'Noch nicht an Personal geschickt (Stand '+fd(HEUTE)+').')+'</p>';
+ return h+'<div class="row zpk" style="gap:40px;margin-top:36px;align-items:flex-end"><div style="flex:1"><div class="l"></div><span class="k">Datum, Unterschrift '+esc(pn(me))+'</span></div><div style="flex:1"><div class="l"></div><span class="k">Datum, Unterschrift Personal</span></div></div></div>'}
 function vZeiten(){const me=S.me,mine=V.filter(v=>v.p===me).sort((a,b)=>TAGE.indexOf(a.tag)-TAGE.indexOf(b.tag)||a.von.localeCompare(b.von));
  let h='<div class="wrap"><h1>Meine Zeiten</h1><p class="sub">Trag ein, wann du regelmäßig da bist und wann du einspringen kannst. Eingeplant wirst du nur in diesen Zeiten, und nur mit deiner Zusage.</p>'+urlaubHtml(me);
  h+='<section class="panel scroll"><table><thead><tr><th>Tag</th><th>Von</th><th>Bis</th><th>Art</th><th>Bereiche</th><td></td></tr></thead><tbody>'+(mine.length?mine.map(v=>'<tr><td>'+v.tag+'</td><td>'+v.von+'</td><td>'+v.bis+'</td><td><span class="chip'+(v.art==='fest'?'':' warn')+'">'+(v.art==='fest'?'Feste Zeit':'Kann einspringen')+'</span></td><td style="font-size:13px">'+((v.b||[]).length?v.b.map(k=>esc(bb(k).name)).join(', '):'<span class="muted">egal</span>')+'</td><td><button class="small" data-act="zdel" data-id="'+v.id+'">Entfernen</button></td></tr>').join(''):'<tr><td colspan="6" class="muted">Noch keine Zeiten eingetragen.</td></tr>')+'</tbody></table>'+
@@ -2140,9 +2153,9 @@ function render(){let v;
  // Fokus merken, damit er nach dem Neuaufbau wieder auf demselben Bedienelement liegt (Tastatur, Vorlese-Programme)
  const ae=document.activeElement,merk=ae&&ae!==document.body&&$('#app').contains(ae)?{tag:ae.tagName,id:ae.id,ds:Object.assign({},ae.dataset),txt:ae.tagName==='BUTTON'?ae.textContent.trim():null,leiste:!!ae.closest('.tabbar')}:null;
  if(!S.me)v='<main id="inhalt" tabindex="-1">'+vLogin()+'</main>';
- else{const z=zg();if(z!=='team'){const ok=z==='einsatz'?['einsaetze','zeiten','hilfe','rueck']:['projekt','einkauf','hilfe','aufgabe','rueck','suche'].concat(pp().mittel?['inventar']:[]);if(!ok.includes(S.view)||(S.view==='aufgabe'&&!ownTask(A.find(x=>x.id===S.a))))S.view=ok[0]}
+ else{const z=zg();if(z!=='team'){const ok=z==='einsatz'?['einsaetze','zeiten','hilfe','rueck','zdruck']:['projekt','einkauf','hilfe','aufgabe','rueck','suche'].concat(pp().mittel?['inventar']:[]);if(!ok.includes(S.view)||(S.view==='aufgabe'&&!ownTask(A.find(x=>x.id===S.a))))S.view=ok[0]}
  // Kopf (mit Leiste, Mehr, Hinweise) vor dem Inhalt; Inhalt in <main>, davor ein Sprunglink für die Tastatur
- v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,gema:vGema,zettel:vZettel,deal:vDeal,vertrag:vVertrag,bericht:vBericht,presse:vPresse,externe:vExterne,zeiten:vZeiten,runde:vRunde,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche}[S.view]||vStart)()+'</main>'}
+ v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,gema:vGema,zettel:vZettel,deal:vDeal,vertrag:vVertrag,bericht:vBericht,presse:vPresse,externe:vExterne,zeiten:vZeiten,runde:vRunde,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche}[S.view]||vStart)()+'</main>'}
  $('#app').innerHTML=v;renderZeit=Date.now();kopfAbstand();if(S.view==='presse')spDraw();
  ueberschriften();scrollBereiche();fokusNachRender(merk);
  // Aufklapp-Menüs am PC im Bild halten (rechts nicht über den Rand)
@@ -2185,7 +2198,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  if(act==='form'&&/^gk(del)?\d+$/.test(d.f||''))S.gkOffen=+d.f.replace(/\D/g,'');
  if(act==='login'){S.me=d.p;S.stTab=null;go('start')}
  else if(act==='sttab'){S.stTab=d.t;render()}
- else if(act==='logout'){S.me=null;S.q='';go('login')}
+ else if(act==='logout'){S.me=null;S.q='';S.zMon=null;go('login')}
  // Farbvarianten zum Vergleich fürs Team (nur Farben, keine Logik); gilt für die ganze App, bis neu geladen wird
  else if(act==='nav')go(d.v);
  else if(act==='bar')go('bar',{bt:S.bt||'karte'});
@@ -2362,8 +2375,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='einNehme'){const t=A.find(x=>x.id===+d.id);if(t&&!urlaubOk(t))return;if(t&&!t.p){t.p=S.me;t.z='zugesagt';logA(t,'Übernommen');toast('Eingetragen. Danke!')}render()}
  else if(act==='mittel'){const q=P.find(x=>x.id===d.p);q.mittel=!q.mittel;toast(q.name+': Projektmittel '+(q.mittel?'ja':'nein')+'.');render()}
  else if(act==='zugang'){const q=P.find(x=>x.id===d.p);q.zugang=d.z;if(d.z==='einsatz'&&!q.fach)q.fach='Theke';if(d.z==='projekt'&&!(q.proj||[]).length)q.proj=['Projekt Nachbarschaft (Fördermittel)'];toast(q.name+': Zugang '+ZUG[d.z]+'.');render()}
- else if(act==='zsend'){const me=S.me,key=me+'|'+HEUTE.slice(0,7);if(ZETTEL[key])return;const zl=A.filter(a=>isEinsatz(a)&&a.p===me&&a.z==='zugesagt'&&a.fs!=='abgesagt'&&a.datum.slice(0,7)===HEUTE.slice(0,7)&&zVorbei(a)).sort((x,y)=>x.datum.localeCompare(y.datum)).map(zZeile);
-  ZETTEL[key]={p:me,mon:HEUTE.slice(0,7),zeilen:zl,am:now().slice(0,6),st:'eingereicht'};merke('Stundenzettel an Personal geschickt',()=>{delete ZETTEL[key];return true});toast('Stundenzettel an Personal geschickt.');render()}
+ else if(act==='zsend'){const me=S.me,mon=d.mon||HEUTE.slice(0,7),key=me+'|'+mon;if(ZETTEL[key])return;const zl=zDaten(me,mon).zl;
+  ZETTEL[key]={p:me,mon,zeilen:zl,am:now().slice(0,6),st:'eingereicht'};merke('Stundenzettel '+zMonN(mon)+' an Personal geschickt',()=>{delete ZETTEL[key];return true});toast('Stundenzettel '+zMonN(mon)+' an Personal geschickt.');render()}
+ else if(act==='zmon'){const n=zMonPlus(S.zMon||HEUTE.slice(0,7),+d.d);if(n>HEUTE.slice(0,7))return;S.zMon=n;render()}
  else if(act==='stempel'){const a=A.find(x=>x.id===+d.id);if(!a||a.p!==S.me)return;const w=d.w==='ab'?'ab':'an',t=now().slice(-5);a.stz=a.stz||{};a.stz[w]=t;
   logA(a,(w==='an'?'Angefangen':'Fertig')+' um '+t+' Uhr (gestempelt)');merke((w==='an'?'Angefangen gestempelt: ':'Fertig gestempelt: ')+a.t,()=>{delete a.stz[w];return true},()=>JSON.stringify(a.stz));
   toast(w==='an'?'Gestempelt: angefangen um '+t+' Uhr.':'Gestempelt: fertig um '+t+' Uhr. Danke!');render()}
