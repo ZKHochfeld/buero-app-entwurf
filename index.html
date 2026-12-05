@@ -1221,7 +1221,11 @@ function vZeiten(){const me=S.me,mine=V.filter(v=>v.p===me).sort((a,b)=>TAGE.ind
 
 function vRunde(){const op=A.filter(open);const sec=(t,arr,f)=>'<section class="panel"><h3>'+t+' ('+arr.length+')</h3>'+(arr.length?'<ul class="list">'+arr.slice(0,5).map(f).join('')+'</ul>'+(arr.length>5?'<details><summary class="muted" style="font-size:14px;padding:6px 0">Weitere '+(arr.length-5)+' zeigen</summary><ul class="list">'+arr.slice(5).map(f).join('')+'</ul></details>':''):'<p class="muted">Nichts.</p>')+'</section>';
  const vis=a=>canSee(a.b);
- let h='<div class="wrap"><h1>Büro-Runde</h1><p class="sub">Für Montag, 23.11., 10 Uhr. Die App sammelt das von selbst.</p>'+dauerHtml()+'<div class="cols" style="margin-top:14px">';
+ // „Was hängt gerade?“: was liegen bleibt, für alle sichtbar (keine besondere Rolle, die das auffängt)
+ const haengt=op.filter(vis).filter(a=>over(a)||a.blk||(a.fn&&!a.fg)||(ohneP(a)&&a.frist&&a.frist<=dPlus(HEUTE,3))).sort((x,y)=>(x.frist||'9').localeCompare(y.frist||'9'));
+ let h='<div class="wrap"><h1>Büro-Runde</h1><p class="sub">Für Montag, 23.11., 10 Uhr. Die App sammelt das von selbst.</p>'+
+  '<section class="panel" style="margin-top:14px"><h3>Was hängt gerade? ('+haengt.length+')</h3><p class="muted" style="font-size:13px;margin-top:0">Hier sammelt die App, was liegen bleibt: überfällig, bald fällig und noch niemand dran, blockiert oder Freigabe nötig. Wer kann, nimmt sich etwas.</p>'+
+  (haengt.length?'<ul class="list">'+haengt.slice(0,8).map(a=>aItem(a,true)).join('')+'</ul>'+(haengt.length>8?'<details><summary class="muted" style="font-size:14px;padding:6px 0">Weitere '+(haengt.length-8)+' zeigen</summary><ul class="list">'+haengt.slice(8).map(a=>aItem(a,true)).join('')+'</ul></details>':''):'<p class="muted">Gerade hängt nichts.</p>')+'</section>'+dauerHtml()+'<div class="cols" style="margin-top:14px">';
  h+=sec('Überfällig',op.filter(over).filter(vis),a=>aItem(a,true));
  h+=sec('Blockiert',op.filter(a=>a.blk).filter(vis),a=>aItem(a,true));
  h+=sec('Absagen dieser Woche',A.filter(a=>a.fs==='abgesagt').filter(vis),a=>'<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button><div class="muted" style="font-size:13px">'+esc(bb(a.b).name)+' · '+esc(pn(a.p))+(a.grund?' · Grund: '+esc(a.grund):'')+'</div></div></li>');
