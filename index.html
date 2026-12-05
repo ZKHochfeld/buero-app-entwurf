@@ -629,7 +629,7 @@ function gageAufg(e){const d=dl(e);if(d.art!=='band'||d.dtyp==='ohne'||d.zweg!==
 A.forEach(a=>{const am=(a.log[0]&&a.log[0].am)||'',m=/^(\d\d)\.(\d\d)\./.exec(am);let d=/^\d{4}-\d\d-\d\d/.test(am)?am.slice(0,10):m?'2026-'+m[2]+'-'+m[1]:'';if(!d&&a.frist){const x=new Date(a.frist+'T12:00:00');x.setDate(x.getDate()-10);d=x.toISOString().slice(0,10)}a.seit=!d||d>HEUTE?HEUTE:d});
 const ST={angefragt:'angefragt',optioniert:'optioniert (vorgemerkt)',fest:'fest gebucht',gesperrt:'gesperrt'};
 
-const S={me:null,view:'login',b:null,a:null,tab:'aufgaben',cals:{va:1,te:1,ur:1,rb:1,th:1},form:'',bell:false,vorlage:null,calView:'kal',calM:{y:2026,m:10},calTag:'',calBer:'monat',cf:{raum:'',st:''},finM:{y:2026,m:10},finTag:''};
+const S={me:null,view:'login',b:null,a:null,tab:'aufgaben',cals:{va:1,te:1,ur:1,rb:1,th:1},form:'',bell:false,vorlage:null,calView:'liste',calM:{y:2026,m:10},calTag:'',calBer:'monat',cf:{raum:'',st:''},finM:{y:2026,m:10},finTag:''};
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1207,12 +1207,10 @@ function vKalender(){const k=konflikte();let h='<div class="wrap"><h1>Kalender</
  h+=hilfe('kal','<div class="box" style="margin-top:12px"><p><strong>Öffentlich</strong> (Konzert, Vortrag, Fest) → Kalender „Veranstaltungen“. Auf die Webseite kommt ein Termin erst nach „Für Webseite freigeben“.</p><p><strong>Nur ein Raum</strong> (Vermietung, Probe, interne Nutzung, Sperrung) → „Raumbelegung“, mit Status angefragt, optioniert, fest oder gesperrt.</p><p><strong>Alles andere</strong> (Gedenken, Treffen mit Initiativen und Personen, Presse, Handwerker) → „Allgemein“. <strong>Urlaub</strong> → Google-Kalender „SGDV Urlaub“. Die <strong>Thekenschichten</strong> kommen von selbst aus den Einsätzen.</p><p class="muted" style="font-size:13px">Für die Freigabe zur Webseite braucht das Webseiten-Plugin eine kleine Änderung.</p></div>');
  if(S.me)h+='<div class="row" style="margin-top:10px"><button class="primary" data-act="neu">+ Neue Veranstaltung</button><button data-act="form" data-f="raum">'+(S.form==='raum'?'Schließen':'Raum belegen')+'</button></div>'+(S.form==='raum'?raumFormHtml():'');
  if(k.length)h+='<div class="box crit" style="margin-top:10px">'+k.map(p=>'<p><strong>Mögliche Doppelbelegung:</strong> '+fd(p[0].d)+', '+esc(p[0].o)+': „'+esc(ohneRaum(p[0]))+'“ ('+p[0].von+'–'+p[0].bis+') und „'+esc(ohneRaum(p[1]))+'“ ('+p[1].von+'–'+p[1].bis+')'+ausnHtml(p)+'</p>').join('')+'</div>';
- h+='<div class="row" style="margin-top:12px;align-items:flex-end"><div class="row" role="group" aria-label="Ansicht"><button class="small'+(S.calView==='kal'?' primary':'')+'" data-act="calview" data-v="kal">Kalender</button><button class="small'+(S.calView==='liste'?' primary':'')+'" data-act="calview" data-v="liste">Liste</button><button class="small'+(S.calView==='monat'?' primary':'')+'" data-act="calview" data-v="monat">Monatsblatt</button></div>'+
+ h+='<div class="row" style="margin-top:12px;align-items:flex-end"><div class="row" role="group" aria-label="Ansicht">'+[['liste','Liste'],['woche','Woche'],['monat','Monat']].map(([v,l])=>'<button class="small'+(S.calView===v?' primary':'')+'" data-act="calview" data-v="'+v+'" aria-pressed="'+(S.calView===v)+'">'+l+'</button>').join('')+'<button class="small" data-act="calheute">Heute</button></div>'+
  '<div class="kf2"><label>Raum / Ort<select data-cf="raum"><option value="">alle</option>'+[...new Set(E.map(e=>e.o).filter(Boolean))].map(o=>'<option'+(S.cf.raum===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'+
  '<label>Status<select data-cf="st"><option value="">alle</option>'+Object.keys(ST).map(x=>'<option value="'+x+'"'+(S.cf.st===x?' selected':'')+'>'+ST[x]+'</option>').join('')+'<option value="ohne"'+(S.cf.st==='ohne'?' selected':'')+'>ohne Status</option></select></label></div></div>';
- const days=[];for(let i=0;i<15;i++){const d=new Date(2026,10,15+i);days.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))}
- if(S.calView==='kal')h+=kalTagHtml();else if(S.calView==='monat')h+=monatHtml();else days.forEach(d=>{const ev=kalE().filter(e=>eAn(e,d)&&evFilter(e)).sort((x,y)=>(x.von||'').localeCompare(y.von||''));if(!ev.length)return;
-  h+='<div class="day"><h3>'+fd(d)+(d===HEUTE?' · heute':'')+'</h3>'+ev.map(evHtml).join('')+'</div>'});
+ h+=kalAnsichtHtml();
  return h+'<p class="muted" style="font-size:13px;margin-top:16px">Im Urlaubskalender steht nur „abwesend“, nie ein Grund.</p></div>'}
 
 function urlaubHtml(p){const u=E.filter(e=>e.cal==='ur'&&e.p===p&&(e.ende||e.d)>=HEUTE).sort((a,b)=>a.d.localeCompare(b.d));
@@ -1809,7 +1807,7 @@ vdInit();
 // ---- Kalender: Monatsansicht und Filter ----
 function evFilter(e){const f=S.cf||{};return S.cals[e.cal]&&(!f.raum||e.o===f.raum||e.cal==='th')&&(!f.st||(f.st==='ohne'?!e.st:e.st===f.st))}
 function monatHtml(){const y=S.calM.y,m=S.calM.m,erster=new Date(y,m,1),off=(erster.getDay()+6)%7,tage=new Date(y,m+1,0).getDate();
- let h='<div class="row" style="justify-content:space-between;margin:12px 0 6px"><button class="small" data-act="calm" data-d="-1" aria-label="Vormonat">‹</button><strong>'+erster.toLocaleDateString('de-DE',{month:'long',year:'numeric'})+'</strong><button class="small" data-act="calm" data-d="1" aria-label="Nächster Monat">›</button></div><div class="mon">'+
+ let h='<div class="mon">'+
  TAGE.map(t=>'<div class="kopf">'+t+'</div>').join('')+'<div class="leer"></div>'.repeat(off);
  for(let d=1;d<=tage;d++){const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),ev=kalE().filter(e=>eAn(e,iso)&&evFilter(e)).sort((a,b)=>(a.von||'').localeCompare(b.von||''));
   h+='<div class="tag'+(iso===HEUTE?' heute':'')+'"><div class="nr">'+d+'</div>'+ev.map(e=>{const c=CAL.find(x=>x.id===e.cal);return '<div class="mev" style="--c:'+c.c+'" title="'+esc((e.von?e.von+' ':'')+e.t)+'">'+evTitel(e)+'</div>'}).join('')+'</div>'}
@@ -1829,20 +1827,16 @@ function kalBereich(r,t,y,m){if(r==='tag')return [t,t,fd(t)+t.slice(0,4)+(t===HE
  if(r==='woche'){const d=new Date(t+'T12:00');d.setDate(d.getDate()-(d.getDay()+6)%7);const von=isoD(d);d.setDate(d.getDate()+6);const bis=isoD(d);return [von,bis,'Woche '+fd(von)+' – '+fd(bis)+bis.slice(0,4)]}
  if(r==='jahr')return [y+'-01-01',y+'-12-31','Jahr '+y];
  return [isoD(new Date(y,m,1)),isoD(new Date(y,m+1,0)),MONATE[m]+' '+y]}
-function kalTagHtml(){const t=S.calTag||HEUTE,r=S.calBer||'monat',y=S.calM.y,m=S.calM.m,amTag=iso=>kalE().filter(e=>eAn(e,iso)&&evFilter(e)).sort((a,b)=>(a.von||'').localeCompare(b.von||'')),
-  [von,bis,titel]=kalBereich(r,t,y,m),imZr=(a,b)=>kalE().filter(e=>(e.ende||e.d)>=a&&e.d<=b&&evFilter(e)).sort((p,q)=>p.d.localeCompare(q.d)||(p.von||'').localeCompare(q.von||'')),ev=imZr(von,bis),
-  WEG={tag:['Vortag','Nächster Tag'],woche:['Vorwoche','Nächste Woche'],monat:['Vormonat','Nächster Monat'],jahr:['Vorjahr','Nächstes Jahr']}[r];
- let h='<section class="panel" style="margin-top:12px"><div class="finwrap"><div class="fincal">'+
- miniCalHtml(y,m,t,'caltag','calm','calmsel',iso=>amTag(iso).map(e=>(e.von?e.von+' ':'')+e.t),['Termin','Termine'])+
- '<p class="muted" style="font-size:12px;margin:6px 0 0">Punkt = Termin, Zahl = mehrere an einem Tag. Mit ‹ › oder der Monatsauswahl in Vergangenheit und Zukunft blättern. Tag anklicken zeigt die Termine dieses Tages.</p></div><div class="finber">'+
- '<div class="row" role="group" aria-label="Zeitraum" style="gap:6px">'+[['tag','Heute'],['woche','Woche'],['monat','Monat'],['jahr','Jahr']].map(([v,l])=>'<button class="small'+(r===v&&(v!=='tag'||t===HEUTE)?' primary':'')+'" data-act="calber" data-v="'+v+'">'+l+'</button>').join('')+'</div>'+
- '<div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin:10px 0 6px"><button class="small" data-act="calsh" data-d="-1" aria-label="'+WEG[0]+'">‹</button><h3 style="margin:0;text-align:center">'+titel+' · '+(ev.length?ev.length+' Termin'+(ev.length>1?'e':''):'kein Termin')+'</h3><button class="small" data-act="calsh" data-d="1" aria-label="'+WEG[1]+'">›</button></div>';
- if(r==='tag')h+=ev.length?ev.map(evHtml).join(''):'<p class="muted">An diesem Tag steht nichts in den eingeblendeten Kalendern.</p>';
- else if(!ev.length)h+='<p class="muted">In diesem Zeitraum steht nichts in den eingeblendeten Kalendern.</p>';
- else{let mon=-1;[...new Set(ev.map(e=>e.d<von?von:e.d))].forEach(d=>{const mm=+d.slice(5,7)-1;if(r==='jahr'&&mm!==mon){mon=mm;h+='<h3 style="margin:16px 0 4px">'+MONATE[mm]+'</h3>'}
-  h+='<div class="day"><h3>'+fd(d)+(d===HEUTE?' · heute':'')+'</h3>'+ev.filter(e=>(e.d<von?von:e.d)===d).map(evHtml).join('')+'</div>'})}
- if(r==='jahr'){const n=imZr((y+1)+'-01-01',(y+1)+'-12-31').length;if(n)h+='<div class="box" style="margin-top:12px"><p>Im Jahr '+(y+1)+' '+(n>1?'stehen':'steht')+' schon '+n+' Termin'+(n>1?'e':'')+'. <button class="small" data-act="calsh" data-d="1">'+(y+1)+' ansehen</button></p></div>'}
- return h+'</div></div></section>'}
+// Kalender: ein Umschalter (Liste · Woche · Monat), eine Zeile zum Blättern ‹ ›. Liste = Termine des Monats nach Tagen, Woche = 7 Tage, Monat = Monatsblatt.
+function kalAnsichtHtml(){const a=['liste','woche','monat'].includes(S.calView)?S.calView:'liste',t=S.calTag||HEUTE,y=S.calM.y,m=S.calM.m,
+  [von,bis,titel]=a==='woche'?kalBereich('woche',t):kalBereich('monat',t,y,m),
+  ev=kalE().filter(e=>(e.ende||e.d)>=von&&e.d<=bis&&evFilter(e)).sort((p,q)=>p.d.localeCompare(q.d)||(p.von||'').localeCompare(q.von||''));
+ let h='<div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:center;margin:14px 0 6px"><button class="small" data-act="calsh" data-d="-1" aria-label="'+(a==='woche'?'Vorwoche':'Vormonat')+'">&#8249;</button>'+
+  '<h3 style="margin:0;text-align:center">'+titel+' · '+(ev.length?ev.length+' Termin'+(ev.length>1?'e':''):'kein Termin')+'</h3><button class="small" data-act="calsh" data-d="1" aria-label="'+(a==='woche'?'Nächste Woche':'Nächster Monat')+'">&#8250;</button></div>';
+ if(a==='monat')return h+monatHtml();
+ if(!ev.length)return h+'<p class="muted">In diesem Zeitraum steht nichts in den eingeblendeten Kalendern.</p>';
+ [...new Set(ev.map(e=>e.d<von?von:e.d))].forEach(d=>{h+='<div class="day"><h3>'+fd(d)+(d===HEUTE?' · heute':'')+'</h3>'+ev.filter(e=>(e.d<von?von:e.d)===d).map(evHtml).join('')+'</div>'});
+ return h}
 // Kalender: „Raum belegen“ – direkt in den Kalender „Raumbelegung“, mit Prüfung auf Doppelbelegung
 const RAEUME=['Saal','Gruppenraum','Hof','Küche','Büro'];
 const rbKonflikt=x=>E.filter(e=>e.cal==='rb'&&e.d===x.d&&e.o===x.o&&e.von&&e.von<x.bis&&x.von<e.bis);
@@ -1861,7 +1855,7 @@ function raumFormHtml(){const x=S.rbDraft||{o:rbProj()?'Gruppenraum':'Saal',d:S.
  return h+'</section>'}
 function rbSpeichern(x){const n={cal:'rb',d:x.d,von:x.von,bis:x.bis,t:x.o+': '+x.t,o:x.o,st:x.st,i:E.length,wer:S.me};
  if(S.view==='bereich'&&S.b==='kj')n.b='kj';if(S.view==='bereich'&&S.b==='vm'&&x.st!=='gesperrt')n.b='vm';if(S.view==='projekt')n.proj=(pp().proj||[])[0];if(x.ausn)n.ausn=x.ausn;E.push(n);
- Object.assign(S,{form:'',rbDraft:null,rbWarn:false,calView:'kal',calBer:'tag',calTag:x.d,calM:{y:+x.d.slice(0,4),m:+x.d.slice(5,7)-1}});S.cals.rb=1;
+ Object.assign(S,{form:'',rbDraft:null,rbWarn:false,calView:'woche',calTag:x.d,calM:{y:+x.d.slice(0,4),m:+x.d.slice(5,7)-1}});S.cals.rb=1;
  toast('Eingetragen in „Raumbelegung“: '+ST[x.st]+'.');render()}
 // ---- Erinnerungen und wer abhakt ----
 const ERL={einer:'Eine Person hakt für alle ab',jeder:'Jede Person hakt für sich ab',autor:'Nur wer die Aufgabe angelegt hat'};
@@ -2448,7 +2442,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='bereich')go('bereich',{b:d.b,tab:d.b==='fi'?'geld':d.b==='va'?'termine':d.b==='vm'?'belegung':'aufgaben'});
  else if(act==='aufgabe')go('aufgabe',{a:+d.id});
  else if(act==='suche'){go('suche');const f=$('#such-q');if(f)f.focus()}
- else if(act==='suchtermin'){S.cals[d.c]=1;go('kalender',{calBer:'tag',calTag:d.d,calM:{y:+d.d.slice(0,4),m:+d.d.slice(5,7)-1}})}
+ else if(act==='suchtermin'){S.cals[d.c]=1;go('kalender',{calView:'woche',calTag:d.d,calM:{y:+d.d.slice(0,4),m:+d.d.slice(5,7)-1}})}
  else if(act==='suchziel'){go(d.v);suchZeige(d.k)}
  else if(act==='tab'){S.tab=d.t;S.form='';render()}
  else if(act==='fzok'){const f=FZ.find(x=>x.p===d.p);f.am=HEUTE;f.von=S.me;toast('Eingesehen am '+fd(HEUTE)+HEUTE.slice(0,4)+'. Gespeichert ist nur das Datum.');render()}
@@ -2486,17 +2480,19 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='ppok'){const v=VERANST[+d.va],geb=Math.round((+(document.getElementById('pp-'+d.va).value)||0)*100);FIN[v].forEach(x=>{if(x.pp==='offen')x.pp='da'});
   if(geb>0)FIN[v].push({art:'Ausgabe',p:'PayPal-Gebühren',b:geb/100,q:'Auszahlung laut Kontoauszug'});toast('Auszahlung abgehakt.');render()}
  else if(act==='kfertig')kFertig(+d.va);
- else if(act==='calview'){S.calView=d.v;render()}
+ else if(act==='calview'){const t=S.calTag||HEUTE,mon=S.calM.y+'-'+String(S.calM.m+1).padStart(2,'0');
+  if(d.v==='woche'&&S.calView!=='woche'&&t.slice(0,7)!==mon)S.calTag=HEUTE.slice(0,7)===mon?HEUTE:mon+'-01';
+  if(d.v!=='woche'&&S.calView==='woche')S.calM={y:+t.slice(0,4),m:+t.slice(5,7)-1};
+  S.calView=d.v;render()}
+ else if(act==='calheute'){S.calTag=HEUTE;S.calM={y:+HEUTE.slice(0,4),m:+HEUTE.slice(5,7)-1};render()}
  else if(act==='caltag'){S.calTag=d.d;S.calBer='tag';S.calM={y:+d.d.slice(0,4),m:+d.d.slice(5,7)-1};render()}
  else if(act==='rbok'){const g=((document.getElementById('rb-grund')||{}).value||'').trim();if(!g){toast('Bitte kurz begründen, warum trotzdem.');const x=document.getElementById('rb-grund');if(x)x.focus();return}S.rbDraft.ausn={grund:g,wer:S.me,am:now()};rbSpeichern(S.rbDraft)}
  else if(act==='rbaendern'){S.rbWarn=false;render()}
  else if(act==='nvaendern'){nvNeuPruefen();const x=document.getElementById('nv-von');if(x)x.focus()}
  else if(act==='nvtrotz'){const f=document.querySelector('form[data-form="neu"]'),g=((document.getElementById('nv-grund')||{}).value||'').trim();if(!g){toast('Bitte kurz begründen, warum trotzdem.');const x=document.getElementById('nv-grund');if(x)x.focus();return}if(f){f.dataset.trotz='1';f.dataset.grund=g;f.requestSubmit()}}
  else if(act==='calber'){S.calBer=d.v;if(d.v==='tag'){S.calTag=HEUTE;S.calM={y:+HEUTE.slice(0,4),m:+HEUTE.slice(5,7)-1}}render()}
- else if(act==='calsh'){const n=+d.d,r=S.calBer||'monat';
-  if(r==='tag'||r==='woche'){const x=new Date((S.calTag||HEUTE)+'T12:00');x.setDate(x.getDate()+n*(r==='woche'?7:1));S.calTag=isoD(x);S.calM={y:x.getFullYear(),m:x.getMonth()}}
-  else if(r==='jahr')S.calM={y:S.calM.y+n,m:S.calM.m};
-  else{let m=S.calM.m+n,y=S.calM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.calM={y,m}}render()}
+ else if(act==='calsh'){const n=+d.d;if(S.calView==='woche'){const x=new Date((S.calTag||HEUTE)+'T12:00');x.setDate(x.getDate()+n*7);S.calTag=isoD(x);S.calM={y:x.getFullYear(),m:x.getMonth()}}
+   else{let m=S.calM.m+n,y=S.calM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.calM={y,m}}render()}
  else if(act==='calm'){let m=S.calM.m+(+d.d),y=S.calM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.calM={y,m};render()}
  else if(act==='zettel')abendzettel(d.ev!=null?vaName(E[+d.ev]):VERANST[+d.va]);
  else if(act==='fincsv')finCsv();
