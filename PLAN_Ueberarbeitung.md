@@ -171,7 +171,7 @@ Erst die kleinen Reparaturen, dann die Begriffe, dann der große Umbau. Die Begr
 - [x] Kleine Rückfragen: Löschen mit „Rückgängig“, Abschließen mit offenen Aufgaben, „Ich mach das“ bei extern (Nr. 6, 7, 12) – erledigt 02.12.2026, Commit 6207cfd
 - [x] Begriffe entscheiden und umbenennen: Ablauf statt Vorlage, Vorgang und Teilaufgabe bleiben, Vorlage nur für Texte – erledigt 05.12.2026, Commit 80bbb7e
 - [x] „+ Neue Veranstaltung“: ein Formular, legt Termin, Raum und Planung an (Nr. 3, 4) – erledigt 05.12.2026, Commit f7cd45e
-- [ ] Bausteine entdoppeln, Aufgaben nach vorher / am Abend / danach gruppieren (Nr. 5) – Gruppieren erledigt 05.12.2026 (Commit b57406f), Entdoppeln noch offen
+- [x] Bausteine entdoppeln, Aufgaben nach vorher / am Abend / danach gruppieren (Nr. 5) – Gruppieren erledigt 05.12.2026 (Commit b57406f), Entdoppeln erledigt 05.12.2026: „Konzert mit Band“ legt 27 statt 35 Teilaufgaben an (eine Kasse vorbereiten, Eintritt in der Absprache, Band-Schritte des Ablaufs gestrichen, Ton nur als Einsatz, Licht entfällt, „Ort festlegen“ nur ohne gewählten Raum)
 - [x] Deal-Seite und Planung mit Abschnitten zum Aufklappen (Nr. 8) – erledigt 05.12.2026, Commits b57406f (Planung), c21fedd (Deal-Seite), d94f54c (für Finanzen alles offen)
 - [x] Hauptmenü kürzen: Start · Kalender · Bereiche · Einkauf · Mehr – erledigt 05.12.2026, Commit 9e593d2; Menüs schließen beim Klick daneben (Commit c92180b)
 - [x] Am Handy: Zählprotokoll untereinander (Nr. 9) – erledigt 05.12.2026, Commit 38757ab
@@ -185,6 +185,6 @@ Erst die kleinen Reparaturen, dann die Begriffe, dann der große Umbau. Die Begr
 - [ ] **Deal automatisch:** Soll „Neue Veranstaltung“ mit dem Baustein Künstler\*innen gleich einen Deal anlegen, oder erst auf Knopfdruck?
 - [ ] **Hauptmenü:** Einkauf oben lassen und den Rest unter „Mehr“, oder alle zehn Punkte behalten?
 - [ ] **Fremde Einkäufe:** Dürfen alle fremde Einträge löschen (mit Rückfrage), oder nur, wer sie eingetragen hat, und Finanzen?
-- [ ] **Zusammengelegte Aufgaben:** Theke- und Abendkasse als eine Aufgabe, oder getrennt lassen, weil oft zwei Leute zuständig sind?
+- [x] **Zusammengelegte Aufgaben:** Theke- und Abendkasse als eine Aufgabe, oder getrennt lassen, weil oft zwei Leute zuständig sind? – entschieden 05.12.2026: Vorbereitung der Kassen ist eine Aufgabe; die Einsätze am Abend (Theke, Einlass und Abendkasse) bleiben getrennt. Einzelne Teilaufgaben lassen sich entfernen und hinzufügen.
 - [ ] **System:** Weg A (nur Microsoft), B (Mischform, empfohlen) oder C (offener Baukasten)? Wer pflegt bei B oder C den Server?
 - [ ] **Termine auf der Website:** Woran erkennt die Website, ob ein Termin öffentlich ist? Und kommt der iCal-Import aus Outlook oder noch aus einem anderen Kalender?
