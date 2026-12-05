@@ -99,6 +99,7 @@ h3{font-size:15px;margin:0 0 8px;font-weight:600}
 .hbt{display:none}.hbs{display:none}
 .kf2{display:contents}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);white-space:nowrap}
+.nurentw{display:inline-block;font-size:11px;font-weight:600;font-style:normal;line-height:1.5;padding:0 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);white-space:nowrap;vertical-align:1px}
 .chip.crit{background:var(--crit-bg);color:var(--crit);border-color:transparent;font-weight:600}
 .chip.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
 .chip.warn{background:var(--warn-bg);border-color:transparent}
@@ -367,7 +368,7 @@ T({t:'Licht im Saal prüfen lassen (Elektrofachkraft beauftragen)',b:'ht',p:'jon
 T({t:'Ordnungsamt: Straßenfest im Frühjahr anmelden',b:'vb',p:'alex',frist:'2026-12-05'});
 T({t:'Bastelnachmittag am 26.11. vorbereiten',b:'kj',p:'sam',frist:'2026-11-25',fs:'arbeit'});
 T({t:'Bastelmaterial einkaufen',b:'kj',art:'Einkauf',p:'mira',frist:'2026-11-24'});
-const ft=T({t:'Foodtruck beim Nachbarschaftsfest am 28.11. (Beispiel)',b:'ft',p:'deniz',frist:'2026-11-28',fs:'arbeit',fn:true,
+const ft=T({t:'Foodtruck beim Nachbarschaftsfest am 28.11.',b:'ft',p:'deniz',frist:'2026-11-28',fs:'arbeit',fn:true,
  notiz:'Beispielvorgang aus der Vorlage „Foodtruck-Einsatz“. Die Zusage nach außen braucht eine Freigabe.',vl:1,
  pack:[{t:'Kochlöffel und Kellen',ok:true},{t:'Kabeltrommel',ok:false},{t:'Wasserkanister',ok:false},{t:'Müllbeutel',ok:true},{t:'Kasse und Wechselgeld',ok:false},{t:'Handschuhe und Desinfektion',ok:false}]});
 T({t:'Anfrage aufnehmen: wer, wann, wo, wie viele Gäste',b:'ft',parent:ft.id,p:'deniz',fs:'erledigt',frist:'2026-11-18'});
@@ -451,9 +452,9 @@ const RIDER=[
 const FACH=['Ton','Licht','Theke','Sicherheit','Fotografie','Aufbau','Sonstiges'];
 const EX=[
  {id:1,n:'Kai Brandt',f:'Ton',k:'kai@example.org',kond:'Honorar, ca. 4 Stunden pro Abend',notiz:'Kennt unsere Anlage, bringt eigene Mikrofone mit.'},
- {id:2,n:'Ömer Aydın',f:'Ton',k:'0157 0000000 (Beispiel)',kond:'Honorar, Pauschale pro Abend',notiz:'Auch für draußen, hat eigene Boxen.'},
+ {id:2,n:'Ömer Aydın',f:'Ton',k:'0157 0000000',kond:'Honorar, Pauschale pro Abend',notiz:'Auch für draußen, hat eigene Boxen.'},
  {id:3,n:'Sven Hoffmann',f:'Licht',k:'sven@example.org',kond:'Honorar',notiz:''},
- {id:4,n:'Nadja K.',f:'Theke',k:'0160 0000000 (Beispiel)',kond:'ehrenamtlich',notiz:'Am liebsten samstags.'},
+ {id:4,n:'Nadja K.',f:'Theke',k:'0160 0000000',kond:'ehrenamtlich',notiz:'Am liebsten samstags.'},
  {id:5,n:'Lea M.',f:'Fotografie',k:'lea@example.org',kond:'ehrenamtlich, Nennung im Bildnachweis',notiz:''}];
 const exN=id=>{const e=EX.find(x=>x.id===id);return e?e.n:''};
 
@@ -716,7 +717,7 @@ function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)
 function vLogin(){return '<div class="wrap"><div class="login panel"><h1>Büro-App Kulturzentrum</h1>'+
  '<p class="sub">In der echten App meldest du dich mit deinem Microsoft-Konto des Vereins an. Ein eigenes Passwort für die App gibt es nicht.</p>'+
  '<button class="primary ms" disabled><i><span></span><span></span><span></span><span></span></i>Mit Microsoft anmelden</button>'+
- '<p style="margin-top:18px"><strong>Im Klick-Entwurf:</strong> Wähle eine Beispielperson. So siehst du die App aus ihrer Sicht.</p>'+
+ '<p style="margin-top:18px"><span class="nurentw">Nur im Entwurf</span> Wähle eine Beispielperson. So siehst du die App aus ihrer Sicht.</p>'+
  '<div class="people">'+P.map(p=>'<button data-act="login" data-p="'+p.id+'"><strong>'+p.name+'</strong><br><span class="muted" style="font-size:13px">'+
  (zg(p.id)!=='team'?'Zugang '+ZUG[zg(p.id)]:(B.filter(b=>isMem(b.id,p.id)).map(b=>b.name).join(', ')||'noch kein Bereich'))+(p.info?' · '+p.info:'')+'</span></button>').join('')+'</div></div></div>'}
 
@@ -844,7 +845,7 @@ function fzHtml(){const frei=P.filter(p=>!FZ.some(f=>f.p===p.id));
  return h+'<p class="muted" style="font-size:13px;margin:8px 0 0">Entfernen, wenn die Person nicht mehr mit Kindern arbeitet. Dann ist auch das Datum weg.</p></section>'}
 function mgHtml(g){const F=g==='foerder',L=MG.filter(m=>m.g===g),e=S.form==='mg'?(MG.find(m=>m.id===S.mgEdit)||{g}):null;
  let h='<p class="sub">'+(F?'Fördermitglieder unterstützen den Verein mit Geld. Sie haben kein Stimmrecht und kein Mitspracherecht. Einmal im Jahr bekommen sie ein Dankesschreiben mit Einladung zu einer Feier.':'Vereinsmitglieder haben Stimmrecht und nehmen an der Mitgliederversammlung teil.')+'</p>';
- h+='<div class="box" style="margin-bottom:12px"><p style="margin:0;font-size:13px"><strong>Geschützte Daten.</strong> In der echten App liegt diese Liste auf der geschützten SharePoint-Seite. Nur wer im Bereich Mitglieder zuständig ist, sieht sie. Die Büro-KI öffnet sie nicht. Im Klick-Entwurf stehen nur erfundene Beispiele.</p></div>';
+ h+='<div class="box" style="margin-bottom:12px"><p style="margin:0;font-size:13px"><strong>Geschützte Daten.</strong> In der echten App liegt diese Liste auf der geschützten SharePoint-Seite. Nur wer im Bereich Mitglieder zuständig ist, sieht sie. Die Büro-KI öffnet sie nicht. <span class="nurentw">Nur im Entwurf</span> Hier stehen nur erfundene Beispiele.</p></div>';
  h+='<div class="row" style="margin-bottom:10px"><button class="primary" data-act="mgEdit" data-id="0">'+(F?'Fördermitglied':'Vereinsmitglied')+' anlegen</button></div>';
  if(e)h+='<form class="inline panel" data-form="mg" data-g="'+g+'" style="margin-bottom:12px"><strong style="flex-basis:100%">'+(e.id?'Bearbeiten: '+esc(e.name):'Neu')+'</strong>'+
   '<label class="grow">Name<input id="mg-name" required value="'+esc(e.name||'')+'"></label><label class="grow">Anschrift<input id="mg-adr" value="'+esc(e.adr||'')+'"></label>'+
@@ -1117,7 +1118,7 @@ function vProjekt(){const me=S.me,pr=pp().proj||[],tops=A.filter(a=>!a.parent&&p
   (rs.length?'<ul class="list">'+rs.map(b=>'<li><div class="main"><strong>'+esc(b.n)+'</strong> · '+eur(b.betrag)+'<div class="muted" style="font-size:13px">'+esc(b.hon.zr||'')+' · eingereicht '+esc(b.am)+'</div></div><span class="chip'+(b.st==='zu prüfen'?' warn':' ok')+'">'+esc(b.st)+'</span></li>').join('')+'</ul>':'')+
   '<form class="inline" data-form="honrech"><label>Deine Rechnungsnummer<input id="hr-nr" required></label><label>Rechnungsdatum<input id="hr-dat" type="date" value="'+HEUTE+'" required></label><label class="grow">Leistungszeitraum<input id="hr-zr" required placeholder="z. B. November 2026"></label><label>Betrag (€)<input id="hr-b" type="number" step="0.01" min="0.01" required style="width:120px"></label><label class="grow">Rechnung (PDF oder Foto)<input id="hr-datei" type="file" accept="application/pdf,image/*"></label><button class="primary">An Finanzen schicken</button></form></section>';
  h+='<div class="row" style="margin-top:12px">'+(pp().mittel?'<button data-act="nav" data-v="inventar">Inventar und Fahrzeug</button>':'')+'<button data-act="nav" data-v="einkauf">Für das Projekt einkaufen</button></div>';
- return h+'<div class="box" style="margin-top:12px"><p style="margin:0;font-size:13px"><strong>Selbstständig, nicht angestellt.</strong> Das Team teilt dir keine Aufgaben zu, plant dich nicht in Dienste ein und gibt dir keine Arbeitszeiten vor. Du siehst keine Team-Bereiche und keine Runde. <em>Entwurf: mit der Steuerberatung prüfen.</em></p></div></div>'}
+ return h+'<div class="box" style="margin-top:12px"><p style="margin:0;font-size:13px"><strong>Selbstständig, nicht angestellt.</strong> Das Team teilt dir keine Aufgaben zu, plant dich nicht in Dienste ein und gibt dir keine Arbeitszeiten vor. Du siehst keine Team-Bereiche und keine Runde. <span class="nurentw">Noch prüfen</span> Mit der Steuerberatung klären.</p></div></div>'}
 
 function vHilfe(){if(zg()==='einsatz')return '<div class="wrap help"><h1>So geht’s</h1><p class="sub">Hier steht Schritt für Schritt, wie die wichtigsten Abläufe in der App gehen.</p><section class="panel"><ol>'+
  '<li><strong>Anfragen an dich:</strong> Jemand aus dem Team hat dich für einen Einsatz eingeplant. Du sagst zu oder ab.</li>'+
@@ -1235,7 +1236,7 @@ function vInventar(){const fin=isMem('fi',S.me),PR=zg()==='projekt';let h='<div 
 // Geld-Reiter im Bereich Finanzen (eine Seite statt zwei: früher eigener Menüpunkt „Finanzen“)
 function finHtml(){
  const sum=(v,art)=>FIN[v].filter(x=>x.art===art).reduce((s,x)=>s+x.b,0);
- let h=hilfe('fin','<p class="sub">Je Veranstaltung, auch Foodtruck. Nur für Finanzen sichtbar. Ist eine Veranstaltung vorbei, legt die App ihre Übersicht und die Aufgabe „Kasse abrechnen“ von selbst an (im Entwurf: Soli-Café am 15.11.). Verbrauchsrechnungen und die Kassenabrechnung kommen von selbst dazu. Alle Zahlen im Entwurf sind erfunden.</p>');
+ let h=hilfe('fin','<p class="sub">Je Veranstaltung, auch Foodtruck. Nur für Finanzen sichtbar. Ist eine Veranstaltung vorbei, legt die App ihre Übersicht und die Aufgabe „Kasse abrechnen“ von selbst an. Verbrauchsrechnungen und die Kassenabrechnung kommen von selbst dazu. <span class="nurentw">Nur im Entwurf</span> Beispiel dafür ist das Soli-Café am 15.11. Alle Zahlen sind erfunden.</p>');
  h+=belPruefHtml();
  h+=tagesberichtHtml();
  h+='<h2>Alle Veranstaltungen</h2><section class="panel scroll"><table><thead><tr><th>Veranstaltung</th><th>Einnahmen</th><th>Ausgaben</th><th>Ergebnis</th></tr></thead><tbody>'+VERANST.map(v=>{const e=sum(v,'Einnahme'),a=sum(v,'Ausgabe'),r=e-a;return '<tr><td>'+esc(v)+'</td><td>'+eur(e)+'</td><td>'+eur(a)+'</td><td><span class="chip'+(r>=0?' ok':' crit')+'">'+eur(r)+'</span></td></tr>'}).join('')+'</tbody></table></section>';
@@ -1289,7 +1290,7 @@ function bonSvg(b){const z=(b.pos||[[b.n,b.betrag]]).map(p=>'<text x="20" y="@Y@
 function quittungHtml(b){const src=b.url||bonSvg(b),pdf=(b.typ||'').includes('pdf');
  return '<div style="margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)">'+
   (pdf?'<iframe src="'+src+'" title="Quittung '+esc(b.datei)+'" style="width:100%;height:480px;border:0"></iframe>':'<img src="'+src+'" alt="Quittung '+esc(b.datei)+'" style="display:block;max-width:100%;max-height:480px;margin:0 auto">')+
-  '<p class="row" style="margin:6px 0 0;justify-content:space-between"><span class="muted" style="font-size:12px">'+esc(b.datei)+(b.url?'':' · im Entwurf ein erfundener Beispiel-Bon')+'</span>'+(b.url?'<a href="'+src+'" target="_blank" rel="noopener">In neuem Fenster öffnen</a>':'')+'</p></div>'}
+  '<p class="row" style="margin:6px 0 0;justify-content:space-between"><span class="muted" style="font-size:12px">'+esc(b.datei)+(b.url?'':' · <span class="nurentw">Nur im Entwurf</span> erfundener Beispiel-Bon')+'</span>'+(b.url?'<a href="'+src+'" target="_blank" rel="noopener">In neuem Fenster öffnen</a>':'')+'</p></div>'}
 // Tagesbericht: Tag im Kalender anklicken oder Datum eingeben, dann alle Veranstaltungen dieses Tages
 function tagesberichtHtml(){const y=S.finM.y,m=S.finM.m;
  const t=S.finTag||VERANST.map(vaDatum).filter(d=>d&&d<=HEUTE).sort().pop()||HEUTE;
@@ -1366,10 +1367,10 @@ function kFertig(i){const v=VERANST[i],k=KASSE[v],r=kAlle(k),akt=kAktiv(k);
 
 // Pressematerial (später aus dem Einreichformular der Webseite) und Sharepic-Generator
 const PM=[
- {va:'Kiezabend (So 22.11.)',titel:'Kiezabend mit Die Hochfelder',datum:'So 22.11.2026',zeit:'18–22 Uhr',ort:'ZK Hochfeld, Saal',hinweis:'Eintritt 5 €',band:'Die Hochfelder (Beispielband)',
-  text:'Wir spielen Folk und Pop aus dem Ruhrgebiet, mit Liedern über Nachbarschaft, Arbeit und Ankommen. Zwei Sets, dazwischen Zeit zum Quatschen.',bildnw:'Foto: Die Hochfelder (Beispiel)',rechte:true,quelle:'Einreichung über die Webseite',img:0,status:''},
- {va:'Lesung: Geschichten aus Hochfeld (Fr 27.11.)',titel:'Lesung: Geschichten aus Hochfeld',datum:'Fr 27.11.2026',zeit:'18–20 Uhr',ort:'ZK Hochfeld, Saal',hinweis:'Eintritt frei',band:'Autorin (Beispiel)',
-  text:'Kurze Geschichten aus dem Viertel, gelesen von der Autorin. Danach Gespräch bei Tee.',bildnw:'Foto: Verlag (Beispiel)',rechte:false,quelle:'Einreichung über die Webseite',img:1,status:''},
+ {va:'Kiezabend (So 22.11.)',titel:'Kiezabend mit Die Hochfelder',datum:'So 22.11.2026',zeit:'18–22 Uhr',ort:'ZK Hochfeld, Saal',hinweis:'Eintritt 5 €',band:'Die Hochfelder',
+  text:'Wir spielen Folk und Pop aus dem Ruhrgebiet, mit Liedern über Nachbarschaft, Arbeit und Ankommen. Zwei Sets, dazwischen Zeit zum Quatschen.',bildnw:'Foto: Die Hochfelder',rechte:true,quelle:'Einreichung über die Webseite',img:0,status:''},
+ {va:'Lesung: Geschichten aus Hochfeld (Fr 27.11.)',titel:'Lesung: Geschichten aus Hochfeld',datum:'Fr 27.11.2026',zeit:'18–20 Uhr',ort:'ZK Hochfeld, Saal',hinweis:'Eintritt frei',band:'Autorin',
+  text:'Kurze Geschichten aus dem Viertel, gelesen von der Autorin. Danach Gespräch bei Tee.',bildnw:'Foto: Verlag',rechte:false,quelle:'Einreichung über die Webseite',img:1,status:''},
  {va:'Nachbarschaftsfest mit Foodtruck (Sa 28.11.)',titel:'Nachbarschaftsfest mit Foodtruck',datum:'Sa 28.11.2026',zeit:'14–18 Uhr',ort:'vor dem ZK, Musfeldstr. 110',hinweis:'',band:'SGDV',
   text:'Essen vom Foodtruck, Musik und Spiele für Kinder. Kommt vorbei!',bildnw:'Foto: SGDV',rechte:true,quelle:'selbst angelegt',img:2,status:''}];
 const SPF={post:{n:'Post (1080 × 1080)',w:1080,h:1080},story:{n:'Story (1080 × 1920)',w:1080,h:1920},quer:{n:'Querformat (1200 × 630)',w:1200,h:630}};
@@ -1378,7 +1379,7 @@ const PHI=[];
 function phImg(i){if(PHI[i])return PHI[i];const c=document.createElement('canvas');c.width=1200;c.height=900;const g=c.getContext('2d'),f=[['#3a2618','#e63323','#f2b134'],['#20384a','#7aa6c2','#f4ecdf'],['#2f4a1f','#9cc069','#f2b134']][i%3];
  const gr=g.createLinearGradient(0,0,1200,900);gr.addColorStop(0,f[0]);gr.addColorStop(1,f[1]);g.fillStyle=gr;g.fillRect(0,0,1200,900);
  g.fillStyle=f[2];g.globalAlpha=.35;for(let k=0;k<7;k++){g.beginPath();g.arc(150+k*160,450+Math.sin(k+i)*200,60+((k*37+i*11)%90),0,7);g.fill()}g.globalAlpha=1;
- g.fillStyle='rgba(255,255,255,.9)';g.font='600 46px system-ui,Arial';g.textAlign='center';g.fillText('Bild aus der Einreichung (Beispiel)',600,460);PHI[i]=c;return c}
+ g.fillStyle='rgba(255,255,255,.9)';g.font='600 46px system-ui,Arial';g.textAlign='center';g.fillText('Bild aus der Einreichung',600,460);PHI[i]=c;return c}
 function spInit(i){const p=PM[i];S.sp={i,fmt:S.sp?S.sp.fmt:'post',stil:S.sp?S.sp.stil:'rot',titel:p.titel,zeile:p.datum+' · '+p.zeit,ort:p.ort,hinweis:p.hinweis,upl:null,text:'',var:0,ok:null}}
 function spWrap(g,t,maxW){const w=t.split(' '),l=[];let cur='';w.forEach(x=>{const tt=cur?cur+' '+x:x;if(g.measureText(tt).width>maxW&&cur){l.push(cur);cur=x}else cur=tt});if(cur)l.push(cur);return l}
 function spCover(g,img,x,y,w,h){const iw=img.width,ih=img.height,s=Math.max(w/iw,h/ih),sw=w/s,sh=h/s;g.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h)}
@@ -1420,12 +1421,12 @@ function vPresse(){const me=S.me;if(!S.sp)spInit(0);const sp=S.sp,p=PM[sp.i];
   '<p class="muted" style="font-size:13px;margin:0">Das Bild bleibt auf diesem Gerät, es wird nirgends hochgeladen.</p></form></section>'+
   '<section class="panel"><canvas id="spc" class="spc" role="img" aria-label="Vorschau des Sharepics: '+esc(sp.titel)+', '+esc(sp.zeile)+'"></canvas>'+
   '<div class="row" style="margin-top:10px"><button class="primary" data-act="spdl"'+(!p.rechte&&!sp.upl?' disabled title="Erst Bildrechte klären oder eigenes Bild nehmen"':'')+'>Als PNG herunterladen</button></div>'+
-  '<p class="muted" style="font-size:13px">Weiterbearbeiten in Canva: PNG herunterladen und im Team-Konto hochladen. Im Entwurf steht statt Bricolage Grotesk eine Systemschrift.</p></section></div>';
+  '<p class="muted" style="font-size:13px">Weiterbearbeiten in Canva: PNG herunterladen und im Team-Konto hochladen. <span class="nurentw">Nur im Entwurf</span> Statt Bricolage Grotesk steht hier eine Systemschrift.</p></section></div>';
  h+='<h2>Text für den Post</h2><section class="panel">'+
   (sp.text?'<p class="muted" id="sp-st" style="font-size:13px;margin-top:0">'+(sp.ok?'<span class="chip ok">Freigegeben von '+esc(pn(sp.ok.von))+' am '+esc(sp.ok.am)+'</span>':'<span class="chip warn">Vorschlag der KI, bitte prüfen und anpassen</span>')+'</p><textarea id="sp-text" data-sptext="1" rows="9" aria-label="Text für den Post">'+esc(sp.text)+'</textarea>'+
    '<div class="row" style="margin-top:8px"><button data-act="spki">Anderer Vorschlag</button><button class="primary" data-act="spok"'+(sp.ok?' disabled':'')+'>Text so freigeben</button><button data-act="spcopy">Kopieren</button></div>':
    '<p>Die KI macht einen Vorschlag aus Titel, Termin und dem Text der Band. Du entscheidest, was gepostet wird.</p><button class="primary" data-act="spki">Textvorschlag der KI</button>')+
-  '<p class="muted" style="font-size:13px">Im Entwurf ist der Vorschlag nur nachgebaut. In echt fragt man die Büro-KI, die nur auf Nachfrage arbeitet.</p></section>';
+  '<p class="muted" style="font-size:13px"><span class="nurentw">Nur im Entwurf</span> Der Vorschlag ist nur nachgebaut. In echt fragt man die Büro-KI, die nur auf Nachfrage arbeitet.</p></section>';
  h+='<section class="panel" style="margin-top:12px"><div class="row"><button data-act="spgepostet">Als gepostet markieren</button><span class="muted" style="font-size:13px">Setzt die Sharepic-Aufgabe in Öffentlichkeitsarbeit auf erledigt.</span></div></section>';
  return h+'</div>'}
 
@@ -1434,10 +1435,10 @@ const VD={};const VA_E={};
 const SETL={nicht:'nicht nötig',offen:'offen',angefordert:'bei der Band angefordert',da:'liegt vor',eingereicht:'bei der GEMA eingereicht'};
 const GTYP={ohne:'ohne Gage',fest:'feste Gage',eintritt:'Band bekommt den Eintritt',anteil:'Anteil am Eintritt'};
 function vdInit(){E.filter(e=>e.cal==='va').forEach(e=>VA_E[vaName(e)]=e);
- const seed={'Kiezabend':{gema:true,setlist:'angefordert',preis:'5',ksk:true,gtyp:'eintritt',kuenstler:'Die Hochfelder (Beispielband)'},
-  'Lesung':{gema:false,setlist:'nicht',preis:'0',ksk:true,gtyp:'fest',gage:'150',kuenstler:'Autorin (Beispiel)'},
+ const seed={'Kiezabend':{gema:true,setlist:'angefordert',preis:'5',ksk:true,gtyp:'eintritt',kuenstler:'Die Hochfelder'},
+  'Lesung':{gema:false,setlist:'nicht',preis:'0',ksk:true,gtyp:'fest',gage:'150',kuenstler:'Autorin'},
   'Nachbarschaftsfest':{gema:true,setlist:'offen',preis:'0',ksk:false,gtyp:'ohne',kuenstler:''},
-  'Konzert: Latin Night':{gema:true,setlist:'offen',preis:'13',ksk:true,gtyp:'anteil',gage:'900',kuenstler:'Banda Ejemplo (Beispielband)'},
+  'Konzert: Latin Night':{gema:true,setlist:'offen',preis:'13',ksk:true,gtyp:'anteil',gage:'900',kuenstler:'Banda Ejemplo'},
   'Soli-Café':{gema:false,setlist:'nicht',preis:'0',ksk:false,gtyp:'ohne',kuenstler:''}};
  VERANST.filter(v=>!/laufender/.test(v)).forEach(v=>{if(VD[v])return;const k=Object.keys(seed).find(s=>v.indexOf(s)===0);VD[v]=Object.assign({gema:false,setlist:'offen',gaeste:'',preis:'',ksk:false,gtyp:'ohne',gage:'',kuenstler:''},k?seed[k]:{})})}
 function vaDatum(v){const e=VA_E[v];return e?e.d:''}
@@ -1549,7 +1550,7 @@ function rbSpeichern(x){const n={cal:'rb',d:x.d,von:x.von,bis:x.bis,t:x.o+': '+x
 const ERL={einer:'Eine Person hakt für alle ab',jeder:'Jede Person hakt für sich ab',autor:'Nur wer die Aufgabe angelegt hat'};
 const REMAN={zust:'die zuständige Person',alle:'alle Beteiligten',bereich:'alle im Bereich'};
 // ---- Inventar: Prüftermine, Reparatur, Zumieten ----
-const VERL=['Technikverleih (Beispiel)','Zeltverleih (Beispiel)','Getränkehandel (Beispiel)'];
+const VERL=['Technikverleih','Zeltverleih','Getränkehandel'];
 const ZM=[];
 function pruefAufgaben(){INV.filter(x=>x.pr&&x.pr<='2026-12-03').forEach(x=>{if(A.some(a=>a.inv===x.id))return;
  const t=T({t:'Prüfung fällig: '+x.n,b:'ht',frist:x.pr,inv:x.id,notiz:'Von selbst angelegt, weil im Inventar der Prüftermin naht. Elektrische Geräte prüft eine Elektrofachkraft. Danach im Inventar den nächsten Prüftermin eintragen.'});
@@ -1584,12 +1585,12 @@ function canDeal(e){return isMem('va',S.me)||isMem('fi',S.me)||(e.cal==='rb'&&is
 function dealVon(v){const e=E.find(x=>x.cal==='va'&&vaName(x)===v);return e?dl(e):null}
 function dl(e){if(!DEAL[e.i])DEAL[e.i]=dealNeu(e);return DEAL[e.i]}
 function dealSeed(){const by=t=>E.find(e=>e.t.indexOf(t)===0);
- Object.assign(dl(by('Kiezabend')),{partner:'Die Hochfelder (Beispielband)',vtyp:'Konzert',genre:'Folk',einlass:'17:30',preis:'5',dtyp:'tuer',pBand:'100',gtext:'Eintritt gegen Quittung',cat:'wir',vstat:'entwurf',vnr:'00129',vdat:'2026-11-10',ff:{Zuschauererwartung:'80'}});
- Object.assign(dl(by('Lesung')),{partner:'Autorin (Beispiel)',vtyp:'Lesung',einlass:'17:30',preis:'0',dtyp:'fest',gage:'150',gtext:'gegen Rechnung',reise:'40',cat:'wir',erw:'40',zl:{aufbau:'17:00',soundcheck:'',abbau:'21:00'}});
- Object.assign(dl(by('Konzert: Latin Night')),{partner:'Banda Ejemplo (Beispielband)',firma:'Banda Ejemplo GbR (Beispiel)',ansprech:'Ana Beispiel',str:'Musterstraße 1',ort:'47000 Musterstadt',mail:'booking@beispiel.invalid',
+ Object.assign(dl(by('Kiezabend')),{partner:'Die Hochfelder',vtyp:'Konzert',genre:'Folk',einlass:'17:30',preis:'5',dtyp:'tuer',pBand:'100',gtext:'Eintritt gegen Quittung',cat:'wir',vstat:'entwurf',vnr:'00129',vdat:'2026-11-10',ff:{Zuschauererwartung:'80'}});
+ Object.assign(dl(by('Lesung')),{partner:'Autorin',vtyp:'Lesung',einlass:'17:30',preis:'0',dtyp:'fest',gage:'150',gtext:'gegen Rechnung',reise:'40',cat:'wir',erw:'40',zl:{aufbau:'17:00',soundcheck:'',abbau:'21:00'}});
+ Object.assign(dl(by('Konzert: Latin Night')),{partner:'Banda Ejemplo',firma:'Banda Ejemplo GbR',ansprech:'Ana Beispiel',str:'Musterstraße 1',ort:'47000 Musterstadt',mail:'booking@beispiel.invalid',
   vtyp:'Konzert',genre:'Latin',einlass:'19:30',preis:'13',erm:'8',vvk:true,vvkPreis:'10',vvkKont:'100',dtyp:'garantie',sockel:'900',pBand:'70',kosten:'300',gtext:'plus 7 % MwSt',unterk:'hotel',unterkBem:'3 DZ, 2 EZ',cat:'wir',reise:'0',
-  vereinb:'Merch-Verkauf durch die Band ist erlaubt.',zl:{aufbau:'16:00',soundcheck:'18:00',abbau:'01:00'},zx:[{u:'19:00',t:'Essen für die Band'}],abend:'Jona (Beispiel)',erw:'120',ff:{Zuschauererwartung:'voll'},plan:{'Getränke':600,'Werbung: Druck':120,'Hotel / Unterkunft':350,'Veranstaltungstechnik':200}});
- Object.assign(dl(by('Saal: Chorprobe')),{partner:'Chor (Beispiel)',ansprech:'Chorleitung (Beispiel)',vtyp:'Probe',miete:'200',techniker:'0',ordner:'0',mStart:'19:00',mEnde:'22:00'})}
+  vereinb:'Merch-Verkauf durch die Band ist erlaubt.',zl:{aufbau:'16:00',soundcheck:'18:00',abbau:'01:00'},zx:[{u:'19:00',t:'Essen für die Band'}],abend:'Jona',erw:'120',ff:{Zuschauererwartung:'voll'},plan:{'Getränke':600,'Werbung: Druck':120,'Hotel / Unterkunft':350,'Veranstaltungstechnik':200}});
+ Object.assign(dl(by('Saal: Chorprobe')),{partner:'Chor',ansprech:'Chorleitung',vtyp:'Probe',miete:'200',techniker:'0',ordner:'0',mStart:'19:00',mEnde:'22:00'})}
 // Was die Band bei einer bestimmten Eintrittssumme bekommt
 function bandAnteil(d,eintritt){const p=(+d.pBand||0)/100;
  if(d.dtyp==='fest')return +d.gage||0;
@@ -1847,7 +1848,7 @@ function vFoodtruck(){if(!canFt())return '<div class="wrap"><h1>Foodtruck</h1><d
  let e=E[S.ftv];if(!e||e.b!=='ft')e=evs.find(x=>x.d>=HEUTE)||evs[evs.length-1];S.ftv=e.i;
  const v=ftNeuVa(e),k=ftk(v),pl=ftPlan(k),i=VERANST.indexOf(v),fi=isMem('fi',S.me);
  let h='<div class="wrap"><div class="crumb"><button class="link" data-act="bereich" data-b="ft">Foodtruck</button> › Einsätze</div><h1>Foodtruck: Einsatz planen und abrechnen</h1>'+
-  '<p class="sub">Aus dem Foodtruck heraus wird verkauft. Je Einsatz: Speisekarte mit Preisen, Einkaufsliste und Inventar aus den Gerichten, Kalkulation, Einnahmen und Ausgaben, Kasse (Barkasse und PayPal POS). Sehen alle im Bereich Foodtruck und Finanzen. Alle Zahlen im Entwurf sind erfunden.</p>'+
+  '<p class="sub">Aus dem Foodtruck heraus wird verkauft. Je Einsatz: Speisekarte mit Preisen, Einkaufsliste und Inventar aus den Gerichten, Kalkulation, Einnahmen und Ausgaben, Kasse (Barkasse und PayPal POS). Sehen alle im Bereich Foodtruck und Finanzen. <span class="nurentw">Nur im Entwurf</span> Alle Zahlen sind erfunden.</p>'+
   '<label style="max-width:460px">Einsatz<select data-act="ftwahl">'+evs.map(x=>'<option value="'+x.i+'"'+(x.i===e.i?' selected':'')+'>'+esc(vaName(x))+(x.d<HEUTE?' · vorbei':'')+'</option>').join('')+'</select></label>';
  // Speisekarte
  const frei=GER.filter(g=>!k.gs.some(x=>+x.g===g.id));
@@ -1927,7 +1928,7 @@ function gkForm(g){const x=g||{n:'',k:'Cocktails',m:'',vk:'',b:'',zub:'',hin:'',
  '<div class="row" style="align-items:flex-end"><label class="grow">Hinweis<input id="gk-hin-'+p+'" value="'+esc(x.hin)+'" placeholder="z. B. Mit Absolut +1,00 €"></label><label>Zusatzstoffe (Nummern)<input id="gk-zs-'+p+'" value="'+esc(x.zs)+'" placeholder="z. B. 2,11" style="width:110px"></label></div>'+
  '<div class="row" style="margin-top:8px"><button class="primary">'+(g?'Speichern':'Getränk anlegen')+'</button><button type="button" data-act="form" data-f="'+(g?'gk'+g.id:'gkneu')+'">Abbrechen</button></div>'+(g?'':'<p class="muted" style="font-size:13px;margin:8px 0 0">Die Zutaten trägst du danach beim Getränk ein. Wareneinsatz und Rohgewinn bitte in der Kalkulation (Excel) nachrechnen.</p>')+'</form>'}
 function barLager(ed){const fehl=LAG.filter(l=>lagFehl(l)>0),ohne=LAG.filter(l=>l.soll==='').length;
- let h='<p class="sub" style="margin-top:12px">Nach dem Abend oder vor dem Einkauf zählen und bei „Ist“ eintragen. Was unter „Soll“ liegt, kommt mit einem Knopf auf die Einkaufsliste. Zuletzt gezählt: '+esc(lagGez||'noch nie')+'. Die Zählstände im Entwurf sind erfunden.</p>'+
+ let h='<p class="sub" style="margin-top:12px">Nach dem Abend oder vor dem Einkauf zählen und bei „Ist“ eintragen. Was unter „Soll“ liegt, kommt mit einem Knopf auf die Einkaufsliste. Zuletzt gezählt: '+esc(lagGez||'noch nie')+'. <span class="nurentw">Nur im Entwurf</span> Die Zählstände sind erfunden.</p>'+
  '<div class="row" style="margin-bottom:10px"><button class="primary" data-act="lagek">Fehlbestand auf die Einkaufsliste ('+fehl.length+')</button>'+(ohne?'<span class="chip warn">'+ohne+' ohne Soll</span>':'')+'</div>'+
  '<div class="scroll"><table><thead><tr><th>Produkt</th><th>Gebinde</th><th>Lieferant</th><th>Soll</th><th>Ist</th><th>Fehlt</th>'+(ed?'<td></td>':'')+'</tr></thead><tbody>'+
  LAG.map(l=>{const f=lagFehl(l);return '<tr><td>'+esc(l.n)+'</td><td>'+esc(l.geb)+'</td><td>'+esc(l.lf)+'</td><td>'+(ed?'<input type="number" min="0" style="width:70px" data-lag="soll" data-id="'+l.id+'" value="'+esc(l.soll)+'" aria-label="Soll '+esc(l.n)+'">':esc(l.soll))+'</td><td><input type="number" min="0" style="width:70px" data-lag="ist" data-id="'+l.id+'" value="'+esc(l.ist)+'" aria-label="Ist '+esc(l.n)+'"></td><td>'+(f===null?'<span class="muted">–</span>':f>0?'<strong>'+f+' '+esc(l.e)+'</strong>':'<span class="chip ok">reicht</span>')+'</td>'+(ed?'<td><button class="small" data-act="lagdel" data-id="'+l.id+'">Entfernen</button></td>':'')+'</tr>'}).join('')+'</tbody></table></div>';
@@ -2122,7 +2123,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='bericht')go('bericht',{ev:+d.ev,bt:d.bt});
  else if(act==='monat')go('bericht',{bt:'monat',bm:S.bm||'2026-11'});
  else if(act==='zxdel'){dl(E[+d.ev]).zx.splice(+d.k,1);render()}
- else if(act==='bmail'){const x=dl(E[+d.ev]);toast('Im Entwurf wird nichts gesendet. In echt macht Power Automate ein PDF und schickt es erst nach deiner Freigabe'+(S.bt==='info'&&x.mail?' an '+x.mail:S.bt==='technik'?' an die Tontechnik':'')+'.')}
+ else if(act==='bmail'){const x=dl(E[+d.ev]);toast('Nur im Entwurf: Es wird nichts gesendet. In echt macht Power Automate ein PDF und schickt es erst nach deiner Freigabe'+(S.bt==='info'&&x.mail?' an '+x.mail:S.bt==='technik'?' an die Tontechnik':'')+'.')}
  else if(act==='vertrag'){const x=dl(E[+d.ev]);if(!x.vnr){x.vnr=String(++vnr).padStart(5,'0');x.vdat=HEUTE}if(x.vstat==='keiner')x.vstat='entwurf';go('vertrag',{ev:+d.ev,vo:''})}
  else if(act==='hilfe'){const t=A.find(y=>y.id===+d.id),x=t&&t.hilfe[+d.i];if(!x)return;x.st=d.z;
   if(d.z==='hilft'){if(t.p!==S.me&&!t.mit.includes(S.me))t.mit.push(S.me);logA(t,pn(S.me)+' hilft');toast('Danke! '+pn(x.von)+' bekommt sofort Bescheid. Du stehst jetzt bei „Weitere Personen“.')}
@@ -2300,9 +2301,9 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
  else if(d.form==='zeit'){V.push({id:vid++,p:S.me,tag:val('z-tag'),von:val('z-von'),bis:val('z-bis'),art:val('z-art'),b:[...document.querySelectorAll('.z-b:checked')].map(x=>x.value)});toast('Zeit eingetragen.');render()}
 });
 // ---- Musterabend für die Runde: ein Konzert mit Band, einmal vorbei (14.11.) und einmal in Planung (12.12.). Alles erfunden. ----
-function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E.find(e=>e.cal==='va'&&e.d==='2026-12-12'),v1=vaName(e1),v2=vaName(e2),lb=VERANST.find(v=>/laufender/.test(v)),band='Los Ejemplos (Beispielband)';
+function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E.find(e=>e.cal==='va'&&e.d==='2026-12-12'),v1=vaName(e1),v2=vaName(e2),lb=VERANST.find(v=>/laufender/.test(v)),band='Los Ejemplos';
  if(!VERANST.includes(v2)){VERANST.splice(VERANST.indexOf(lb),0,v2);FIN[v2]=[]}VA_E[v1]=e1;VA_E[v2]=e2;
- const basis=()=>({partner:band,firma:'Los Ejemplos GbR (Beispiel)',ansprech:'Pat Beispiel',str:'Beispielweg 5',ort:'47000 Musterstadt',mail:'band@beispiel.invalid',vtyp:'Konzert',genre:'Cumbia und Folk',einlass:'19:30',preis:'10',erm:'6',cat:'wir',
+ const basis=()=>({partner:band,firma:'Los Ejemplos GbR',ansprech:'Pat Beispiel',str:'Beispielweg 5',ort:'47000 Musterstadt',mail:'band@beispiel.invalid',vtyp:'Konzert',genre:'Cumbia und Folk',einlass:'19:30',preis:'10',erm:'6',cat:'wir',
   vereinb:'Merch-Verkauf durch die Band ist erlaubt. Fotos vom Abend dürfen auf Webseite und Instagram.',zl:{aufbau:'16:00',soundcheck:'18:00',abbau:'23:30'},zx:[{u:'18:45',t:'Essen für die Band'},{u:'21:15',t:'Pause'}],abend:'Mira',erw:'90',ff:{Zuschauererwartung:'90'}});
  Object.assign(dl(e1),basis(),{dtyp:'fest',gage:'450',gtext:'inkl. Fahrtkosten, gegen Rechnung',vstat:'unterschrieben',vnr:'00124',vdat:'2026-10-20',plan:{'Getränke':700,'Wareneinsatz Getränke und Essen':240,'Werbung: Druck':45,'Veranstaltungstechnik':150}});
  Object.assign(dl(e2),basis(),{dtyp:'garantie',sockel:'300',pBand:'70',kosten:'200',gtext:'Garantie oder Beteiligung, je nachdem was mehr ist',vstat:'verschickt',vnr:'00130',vdat:'2026-11-17',unterk:'penn',unterkBem:'2 Schlafplätze im Gruppenraum',erw:'110',ff:{Zuschauererwartung:'110'},plan:{'Getränke':500,'Wareneinsatz Getränke und Essen':200,'Werbung: Druck':45,'Veranstaltungstechnik':150}});
@@ -2331,7 +2332,7 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
  par1.log=[{p:'mira',t:'Kasse zu zweit abgerechnet (mit Sam)',am:'14.11., 23:40'},{p:'jona',t:'Freigegeben: Zusage an die Band',am:'21.10., 18:02'},{p:'mira',t:'Vorgang aus Vorlage „Konzert mit Band (GEMA)“ angelegt',am:'20.10., 10:05'}];
  const k1=o=>T(Object.assign({b:'va',parent:par1.id,fs:'erledigt'},o,{t:t1+o.t}));
  k1({t:'Mit der Band klären: Gage, Eintritt, Setlist',p:'mira',frist:'2026-10-20'});
- k1({t:'Bei der GEMA anmelden',p:'mira',frist:'2026-11-07',notiz:'Am 21.10. im GEMA Onlineportal angemeldet (Beispiel).'});
+ k1({t:'Bei der GEMA anmelden',p:'mira',frist:'2026-11-07',notiz:'Am 21.10. im GEMA Onlineportal angemeldet.'});
  k1({t:'Setlist von der Band anfordern',p:'mira',frist:'2026-11-14'});
  k1({t:'Setlist bei der GEMA einreichen',p:'mira',fs:'offen',frist:'2026-12-26',notiz:'Die Setlist liegt vor. Spätestens 6 Wochen nach dem Abend im GEMA Onlineportal unter „Meine Setlists“ einreichen.'});
  k1({t:'GEMA-Rechnung an Finanzen weitergeben',p:'mira',fs:'offen',frist:'2026-12-31',notiz:'Die Rechnung der GEMA kommt nach der Anmeldung. Dann unter „Beleg einreichen“ hochladen.'});
@@ -2385,7 +2386,7 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
  const ek3=k3({t:'Kaffee, Kuchen und Namensschilder einkaufen',art:'Einkauf',p:'kim',von:'kim',frist:'2026-12-09',log:[{p:'kim',t:'Selbst angelegt',am:'18.11., 16:20'}]});
  k3({t:'Aufbau Erzählcafé',p:'kim',von:'kim',frist:'2026-12-10',log:[{p:'kim',t:'Selbst angelegt',am:'18.11., 16:20'}]});
  EK.push({id:ekId++,n:'Kaffee, Kuchen und Namensschilder',m:1,grund:'für die Aufgabe „'+ek3.t+'“',b:'fm',quelle:'Aufgabe',aufgabe:ek3.id,zweck:pk,va:VERANST[VERANST.length-1],o:'',von:'kim',am:'19.11.'});
- PM.push({va:v2,titel:'Musterabend: Los Ejemplos live',datum:'Sa 12.12.2026',zeit:'20–23 Uhr, Einlass 19:30',ort:'ZK Hochfeld, Saal',hinweis:'Eintritt 10 €, ermäßigt 6 €',band,text:'Cumbia und Folk zum Tanzen und Zuhören. Zwei Sets, dazwischen Pause an der Theke.',bildnw:'Foto: Los Ejemplos (Beispiel)',rechte:true,quelle:'Einreichung über die Webseite',img:0,status:''});
+ PM.push({va:v2,titel:'Musterabend: Los Ejemplos live',datum:'Sa 12.12.2026',zeit:'20–23 Uhr, Einlass 19:30',ort:'ZK Hochfeld, Saal',hinweis:'Eintritt 10 €, ermäßigt 6 €',band,text:'Cumbia und Folk zum Tanzen und Zuhören. Zwei Sets, dazwischen Pause an der Theke.',bildnw:'Foto: Los Ejemplos',rechte:true,quelle:'Einreichung über die Webseite',img:0,status:''});
  S.kasse=null;clearTimeout(toast.h);const tEl=document.getElementById('toast');if(tEl)tEl.hidden=true}
 musterabend();
 // Inventar wechselt zwischen Tabelle (PC) und Liste (Handy): beim Drehen oder Ändern der Fensterbreite neu zeichnen
