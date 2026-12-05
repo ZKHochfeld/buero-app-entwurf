@@ -698,6 +698,11 @@ function hinweise(){const me=S.me,h=[];
   if(a.rider&&!a.rider.ok&&isMem(a.b,me))h.push({a,t:'Neuer Tech-Rider eingegangen: '+a.t});
  });
  WEGH.forEach(x=>{const a=x.p===me&&A.find(y=>y.id===x.par);if(a)h.push({a,t:pn(x.von)+' hat deine Teilaufgabe entfernt: '+x.t})});
+ // Stundenzettel: Personal bekommt neue Zettel, die Person die Antwort von Personal
+ Object.keys(ZETTEL).forEach(key=>{const z=ZETTEL[key],a=z.zeilen[0]&&z.zeilen[0].a,mn=zMonN(z.mon);if(!a)return;
+  if(z.st==='eingereicht'&&z.p!==me&&isMem('pe',me))h.push({a,t:'Neuer Stundenzettel: '+pn(z.p)+', '+mn,ziel:{v:'bereich',b:'pe',tab:'stz'}});
+  if(z.p===me&&z.st==='bestaetigt')h.push({a,t:'Personal hat deinen Stundenzettel '+mn+' bestätigt',ziel:{v:'zeiten',zMon:z.mon}});
+  if(z.p===me&&z.st==='zurueck')h.push({a,t:'Personal hat deinen Stundenzettel '+mn+' zurückgegeben: '+z.grund,ziel:{v:'zeiten',zMon:z.mon}})});
  // Foodtruck-Anfrage beantwortet: Hinweis an die Person, die angefragt hat
  E.forEach(e=>{if(e.b!=='ft'||e.anf==null||e.wer!==me||!e.antwVon||e.antwVon===me)return;const a=A.find(y=>y.id===e.anf);if(a&&(e.st==='fest'||e.st==='abgesagt'))h.push({a,t:pn(e.antwVon)+(e.st==='fest'?' hat den Foodtruck zugesagt: ':' hat den Foodtruck abgesagt: ')+a.t})});
  h.forEach(x=>x.k=x.a.id+'|'+x.t+'|'+(x.z||''));return h}
@@ -734,8 +739,8 @@ function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)
   imMehr=mehr.some(n=>cur(n[0]))||S.view==='rueck',ich=esc(pn(S.me)),rueckBtn='<button data-act="nav" data-v="rueck"'+(S.view==='rueck'?' aria-current="page"':'')+'>Rückgängig</button>';
  const hinw='<div class="pop pop-h" role="dialog" aria-label="Hinweise für dich"><h3>Hinweise für dich</h3>'+
   (hn.length>1?'<p style="margin:0 0 6px"><button class="small" data-act="hgelalle">Alle als gelesen markieren</button></p>':'')+
-  (hn.length?'<ul class="list">'+hn.map(x=>'<li class="row" style="flex-wrap:nowrap;align-items:center;gap:8px"><button class="go" style="flex:1" data-act="hinweis" data-id="'+x.a.id+'" data-k="'+esc(x.k)+'">'+esc(x.t)+'</button><button class="small" data-act="hgel" data-k="'+esc(x.k)+'" aria-label="Gelesen: '+esc(x.t)+'">✓ Gelesen</button></li>').join('')+'</ul>':'<p class="muted">Nichts Neues.</p>')+
-  (ha.length?'<details style="margin-top:8px"><summary class="muted">Schon gesehen ('+ha.length+')</summary><ul class="list">'+ha.map(x=>'<li><button class="go muted" data-act="aufgabe" data-id="'+x.a.id+'">'+esc(x.t)+'</button></li>').join('')+'</ul></details>':'')+
+  (hn.length?'<ul class="list">'+hn.map(x=>'<li class="row" style="flex-wrap:nowrap;align-items:center;gap:8px"><button class="go" style="flex:1" data-act="hinweis" data-id="'+x.a.id+'" data-k="'+esc(x.k)+'"'+(x.ziel?' data-ziel="'+esc(JSON.stringify(x.ziel))+'"':'')+'>'+esc(x.t)+'</button><button class="small" data-act="hgel" data-k="'+esc(x.k)+'" aria-label="Gelesen: '+esc(x.t)+'">✓ Gelesen</button></li>').join('')+'</ul>':'<p class="muted">Nichts Neues.</p>')+
+  (ha.length?'<details style="margin-top:8px"><summary class="muted">Schon gesehen ('+ha.length+')</summary><ul class="list">'+ha.map(x=>'<li><button class="go muted" data-act="hinweis" data-id="'+x.a.id+'" data-k="'+esc(x.k)+'"'+(x.ziel?' data-ziel="'+esc(JSON.stringify(x.ziel))+'"':'')+'>'+esc(x.t)+'</button></li>').join('')+'</ul></details>':'')+
   '<p class="muted" style="font-size:12px;margin-bottom:0">In der echten App kommen diese Hinweise zusätzlich per Teams oder E-Mail.</p></div>';
  return '<header class="top"><div class="in" style="position:relative"><div class="brand"><i></i>Büro-App</div><nav class="nav-oben" aria-label="Hauptmenü">'+
  nav.map(n=>'<button data-act="nav" data-v="'+n[0]+'"'+(cur(n[0])?' aria-current="page"':'')+'>'+n[1]+'</button>').join('')+
@@ -841,7 +846,7 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
  // Finanzen, Veranstaltungen und Vermietung: Arbeit zuerst, Team hinten (Handy: kein langer Kopf über jedem Reiter)
  const vaB=b.id==='va',vmB=b.id==='vm',az=fin||vaB||vmB;
  if(!az)h+=k;
- h+='<div class="tabs" role="tablist">'+(fin?[['geld','Geld'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:vaB?[['termine','Termine'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:vmB?[['belegung','Belegungen'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben']].concat(b.id==='mi'?[['verein','Vereinsmitglieder'],['foerder','Fördermitglieder']]:b.id==='pe'?[['fz','Führungszeugnisse']]:b.id==='kj'?[['anw','Anwesenheit']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map(t=>'<button role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+ h+='<div class="tabs" role="tablist">'+(fin?[['geld','Geld'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:vaB?[['termine','Termine'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:vmB?[['belegung','Belegungen'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben']].concat(b.id==='mi'?[['verein','Vereinsmitglieder'],['foerder','Fördermitglieder']]:b.id==='pe'?[['fz','Führungszeugnisse'],['stz','Stundenzettel']]:b.id==='kj'?[['anw','Anwesenheit']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map(t=>'<button role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
  if(fin&&S.tab==='geld'){h+=finHtml();
  }else if(vaB&&S.tab==='termine'){h+=vaTermineHtml();
  }else if(vmB&&S.tab==='belegung'){h+=vmBelegHtml();
@@ -862,6 +867,7 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
    h+='<form class="inline" data-form="punkt" data-v="'+v.id+'"><label>Art<select id="pt-typ-'+v.id+'"><option>Schritt</option><option>Einsatz</option><option>Anforderung</option><option>Packliste</option><option>Tipp</option></select></label><label class="grow">Neuer Punkt<input id="pt-text-'+v.id+'" required placeholder="z. B. Verlängerungskabel"></label><button>Ergänzen</button></form></section>'});
  }else if(b.id==='mi'&&(S.tab==='verein'||S.tab==='foerder')){h+=mgHtml(S.tab);
  }else if(b.id==='pe'&&S.tab==='fz'){h+=fzHtml();
+ }else if(b.id==='pe'&&S.tab==='stz'){h+=stzHtml();
  }else if(b.id==='kj'&&S.tab==='anw'){h+=anwHtml();
  }else{
   if(az)h+=k.replace('<div class="row">','<div class="row" style="margin-bottom:12px">');
@@ -1130,24 +1136,37 @@ const ZETTEL={},zVorbei=a=>a.datum<HEUTE||(a.datum===HEUTE&&!!(a.stz&&a.stz.ab))
 function zZeile(a){const z=a.stz||{},k=a.stk||{},gest=!!(z.an&&z.ab),an=k.an||(gest?z.an:a.von),ab=k.ab||(gest?z.ab:a.bis),pause=k.pause!=null&&k.pause!==''?+k.pause:0;
  let d=zMin(ab)-zMin(an);if(d<0)d+=1440;return {a,an,ab,pause,min:Math.max(0,d-pause),gest,geaend:!!(k.an||k.ab||k.pause)}}
 const zMonN=mon=>MONATE[+mon.slice(5)-1]+' '+mon.slice(0,4),zMonPlus=(mon,d)=>{let y=+mon.slice(0,4),m=+mon.slice(5)-1+d;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+String(m+1).padStart(2,'0')};
-function zDaten(me,mon){const zt=ZETTEL[me+'|'+mon],zl=zt?zt.zeilen:A.filter(a=>isEinsatz(a)&&a.p===me&&a.z==='zugesagt'&&a.fs!=='abgesagt'&&a.datum.slice(0,7)===mon&&zVorbei(a)).sort((x,y)=>x.datum.localeCompare(y.datum)).map(zZeile);return {zt,zl,sum:zl.reduce((n,r)=>n+r.min,0)}}
+function zDaten(me,mon){const zt=ZETTEL[me+'|'+mon],zl=zt&&zt.st!=='zurueck'?zt.zeilen:A.filter(a=>isEinsatz(a)&&a.p===me&&a.z==='zugesagt'&&a.fs!=='abgesagt'&&a.datum.slice(0,7)===mon&&zVorbei(a)).sort((x,y)=>x.datum.localeCompare(y.datum)).map(zZeile);return {zt,zl,sum:zl.reduce((n,r)=>n+r.min,0)}}
 // Beispiel (erfunden): Nele hat den Oktober schon an Personal geschickt
 (()=>{const zl=zDaten('nele','2026-10').zl;if(zl.length)ZETTEL['nele|2026-10']={p:'nele',mon:'2026-10',zeilen:zl,am:'02.11.',st:'eingereicht'}})();
-function zettelHtml(me){const mon=S.zMon||HEUTE.slice(0,7),{zt,zl,sum}=zDaten(me,mon),ed=!zt,jetzt=mon===HEUTE.slice(0,7);
+function zettelHtml(me){const mon=S.zMon||HEUTE.slice(0,7),{zt,zl,sum}=zDaten(me,mon),ed=!zt||zt.st==='zurueck',jetzt=mon===HEUTE.slice(0,7);
  let h='<h2>Mein Stundenzettel</h2><section class="panel scroll"><div class="row" style="justify-content:space-between;margin:0 0 8px"><button class="small" data-act="zmon" data-d="-1" aria-label="Vormonat">‹</button><strong>'+zMonN(mon)+'</strong>'+(jetzt?'<span style="width:34px"></span>':'<button class="small" data-act="zmon" data-d="1" aria-label="Nächster Monat">›</button>')+'</div>'+
   '<p class="muted" style="margin-top:0;font-size:13px">Deine Einsätze im Monat (ein Einsatz von heute erst, wenn du „Ich bin fertig“ gedrückt hast). Hast du gestempelt, steht hier die gestempelte Zeit. Sonst steht die geplante Zeit da: bitte prüfen und ändern, wenn es anders war. Am Monatsende schickst du den Zettel an Personal. Mit ‹ › siehst du frühere Monate.</p>';
  if(!zl.length)return h+'<p class="muted">In diesem Monat hattest du '+(jetzt?'noch ':'')+'keinen Einsatz.</p></section>';
  const inp=(r,w,typ)=>ed?'<input type="'+typ+'" data-stk="'+w+'" data-id="'+r.a.id+'" value="'+(w==='pause'?(r.pause||''):r[w])+'"'+(typ==='number'?' min="0" step="5" style="width:70px"':'')+' aria-label="'+esc(r.a.t)+', '+(w==='an'?'Beginn':w==='ab'?'Ende':'Pause in Minuten')+'">':(w==='pause'?(r.pause||0)+' min':r[w]);
  h+='<table><thead><tr><th>Tag</th><th>Einsatz</th><th>Beginn</th><th>Ende</th><th>Pause (min)</th><th>Stunden</th><th></th></tr></thead><tbody>'+zl.map(r=>'<tr><td>'+fd(r.a.datum)+'</td><td>'+esc(r.a.t)+'</td><td>'+inp(r,'an','time')+'</td><td>'+inp(r,'ab','time')+'</td><td>'+inp(r,'pause','number')+'</td><td><strong>'+zHm(r.min)+'</strong></td><td>'+(r.geaend?'<span class="chip">geändert</span>':r.gest?'<span class="chip ok">gestempelt</span>':'<span class="chip warn">geplant, bitte prüfen</span>')+'</td></tr>').join('')+'</tbody><tfoot><tr><th colspan="5">Summe</th><th>'+zHm(sum)+' Std.</th><th></th></tr></tfoot></table>';
- h+=zt?'<p style="margin-bottom:6px"><span class="chip warn">An Personal geschickt am '+esc(zt.am)+'</span> <span class="muted" style="font-size:13px">Personal prüft und bestätigt den Zettel.</span></p>':'';
- h+='<p class="row" style="margin-bottom:0">'+(zt?'':'<button class="primary" data-act="zsend" data-mon="'+mon+'">An Personal schicken</button>')+'<button data-act="nav" data-v="zdruck">Drucken</button></p>';
+ h+=!zt?'':zt.st==='zurueck'?'<div class="box crit" style="margin:8px 0"><p style="margin:0"><strong>Personal hat den Zettel zurückgegeben:</strong> '+esc(zt.grund)+'</p><p style="margin:4px 0 0;font-size:13px">Bitte prüfen, ändern und neu schicken.</p></div>':zt.st==='bestaetigt'?'<p style="margin-bottom:6px"><span class="chip ok">Bestätigt von '+esc(pn(zt.okVon))+' am '+esc(zt.okAm)+'</span></p>':'<p style="margin-bottom:6px"><span class="chip warn">An Personal geschickt am '+esc(zt.am)+'</span> <span class="muted" style="font-size:13px">Personal prüft und bestätigt den Zettel.</span></p>';
+ h+='<p class="row" style="margin-bottom:0">'+(!ed?'':'<button class="primary" data-act="zsend" data-mon="'+mon+'">An Personal schicken</button>')+'<button data-act="nav" data-v="zdruck">Drucken</button></p>';
  return h+'</section>'}
+// Personal: eingereichte Stundenzettel pruefen, bestaetigen oder mit Grund zurueckgeben (Vier-Augen: nie den eigenen)
+function stzHtml(){const ks=Object.keys(ZETTEL),off=ks.filter(k=>ZETTEL[k].st==='eingereicht'),ok=ks.filter(k=>ZETTEL[k].st==='bestaetigt'),zr=ks.filter(k=>ZETTEL[k].st==='zurueck');
+ const sm=z=>zHm(z.zeilen.reduce((n,r)=>n+r.min,0)),kopf=z=>esc(pn(z.p))+' · '+zMonN(z.mon)+' · '+sm(z)+' Std.';
+ const her=r=>r.geaend?'<span class="chip">geändert</span> <span class="muted" style="font-size:12px">'+(r.gest&&r.a.stz?'gestempelt '+r.a.stz.an+'–'+r.a.stz.ab:'geplant '+r.a.von+'–'+r.a.bis)+'</span>':r.gest?'<span class="chip ok">gestempelt</span>':'<span class="chip warn">geplante Zeit</span>';
+ const tab=z=>'<div class="scroll"><table><thead><tr><th>Tag</th><th>Einsatz</th><th>Beginn</th><th>Ende</th><th>Pause</th><th>Stunden</th><th>Herkunft</th></tr></thead><tbody>'+z.zeilen.map(r=>'<tr><td>'+fd(r.a.datum)+'</td><td>'+esc(r.a.t)+'</td><td>'+r.an+'</td><td>'+r.ab+'</td><td>'+(r.pause||0)+' min</td><td><strong>'+zHm(r.min)+'</strong></td><td>'+her(r)+'</td></tr>').join('')+'</tbody><tfoot><tr><th colspan="5">Summe</th><th>'+sm(z)+' Std.</th><th></th></tr></tfoot></table></div>';
+ let h='<div class="box" style="margin-bottom:12px"><p style="margin:0;font-size:13px"><strong>Stundenzettel der Leute mit Zugang „Einsatz“.</strong> Bitte mit dem Dienstplan vergleichen, besonders Zeilen mit „geplante Zeit“ (nicht gestempelt) und „geändert“. Stimmt etwas nicht, gib den Zettel mit Grund zurück. <span class="nurentw">Nur im Entwurf</span> In der echten App liegen die Zettel in einer SharePoint-Liste und werden 2 Jahre aufbewahrt.</p></div>';
+ h+='<section class="panel"><h3 style="margin-top:0">Zu prüfen ('+off.length+')</h3>'+(off.length?off.map(k=>{const z=ZETTEL[k];return '<div style="border-top:1px solid var(--line);padding:10px 0"><p style="margin:0 0 6px"><strong>'+kopf(z)+'</strong> <span class="muted" style="font-size:13px">· eingereicht am '+esc(z.am)+'</span></p>'+tab(z)+
+  (z.p===S.me?'<p class="muted" style="font-size:13px">Das ist dein eigener Zettel. Den bestätigt jemand anderes.</p>':
+  S.form==='stzb|'+k?'<form class="inline" data-form="stzback" data-k="'+esc(k)+'" style="margin-top:8px"><label class="grow">Was stimmt nicht?<input id="stz-g" required placeholder="z. B. Am 24.10. warst du schon um 18:30 da"></label><button class="primary">Zurückgeben</button><button type="button" data-act="form" data-f="">Abbrechen</button></form>':
+  '<p class="row" style="margin:8px 0 0"><button class="primary small" data-act="stzok" data-k="'+esc(k)+'">Bestätigen</button><button class="small" data-act="form" data-f="stzb|'+esc(k)+'">Zurückgeben</button></p>')+'</div>'}).join(''):'<p class="muted">Kein Zettel wartet.</p>')+'</section>';
+ if(zr.length)h+='<section class="panel" style="margin-top:12px"><h3 style="margin-top:0">Zurückgegeben ('+zr.length+')</h3><ul class="list">'+zr.map(k=>{const z=ZETTEL[k];return '<li><div class="main"><strong>'+kopf(z)+'</strong><div class="muted" style="font-size:13px">Grund: '+esc(z.grund)+'</div></div><span class="chip warn">wartet auf Korrektur</span></li>'}).join('')+'</ul></section>';
+ if(ok.length)h+='<details class="panel" style="margin-top:12px"><summary><strong>Bestätigt ('+ok.length+')</strong></summary><ul class="list">'+ok.map(k=>{const z=ZETTEL[k];return '<li><div class="main"><strong>'+kopf(z)+'</strong><div class="muted" style="font-size:13px">bestätigt am '+esc(z.okAm)+' von '+esc(pn(z.okVon))+'</div></div><span class="chip ok">bestätigt</span></li>'}).join('')+'</ul></details>';
+ return h}
 // Stundenzettel zum Drucken (oder im Druckfenster als PDF speichern)
 function vZDruck(){const me=S.me,mon=S.zMon||HEUTE.slice(0,7),{zt,zl,sum}=zDaten(me,mon),fa=pp().fach||'';
  let h='<div class="wrap zettel"><div class="row noprint" style="margin-bottom:12px"><button class="primary" onclick="window.print()">Drucken</button><button data-act="nav" data-v="zeiten">Zurück</button><span class="muted" style="font-size:13px">Im Druckfenster kannst du auch „Als PDF speichern“ wählen.</span></div>'+
   '<h1>Stundenzettel '+zMonN(mon)+'</h1><p class="k">'+esc(pn(me))+(fa?' · Fach '+esc(fa):'')+'</p>';
  h+=zl.length?'<table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">Tag</th><th style="text-align:left">Einsatz</th><th>Beginn</th><th>Ende</th><th>Pause</th><th>Stunden</th></tr></thead><tbody>'+zl.map(r=>'<tr><td style="white-space:nowrap">'+fd(r.a.datum)+'</td><td>'+esc(r.a.t)+(r.geaend?' <span class="k">(geändert)</span>':r.gest?'':' <span class="k">(geplante Zeit)</span>')+'</td><td style="text-align:center">'+r.an+'</td><td style="text-align:center">'+r.ab+'</td><td style="text-align:center">'+(r.pause||0)+' min</td><td style="text-align:right"><strong>'+zHm(r.min)+'</strong></td></tr>').join('')+'</tbody><tfoot><tr><th colspan="5" style="text-align:left">Summe</th><th style="text-align:right">'+zHm(sum)+' Std.</th></tr></tfoot></table>':'<p>In diesem Monat gab es keinen Einsatz.</p>';
- h+='<p class="k">'+(zt?'An Personal geschickt am '+esc(zt.am):'Noch nicht an Personal geschickt (Stand '+fd(HEUTE)+').')+'</p>';
+ h+='<p class="k">'+(!zt||zt.st==='zurueck'?'Noch nicht an Personal geschickt (Stand '+fd(HEUTE)+').':zt.st==='bestaetigt'?'Bestätigt von '+esc(pn(zt.okVon))+' (Personal) am '+esc(zt.okAm):'An Personal geschickt am '+esc(zt.am))+'</p>';
  return h+'<div class="row zpk" style="gap:40px;margin-top:36px;align-items:flex-end"><div style="flex:1"><div class="l"></div><span class="k">Datum, Unterschrift '+esc(pn(me))+'</span></div><div style="flex:1"><div class="l"></div><span class="k">Datum, Unterschrift Personal</span></div></div></div>'}
 function vZeiten(){const me=S.me,mine=V.filter(v=>v.p===me).sort((a,b)=>TAGE.indexOf(a.tag)-TAGE.indexOf(b.tag)||a.von.localeCompare(b.von));
  let h='<div class="wrap"><h1>Meine Zeiten</h1><p class="sub">Trag ein, wann du regelmäßig da bist und wann du einspringen kannst. Eingeplant wirst du nur in diesen Zeiten, und nur mit deiner Zusage.</p>'+urlaubHtml(me);
@@ -2229,7 +2248,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   A.filter(t=>t.b==='ft'&&t.pack&&t.frist===e.d).forEach(t=>inv.forEach(o=>{if(!t.pack.some(q=>q.t===o.x.n)){t.pack.push({t:o.x.n+(o.n>1?' × '+o.n:''),ok:false});pk++}}));
   k.res=now();toast(r+' reserviert, '+pk+' in die Packliste.');render()}
  else if(act==='bell'){S.bell=!S.bell;S.mehr=false;S.ichMenu=false;render();if(S.bell)fokusIn('.pop-h')}
- else if(act==='hinweis'){hMark(d.k);go('aufgabe',{a:+d.id})}
+ else if(act==='hinweis'){hMark(d.k);if(d.ziel){const {v,...o}=JSON.parse(d.ziel);go(v,o)}else go('aufgabe',{a:+d.id})}
  else if(act==='hgel'){hMark(d.k);render();fokusIn('.pop-h')}
  else if(act==='hgelalle'){hinweise().forEach(x=>hMark(x.k));render();fokusIn('.pop-h')}
  else if(act==='mehr'){S.mehr=!S.mehr;S.bell=false;S.ichMenu=false;render();if(S.mehr)fokusIn('.pop-mehr')}
@@ -2375,8 +2394,10 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='einNehme'){const t=A.find(x=>x.id===+d.id);if(t&&!urlaubOk(t))return;if(t&&!t.p){t.p=S.me;t.z='zugesagt';logA(t,'Übernommen');toast('Eingetragen. Danke!')}render()}
  else if(act==='mittel'){const q=P.find(x=>x.id===d.p);q.mittel=!q.mittel;toast(q.name+': Projektmittel '+(q.mittel?'ja':'nein')+'.');render()}
  else if(act==='zugang'){const q=P.find(x=>x.id===d.p);q.zugang=d.z;if(d.z==='einsatz'&&!q.fach)q.fach='Theke';if(d.z==='projekt'&&!(q.proj||[]).length)q.proj=['Projekt Nachbarschaft (Fördermittel)'];toast(q.name+': Zugang '+ZUG[d.z]+'.');render()}
- else if(act==='zsend'){const me=S.me,mon=d.mon||HEUTE.slice(0,7),key=me+'|'+mon;if(ZETTEL[key])return;const zl=zDaten(me,mon).zl;
-  ZETTEL[key]={p:me,mon,zeilen:zl,am:now().slice(0,6),st:'eingereicht'};merke('Stundenzettel '+zMonN(mon)+' an Personal geschickt',()=>{delete ZETTEL[key];return true});toast('Stundenzettel '+zMonN(mon)+' an Personal geschickt.');render()}
+ else if(act==='zsend'){const me=S.me,mon=d.mon||HEUTE.slice(0,7),key=me+'|'+mon,alt=ZETTEL[key];if(alt&&alt.st!=='zurueck')return;const zl=zDaten(me,mon).zl;
+  ZETTEL[key]={p:me,mon,zeilen:zl,am:now().slice(0,6),st:'eingereicht'};merke('Stundenzettel '+zMonN(mon)+' an Personal geschickt',()=>{if(alt)ZETTEL[key]=alt;else delete ZETTEL[key];return true});toast('Stundenzettel '+zMonN(mon)+' an Personal geschickt.');render()}
+ else if(act==='stzok'){const z=ZETTEL[d.k];if(!z||z.st!=='eingereicht'||!isMem('pe',S.me)||z.p===S.me)return;z.st='bestaetigt';z.okVon=S.me;z.okAm=now().slice(0,6);
+  merke('Stundenzettel bestätigt: '+pn(z.p)+', '+zMonN(z.mon),()=>{z.st='eingereicht';delete z.okVon;delete z.okAm;return true});toast('Bestätigt. '+pn(z.p)+' bekommt einen Hinweis.');render()}
  else if(act==='zmon'){const n=zMonPlus(S.zMon||HEUTE.slice(0,7),+d.d);if(n>HEUTE.slice(0,7))return;S.zMon=n;render()}
  else if(act==='stempel'){const a=A.find(x=>x.id===+d.id);if(!a||a.p!==S.me)return;const w=d.w==='ab'?'ab':'an',t=now().slice(-5);a.stz=a.stz||{};a.stz[w]=t;
   logA(a,(w==='an'?'Angefangen':'Fertig')+' um '+t+' Uhr (gestempelt)');merke((w==='an'?'Angefangen gestempelt: ':'Fertig gestempelt: ')+a.t,()=>{delete a.stz[w];return true},()=>JSON.stringify(a.stz));
@@ -2438,6 +2459,8 @@ document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  const r=kCalc(kk);set('kz-'+s+'-sa',cent(r.a));set('kz-'+s+'-se',cent(r.e));set('kz-'+s+'-erg',ergHtml(r,s))});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.dataset,a=S.a&&A.find(x=>x.id===S.a),val=id=>(document.getElementById(id)||{}).value;
  if(d.form==='zx'){const u=val('zx-u'),t=(val('zx-t')||'').trim();if(!u||!t)return;dl(E[+d.ev]).zx.push({u,t});render()}
+ else if(d.form==='stzback'){const z=ZETTEL[d.k],g=(val('stz-g')||'').trim();if(!z||!g||z.st!=='eingereicht'||!isMem('pe',S.me))return;z.st='zurueck';z.grund=g;z.zurVon=S.me;S.form='';
+  merke('Stundenzettel zurückgegeben: '+pn(z.p)+', '+zMonN(z.mon),()=>{z.st='eingereicht';delete z.grund;return true});toast('Zurückgegeben. '+pn(z.p)+' bekommt einen Hinweis.');render()}
  else if(d.form==='kopie'){const e=E[+d.ev],n=Math.min(12,Math.max(1,+val('ko-n')||1)),art=val('ko-a'),st=val('ko-d');if(!st)return;const ds=art==='einmal'?[st]:serie(st,art,n),vl=VL.find(x=>x.id===+val('ko-v')),r=document.getElementById('ko-r');
   const k=kopiere(e,ds,r?r.checked:false,vl);toast(k?k+' Termin'+(k>1?'e':'')+' angelegt: '+ds.map(fd).join(', ')+(vl?' Aufgaben aus „'+vl.name+'“ sind dabei.':''):'Diese Termine gibt es schon.');render()}
  else if(d.form==='ffneu'){const n=(val('ff-n')||'').trim();if(n&&!FF.includes(n))FF.push(n);toast('Freifeld „'+n+'“ gibt es jetzt bei allen Terminen und als Platzhalter im Vertrag.');render()}
