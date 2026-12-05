@@ -366,7 +366,7 @@ M.push({b:'ep',p:'sam',r:'Vertretung',f:true,seit:'2026-11-19',status:'gefragt',
 let nid=100;
 const A=[];
 function T(o){const a=Object.assign({id:++nid,seit:HEUTE,blk:null,parent:null,p:'',frist:'',fs:'offen',art:'Büro',z:'',fn:false,fg:null,grund:'',k:[],pack:null,datum:'',von:'',bis:'',notiz:'',wv:'',wvText:'',ks:'',log:[],ext:null,fach:'',rider:null,rechnung:null,kasse:null,mit:[],erl:'einer',done:{},rem:'',remAn:'zust',ersteller:'',inv:null,hilfe:[]},o);A.push(a);return a}
-T({t:'Raumanfrage Geburtstagsfeier am 12.12. beantworten',b:'vm',p:'deniz',hilfe:[{von:'deniz',an:'mira',t:'Kannst du die Antwort heute rausschicken? Ich liege krank im Bett.',am:'19.11.2026, 18:40',st:'offen'}],frist:'2026-11-21',fs:'arbeit',fn:true,notiz:'Anfrage kam über Bookings. Vortreffen am Telefon hat stattgefunden.',ks:'Vermietung',wv:'2026-11-19',wvText:'Rückruf: Gästezahl und Ende der Feier klären'});
+T({t:'Raumanfrage Geburtstagsfeier am 12.12. beantworten',b:'vm',p:'deniz',hilfe:[{von:'deniz',an:'mira',t:'Kannst du die Antwort heute rausschicken? Ich liege krank im Bett.',am:'19.11.2026, 18:40',st:'offen'}],frist:'2026-11-21',fs:'arbeit',fn:true,notiz:'Anfrage kam über das Formular auf der Webseite: Gruppenraum, 14 bis 19 Uhr, etwa 25 Gäste. Vortreffen am Telefon hat stattgefunden.',ks:'Vermietung',wv:'2026-11-19',wvText:'Rückruf: Gästezahl und Ende der Feier klären'});
 T({t:'Mietvertrag Chorprobe (Januar) vorbereiten',b:'vm',p:'deniz',frist:'2026-11-17',fn:true,fs:'arbeit',blk:{grund:'Warte auf Rückmeldung vom Chor, welche Probentage gelten',von:'deniz',am:'18.11.2026, 09:15'}});
 T({t:'Schlüsselübergabe für den Chor klären',b:'vm',frist:'2026-11-25'});
 T({t:'Anfrage Firmenfeier am 05.12.',b:'vm',p:'deniz',fs:'abgesagt',grund:'Saal an dem Tag schon belegt',frist:'2026-11-17'});
@@ -581,6 +581,7 @@ const E=[
  {cal:'ur',d:'2025-12-29',t:'Deniz – abwesend',p:'deniz'},
  {cal:'te',d:'2027-01-11',von:'10:00',bis:'12:00',t:'Büro-Runde: Jahresplanung 2027',nav:'runde'},
  {cal:'rb',d:'2027-02-13',von:'14:00',bis:'18:00',t:'Gruppenraum: Kleidertausch',o:'Gruppenraum',st:'angefragt'},
+ {cal:'rb',d:'2026-12-12',von:'14:00',bis:'19:00',t:'Gruppenraum: Geburtstagsfeier',o:'Gruppenraum',st:'angefragt',miete:true},
  // Musterabend zum Zeigen in der Runde: derselbe Abend zweimal – einmal vorbei (14.11.), einmal geplant (12.12.)
  {cal:'va',d:'2026-11-14',von:'20:00',bis:'23:00',t:'Musterabend: Konzert mit Band',o:'Saal',web:true},
  {cal:'rb',d:'2026-11-14',von:'16:00',bis:'23:30',t:'Saal: Musterabend (Aufbau ab 16 Uhr)',o:'Saal',st:'fest'},
@@ -599,6 +600,8 @@ E.forEach((e,i)=>e.i=i);
  vg({t:'Kiezabend 22.11. (mit Band)',b:'va',p:'mira',frist:'2026-11-22',ks:'Eigenveranstaltung',notiz:'Hauptaufgabe für den ganzen Abend. Alle Aufgaben zum Kiezabend stehen darunter.'},ev('va','2026-11-22',/Kiezabend/),/Kiezabend/);
  vg({t:'Lesung am 27.11.: Geschichten aus Hochfeld',b:'va',p:'mira',frist:'2026-11-27',ks:'Eigenveranstaltung',notiz:'Hauptaufgabe für den ganzen Abend. Alle Aufgaben zur Lesung stehen darunter.'},ev('va','2026-11-27',/Lesung/),/Lesung/);
  vg({t:'Vermietung: Chorprobe',b:'vm',p:'deniz',frist:'2026-11-27',ks:'Vermietung',notiz:'Hauptaufgabe für die Vermietung an den Chor. Mietvertrag und Schlüssel stehen darunter.'},ev('rb','2026-11-27',/Chorprobe/),/Chor/);
+ // Raumanfrage mit Termin: Raumprüfung, Deal und Mietvertrag erreichbar (Probelauf Vermietung 05.12.2026)
+ {const g=A.find(x=>/^Raumanfrage Geburtstagsfeier/.test(x.t)),ge=ev('rb','2026-12-12',/Geburtstag/);if(g&&ge)g.ev=ge.i}
  const bn=A.find(x=>/^Bastelnachmittag am 26\.11\./.test(x.t)),be=ev('rb','2026-11-26',/Bastelnachmittag/);if(bn&&be){bn.ev=be.i;A.filter(x=>x!==bn&&!x.parent&&/^Bastelmaterial/.test(x.t)).forEach(x=>x.parent=bn.id)}
 })();
 // Kasse: Zählprotokoll je Veranstaltung (Beträge in Cent, damit nichts falsch rundet)
@@ -1314,7 +1317,7 @@ function vEinsaetze(){const me=S.me,fa=pp().fach||'',byD=(x,y)=>(x.datum+x.von).
  const anfr=ein.filter(a=>a.p===me&&a.z==='angefragt').sort(byD),zu=ein.filter(a=>a.p===me&&a.z==='zugesagt'&&a.datum>=HEUTE).sort(byD),frei=ein.filter(a=>!a.p&&!a.ext&&a.datum>=HEUTE&&passt(a)).sort(byD);
  const par=a=>a.parent&&A.find(x=>x.id===a.parent);
  const mit=a=>[...new Set(A.filter(x=>x!==a&&isEinsatz(x)&&x.datum===a.datum&&x.z==='zugesagt'&&x.p&&x.p!==me).map(x=>pn(x.p)).concat(A.filter(x=>isEinsatz(x)&&x.datum===a.datum&&x.ext).map(x=>exN(x.ext)+' (extern)')))];
- const card=(a,btn)=>{const v=par(a),m=mit(a),an=v&&v.p?pn(v.p):'',teams=v&&v.p?' <button class="link" data-act="teams" data-p="'+v.p+'">Im Teams-Chat schreiben</button>':'';return '<li><div class="main"><strong>'+esc(a.t)+'</strong><div class="muted" style="font-size:13px">'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr'+(v?' · '+esc(v.t):'')+'</div>'+
+ const card=(a,btn)=>{const v=par(a),m=mit(a),ve=v&&v.ev!=null?E[v.ev]:null,ort=a.o||(ve&&ve.o)||'',an=v&&v.p?pn(v.p):'',teams=v&&v.p?' <button class="link" data-act="teams" data-p="'+v.p+'">Im Teams-Chat schreiben</button>':'';return '<li><div class="main"><strong>'+esc(a.t)+'</strong><div class="muted" style="font-size:13px">'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr'+(ort?' · <strong>'+esc(ort)+'</strong>':'')+(v?' · '+esc(v.t):'')+'</div>'+(a.notiz?'<div class="muted" style="font-size:13px">'+esc(a.notiz)+'</div>':'')+
   (m.length?'<div class="muted" style="font-size:13px">Am selben Tag dabei: '+m.map(esc).join(', ')+'</div>':'')+(an?'<div class="muted" style="font-size:13px">Fragen an: '+esc(an)+teams+'</div>':'')+'</div><div class="row">'+btn+'</div></li>'};
  const sec=(t,l,f,leer)=>'<section class="panel" style="margin-bottom:12px"><h3 style="margin-top:0">'+t+' ('+l.length+')</h3>'+(l.length?'<ul class="list">'+l.map(f).join('')+'</ul>':'<p class="muted">'+leer+'</p>')+'</section>';
  let h='<div class="wrap"><h1>Meine Einsätze</h1><p class="sub">'+(fa?'Dein Einsatzbereich: '+esc(fa)+'. ':'')+'Du wirst nur mit deiner Zusage eingeplant.</p>'+lastHtml(me);
@@ -1341,7 +1344,7 @@ function vProjekt(){const me=S.me,pr=pp().proj||[],tops=A.filter(a=>!a.parent&&p
  const rs=BEL.filter(b=>b.von===me&&b.hon);
  h+='<h2>Meine Rechnungen</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:13px">Du stellst deine Rechnung selbst, mit deiner Rechnungsnummer und so, wie es im Honorarvertrag vereinbart ist (z. B. Stunden oder Pauschale). Lade sie hier hoch, dann geht sie an Finanzen. Die App erstellt keine Stundenzettel.</p>'+
   (rs.length?'<ul class="list">'+rs.map(b=>'<li><div class="main"><strong>'+esc(b.n)+'</strong> · '+eur(b.betrag)+'<div class="muted" style="font-size:13px">'+esc(b.hon.zr||'')+' · eingereicht '+esc(b.am)+'</div></div><span class="chip'+(b.st==='zu prüfen'?' warn':' ok')+'">'+esc(b.st)+'</span></li>').join('')+'</ul>':'')+
-  '<form class="inline" data-form="honrech"><label>Deine Rechnungsnummer<input id="hr-nr" required></label><label>Rechnungsdatum<input id="hr-dat" type="date" value="'+HEUTE+'" required></label><label class="grow">Leistungszeitraum<input id="hr-zr" required placeholder="z. B. November 2026"></label><label>Betrag (€)<input id="hr-b" type="number" step="0.01" min="0.01" required style="width:120px"></label><label class="grow">Rechnung (PDF oder Foto)<input id="hr-datei" type="file" accept="application/pdf,image/*"></label><button class="primary">An Finanzen schicken</button></form></section>';
+  '<form class="inline" data-form="honrech"><label>Deine Rechnungsnummer<input id="hr-nr" required></label><label>Rechnungsdatum<input id="hr-dat" type="date" value="'+HEUTE+'" required></label><label class="grow">Leistungszeitraum<input id="hr-zr" required placeholder="z. B. November 2026"></label><label>Betrag (€)<input id="hr-b" type="number" step="0.01" min="0.01" required style="width:120px"></label><label class="grow">Rechnung (PDF oder Foto)<input id="hr-datei" type="file" accept="application/pdf,image/*" required></label><button class="primary">An Finanzen schicken</button></form></section>';
  h+='<div class="row" style="margin-top:12px">'+(pp().mittel?'<button data-act="nav" data-v="inventar">Inventar und Fahrzeug</button>':'')+'<button data-act="nav" data-v="einkauf">Für das Projekt einkaufen</button></div>';
  return h+'<div class="box" style="margin-top:12px"><p style="margin:0;font-size:13px"><strong>Selbstständig, nicht angestellt.</strong> Das Team teilt dir keine Aufgaben zu, plant dich nicht in Dienste ein und gibt dir keine Arbeitszeiten vor. Du siehst keine Team-Bereiche und keine Runde. <span class="nurentw">Noch prüfen</span> Mit der Steuerberatung klären.</p></div></div>'}
 
@@ -2698,7 +2701,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
  else if(d.form==='ext'){EX.push({id:EX.length+1,n:val('ex-n'),f:val('ex-f'),k:val('ex-k'),kond:val('ex-c')||'nach Absprache',notiz:val('ex-o')});toast('Hinzugefügt.');render()}
  else if(d.form==='wv'){a.wv=val('wv-d');a.wvText=val('wv-t');logA(a,'Wiedervorlage am '+fd(a.wv)+': '+a.wvText);S.form='';toast('Wiedervorlage gesetzt.');render()}
  else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp().proj.includes(v.ks)){T({t:val('pa-t-'+v.id),b:v.b,parent:v.id,ks:v.ks,p:S.me,von:S.me,frist:val('pa-d-'+v.id)||'',log:[{p:S.me,t:'Selbst angelegt',am:'19.11.'}]});toast('Aufgabe angelegt.')}render()}
- else if(d.form==='honrech'){const b=+val('hr-b'),fl=document.getElementById('hr-datei'),dt=fl&&fl.files&&fl.files[0]?fl.files[0].name:'';
+ else if(d.form==='honrech'){const b=+val('hr-b'),fl=document.getElementById('hr-datei'),dt=fl&&fl.files&&fl.files[0]?fl.files[0].name:'';if(!dt){toast('Bitte die Rechnung als PDF oder Foto anhängen. Ohne sie kann Finanzen nicht zahlen.');return}
   BEL.push({id:belId++,n:'Honorarrechnung Nr. '+val('hr-nr')+' ('+pn(S.me)+')',betrag:b,teile:[{zweck:(pp().proj||['–'])[0],va:VERANST[VERANST.length-1],b}],bez:'Überweisung (Rechnung)',datei:dt,von:S.me,am:'19.11.',st:'zu prüfen',hon:{nr:val('hr-nr'),dat:val('hr-dat'),zr:val('hr-zr')}});toast('Rechnung an Finanzen geschickt.');render()}
  else if(d.form==='fahrt'){const k1=+val('fb-k1'),k2=+val('fb-k2');if(k2<k1){toast('km Ende ist kleiner als km Start.');return}
   FB.push({d:val('fb-d'),fz:+val('fb-fz'),von:S.me,km1:k1,km2:k2,zweck:val('fb-z')});toast('Fahrt eingetragen.');render()}
