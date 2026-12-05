@@ -1174,14 +1174,15 @@ function freigabeHtml(a){const ok=canFgA(a),wer=oder(fgWerA(a)),admin=!!wer&&!M.
  if(a.fg)return h+'<div class="box ok"><p><strong>Freigegeben</strong> von '+esc(pn(a.fg.von))+' am '+esc(a.fg.am)+'.</p><p class="muted" style="font-size:13px">Name und Uhrzeit hat die App aus dem Konto eingetragen.</p></div></section>';
  h+=ok?'<p>Du darfst in diesem Bereich freigeben. Die App trägt deinen Namen und die Uhrzeit ein.</p><button class="primary" data-act="freigeben">Entwurf freigeben</button>':''; return h+'</section>'}
 
+// Ablauf ist nicht vorbelegt (Probelauf 05.12.2026: Konzert wurde sonst als Foodtruck-Einsatz angelegt)
 // Neue Veranstaltung / neuer Vorgang aus Vorlage: legt auch den Kalendereintrag an (Veranstaltung = Google-Kalender „Veranstaltungen“)
 const NV_VA=b=>b==='va'||b==='ft';
-function vNeu(){const vs=VL.filter(v=>!S.b||v.b===S.b);const sel=S.vorlage||(vs[0]&&vs[0].id),tit=S.b==='ft'?'Neuer Foodtruck-Einsatz':S.b&&!NV_VA(S.b)?'Neuer Vorgang aus Ablauf':'Neue Veranstaltung';
+function vNeu(){const vs=VL.filter(v=>!S.b||v.b===S.b);const sel=S.vorlage||(vs.length===1?vs[0].id:''),tit=S.b==='ft'?'Neuer Foodtruck-Einsatz':S.b&&!NV_VA(S.b)?'Neuer Vorgang aus Ablauf':'Neue Veranstaltung';
  return '<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › '+(S.b?'<button class="link" data-act="bereich" data-b="'+S.b+'">'+esc(bb(S.b).name)+'</button> › ':'')+tit+'</div><h1>'+tit+'</h1>'+
  (vs.length?'<form class="panel" data-form="neu" style="display:flex;flex-direction:column;gap:12px;max-width:560px"><div><div class="row" role="radiogroup" aria-label="Öffentlich oder privat" style="gap:10px">'+
  ['oeffentlich','privat'].map(k=>'<label style="flex:1;flex-direction:row;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600;color:var(--fg)"><input type="radio" name="nv-pub" value="'+k+'" required onchange="nvBst();nvNeuPruefen()" style="margin:0"> '+NV_REGEL[k].name+'</label>').join('')+
  '</div><p id="nv-pub-info" class="muted" style="margin:6px 0 0;font-size:13px">Bitte wählen. Davon hängt ab, welcher Kalender und welche Aufgaben entstehen.</p></div>'+
- '<label>Ablauf<select id="nv-v" onchange="nvBst()">'+vs.map(v=>'<option value="'+v.id+'"'+(v.id==sel?' selected':'')+'>'+esc(v.name)+' ('+esc(bb(v.b).name)+')</option>').join('')+'</select></label>'+
+ '<label>Ablauf<select id="nv-v" required onchange="nvBst()">'+(sel?'':'<option value="" selected disabled>– bitte wählen –</option>')+vs.map(v=>'<option value="'+v.id+'"'+(v.id==sel?' selected':'')+'>'+esc(v.name)+' ('+esc(bb(v.b).name)+')</option>').join('')+'</select></label>'+
  '<label>'+(tit==='Neuer Foodtruck-Einsatz'?'Name des Einsatzes<input id="nv-t" required placeholder="z. B. Catering Firma Yilmaz">':tit==='Neue Veranstaltung'?'Name der Veranstaltung<input id="nv-t" required placeholder="z. B. Konzert: Latin Night">':'Name<input id="nv-t" required placeholder="z. B. Geburtstag Familie Yilmaz">')+'</label><label>Datum<input id="nv-d" type="date" value="2026-12-12" required oninput="nvNeuPruefen()"></label>'+
  '<div class="row" style="gap:12px"><label style="flex:1">Von<input id="nv-von" type="time" value="18:00" required oninput="nvNeuPruefen()"></label><label style="flex:1">Bis<input id="nv-bis" type="time" value="22:00" required oninput="nvNeuPruefen()"></label></div>'+
  '<label>Ort<select id="nv-o" onchange="nvBst();nvNeuPruefen()">'+['','Saal','Gruppenraum','Hof','anderer Ort'].map(o=>'<option value="'+o+'">'+(o||'– bitte wählen –')+'</option>').join('')+'</select></label>'+
@@ -1486,7 +1487,7 @@ function belegFormHtml(){const x=S.bel,mehr=x.teile.length>1,sel=(id,list,v,leer
  let h='<form data-form="beleg" class="panel" style="background:var(--bg);margin:6px 0"><div class="row" style="flex-wrap:wrap;align-items:flex-end">'+
   '<label class="grow">Was wurde gekauft?<input id="bl-n" value="'+esc(x.n)+'" required placeholder="z. B. Tanken Foodtruck"></label>'+
   '<label>Betrag auf dem Bon (€)<input id="bl-betrag" type="number" step="0.01" min="0.01" value="'+esc(x.betrag)+'" required style="width:130px"></label>'+
-  '<label>Bezahlt mit'+sel('bl-bez',BEZ,x.bez)+'</label>'+
+  '<label>Bezahlt mit'+sel('bl-bez',BEZ,x.bez,true)+'</label>'+
   '<label class="grow">Quittung (Foto oder PDF)<input id="bl-datei" type="file" accept="image/*,application/pdf" capture="environment">'+(x.datei?'<span class="muted" style="font-size:12px">gewählt: '+esc(x.datei)+'</span>':'')+'</label>'+
   '<button type="button" data-act="belscan">Quittung auslesen</button></div>'+belScanHtml(x)+
   '<h3 style="margin:12px 0 4px">Wofür?</h3><p class="muted" style="font-size:13px;margin:0 0 6px">Eine Veranstaltung oder, wenn es zu keiner gehört, wofür sonst. Den Rest ordnet Finanzen zu. Gehört ein Teil vom Bon zu etwas anderem, „Bon aufteilen“ drücken.</p>';
@@ -2528,14 +2529,14 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='hundo'){const i=HIST.findIndex(h=>h.id===+d.h&&h.p===S.me);if(i<0){toast('Das ist schon rückgängig gemacht.');render();return}const h=HIST[i];
   if(h.zust()!==h.z0&&!frag('Inzwischen hat jemand daran etwas geändert. Trotzdem rückgängig machen?'))return;
   if(h.undo()===false)return;HIST.splice(i,1);$('#toast').hidden=true;toast('Rückgängig gemacht: '+h.txt);render()}
- else if(act==='ekok'){const e=EK.find(x=>x.id===+d.e);S.bel={key:'ek'+e.id,ekId:e.id,n:e.n+(e.m>1?' ('+e.m+' Stück)':''),betrag:'',bez:'Karte des Vereins',datei:'',aufgabe:e.aufgabe||null,teile:[{zweck:e.zweck||'',va:e.va||VERANST[VERANST.length-1],b:''}]};render()}
+ else if(act==='ekok'){const e=EK.find(x=>x.id===+d.e);S.bel={key:'ek'+e.id,ekId:e.id,n:e.n+(e.m>1?' ('+e.m+' Stück)':''),betrag:'',bez:'',datei:'',aufgabe:e.aufgabe||null,teile:[{zweck:e.zweck||'',va:e.va||VERANST[VERANST.length-1],b:''}]};render()}
  else if(act==='eksel0'){S.ekSel=[];render()}
  else if(act==='ekzus'){const es=EK.filter(x=>(S.ekSel||[]).includes(x.id));if(es.length<2)return;const n={};es.forEach(e=>{const k=e.va||VERANST[VERANST.length-1];n[k]=(n[k]||0)+1});const va=Object.keys(n).sort((a,b)=>n[b]-n[a])[0],zw=es.every(e=>(e.zweck||'')===(es[0].zweck||''))?es[0].zweck||'':'';
-  S.bel={key:'ekm',ekIds:es.map(e=>e.id),n:es.map(e=>e.n).join(', '),betrag:'',bez:'Karte des Vereins',datei:'',aufgabe:null,teile:[{zweck:zw,va,b:''}]};render()}
+  S.bel={key:'ekm',ekIds:es.map(e=>e.id),n:es.map(e=>e.n).join(', '),betrag:'',bez:'',datei:'',aufgabe:null,teile:[{zweck:zw,va,b:''}]};render()}
  else if(act==='eknur'){const i=EK.findIndex(x=>x.id===+d.e);const e=EK[i];EK.splice(i,1);S.bel=null;toast('Abgehakt, ohne Beleg.'+ekZurueck(e));render()}
  else if(act==='belscan'){const x=belLesen();belScan(x);toast('Bon gelesen: '+x.pos.length+' Posten, '+eur(+x.betrag)+'.');render()}
  else if(act==='belpreis'){const x=belLesen(),s=x.scan[+d.i];if(ZP[s.n])ZP[s.n].preis=s.neu;s.ok=true;toast('Gemerkt: '+s.n+' kostet jetzt '+eur(s.neu)+'. Der Foodtruck rechnet ab sofort damit.');render()}
- else if(act==='belneu'){S.bel={key:'frei',n:'',betrag:'',bez:'Karte des Vereins',datei:'',teile:[{zweck:zg()==='projekt'?(pp().proj||[''])[0]:'',va:VERANST[VERANST.length-1],b:''}]};render()}
+ else if(act==='belneu'){S.bel={key:'frei',n:'',betrag:'',bez:'',datei:'',teile:[{zweck:zg()==='projekt'?(pp().proj||[''])[0]:'',va:VERANST[VERANST.length-1],b:''}]};render()}
  else if(act==='nachreich'){const b=BEL.find(x=>x.id===+d.id);if(!b)return;if(b.datei&&b.st==='geprüft'&&!frag('Dieser Beleg wurde von Finanzen schon übernommen. Quittung wirklich ersetzen?'))return;const inp=document.createElement('input');inp.type='file';inp.accept='image/*,application/pdf';inp.onchange=()=>{const fl=inp.files[0];if(!fl)return;if(b.url&&b.url.startsWith('blob:'))URL.revokeObjectURL(b.url);b.datei=fl.name;b.typ=fl.type;b.url=URL.createObjectURL(fl);toast('Quittung gespeichert: '+fl.name);render()};inp.click()}
  else if(act==='belzu'){S.bel=null;render()}
  else if(act==='belplus'){const x=belLesen();if(x.teile.length===1)x.teile[0].b=x.betrag;x.teile.push({zweck:zg()==='projekt'?x.teile[0].zweck:'',va:x.teile[0].va,b:''});render()}
@@ -2683,7 +2684,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
  else if(d.form==='fin'){const i=+d.va,v=VERANST[i];const kk=val('fi-k-'+i).split('|'),no=(val('fi-p-'+i)||'').trim();FIN[v].push({art:kk[0],kat:kk[1],p:kk[1]+(no?': '+no:''),b:Math.round((+val('fi-b-'+i)||0)*100)/100,q:'eingetragen von '+pn(S.me)});toast('Eingetragen.');render()}
  else if(d.form==='invneu'){INV.push({id:invId++,pr:val('in-pr')||'',mb:+val('in-mb')||0,k:val('in-k'),n:val('in-n'),m:Math.max(1,+val('in-m')||1),o:val('in-o')||'noch festlegen',res:[]});toast('Ins Inventar aufgenommen.');render()}
  else if(d.form==='fintag'){const t=val('ft-d');if(t){S.finTag=t;S.finM={y:+t.slice(0,4),m:+t.slice(5,7)-1}}render()}
- else if(d.form==='beleg'){const x=belLesen(),sum=+x.betrag||0;if(sum<=0){toast('Bitte den Betrag vom Bon eintragen.');return}
+ else if(d.form==='beleg'){const x=belLesen(),sum=+x.betrag||0;if(sum<=0){toast('Bitte den Betrag vom Bon eintragen.');return}if(!x.bez){toast('Bitte wählen, womit bezahlt wurde. Eigenes Geld = „Auslage“, dann bekommst du es zurück.');return}
   if(x.teile.length===1)x.teile[0].b=sum;else{const t=x.teile.reduce((s,y)=>s+(+y.b||0),0);if(Math.abs(t-sum)>0.005){toast('Die Teile ergeben '+eur(t)+', der Bon '+eur(sum)+'. Bitte angleichen.');return}}
   BEL.push({id:belId++,n:x.n.trim(),betrag:sum,teile:x.teile.map(y=>({zweck:y.zweck,va:y.va,b:+y.b})),bez:x.bez,datei:x.datei,url:x.url||'',typ:x.typ||'',pos:x.pos,von:S.me,am:HEUTE.slice(8,10)+'.'+HEUTE.slice(5,7)+'.',st:'zu prüfen',aufgabe:x.aufgabe||null});
   let msg='Beleg ist bei Finanzen'+(x.datei?'':' (Quittung fehlt)')+'.';(x.tagp||[]).forEach(s=>{const p=ZP[s.n];if(!p)return;p.hist=(p.hist||[p.preis]).concat(s.pr).slice(-3);p.preis=Math.round(p.hist.reduce((a,b)=>a+b,0)/p.hist.length*100)/100});if((x.tagp||[]).length)msg+=' Tagespreise sind im Schnitt.';if(x.ekId){const i=EK.findIndex(y=>y.id===x.ekId);if(i>=0){msg='Gekauft. '+msg+ekZurueck(EK[i]);EK.splice(i,1)}}
@@ -2747,7 +2748,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
   logA(n,'Angelegt');S.form='';toast('Angelegt.');if(!d.parent)go('aufgabe',{a:n.id});else render()}
  else if(d.form==='dauer'){const t=(val('da-t')||'').trim();if(!t)return;dauer(t,val('da-b'),val('da-r'),{wt:val('da-wt'),md:Math.min(28,Math.max(1,+val('da-md')||1))});daErzeugen();toast('Daueraufgabe angelegt. Nächstes Mal: '+fd(daNaechst(DA[DA.length-1]))+'.');render()}
  else if(d.form==='neu'){const v=VL.find(x=>x.id===+val('nv-v')),dd=val('nv-d'),von=val('nv-von'),bis=val('nv-bis'),o=val('nv-o'),raum=RAEUME.includes(o),name=(val('nv-t')||'').trim();
-  const pub=nvPub(),rg=NV_REGEL[pub];if(!rg){toast('Bitte „Öffentlich“ oder „Privat“ wählen.');return}
+  const pub=nvPub(),rg=NV_REGEL[pub];if(!rg){toast('Bitte „Öffentlich“ oder „Privat“ wählen.');return}if(!v){toast('Bitte einen Ablauf wählen, z. B. „Konzert mit Band“.');return}
   if(!name||!dd)return;if(!von||!bis||von>=bis){toast('„Bis“ muss nach „Von“ liegen.');return}
   if(raum&&!f.dataset.trotz){const k=nvKonflikt({d:dd,o,von,bis});if(k.length){const w=document.getElementById('nv-warn');w.innerHTML=nvWarnHtml(k);w.scrollIntoView({block:'center'});return}}
   // Kalendereintrag nach Regel: Öffentlich → „Veranstaltungen“ (nicht auf der Webseite, bis freigegeben) + Raum vormerken; Privat → „Raumbelegung“, ohne Raum „Allgemein“
