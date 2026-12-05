@@ -693,6 +693,8 @@ function hinweise(){const me=S.me,h=[];
   if(a.rider&&!a.rider.ok&&isMem(a.b,me))h.push({a,t:'Neuer Tech-Rider eingegangen: '+a.t});
  });
  WEGH.forEach(x=>{const a=x.p===me&&A.find(y=>y.id===x.par);if(a)h.push({a,t:pn(x.von)+' hat deine Teilaufgabe entfernt: '+x.t})});
+ // Foodtruck-Anfrage beantwortet: Hinweis an die Person, die angefragt hat
+ E.forEach(e=>{if(e.b!=='ft'||e.anf==null||e.wer!==me||!e.antwVon||e.antwVon===me)return;const a=A.find(y=>y.id===e.anf);if(a&&(e.st==='fest'||e.st==='abgesagt'))h.push({a,t:pn(e.antwVon)+(e.st==='fest'?' hat den Foodtruck zugesagt: ':' hat den Foodtruck abgesagt: ')+a.t})});
  h.forEach(x=>x.k=x.a.id+'|'+x.t+'|'+(x.z||''));return h}
 // Hinweise als gelesen (Punkt 5d): je Person; Schlüssel = Aufgabe + Text, also wird etwas Neues zur selben Aufgabe wieder ungelesen
 const GEL={};const hGel=x=>!!(GEL[S.me]||{})[x.k],hMark=k=>{(GEL[S.me]=GEL[S.me]||{})[k]=1};
@@ -2175,7 +2177,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='lagdel'){const i=LAG.findIndex(l=>l.id===+d.id);toast(LAG[i].n+' ist aus der Lagerliste entfernt.');LAG.splice(i,1);render()}
  else if(act==='ftopen')go('foodtruck',{ftv:d.ev!==undefined?+d.ev:S.ftv});
  else if(act==='ftanf'){const e=E[+d.ev],par=A.find(x=>x.id===e.anf),a=A.find(x=>x.id===e.anfA);
-  if(d.z==='ja'){e.st='fest';if(a){a.fs='erledigt';logA(a,'Zugesagt')}if(par)logA(par,'Foodtruck zugesagt von '+pn(S.me));S.ftv=e.i;toast('Zugesagt. Der Einsatz ist fest, jetzt Gerichte und Portionen planen.')}
+  e.antwVon=S.me;if(d.z==='ja'){e.st='fest';if(a){a.fs='erledigt';logA(a,'Zugesagt')}if(par)logA(par,'Foodtruck zugesagt von '+pn(S.me));S.ftv=e.i;toast('Zugesagt. Der Einsatz ist fest, jetzt Gerichte und Portionen planen.')}
   else{e.st='abgesagt';e.weg=true;if(a){a.fs='abgesagt';logA(a,'Abgesagt')}if(par)logA(par,'Foodtruck abgesagt von '+pn(S.me));if(S.ftv===e.i)S.ftv=null;toast('Abgesagt. Im Vorgang der Veranstaltung steht jetzt „Foodtruck abgesagt“.')}render()}
  else if(act==='ftxdel'){const k=ftk(vaName(E[S.ftv])),x=(k.extra||[]).splice(+d.j,1)[0];if(x)toast('„'+x.n+'“ ist von der Einkaufsliste entfernt.');render()}
  else if(act==='ftgdel'){const k=ftk(vaName(E[S.ftv]));k.gs.splice(+d.j,1);render()}
