@@ -1,6 +1,6 @@
 # Büro-App: Überarbeitung von Ablauf, Navigation und Begriffen
 
-Stand: 02.12.2026 · Vorschlag, noch nicht umgesetzt. Rückmeldungen und Vorschläge sind willkommen.
+Stand: 05.12.2026 · Umsetzungsliste erledigt; Entscheidung für die echte App: Google-Vereinskonto und Apps Script (siehe „Kalender, Bookings und Automatisierung“). Rückmeldungen und Vorschläge sind willkommen.
 
 Die Test-App funktioniert, aber eine Veranstaltung zu planen ist heute auf vier Wege verteilt (Kalender, Vorlage, Bausteine, Deal). Vorschlag: ein Einstieg „Neue Veranstaltung“, eine Seite je Veranstaltung als Mittelpunkt und ein Wortschatz, in dem jedes Wort nur eine Bedeutung hat.
 
@@ -89,9 +89,23 @@ Vier Regeln reichen, damit jeder Klick logisch weiterführt.
 
 Der Termin muss dort entstehen, wo die Website ihn liest. Die App hängt nur die Planung daran, verbunden über die feste Termin-Nummer, nicht über den Namen.
 
+### Entscheidung vom 05.12.2026: Google-Vereinskonto und Apps Script
+
+- **Kalender:** Neue Kalender in einem **Google-Vereinskonto** (Google Workspace for Nonprofits, kostenlos; Antrag gestellt, Prüfung etwa 3 Werktage). Die bisherigen Kalender in privaten Gmail-Konten werden nicht umgezogen, sondern abgelöst; kommende Termine werden bis zu einem Stichtag übertragen.
+  - Gemeinsame Kalender: Veranstaltungen, Allgemein, Urlaub. Thekenschichten erzeugt die App aus den Einsätzen.
+  - Räume als **Raum-Ressourcen**: Saal, Gruppenraum, Hof. Google zeigt beim Eintragen, ob der Raum frei ist.
+- **Echte Büro-App:** der Klick-Entwurf als **Google Apps Script Web-App** (eigenes Repo `buero-app`). Daten in einer Google-Tabelle im Vereins-Drive, Termine direkt in den Google-Kalendern, Anmeldung mit dem Vereinskonto. Kein eigener Server, nicht mehr Power Apps und SharePoint.
+- **Stufe 1:** Anmeldung, Kalender mit Raumprüfung, „+ Neue Veranstaltung“ legt echte Termine an, Aufgaben und Teilaufgaben werden gespeichert. Danach Bereich für Bereich.
+- **E-Mail bleibt bei Microsoft 365.** Im Google-Konto Gmail nicht einschalten und die MX-Einträge der Domain nicht ändern; für die Domain-Bestätigung reicht ein TXT-Eintrag.
+- **Jede Person, die die App nutzt, braucht ein Google-Konto des Vereins** (im Nonprofit-Paket kostenlos).
+- **Datenschutz:** Sobald echte Daten in der App stehen, in der Google-Verwaltung den Vertrag zur Auftragsverarbeitung (Data Processing Amendment) annehmen.
+- **Offen:** Ersatz für Microsoft Bookings (Raumanfragen von außen), z. B. Google-Formular oder Buchungsseite, oder Abgleich per n8n auf dem NAS. Die Webseite bekommt die Kalender-Adresse des neuen Kalenders „Veranstaltungen“.
+
+Die folgenden Abschnitte bis „Eigener Server“ sind der **bisherige Vorschlag** (Microsoft 365, Wege A–C) und bleiben zum Nachlesen stehen.
+
 ### Ist-Zustand
 
-- Der Kalender wird aus mehreren Google-Kalendern zusammengeführt.
+- Der Kalender wird aus mehreren Google-Kalendern zusammengeführt. Sie liegen in privaten Gmail-Konten, nicht in einem Konto des Vereins.
 - Microsoft Bookings ist auf der Website zk-hochfeld eingebunden; Externe fragen darüber Räume an.
 - Die Website (WordPress, Plugin zk-veranstaltungen 1.2.0) importiert Termine per iCal und hat seit 30.11. eine Freigabe-Funktion für den Import.
 - Die Büro-App ist eine Test-App ohne Verbindung zu all dem: eigene erfundene Termine, nichts wird gespeichert.
@@ -147,7 +161,7 @@ Der Verein hat ein NAS (Netzwerkspeicher) **Synology DS920+**: Intel Celeron J41
 - **Offen: Sicherung.** Eine Kopie muss außer Haus liegen, z. B. mit Hyper Backup in OneDrive oder auf einer USB-Platte, die jemand mitnimmt.
 - **Offen: Pflege.** Wer spielt Updates für DSM und die Container ein und merkt, wenn etwas nicht läuft? Fallen im Büro Strom oder Internet aus, ist die App für alle weg.
 
-**Für die Test-App heute:** keine Änderung nötig. Sie sollte aber zeigen, woher ein Termin kommt (z. B. „aus Bookings“, „aus Outlook“), damit die Runde den Ablauf richtig beurteilt.
+**Für die Test-App heute:** keine Änderung nötig. Die echte App entsteht im eigenen Repo `buero-app`.
 
 ## Lösungen zu den Befunden
 
@@ -186,7 +200,7 @@ Erst die kleinen Reparaturen, dann die Begriffe, dann der große Umbau. Die Begr
 - [x] Am Handy: Zählprotokoll untereinander (Nr. 9) – erledigt 05.12.2026, Commit 38757ab
 - [x] Beleg: Quittung nachreichen, eine Frage „Wofür?“ (Nr. 10, 11) – Nr. 10 erledigt 02.12.2026 (Commit 6207cfd), Nr. 11 erledigt 05.12.2026 (Commit 078d6bb; „Bezahlt mit“ startet auf „Karte des Vereins“ statt leer)
 - [x] Kalender: ein Umschalter (Nr. 13) – erledigt 05.12.2026, Commit f224673
-- [ ] Danach: Beamer-Schulung und lokale Kopien nachziehen
+- [x] Danach: Beamer-Schulung und lokale Kopien nachziehen – erledigt 05.12.2026 (Schulung lokal angeglichen, Kopien bei jedem Schritt)
 
 ## Offene Entscheidungen
 
@@ -195,5 +209,5 @@ Erst die kleinen Reparaturen, dann die Begriffe, dann der große Umbau. Die Begr
 - [ ] **Hauptmenü:** Einkauf oben lassen und den Rest unter „Mehr“, oder alle zehn Punkte behalten?
 - [ ] **Fremde Einkäufe:** Dürfen alle fremde Einträge löschen (mit Rückfrage), oder nur, wer sie eingetragen hat, und Finanzen?
 - [x] **Zusammengelegte Aufgaben:** Theke- und Abendkasse als eine Aufgabe, oder getrennt lassen, weil oft zwei Leute zuständig sind? – entschieden 05.12.2026: Vorbereitung der Kassen ist eine Aufgabe; die Einsätze am Abend (Theke, Einlass und Abendkasse) bleiben getrennt. Einzelne Teilaufgaben lassen sich entfernen und hinzufügen.
-- [ ] **System:** Weg A (nur Microsoft), B (Mischform, empfohlen) oder C (offener Baukasten)? Wer pflegt bei B oder C den Server? (Als Server kommt das NAS DS920+ des Vereins in Frage, siehe „Eigener Server“.)
-- [ ] **Termine auf der Website:** Woran erkennt die Website, ob ein Termin öffentlich ist? Und kommt der iCal-Import aus Outlook oder noch aus einem anderen Kalender?
+- [x] **System:** Weg A (nur Microsoft), B (Mischform, empfohlen) oder C (offener Baukasten)? – entschieden 05.12.2026: keiner der drei, sondern Google-Vereinskonto mit Apps Script (siehe Entscheidung oben); das NAS bleibt für Sicherungen oder n8n im Gespräch. Wer pflegt bei B oder C den Server? (Als Server kommt das NAS DS920+ des Vereins in Frage, siehe „Eigener Server“.)
+- [ ] **Termine auf der Website:** Woran erkennt die Website, ob ein Termin öffentlich ist? Der iCal-Import kommt künftig aus dem Kalender „Veranstaltungen“ des Google-Vereinskontos (entschieden 05.12.2026); offen ist nur noch, woran die Website „öffentlich“ erkennt.
