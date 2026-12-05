@@ -1519,15 +1519,16 @@ function vInventar(){const fin=isMem('fi',S.me),PR=zg()==='projekt';let h='<div 
  return h+'</div>'}
 // Geld-Reiter im Bereich Finanzen (eine Seite statt zwei: früher eigener Menüpunkt „Finanzen“)
 function finHtml(){
- const sum=(v,art)=>FIN[v].filter(x=>x.art===art).reduce((s,x)=>s+x.b,0);
+ const sum=(v,art)=>FIN[v].filter(x=>x.art===art).reduce((s,x)=>s+x.b,0),
+  kst=v=>/laufender/.test(v)?'':KASSE[v]&&KASSE[v].fertig?'<span class="chip ok">Kasse abgerechnet</span>':vaDatum(v)&&vaDatum(v)<HEUTE?'<span class="chip warn">Kasse offen</span>':'<span class="chip">kommt noch</span>';
  let h=hilfe('fin','<p class="sub">Je Veranstaltung, auch Foodtruck. Nur für Finanzen sichtbar. Ist eine Veranstaltung vorbei, legt die App ihre Übersicht und die Aufgabe „Kasse abrechnen“ von selbst an. Verbrauchsrechnungen und die Kassenabrechnung kommen von selbst dazu. <span class="nurentw">Nur im Entwurf</span> Beispiel dafür ist das Soli-Café am 15.11. Alle Zahlen sind erfunden.</p>');
  h+=belPruefHtml();
  h+=lohnHtml();
  h+=tagesberichtHtml();
- h+='<h2>Alle Veranstaltungen</h2><section class="panel scroll"><table><thead><tr><th>Veranstaltung</th><th>Einnahmen</th><th>Ausgaben</th><th>Ergebnis</th></tr></thead><tbody>'+VERANST.map(v=>{const e=sum(v,'Einnahme'),a=sum(v,'Ausgabe'),r=e-a;return '<tr><td>'+esc(v)+'</td><td>'+eur(e)+'</td><td>'+eur(a)+'</td><td><span class="chip'+(r>=0?' ok':' crit')+'">'+eur(r)+'</span></td></tr>'}).join('')+'</tbody></table></section>';
+ h+='<h2>Alle Veranstaltungen</h2><section class="panel scroll"><table><thead><tr><th>Veranstaltung</th><th>Einnahmen</th><th>Ausgaben</th><th>Ergebnis</th><th>Kasse</th></tr></thead><tbody>'+VERANST.map((v,i)=>{const e=sum(v,'Einnahme'),a=sum(v,'Ausgabe'),r=e-a;return '<tr><td><button class="go" data-act="finsprung" data-va="'+i+'">'+esc(v)+'</button></td><td>'+eur(e)+'</td><td>'+eur(a)+'</td><td><span class="chip'+(r>=0?' ok':' crit')+'">'+eur(r)+'</span></td><td>'+kst(v)+'</td></tr>'}).join('')+'</tbody></table></section><p class="muted" style="font-size:13px;margin:4px 0 0">Namen antippen springt unten zu den Einzelheiten.</p>';
  h+='<div class="row" style="margin-top:8px"><button data-act="fincsv">Alles als Excel (CSV) herunterladen</button><button data-act="monat">Monatsübersicht</button></div>';
  VERANST.forEach((v,i)=>{const e=sum(v,'Einnahme'),a=sum(v,'Ausgabe');
-  h+='<h2>'+esc(v)+'</h2>'+pruefMappeHtml(v)+'<section class="panel">'+(FIN[v].length?'<div class="scroll"><table><thead><tr><th>Art</th><th>Posten</th><th>MwSt</th><th>Betrag</th><th>Herkunft</th></tr></thead><tbody>'+FIN[v].map(x=>'<tr><td><span class="chip'+(x.art==='Einnahme'?' ok':'')+'">'+x.art+'</span></td><td>'+esc(x.p)+'</td><td>'+esc(x.mw||'')+'</td><td>'+(x.art==='Ausgabe'?'– ':'')+eur(x.b)+'</td><td class="muted">'+esc(x.q)+(x.pp==='offen'?' <span class="chip warn">Auszahlung offen</span>':'')+'</td></tr>').join('')+
+  h+='<h2 id="fin-va-'+i+'">'+esc(v)+' '+kst(v)+'</h2>'+pruefMappeHtml(v)+'<section class="panel">'+(FIN[v].length?'<div class="scroll"><table><thead><tr><th>Art</th><th>Posten</th><th>MwSt</th><th>Betrag</th><th>Herkunft</th></tr></thead><tbody>'+FIN[v].map(x=>'<tr><td><span class="chip'+(x.art==='Einnahme'?' ok':'')+'">'+x.art+'</span></td><td>'+esc(x.p)+'</td><td>'+esc(x.mw||'')+'</td><td>'+(x.art==='Ausgabe'?'– ':'')+eur(x.b)+'</td><td class="muted">'+esc(x.q)+(x.pp==='offen'?' <span class="chip warn">Auszahlung offen</span>':'')+'</td></tr>').join('')+
   '<tr><td colspan="3"><strong>Ergebnis</strong></td><td colspan="2"><strong>'+eur(e-a)+'</strong></td></tr></tbody></table></div>':'<p class="muted">Noch keine Einträge.</p>')+
   (FIN[v].some(x=>x.pp==='offen')?'<div class="row" style="align-items:flex-end;margin-top:10px"><label>PayPal-Auszahlung angekommen? Gebühren (€)<input id="pp-'+i+'" type="number" step="0.01" min="0" style="width:120px" placeholder="laut Auszug"></label><button data-act="ppok" data-va="'+i+'">Abhaken</button></div>':'')+
   '<form class="inline" data-form="fin" data-va="'+i+'"><label>Posten<select id="fi-k-'+i+'">'+['Einnahme','Ausgabe'].map(a=>'<optgroup label="'+a+'n">'+KPOS[a].map(q=>'<option value="'+a+'|'+esc(q)+'">'+esc(q)+'</option>').join('')+'</optgroup>').join('')+'</select></label><label class="grow">Notiz<input id="fi-p-'+i+'" placeholder="z. B. Rechnung Druckerei"></label><label>Betrag (€)<input id="fi-b-'+i+'" type="number" step="0.01" min="0" required></label><button>Eintragen</button></form></section>';
@@ -2401,6 +2402,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='melden'){const id=+d.x;if(S.invMeld===id||S.invDel===id){S.invMeld=null;S.invDel=null}else{S.invMeld=id;S.invDel=zg()==='projekt'?id:null}render()}
  else if(act==='finm'){let m=S.finM.m+(+d.d),y=S.finM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.finM={y,m};render()}
  else if(act==='fintag'){S.finTag=d.d;render()}
+ else if(act==='finsprung'){const el=document.getElementById('fin-va-'+d.va);if(el)el.scrollIntoView({block:'start'})}
  else if(act==='kopen'){const v=VERANST[+d.va];S.kasse=S.kasse===v?null:v;render()}
  else if(act==='kaus'){const kk=KASSE[VERANST[+d.va]][d.ks],g=id=>(document.getElementById('k-'+d.ks+'-'+id).value||'').trim(),p=g('ap'),c=Math.round((+g('ab')||0)*100);
   if(!p||c<=0){toast('Bitte eintragen, wofür und wie viel.');return}kk.aus.push({p,c,beleg:g('ag')});render()}
