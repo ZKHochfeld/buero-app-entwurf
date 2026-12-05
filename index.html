@@ -2080,7 +2080,7 @@ dauer('Kühlschrank an der Theke prüfen (Datum, Sauberkeit)','bg','woche',{wt:'
 dauer('Verbrauchsmaterial zählen und Einkaufsliste prüfen','ht','monat',{md:1});
 function daFaellig(x,d){const w=wt(d);if(x.r==='werktag')return !['Sa','So'].includes(w);if(x.r==='woche')return w===x.wt;return +d.slice(8)===+x.md}
 function daNaechst(x){const d=new Date(HEUTE+'T12:00:00');for(let i=0;i<40;i++){const s=d.toISOString().slice(0,10);if(daFaellig(x,s))return s;d.setDate(d.getDate()+1)}return ''}
-function daErzeugen(){DA.forEach(x=>{if(daFaellig(x,HEUTE)&&!A.some(a=>a.dauer===x.id&&a.frist===HEUTE))T({t:x.t,b:x.b,frist:HEUTE,dauer:x.id,ersteller:'Daueraufgabe',notiz:'Wiederkehrende Aufgabe ('+RHY[x.r]+'). Sie gehört niemandem, bis jemand „Ich mach das“ drückt.'})})}
+function daErzeugen(){DA.forEach(x=>{if(daFaellig(x,HEUTE)&&!A.some(a=>a.dauer===x.id&&(a.frist===HEUTE||open(a))))T({t:x.t,b:x.b,frist:HEUTE,dauer:x.id,ersteller:'Daueraufgabe',notiz:'Wiederkehrende Aufgabe ('+RHY[x.r]+'). Sie gehört niemandem, bis jemand „Ich mach das“ drückt.'})})}
 daErzeugen();
 function topfHtml(){const me=S.me,mine=a=>isMem(a.b,me)?0:1;
  const pool=A.filter(a=>open(a)&&ohneP(a)&&!a.sammel&&canSee(a.b)).sort((x,y)=>mine(x)-mine(y)||(x.frist||'9').localeCompare(y.frist||'9'));
