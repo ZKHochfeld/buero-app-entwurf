@@ -2384,7 +2384,9 @@ function lagAuto(n){const a=lagTok(n);let best=null,bk=[0,0];
  LAG.forEach(l=>{const b=lagTok(l.n),sh=[...a].filter(t=>b.has(t)).length;if(!sh)return;const sc=sh/Math.min(a.size,b.size),j=sh/(a.size+b.size-sh);
   if(sc<1&&sh<2)return;if(sc>bk[0]||(sc===bk[0]&&j>bk[1])){bk=[sc,j];best=l.id}});
  return best}
-GK.forEach(g=>{if(BOHNE.includes(g.k)){if(g.lag===undefined)g.lag=lagAuto(g.n)}else g.z.forEach(z=>{if(z.lag===undefined)z.lag=lagAuto(z.n)})});
+// Eis, Garnitur und Gewürze kosten nichts aus dem Lager (wie in der Tabelle): gleich auf „nicht aus dem Lager“ (0)
+function lagAutoZ(n){return /^(eiswürfel|crushed ice|salz|pfeffer|tabasco)$|zeste|scheibe|stücke/i.test((n||'').trim())?0:lagAuto(n)}
+GK.forEach(g=>{if(BOHNE.includes(g.k)){if(g.lag===undefined)g.lag=lagAuto(g.n)}else g.z.forEach(z=>{if(z.lag===undefined)z.lag=lagAutoZ(z.n)})});
 // Kalkulation je Getränk wie in der Tabelle: Wareneinsatz ohne MwSt., Ist-Faktor = (Kartenpreis / 1,19) / Wareneinsatz,
 // Preisvorschlag = Wareneinsatz × Faktor × 1,19. Faktor je Art (Excel: 5; Specials stehen dort bei den Shots). Bier: nur Ist-Faktor, Softdrinks: kein Faktor.
 const KFAK={'Cocktails':5,'Longdrinks':5,'Shots':5,'Specials':5,'Wein und Sekt':5};
@@ -2889,7 +2891,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
  else if(d.form==='gk'){const p=d.id||'neu',o={n:(val('gk-n-'+p)||'').trim(),k:val('gk-k-'+p),m:(val('gk-m-'+p)||'').trim(),vk:+val('gk-vk-'+p)||0,b:(val('gk-b-'+p)||'').trim(),zub:(val('gk-zub-'+p)||'').trim(),hin:(val('gk-hin-'+p)||'').trim(),zs:(val('gk-zs-'+p)||'').replace(/\s/g,'')};if(!o.n)return;
   let g=d.id&&gkG(d.id);if(g)Object.assign(g,o);else{g=Object.assign({id:gkId++,z:[],von:S.me},o);GK.push(g)}if(BOHNE.includes(g.k)&&g.lag===undefined)g.lag=lagAuto(g.n);
   S.form='';S.gkOffen=g.id;toast(d.id?'Gespeichert.':'„'+g.n+'“ steht auf der Karte.'+(BOHNE.includes(g.k)?'':' Jetzt die Zutaten eintragen.'));render();const el=document.querySelector('details[open]');if(el)el.scrollIntoView({block:'center'})}
- else if(d.form==='gkz'){const g=gkG(d.id),n=(val('gkz-n-'+g.id)||'').trim(),m=+val('gkz-m-'+g.id)||0;if(!n)return;g.z.push(m?{n,m,e:val('gkz-e-'+g.id),lag:lagAuto(n)}:{n,lag:lagAuto(n)});S.gkOffen=g.id;toast('Zutat ergänzt.');render()}
+ else if(d.form==='gkz'){const g=gkG(d.id),n=(val('gkz-n-'+g.id)||'').trim(),m=+val('gkz-m-'+g.id)||0;if(!n)return;g.z.push(m?{n,m,e:val('gkz-e-'+g.id),lag:lagAutoZ(n)}:{n,lag:lagAutoZ(n)});S.gkOffen=g.id;toast('Zutat ergänzt.');render()}
  else if(d.form==='lagfrei'){const n=(val('lf-n')||'').trim();if(!n)return;EK.push({id:ekId++,n,m:Math.max(1,+val('lf-m')||1),grund:'für die Bar',b:'bg',quelle:'eingetragen',o:'',von:S.me,am:now().split(',')[0]});toast('„'+n+'“ steht auf der Einkaufsliste.');render()}
  else if(d.form==='lag'){const n=(val('lag-n')||'').trim();if(!n)return;LAG.push({id:lagId++,n,geb:(val('lag-g')||'').trim(),lf:(val('lag-l')||'').trim(),soll:val('lag-s')===''?'':+val('lag-s'),ist:'',e:val('lag-e'),ek:val('lag-ek')===''?'':+val('lag-ek'),st:val('lag-st')||'brutto',pst:'',stand:val('lag-ek')===''?'':now().split(',')[0]});toast(n+' steht in der Lagerliste.');render()}
  else if(d.form==='ftg'){const n=(val('ftg-n')||'').trim();if(!n)return;const g={id:gid++,n,preis:+val('ftg-p')||0,zut:[],inv:[]};GER.push(g);
