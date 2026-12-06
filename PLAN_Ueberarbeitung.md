@@ -211,7 +211,7 @@ Erst die kleinen Reparaturen, dann die Begriffe, dann der große Umbau. Die Begr
 
 - [x] **Begriffe:** „Paket“ und „Planung“ übernehmen, oder andere Wörter? (Alternativen: Zusammenstellung, Mischung; Vorgang behalten) – entschieden 05.12.2026: Ablauf, Vorgang, Teilaufgabe
 - [ ] **Deal automatisch:** Soll „Neue Veranstaltung“ mit dem Baustein Künstler\*innen gleich einen Deal anlegen, oder erst auf Knopfdruck?
-- [ ] **Hauptmenü:** Einkauf oben lassen und den Rest unter „Mehr“, oder alle zehn Punkte behalten?
+- [x] **Hauptmenü:** Einkauf oben lassen und den Rest unter „Mehr“, oder alle zehn Punkte behalten? – entschieden 06.12.2026: kurzes Menü bleibt; GEMA & KSK als Reiter in Finanzen und Veranstaltungen, Meine Zeiten als Fenster auf Start, Zugänge als Reiter in Personal (nur Admins), Sharepics als Reiter in Veranstaltungen, „So geht’s“ fest in der Kopfleiste. Unter „Mehr“ bleiben Büro-Runde, Foodtruck, Inventar, Externe
 - [ ] **Fremde Einkäufe:** Dürfen alle fremde Einträge löschen (mit Rückfrage), oder nur, wer sie eingetragen hat, und Finanzen?
 - [x] **Zusammengelegte Aufgaben:** Theke- und Abendkasse als eine Aufgabe, oder getrennt lassen, weil oft zwei Leute zuständig sind? – entschieden 05.12.2026: Vorbereitung der Kassen ist eine Aufgabe; die Einsätze am Abend (Theke, Einlass und Abendkasse) bleiben getrennt. Einzelne Teilaufgaben lassen sich entfernen und hinzufügen.
 - [x] **System:** Weg A (nur Microsoft), B (Mischform, empfohlen) oder C (offener Baukasten)? – entschieden 05.12.2026: keiner der drei, sondern Google-Vereinskonto mit Apps Script (siehe Entscheidung oben); das NAS bleibt für Sicherungen oder n8n im Gespräch. Wer pflegt bei B oder C den Server? (Als Server kommt das NAS DS920+ des Vereins in Frage, siehe „Eigener Server“.)
