@@ -887,14 +887,44 @@ function tile(b){const mine=isMem(b.id,S.me);
  (ov.length?'<span class="chip crit">'+ov.length+' überfällig</span>':'')+(noP.length?'<span class="chip warn">'+noP.length+' ohne Person</span>':'')+
  (M.some(m=>m.b===b.id&&m.status==='aktiv'&&m.r==='zuständig')?'':'<span class="chip crit">niemand zuständig</span>')+'</span></button>'}
 
+// Webseite (Entscheidung 06.12.2026): Künstler*innen schicken Bild und Text per Mail, wir laden beides hier beim Termin hoch.
+// „Freigeben“ stellt die Veranstaltung sofort in den Veranstaltungskalender der Webseite (Foto ohne Schrift, Infotext, Zeiten, Ort, Kategorie);
+// „Von der Webseite nehmen“ nimmt sie wieder herunter. Nach dem echten Ende verschwindet sie dort von selbst. Kategorie freiwillig und ergänzbar.
+const WKAT=['Kids-Workshops','Beratung','Kultur','Bildung','Quartier'];
+function webWb(e){return e.wb||(e.wb={foto:'',bn:'',recht:false,txt:'',kat:''})}
+function webChip(e){const kann=S.me&&canFg('va')&&(e.web||evKommt(e)),offen=S.webEd===e.i;
+ return (e.web?'<span class="chip ok">auf der Webseite</span>':'<span class="chip warn">noch nicht auf der Webseite</span>')+
+  (kann?'<button class="small'+(offen?' primary':'')+'" data-act="webed" data-i="'+e.i+'" aria-expanded="'+offen+'">Für die Webseite</button>':'')}
+function webForm(e){if(S.webEd!==e.i||!S.me||!canFg('va'))return '';const w=webWb(e),k='wb-'+e.i;
+ return '<form class="panel" data-form="webed" data-i="'+e.i+'" style="margin:4px 0 12px">'+
+  '<p style="margin-top:0"><strong>Für die Webseite: '+esc(e.t)+'</strong><br><span class="muted" style="font-size:13px">Bild und Text schicken die Künstler*innen per Mail, ihr ladet sie hier hoch. Titel, Tag, Uhrzeit ('+zeitE(e)+') und Ort kommen aus dem Termin.</span></p>'+
+  '<div class="row" style="align-items:flex-start;gap:14px;flex-wrap:wrap">'+
+   (w.foto?'<div><img src="'+w.foto+'" alt="Foto für die Webseite" style="max-width:220px;max-height:160px;border-radius:6px;display:block"><button type="button" class="small" data-act="webfotoweg" data-i="'+e.i+'" style="margin-top:6px">Foto entfernen</button></div>':'')+
+   '<div style="flex:1;min-width:240px">'+
+    '<label>Foto ohne Schrift (JPG oder PNG)<input type="file" accept="image/jpeg,image/png" data-webfoto="'+e.i+'"></label>'+
+    '<p class="muted" style="font-size:13px;margin:2px 0 8px">Ohne Text im Bild: Die Webseite schreibt Titel und Uhrzeit selbst daneben. Das Sharepic mit Schrift bleibt für Social Media.</p>'+
+    '<label>Bildnachweis<input id="'+k+'-bn" value="'+esc(w.bn)+'" placeholder="z. B. Foto: Name der Fotografin"></label>'+
+    '<label class="check" style="flex-direction:row;color:var(--fg);margin-top:6px"><input id="'+k+'-recht" type="checkbox"'+(w.recht?' checked':'')+'> Bildrechte geklärt: Wir dürfen das Foto auf der Webseite zeigen.</label>'+
+   '</div></div>'+
+  '<label style="margin-top:8px">Infotext<textarea id="'+k+'-txt" rows="5" placeholder="Was erwartet die Leute? Wer spielt, worum geht es, Eintritt?">'+esc(w.txt)+'</textarea></label>'+
+  '<label style="margin-top:8px;max-width:320px">Kategorie (freiwillig)<input id="'+k+'-kat" list="wkat-liste" value="'+esc(w.kat)+'" placeholder="z. B. Kultur – oder neue eintragen"></label>'+
+  '<datalist id="wkat-liste">'+WKAT.map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist>'+
+  '<p class="muted" style="font-size:13px;margin:2px 0 0">Wie die Filter auf der Webseite. Ohne Kategorie steht die Veranstaltung nur unter „Alle“. Eine neue Kategorie einfach eintippen.</p>'+
+  '<div class="row" style="margin-top:10px">'+
+   (!e.web&&evKommt(e)?'<button class="primary" data-frei="1">Speichern und für Webseite freigeben</button>':'')+
+   '<button'+(e.web?' class="primary"':'')+'>Speichern</button>'+
+   (e.web?'<button type="button" data-act="webab" data-i="'+e.i+'">Von der Webseite nehmen</button>':'')+
+   '<button type="button" data-act="webed" data-i="'+e.i+'">Schließen</button></div>'+
+  '<p class="muted" style="font-size:13px;margin:8px 0 0">'+(e.web?'Änderungen erscheinen nach dem Speichern sofort auf der Webseite.':'Freigegeben erscheint die Veranstaltung sofort im Veranstaltungskalender der Webseite und verschwindet dort nach ihrem Ende von selbst.')+'</p></form>'}
+
 // Veranstaltungen, Reiter „Termine“: die Veranstaltungen aus dem Kalender mit kurzem Stand und Weg zu Deal und Vertrag
 function vaTermineHtml(){const c=CAL.find(x=>x.id==='va'),alle=E.filter(e=>e.cal==='va').sort((p,q)=>(p.d+(p.von||'')).localeCompare(q.d+(q.von||''))),
  kommt=alle.filter(evKommt),vorbei=alle.filter(evVorbei).reverse();
  const zeile=e=>{let x='';const dl=canDeal(e),d=DEAL[e.i],g=VD[vaName(e)],vo=vorgangEv(e);
-  x+=e.web?'<span class="chip ok">auf der Webseite</span>':'<span class="chip warn">noch nicht auf der Webseite</span>'+(evKommt(e)&&canFg('va')?'<button class="small" data-act="web" data-i="'+e.i+'">Für Webseite freigeben</button>':'');
+  x+=webChip(e);
   if(dl)x+=!d?'<span class="chip warn">Deal fehlt</span>':'<span class="chip'+(d.vstat==='unterschrieben'?' ok':' warn')+'">Vertrag: '+VSTAT[d.vstat]+'</span>';
   if(g&&g.gema)x+='<span class="chip'+(g.setlist==='eingereicht'?' ok':' warn')+'">Setlist: '+SETL[g.setlist]+'</span>';
-  return '<div class="ev" style="--c:'+c.c+'"><time>'+fd(e.d)+(e.von?' '+e.von:'')+'</time><span class="main" style="min-width:0;flex:1">'+(vo?'<button class="go" data-act="aufgabe" data-id="'+vo.id+'"><strong>'+esc(e.t)+'</strong></button>':dl?'<button class="go" data-act="deal" data-ev="'+e.i+'"><strong>'+esc(e.t)+'</strong></button>':'<button class="go" data-act="vgneu" data-ev="'+e.i+'">'+'<strong>'+esc(e.t)+'</strong></button>')+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span>'+x+'</div>'};
+  return '<div class="ev" style="--c:'+c.c+'"><time>'+fd(e.d)+(e.von?' '+e.von:'')+'</time><span class="main" style="min-width:0;flex:1">'+(vo?'<button class="go" data-act="aufgabe" data-id="'+vo.id+'"><strong>'+esc(e.t)+'</strong></button>':dl?'<button class="go" data-act="deal" data-ev="'+e.i+'"><strong>'+esc(e.t)+'</strong></button>':'<button class="go" data-act="vgneu" data-ev="'+e.i+'">'+'<strong>'+esc(e.t)+'</strong></button>')+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span>'+x+'</div>'+webForm(e)};
  let h='<div class="row" style="margin-bottom:6px"><span class="muted" style="flex:1">Die Veranstaltungen aus dem Kalender. Eine neue legst du mit „+ Neue Veranstaltung“ an, die App trägt sie in den Kalender ein.</span>'+(S.me?'<button class="small primary" data-act="neu" data-b="va">+ Neue Veranstaltung</button>':'')+'<button class="small" data-act="nav" data-v="kalender">Zum Kalender</button></div>';
  h+=kommt.length?kommt.map(zeile).join(''):'<p class="muted">Gerade ist keine Veranstaltung geplant.</p>';
  if(vorbei.length)h+='<details style="margin-top:14px"><summary style="cursor:pointer"><strong>Vorbei ('+vorbei.length+')</strong> <span class="muted">– zum Nacharbeiten, z. B. Setlist oder Abrechnung</span></summary>'+vorbei.map(zeile).join('')+'</details>';
@@ -1146,7 +1176,7 @@ function blickHtml(a){const e=E[a.ev];if(!e)return '';
   dl=canDeal(e),d=DEAL[e.i],va=e.cal==='va',g=va?VD[vaName(e)]:null,
   kf=e.von?konflikte().filter(p=>p.some(x=>x.o===e.o&&ueberlapp(x,e))):[];
  let c='';
- if(va)c+=e.web?'<span class="chip ok">auf der Webseite</span>':'<span class="chip warn">noch nicht auf der Webseite</span>'+(evKommt(e)&&canFg('va')?'<button class="small" data-act="web" data-i="'+e.i+'">Für Webseite freigeben</button>':'');
+ if(va)c+=webChip(e);
  if(dl)c+=!d?'<span class="chip warn">Deal fehlt</span>':'<span class="chip'+(d.vstat==='unterschrieben'?' ok':' warn')+'">Vertrag: '+VSTAT[d.vstat]+'</span>';
  if(g&&g.gema)c+='<span class="chip'+(g.setlist==='eingereicht'?' ok':' warn')+'">Setlist: '+SETL[g.setlist]+'</span>';
  if(kf.length)c+='<span class="chip warn">Raum doppelt belegt</span>';
@@ -1158,7 +1188,7 @@ function blickHtml(a){const e=E[a.ev];if(!e)return '';
  r+=li('Teilaufgaben',auf.length?auf.length+' offen'+(oP?', <strong>'+oP+' ohne Person</strong>':'')+(bl?', '+bl+' blockiert':'')+(fr?', '+fr+' brauchen Freigabe':''):'alles erledigt');
  if(dl&&va){const bel=BEL.filter(b=>b.teile.some(t=>t.va===vaName(e))),zp=bel.filter(b=>b.st==='zu prüfen').length;
   r+=li('Belege',bel.length?bel.length+(bel.length===1?' Beleg':' Belege')+(zp?', '+zp+' noch zu prüfen':', alle geprüft'):'noch keine Belege')}
- return '<section class="panel" style="margin-bottom:14px"><h2 style="margin-top:0">Auf einen Blick</h2>'+(c?'<div class="chips" style="margin-bottom:8px">'+c+'</div>':'')+'<ul style="margin:0;padding-left:18px;line-height:1.7">'+r+'</ul></section>'}
+ return '<section class="panel" style="margin-bottom:14px"><h2 style="margin-top:0">Auf einen Blick</h2>'+(c?'<div class="chips" style="margin-bottom:8px">'+c+'</div>':'')+'<ul style="margin:0;padding-left:18px;line-height:1.7">'+r+'</ul>'+(va?webForm(e):'')+'</section>'}
 // Seite des Abends: Teilaufgaben nach vorher / am Abend / danach, jeweils zum Aufklappen (offen, solange etwas offen ist)
 function phasenHtml(kids,d){const of=k=>{const t=k.datum||k.frist;return !t||t<d?'vorher':t===d?'abend':'danach'},dt=k=>k.datum||k.frist||'';
  return [['vorher','Vorher','bis zum Tag davor'],['abend','Am Abend',fd(d)],['danach','Danach','Nacharbeit, z. B. Abrechnung und Setlist']].map(([id,n,h])=>{
@@ -1274,9 +1304,9 @@ const kalE=()=>E.filter(e=>!e.weg).concat(thekeEv());
 function evTitel(e){if(e.aid)return '<button class="evlink" data-act="aufgabe" data-id="'+e.aid+'">'+esc(e.t)+' ›</button>';if(e.nav)return '<button class="evlink" data-act="nav" data-v="'+e.nav+'">'+esc(e.t)+' ›</button>';const vo=vorgangEv(e);if(vo)return '<button class="evlink" data-act="aufgabe" data-id="'+vo.id+'">'+esc(e.t)+' ›</button>';if((e.cal==='va'||(e.cal==='rb'&&e.miete))&&canDeal(e))return '<button class="evlink" data-act="deal" data-ev="'+e.i+'">'+esc(e.t)+' ›</button>';if(e.cal==='rb'){const m=E.find(x=>x.cal==='va'&&x.d===e.d);if(m){const mv=vorgangEv(m);if(mv)return '<button class="evlink" data-act="aufgabe" data-id="'+mv.id+'">'+esc(e.t)+' ›</button>';if(canDeal(m))return '<button class="evlink" data-act="deal" data-ev="'+m.i+'">'+esc(e.t)+' ›</button>'}}if((e.cal==='va'||e.cal==='rb')&&S.me)return '<button class="evlink" data-act="vgneu" data-ev="'+e.i+'">'+esc(e.t)+' ›</button>';const b=evZiel(e);if(!b||!S.me)return esc(e.t);return '<button class="evlink" data-act="bereich" data-b="'+b+'" aria-label="'+esc(e.t)+': zum Bereich '+esc(bb(b).name)+'">'+esc(e.t)+' ›</button>'}
 function evHtml(e){const c=CAL.find(x=>x.id===e.cal);let x='';
  if(e.st)x+='<span class="chip'+(e.st==='fest'?' ok':e.st==='gesperrt'?' crit':' warn')+'">'+ST[e.st]+'</span>'+((e.st==='optioniert'||e.st==='angefragt')&&S.me&&canFg('vm')?'<button class="small" data-act="fest" data-i="'+e.i+'">Fest buchen</button>':'');
- if(c.pub)x+=e.web?'<span class="chip ok">auf der Webseite</span>':'<span class="chip warn">noch nicht auf der Webseite</span>'+(S.me&&canFg('va')?'<button class="small" data-act="web" data-i="'+e.i+'">Für Webseite freigeben</button>':'');
+ if(c.pub)x+=webChip(e);
  if(S.me&&isDealEv(e)&&canDeal(e))x+='<button class="small" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag</button>';
- return '<div class="ev" style="--c:'+c.c+'"><time>'+(e.von?zeitE(e):e.ende?'bis '+fd(e.ende):'ganztägig')+'</time><span class="main" style="min-width:0;flex:1">'+evTitel(e)+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span><span class="chip">'+esc(c.name)+'</span>'+x+'</div>'}
+ return '<div class="ev" style="--c:'+c.c+'"><time>'+(e.von?zeitE(e):e.ende?'bis '+fd(e.ende):'ganztägig')+'</time><span class="main" style="min-width:0;flex:1">'+evTitel(e)+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span><span class="chip">'+esc(c.name)+'</span>'+x+'</div>'+(c.pub?webForm(e):'')}
 function hilfe(id,inner){return '<div class="hbox"><input type="checkbox" id="hb-'+id+'" class="hbt"><label for="hb-'+id+'" class="hbs">Infos</label><div class="hbc">'+inner+'</div></div>'}
 function vKalender(){const k=konflikte();let h='<div class="wrap"><h1>Kalender</h1><p class="sub">Die Kalender des SGDV aus Google in einer Ansicht. Die Thekenschichten zeigt die App von selbst. Ein- und ausblenden mit den Schaltern.</p>';
  h+='<div class="row">'+CAL.map(c=>'<label class="chip" style="--c:'+c.c+';cursor:pointer;flex-direction:row;color:var(--fg)"><input type="checkbox" data-act="cal" data-c="'+c.id+'"'+(S.cals[c.id]?' checked':'')+'> <span class="dot"></span> '+esc(c.name)+'</label>').join('')+'</div>';
@@ -1788,7 +1818,7 @@ function kFertig(i){const v=VERANST[i],k=KASSE[v],r=kAlle(k),akt=kAktiv(k);
  A.filter(t=>t.kasse&&t.kasse.va===v&&open(t)).forEach(t=>{t.fs='erledigt';logA(t,'Kasse abgerechnet: Einnahmen '+cent(r.ges))});
  S.kasse=null;toast('Abgerechnet. Einnahmen '+cent(r.ges)+(ersetzt?' (Schätzung ersetzt)':'')+'.');render()}
 
-// Pressematerial (später aus dem Einreichformular der Webseite) und Sharepic-Generator
+// Pressematerial (Bild und Text schicken die Künstler*innen per Mail, hochgeladen beim Termin) und Sharepic-Generator
 const PM=[
  {va:'Kiezabend (So 22.11.)',titel:'Kiezabend mit Die Hochfelder',datum:'So 22.11.2026',zeit:'18–22 Uhr',ort:'ZK Hochfeld, Saal',hinweis:'Eintritt 5 €',band:'Die Hochfelder',
   text:'Wir spielen Folk und Pop aus dem Ruhrgebiet, mit Liedern über Nachbarschaft, Arbeit und Ankommen. Zwei Sets, dazwischen Zeit zum Quatschen.',bildnw:'Foto: Die Hochfelder',rechte:true,quelle:'Einreichung über die Webseite',img:0,status:''},
@@ -1829,7 +1859,7 @@ function spTexte(p,v){const kurz=p.text.split('. ')[0].replace(/\.$/,'')+'.';
  return anf+'\n\n'+(S.sp.titel||p.titel)+'\n'+(S.sp.zeile||p.datum+', '+p.zeit)+'\n'+(S.sp.ort||p.ort)+(S.sp.hinweis?'\n'+S.sp.hinweis:'')+'\n\n'+kurz+(v%2?'\n\nAlle Infos auf zkhochfeld.de':'')+'\n\n#Hochfeld #Duisburg #ZKHochfeld'}
 // Reiter „Sharepics“ im Bereich Veranstaltungen, nur für die WZ-Liste (kein eigener Menüpunkt mehr)
 function presseHtml(){const me=S.me;if(!S.sp)spInit(0);const sp=S.sp,p=PM[sp.i];
- let h='<p class="sub">Pressematerial und Sharepics: Bilder und Texte zu den Veranstaltungen, später automatisch aus dem Einreichformular der Webseite. Daraus entstehen Sharepics. Die KI schlägt einen Text vor, ein Mensch entscheidet.</p>';
+ let h='<p class="sub">Pressematerial und Sharepics: Bilder und Texte zu den Veranstaltungen. Die Künstler*innen schicken sie per Mail, ihr ladet sie beim Termin unter „Für die Webseite“ hoch. Daraus entstehen Sharepics. Die KI schlägt einen Text vor, ein Mensch entscheidet.</p>';
  h+='<h2>Pressematerial</h2><section class="panel"><ul class="list">'+PM.map((x,i)=>'<li class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0;flex:1"><strong>'+esc(x.titel)+'</strong> <span class="muted">· '+esc(x.datum)+'</span><br><span class="muted" style="font-size:13px">'+esc(x.quelle)+' · '+esc(x.bildnw)+'</span><br>'+
   (x.rechte?'<span class="chip ok">Bildrechte bestätigt</span>':'<span class="chip crit">Bildrechte nicht bestätigt</span>')+(x.status?' <span class="chip ok">'+esc(x.status)+'</span>':'')+'</div><button class="small'+(i===sp.i?' primary':'')+'" data-act="spwahl" data-i="'+i+'">'+(i===sp.i?'Ausgewählt':'Sharepic machen')+'</button></li>').join('')+'</ul></section>';
  h+='<h2>Sharepic: '+esc(p.titel)+'</h2>';
@@ -2763,7 +2793,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='nehmealle'){const par=A.find(y=>y.id===+d.id),ks=A.filter(k=>k.parent===par.id&&open(k)&&!k.p&&!k.ext),gesp=ks.filter(urlaubSperre),fr=ks.filter(k=>!isEinsatz(k)&&k.frist&&abwesend(S.me,k.frist));
   if(fr.length&&!frag(fr.length+(fr.length===1?' Teilaufgabe hat':' Teilaufgaben haben')+' eine Frist in deinem Urlaub. Trotzdem alle übernehmen?'))return;
   let n=0;ks.filter(k=>!gesp.includes(k)).forEach(k=>{k.p=S.me;if(isEinsatz(k))k.z='zugesagt';if(k.fs==='offen')k.fs='arbeit';logA(k,'Übernommen (Sammel)');n++});toast(n+' Teilaufgabe'+(n===1?'':'n')+' übernommen.'+(gesp.length?' '+gesp.length+' Einsatz'+(gesp.length===1?'':'e')+' an Urlaubstagen nicht übernommen.':''));render()}
- else if(act==='web'){E[+d.i].web=true;toast('Freigegeben: Der Termin erscheint jetzt auf der Webseite.');render()}
+ else if(act==='webed'){S.webEd=S.webEd===+d.i?null:+d.i;render()}
+ else if(act==='webfotoweg'){webWb(E[+d.i]).foto='';render()}
+ else if(act==='webab'){const e=E[+d.i];e.web=false;toast('Von der Webseite genommen: „'+e.t+'“ steht nicht mehr im Veranstaltungskalender der Webseite.');render()}
  else if(act==='fest'){E[+d.i].st='fest';toast('Fest gebucht.');render()}
  else if(act==='einNehme'){const t=A.find(x=>x.id===+d.id);if(t&&!urlaubOk(t))return;if(t&&!t.p){t.p=S.me;t.z='zugesagt';logA(t,'Übernommen');toast('Eingetragen. Danke!')}render()}
  else if(act==='mittel'){const q=P.find(x=>x.id===d.p);q.mittel=!q.mittel;toast(q.name+': Projektmittel '+(q.mittel?'ja':'nein')+'.');render()}
@@ -2828,6 +2860,10 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.act==='mitadd'&&a&&el.value){a.mit.push(el.value);logA(a,pn(el.value)+' dazugenommen');render()}
  else if(d.act==='extrow'&&el.value){const t=A.find(y=>y.id===+d.id),e2=EX.find(x=>x.id===+el.value);if(t&&e2){t.ext=e2.id;t.p='';t.z='angefragt';if(!/ehrenamt/i.test(e2.kond)&&!t.fn){t.fn=true;logA(t,'Freigabe nötig: Honorar für '+e2.n)}logA(t,e2.n+' (extern) per Outlook-Einladung angefragt');toast(e2.n+' angefragt.');render()}}
  else if(d.act==='done'&&a){a.done[d.p]=el.checked;const alle=[a.p].concat(a.mit).filter(Boolean);if(alle.every(x=>a.done[x])){a.fs='erledigt';logA(a,'Alle haben abgehakt')}else if(a.fs==='erledigt')a.fs='arbeit';logA(a,pn(d.p)+(el.checked?' hat abgehakt':' hat Haken entfernt'));render()}
+ else if(d.webfoto&&el.files&&el.files[0]){const fl=el.files[0];
+  if(!/^image\/(jpeg|png)$/.test(fl.type)){toast('Bitte ein JPG- oder PNG-Bild wählen.');el.value='';return}
+  if(fl.size>15e6){toast('Das Bild ist zu groß (höchstens 15 MB).');el.value='';return}
+  const r=new FileReader();r.onerror=()=>toast('Das Bild konnte nicht gelesen werden.');r.onload=()=>{webWb(E[+d.webfoto]).foto=r.result;render()};r.readAsDataURL(fl)}
  else if(d.spfile&&el.files&&el.files[0]){const fl=el.files[0],sp=S.sp,fehler=()=>toast('Das Bild konnte nicht gelesen werden. Bitte ein JPG- oder PNG-Bild wählen.');
   if(fl.size>15e6){toast('Das Bild ist zu groß (höchstens 15 MB).');el.value='';return}
   const r=new FileReader();r.onerror=fehler;r.onload=()=>{const im=new Image();im.onerror=fehler;im.onload=()=>{sp.upl=im;if(S.sp===sp)render()};im.src=r.result};r.readAsDataURL(fl)}
@@ -2847,6 +2883,14 @@ document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  else{kk[d.kz][d.c]=Math.max(0,Math.floor(+el.value||0));set('kz-'+d.va+'-'+s+'-'+d.kz+'-'+d.c,cent(d.c*kk[d.kz][d.c]))}
  const r=kCalc(kk);set('kz-'+d.va+'-'+s+'-sa',cent(r.a));set('kz-'+d.va+'-'+s+'-se',cent(r.e));set('kz-'+d.va+'-'+s+'-erg',ergHtml(r,s))});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.dataset,a=S.a&&A.find(x=>x.id===S.a),val=id=>(document.getElementById(id)||{}).value;
+ if(d.form==='webed'){const ev=E[+d.i],w=webWb(ev),k='wb-'+ev.i,frei=!!(e.submitter&&e.submitter.dataset.frei);
+  w.bn=(val(k+'-bn')||'').trim();w.recht=!!(document.getElementById(k+'-recht')||{}).checked;w.txt=(val(k+'-txt')||'').trim();w.kat=(val(k+'-kat')||'').trim();
+  if(w.kat&&!WKAT.includes(w.kat))WKAT.push(w.kat);
+  if(frei||ev.web){if(!w.txt){toast('Bitte erst einen Infotext eintragen. Ohne Text geht die Veranstaltung nicht auf die Webseite.');render();return}
+   if(w.foto&&!w.recht){toast('Bitte erst die Bildrechte klären und das Häkchen setzen – oder das Foto entfernen.');render();return}}
+  if(frei){ev.web=true;S.webEd=null;toast('Freigegeben: „'+ev.t+'“ steht jetzt im Veranstaltungskalender der Webseite'+(w.foto?'':' (noch ohne Foto)')+'.')}
+  else toast(ev.web?'Gespeichert. Die Webseite zeigt jetzt die neue Fassung.':'Gespeichert. Noch nicht auf der Webseite.');
+  render();return}
  if(d.form==='zx'){const u=val('zx-u'),t=(val('zx-t')||'').trim();if(!u||!t)return;dl(E[+d.ev]).zx.push({u,t});render()}
  else if(d.form==='konto'){const q=pp();if(!q.id)return;const iban=(val('kt-iban')||'').toUpperCase().replace(/\s+/g,'');if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(iban)){toast('Die IBAN sieht nicht richtig aus. Bitte prüfen.');return}
   q.kinh=(val('kt-inh')||'').trim();q.iban=iban.replace(/(.{4})/g,'$1 ').trim();S.form='';toast('Bankverbindung gespeichert.');render()}
