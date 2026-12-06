@@ -449,7 +449,7 @@ const ZP={'Pommes (TK)':{pe:'Packung',preis:7.5,inh:2.5,inhE:'kg'},'Frittierfett
  'Falafel (TK)':{pe:'Packung',preis:6,inh:50,inhE:'Stück'},'Fladenbrot':{pe:'Stück',preis:0.6},'Salat und Tomaten':{pe:'kg',preis:4,tag:true,hist:[3.6,4.4,4]},'Sesamsoße':{pe:'Packung',preis:3,inh:0.5,inhE:'l'}};
 let gid=4;
 const FTK={'Nachbarschaftsfest mit Foodtruck (Sa 28.11.)':{gs:[{g:1,preis:3.5,port:80,verk:''},{g:2,preis:4,port:40,verk:''}],ek:null,res:null,diesel:25}};
-// Getränkekarte und Lager der Bar, übernommen aus „Kalkulation Getränke“ (Stand 29.10.2026). Kalkulation selbst bleibt in Excel.
+// Getränkekarte und Lager der Bar, übernommen aus „Kalkulation Getränke“ (Stand 29.10.2026). Gerechnet wird jetzt in der App (Reiter „Kalkulation“).
 const BKAT=['Cocktails','Longdrinks','Shots','Specials','Bier','Wein und Sekt','Softdrinks und Säfte']
 // Einzelgetränke ohne Rezept (kein Zutaten-Feld, kein „Rezept drucken“)
 const BOHNE=['Shots','Bier','Wein und Sekt','Softdrinks und Säfte'];
@@ -1624,7 +1624,7 @@ function finHtml(){
  h+=lohnHtml();
  h+=tagesberichtHtml();
  h+='<h2>Alle Veranstaltungen</h2><section class="panel scroll"><table><thead><tr><th>Veranstaltung</th><th>Einnahmen</th><th>Ausgaben</th><th>Ergebnis</th><th>Kasse</th></tr></thead><tbody>'+VERANST.map((v,i)=>{const e=sum(v,'Einnahme'),a=sum(v,'Ausgabe'),r=e-a;return '<tr><td><button class="go" data-act="finsprung" data-va="'+i+'">'+esc(v)+'</button></td><td>'+eur(e)+'</td><td>'+eur(a)+'</td><td><span class="chip'+(r>=0?' ok':' crit')+'">'+eur(r)+'</span></td><td>'+kst(v)+'</td></tr>'}).join('')+'</tbody></table></section><p class="muted" style="font-size:13px;margin:4px 0 0">Namen antippen springt unten zu den Einzelheiten.</p>';
- h+='<div class="row" style="margin-top:8px"><button data-act="fincsv">Alles als Excel (CSV) herunterladen</button><button data-act="monat">Monatsübersicht</button></div>';
+ h+='<div class="row" style="margin-top:8px"><button data-act="fincsv">Alles als Excel (CSV) herunterladen</button><button data-act="monat">Monatsübersicht</button><button data-act="barkalk">Getränke-Kalkulation</button></div>';
  VERANST.forEach((v,i)=>{const e=sum(v,'Einnahme'),a=sum(v,'Ausgabe');
   h+='<h2 id="fin-va-'+i+'">'+esc(v)+' '+kst(v)+'</h2>'+pruefMappeHtml(v)+'<section class="panel">'+(FIN[v].length?'<div class="scroll"><table><thead><tr><th>Art</th><th>Posten</th><th>MwSt</th><th>Betrag</th><th>Herkunft</th></tr></thead><tbody>'+FIN[v].map(x=>'<tr><td><span class="chip'+(x.art==='Einnahme'?' ok':'')+'">'+x.art+'</span></td><td>'+esc(x.p)+'</td><td>'+esc(x.mw||'')+'</td><td>'+(x.art==='Ausgabe'?'– ':'')+eur(x.b)+'</td><td class="muted">'+esc(x.q)+(x.pp==='offen'?' <span class="chip warn">Auszahlung offen</span>':'')+finQKnopf(x)+'</td></tr>').join('')+
   '<tr><td colspan="3"><strong>Ergebnis</strong></td><td colspan="2"><strong>'+eur(e-a)+'</strong></td></tr></tbody></table></div>'+finQZeig(v):'<p class="muted">Noch keine Einträge.</p>')+
@@ -2364,7 +2364,7 @@ function vFoodtruck(){if(!canFt()||!wz())return vFtAlle();
  // Kasse
  const kk=KASSE[v];h+=(kk&&kk.fertig)||S.kasse===v?kasseHtml(v):'<p class="row"><button class="primary" data-act="kopen" data-va="'+i+'">Kasse abrechnen (Barkasse und PayPal POS)</button></p>';
  return h+'</div>'}
-// Bar: Getränkekarte mit Rezepten (alle sehen und drucken), Lager -> Einkaufsliste. Die Kalkulation bleibt die Excel-Datei.
+// Bar: Getränkekarte mit Rezepten (alle sehen und drucken), Lager -> Einkaufsliste, Kalkulation je Getränk.
 function barEdit(){return isMem('bg',S.me)||isMem('fi',S.me)}
 // Thekenkräfte (Zugang Einsatz, Fach Theke): Menüpunkt „Theke“ – Karte lesen, Bestand zählen, Fehlbestand auf die Einkaufsliste, eigene neue Getränke anlegen
 function barTheke(){return zg()==='einsatz'&&pp().fach==='Theke'}
@@ -2377,24 +2377,56 @@ function lagInh(l){const t=(l.geb||'').replace(/\s/g,''),m=t.match(/^(?:(\d+)×)
 // Der Verein ist in der Gastronomie umsatzsteuerpflichtig: kalkuliert wird mit dem Einkaufspreis ohne Mehrwertsteuer (wie in der Kalkulationstabelle)
 const UST_GETR=1.19;
 function lagEkN(l){return l.ek===''||l.ek==null?null:(l.st==='netto'?+l.ek:l.ek/UST_GETR)}
+// Kalkulation Schritt 2: Zutat bzw. Einzelgetränk zeigt auf sein Lager-Produkt (lag = id, 0 = nicht aus dem Lager, null = noch offen)
+function lagTok(n){return new Set((n||'').toLowerCase().replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9' ]/g,' ').split(' ').filter(t=>t&&!/^\d+$/.test(t)&&!['oder','und','der','die','das','mit','von','ersatz','karte','l','cl'].includes(t)))}
+// Vorschlag nach Namen: alle Wörter des kürzeren Namens stecken im längeren, oder mindestens zwei gemeinsame Wörter
+function lagAuto(n){const a=lagTok(n);let best=null,bk=[0,0];
+ LAG.forEach(l=>{const b=lagTok(l.n),sh=[...a].filter(t=>b.has(t)).length;if(!sh)return;const sc=sh/Math.min(a.size,b.size),j=sh/(a.size+b.size-sh);
+  if(sc<1&&sh<2)return;if(sc>bk[0]||(sc===bk[0]&&j>bk[1])){bk=[sc,j];best=l.id}});
+ return best}
+GK.forEach(g=>{if(BOHNE.includes(g.k)){if(g.lag===undefined)g.lag=lagAuto(g.n)}else g.z.forEach(z=>{if(z.lag===undefined)z.lag=lagAuto(z.n)})});
+// Kalkulation je Getränk wie in der Tabelle: Wareneinsatz ohne MwSt., Ist-Faktor = (Kartenpreis / 1,19) / Wareneinsatz,
+// Preisvorschlag = Wareneinsatz × Faktor × 1,19. Faktor je Art (Excel: 5; Specials stehen dort bei den Shots). Bier: nur Ist-Faktor, Softdrinks: kein Faktor.
+const KFAK={'Cocktails':5,'Longdrinks':5,'Shots':5,'Specials':5,'Wein und Sekt':5};
+function clAus(m,e){m=+m;return !m?null:e==='cl'?m:e==='ml'?m/10:e==='l'?m*100:null}
+function gkKalk(g){const r={we:0,n:0,ohne:[],offen:[],fehlt:[]};
+ const teil=(lag,cl,name)=>{const l=lag?LAG.find(x=>x.id===lag):null;if(lag===0)return r.ohne.push(name);if(!l)return r.offen.push(name);
+  const i=lagInh(l),n=lagEkN(l);if(cl==null)return r.fehlt.push(name+' (Menge in cl)');if(!i||n==null)return r.fehlt.push(name+' (Einkaufspreis im Lager)');r.we+=cl*n/i.st/i.cl;r.n++};
+ if(BOHNE.includes(g.k)){const mm=(g.m||'').match(/(\d+(?:,\d+)?)\s*(cl|ml|l)\b/);teil(g.lag,mm?clAus(parseFloat(mm[1].replace(',','.')),mm[2]):null,g.n)}
+ else g.z.forEach(z=>teil(z.lag,clAus(z.m,z.e),z.n));
+ return r}
+function gkKalkHtml(g){const r=gkKalk(g),netto=g.vk/UST_GETR,fak=KFAK[g.k],ist=r.we>0?netto/r.we:null,f1=x=>x.toFixed(1).replace('.',','),
+  hin=(t,a)=>a.length?'<p class="muted" style="font-size:13px;margin:4px 0 0">'+t+': '+esc(a.join(', '))+'</p>':'';
+ return '<div class="box" style="margin-top:10px"><p style="margin:0 0 4px"><strong>Kalkulation</strong> <span class="muted">(ohne MwSt.)</span></p>'+
+  (r.n?'<p style="margin:0">Wareneinsatz'+(r.offen.length||r.fehlt.length?' (vorläufig)':'')+' <strong>'+eur(r.we)+'</strong> · Kartenpreis ohne MwSt. '+eur(netto)+' · Rohgewinn <strong>'+eur(netto-r.we)+'</strong>'+(g.k!=='Softdrinks und Säfte'?' · Ist-Faktor '+f1(ist):'')+'</p>'+
+   (fak?'<p style="margin:4px 0 0">Preisvorschlag mit Faktor '+fak+': <strong>'+eur(r.we*fak*UST_GETR)+'</strong> (auf der Karte: '+eur(g.vk)+')</p>':'')
+   :'<p class="muted" style="margin:0">Noch nicht zu rechnen: erst die Zutaten mit dem Lager verbinden.</p>')+
+  hin('Nicht gerechnet (nicht aus dem Lager)',r.ohne)+hin('Noch mit dem Lager verbinden',r.offen)+hin('Es fehlt',r.fehlt)+'</div>'}
+function gkLagTxt(v){const l=v?LAG.find(x=>x.id===v):null;return v===0?'<span class="muted" style="font-size:12px">nicht aus dem Lager</span>':l?'<span class="muted" style="font-size:12px">Lager: '+esc(l.n+(l.geb?' ('+l.geb+')':''))+'</span>':'<span class="chip warn">Lager: noch offen</span>'}
+function gkLagSel(v,g,j){const l=v?LAG.find(x=>x.id===v):null;
+ return '<label style="display:block;margin:6px 0 8px">Aus dem Lager<select data-gklag="1" data-id="'+g.id+'" data-j="'+(j==null?'':j)+'">'+
+  '<option value=""'+(v==null||(v&&!l)?' selected':'')+'>noch offen</option><option value="0"'+(v===0?' selected':'')+'>nicht aus dem Lager (z. B. Eis, Garnitur, Salz)</option>'+
+  LAG.map(x=>'<option value="'+x.id+'"'+(x.id===v?' selected':'')+'>'+esc(x.n+(x.geb?' ('+x.geb+')':''))+'</option>').join('')+'</select></label>'}
 function lagEkHint(l){const i=lagInh(l),n=lagEkN(l);return '<br><span class="muted" style="font-size:12px">'+(n!=null&&i?'ohne MwSt.: '+(i.st>1?eur(n/i.st)+' je Flasche · ':'')+(n/i.st/i.cl).toFixed(3).replace('.',',')+' € je cl':'')+(l.stand?(n!=null&&i?' · ':'')+'Stand '+esc(l.stand):'')+'</span>'+(l.pst?' <span class="chip warn">'+esc(l.pst)+'</span>':'')}
 function vBar(){const ed=barEdit(),th=barTheke(),t=S.bt||'karte';
  return '<div class="wrap"><div class="crumb"><button class="link" data-act="bereich" data-b="bg">Bar und Gastronomie</button> › Getränke</div><h1>Getränke: Karte, Rezepte, Lager</h1>'+
  '<p class="sub">Die Rezepte stehen hier, damit niemand sie auswendig wissen muss. Jedes Rezept lässt sich sofort drucken, auch wenn der Zettel an der Theke wieder weg ist. '+(ed?'Getränke anlegen, ändern und löschen können die Leute aus Bar und Gastronomie und Finanzen.':th?'Du kannst den Bestand zählen, Fehlbestand auf die Einkaufsliste setzen und neue Getränke mit Rezept anlegen. Bestehende Getränke ändern die Leute aus Bar und Gastronomie.':'Ändern können die Leute aus Bar und Gastronomie.')+'</p>'+
- '<div class="row"><button class="'+(t==='karte'?'primary':'')+'" data-act="bt" data-t="karte" aria-pressed="'+(t==='karte')+'">Karte und Rezepte</button>'+(wz()||th||ed?'<button class="'+(t==='lager'?'primary':'')+'" data-act="bt" data-t="lager" aria-pressed="'+(t==='lager')+'">Lager</button>':'')+''+(ed?'<button data-act="barkalk">Kalkulation (Excel)</button>':'')+'</div>'+
- (t==='lager'&&(wz()||th||ed)?barLager(ed):barKarte(ed))+'</div>'}
+ '<div class="row"><button class="'+(t==='karte'?'primary':'')+'" data-act="bt" data-t="karte" aria-pressed="'+(t==='karte')+'">Karte und Rezepte</button>'+(wz()||th||ed?'<button class="'+(t==='lager'?'primary':'')+'" data-act="bt" data-t="lager" aria-pressed="'+(t==='lager')+'">Lager</button>':'')+''+(ed?'<button class="'+(t==='kalk'?'primary':'')+'" data-act="bt" data-t="kalk" aria-pressed="'+(t==='kalk')+'">Kalkulation</button>':'')+'</div>'+
+ (t==='lager'&&(wz()||th||ed)?barLager(ed):t==='kalk'&&ed?barKalk():barKarte(ed))+'</div>'}
 function barKarte(ed){let h='<div class="row" style="margin:12px 0"><button class="primary" data-act="bardruck" data-d="alle">Alle Rezepte drucken</button><button data-act="bardruck" data-d="karte">Getränkekarte drucken</button>'+(ed||barTheke()?'<button data-act="form" data-f="gkneu">Neues Getränk</button>':'')+'</div>';
  if((ed||barTheke())&&S.form==='gkneu')h+=gkForm(null);
  BKAT.concat([...new Set(GK.map(g=>g.k))].filter(k=>!BKAT.includes(k))).forEach(k=>{const gs=GK.filter(g=>g.k===k);if(!gs.length)return;
   h+='<h2>'+esc(k)+' <span class="muted" style="font-size:14px;font-weight:400">('+gs.length+')</span></h2>'+gs.map(g=>gkHtml(g,ed||(barTheke()&&g.von===S.me))).join('')});
  if(ed||barTheke())h+='<datalist id="gk-liste">'+[...new Set(GK.flatMap(g=>g.z.map(z=>z.n)).concat(LAG.map(l=>l.n)))].map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist>';
  return h}
-function gkHtml(g,ed){const f=S.form,rz=!BOHNE.includes(g.k);
+function gkHtml(g,ed){const f=S.form,rz=!BOHNE.includes(g.k),be=barEdit();
  return '<details class="panel" style="margin-bottom:8px"'+(S.gkOffen===g.id?' open':'')+'><summary><strong>'+gkKopf(g)+'</strong>'+(g.m?' · '+esc(g.m):'')+' · '+eur(g.vk)+(g.z.length?' · <span class="chip">Rezept</span>':'')+'</summary>'+
   (g.b?'<p class="muted" style="margin:8px 0 0">Auf der Karte: '+esc(g.b)+'</p>':'')+
-  (!rz?'':g.z.length?'<p style="margin:10px 0 4px"><strong>Rezept</strong></p><ul class="list">'+g.z.map((z,j)=>'<li class="row" style="justify-content:space-between"><span>'+esc(zTxt(z))+(z.m?'':' <span class="muted">· Menge noch offen</span>')+'</span>'+(ed?'<button class="small" data-act="gkzdel" data-id="'+g.id+'" data-j="'+j+'">Entfernen</button>':'')+'</li>').join('')+'</ul>':'<p class="muted" style="margin:8px 0 0">Kein Rezept eingetragen.</p>')+
+  (!rz&&be?'<p class="row" style="margin:8px 0 0">'+gkLagTxt(g.lag)+'<button class="small" data-act="form" data-f="gkl'+g.id+'">Lager-Produkt wählen</button></p>'+(f==='gkl'+g.id?gkLagSel(g.lag,g,null):''):'')+
+  (!rz?'':g.z.length?'<p style="margin:10px 0 4px"><strong>Rezept</strong></p><ul class="list">'+g.z.map((z,j)=>'<li class="row" style="justify-content:space-between"><span>'+esc(zTxt(z))+(z.m?'':' <span class="muted">· Menge noch offen</span>')+(be?'<br>'+gkLagTxt(z.lag):'')+'</span><span class="row">'+(be?'<button class="small" data-act="form" data-f="gkl'+g.id+'-'+j+'">Lager-Produkt</button>':'')+(ed?'<button class="small" data-act="gkzdel" data-id="'+g.id+'" data-j="'+j+'">Entfernen</button>':'')+'</span></li>'+(be&&f==='gkl'+g.id+'-'+j?'<li style="display:block">'+gkLagSel(z.lag,g,j)+'</li>':'')).join('')+'</ul>':'<p class="muted" style="margin:8px 0 0">Kein Rezept eingetragen.</p>')+
   (g.zub?'<p style="margin:10px 0 4px"><strong>Zubereitung</strong></p><p style="margin:0;white-space:pre-line">'+esc(g.zub)+'</p>':'')+
   (g.hin?'<p class="muted" style="margin:8px 0 0">'+esc(g.hin)+'</p>':'')+
+  (be?gkKalkHtml(g):'')+
   (ed&&rz?'<form class="inline" data-form="gkz" data-id="'+g.id+'" style="margin-top:8px"><label class="grow">Zutat<input id="gkz-n-'+g.id+'" required list="gk-liste" placeholder="z. B. Limettensaft"></label><label>Menge<input id="gkz-m-'+g.id+'" type="number" step="0.5" min="0" style="width:80px"></label><label>Einheit<select id="gkz-e-'+g.id+'">'+['cl','ml','Stück','TL','Spritzer'].map(x=>'<option>'+x+'</option>').join('')+'</select></label><button>Zutat dazu</button></form>':'')+
   '<div class="row" style="margin-top:10px">'+(rz?'<button class="small primary" data-act="bardruck" data-d="'+g.id+'">Rezept drucken</button>':'')+(ed?'<button class="small" data-act="form" data-f="gk'+g.id+'">Ändern</button><button class="small" data-act="form" data-f="gkdel'+g.id+'">Löschen</button>':'')+'</div>'+
   (ed&&f==='gk'+g.id?gkForm(g):'')+
@@ -2406,11 +2438,21 @@ function gkForm(g){const x=g||{n:'',k:'Cocktails',m:'',vk:'',b:'',zub:'',hin:'',
  '<label>Art<select id="gk-k-'+p+'">'+BKAT.map(k=>'<option'+(k===x.k?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'+
  '<label>Menge<input id="gk-m-'+p+'" value="'+esc(x.m)+'" placeholder="z. B. 0,3 l" style="width:100px"></label>'+
  '<label>Preis auf der Karte (€)<input id="gk-vk-'+p+'" type="number" step="0.1" min="0" required value="'+esc(x.vk)+'" style="width:110px"></label></div>'+
- '<p class="muted" style="font-size:13px;margin:4px 0 8px">Den Preis kannst du hier für die Karte anpassen. Maßgeblich bleibt die Kalkulation (Excel) – dort wird er aus Wareneinsatz × Faktor berechnet.</p>'+
+ '<p class="muted" style="font-size:13px;margin:4px 0 8px">Den Preis legt ihr hier für die Karte fest. Einen Vorschlag aus Wareneinsatz × Faktor zeigt die Kalkulation beim Getränk.</p>'+
  '<label>Text auf der Karte<input id="gk-b-'+p+'" value="'+esc(x.b)+'" placeholder="z. B. Aperol, Prosecco, Soda, Orange"></label>'+
  '<label>Zubereitung<textarea id="gk-zub-'+p+'" rows="3" placeholder="z. B. Glas mit Eis füllen, Spirituose dazu, auffüllen, garnieren.">'+esc(x.zub)+'</textarea></label>'+
  '<div class="row" style="align-items:flex-end"><label class="grow">Hinweis<input id="gk-hin-'+p+'" value="'+esc(x.hin)+'" placeholder="z. B. Mit Absolut +1,00 €"></label><label>Zusatzstoffe (Nummern)<input id="gk-zs-'+p+'" value="'+esc(x.zs)+'" placeholder="z. B. 2,11" style="width:110px"></label></div>'+
- '<div class="row" style="margin-top:8px"><button class="primary">'+(g?'Speichern':'Getränk anlegen')+'</button><button type="button" data-act="form" data-f="'+(g?'gk'+g.id:'gkneu')+'">Abbrechen</button></div>'+(g?'':'<p class="muted" style="font-size:13px;margin:8px 0 0">Die Zutaten trägst du danach beim Getränk ein. Wareneinsatz und Rohgewinn bitte in der Kalkulation (Excel) nachrechnen.</p>')+'</form>'}
+ '<div class="row" style="margin-top:8px"><button class="primary">'+(g?'Speichern':'Getränk anlegen')+'</button><button type="button" data-act="form" data-f="'+(g?'gk'+g.id:'gkneu')+'">Abbrechen</button></div>'+(g?'':'<p class="muted" style="font-size:13px;margin:8px 0 0">Die Zutaten trägst du danach beim Getränk ein. Wareneinsatz und Rohgewinn rechnet die App dann selbst.</p>')+'</form>'}
+// Reiter „Kalkulation“: alle Getränke auf einen Blick, ersetzt die Tabelle „Kalkulation Getränke“; sehen Bar und Gastronomie und Finanzen
+function barKalk(){const f1=x=>x.toFixed(1).replace('.',','),SD='Softdrinks und Säfte';
+ let h='<p class="sub" style="margin-top:12px">Gerechnet wird wie in der bisherigen Tabelle „Kalkulation Getränke“, ohne Mehrwertsteuer, weil der Verein in der Gastronomie umsatzsteuerpflichtig ist. <strong>Wareneinsatz:</strong> Einkaufspreis aus dem Lager je cl mal Menge im Rezept. <strong>Ist-Faktor:</strong> Kartenpreis ohne MwSt. geteilt durch Wareneinsatz. <strong>Vorschlag:</strong> Wareneinsatz × Faktor × 1,19. Faktor 5 bei Cocktails, Longdrinks, Shots, Specials, Wein und Sekt; bei Bier nur der Ist-Faktor, bei Softdrinks keiner. Eis und Garnitur werden nicht gerechnet. Was ein Getränk enthält und woher es im Lager kommt, steht beim Getränk unter „Karte und Rezepte“.</p>';
+ BKAT.concat([...new Set(GK.map(g=>g.k))].filter(k=>!BKAT.includes(k))).forEach(k=>{const gs=GK.filter(g=>g.k===k),fak=KFAK[k];if(!gs.length)return;
+  h+='<h2>'+esc(k)+(fak?' <span class="muted" style="font-size:14px;font-weight:400">(Faktor '+fak+')</span>':'')+'</h2><section class="panel"><div class="scroll"><table><thead><tr><th>Getränk</th><th>Wareneinsatz</th><th>Karte</th><th>Rohgewinn</th>'+(k!==SD?'<th>Ist-Faktor</th>':'')+(fak?'<th>Vorschlag</th>':'')+'<th>Hinweis</th></tr></thead><tbody>'+
+  gs.map(g=>{const r=gkKalk(g),n=g.vk/UST_GETR,ok=r.n>0,ist=ok?n/r.we:0;
+   return '<tr><td>'+gkKopf(g)+(g.m?' <span class="muted">'+esc(g.m)+'</span>':'')+'</td><td>'+(ok?eur(r.we):'–')+'</td><td>'+eur(g.vk)+'</td><td>'+(ok?eur(n-r.we):'–')+'</td>'+
+    (k!==SD?'<td>'+(!ok?'–':fak&&ist<fak?'<span class="chip warn">'+f1(ist)+'</span>':f1(ist))+'</td>':'')+(fak?'<td>'+(ok?eur(r.we*fak*UST_GETR):'–')+'</td>':'')+
+    '<td>'+(r.fehlt.length?'<span class="chip warn">Preis oder Menge fehlt</span> ':'')+(r.offen.length?'<span class="chip">'+r.offen.length+' noch mit dem Lager verbinden</span>':'')+'</td></tr>'}).join('')+'</tbody></table></div></section>'});
+ return h}
 function barLager(ed){const fehl=LAG.filter(l=>lagFehl(l)>0),ohne=LAG.filter(l=>l.soll==='').length;
  let h='<p class="sub" style="margin-top:12px">Nach dem Abend oder vor dem Einkauf zählen und bei „Ist“ eintragen. Was unter „Soll“ liegt, steht automatisch auf der Einkaufsliste und verschwindet dort, sobald wieder genug da ist. Zuletzt gezählt: '+esc(lagGez||'noch nie')+'.'+(ed?' Den Einkaufspreis je Einheit (Flasche, Kiste, Packung) sehen nur Bar und Gastronomie und Finanzen. Gerechnet wird ohne Mehrwertsteuer, weil der Verein in der Gastronomie umsatzsteuerpflichtig ist. Die Preise kommen aus der Kalkulationstabelle vom 29.10.2026 und sind recherchiert (Prospekte, Online-Preise): vor dem Einkauf beim Händler bestätigen. Wer einen Preis ändert, setzt den Stand auf heute.':'')+' <span class="nurentw">Nur im Entwurf</span> Die Zählstände sind erfunden.</p>'+
  '<div class="row" style="margin-bottom:10px"><span class="chip'+(fehl.length?' warn':' ok')+'">'+(fehl.length?fehl.length+' Produkte unter Soll stehen auf der Einkaufsliste':'Alles über Soll')+'</span>'+(zg()==='einsatz'?'':'<button class="small" data-act="nav" data-v="einkauf">Zur Einkaufsliste</button>')+(ohne?'<span class="chip warn">'+ohne+' ohne Soll</span>':'')+'</div>'+
@@ -2515,7 +2557,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  if(!fragNochmal){JA.clear();if(KLICK_SCHUTZ.includes(el.dataset.act)&&Date.now()-renderZeit<400)return}
  fragQuelle=Object.assign({},el.dataset);setTimeout(()=>{fragQuelle=null});
  const d=el.dataset,act=d.act,a=S.a&&A.find(x=>x.id===S.a);if(act&&act!=='vgneu'&&act!=='vganlegen')S.vgFrage=null;
- if(act==='form'&&/^gk(del)?\d+$/.test(d.f||''))S.gkOffen=+d.f.replace(/\D/g,'');
+ {const mf=(d.f||'').match(/^gk(?:del|l)?(\d+)(?:-\d+)?$/);if(act==='form'&&mf)S.gkOffen=+mf[1]}
  if(act==='login'){S.me=d.p;S.stTab=null;go('start')}
  else if(act==='sttab'){S.stTab=d.t;render()}
  else if(act==='zfauf'){S.zFenster=true;render();const x=$('.zf-x');if(x)x.focus()}
@@ -2528,7 +2570,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='gkzdel'){const g=gkG(d.id);g.z.splice(+d.j,1);S.gkOffen=g.id;render()}
  else if(act==='gkdel'){const i=GK.findIndex(g=>g.id===+d.id),n=GK[i].n;GK.splice(i,1);S.form='';S.gkOffen=null;toast('„'+n+'“ ist von der Karte gelöscht.');render()}
  else if(act==='bardruck')go('bardruck',{bd:d.d});
- else if(act==='barkalk')toast('Im echten Betrieb öffnet sich hier die Tabelle „Kalkulation Getränke“ im gemeinsamen Ordner des Vereins. Einkaufspreise, Wareneinsatz und Rohgewinn bleiben dort.');
+ else if(act==='barkalk')go('bar',{bt:'kalk'});
  else if(act==='lagdel'){const i=LAG.findIndex(l=>l.id===+d.id);toast(LAG[i].n+' ist aus der Lagerliste entfernt.');const k=EK.findIndex(x=>x.quelle==='Bar'&&x.lag===LAG[i].id);if(k>=0)EK.splice(k,1);LAG.splice(i,1);render()}
  else if(act==='ftopen')go('foodtruck',{ftv:d.ev!==undefined?+d.ev:S.ftv});
  else if(act==='ftanf'){const e=E[+d.ev],par=A.find(x=>x.id===e.anf),a=A.find(x=>x.id===e.anfA);
@@ -2744,6 +2786,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  if(d.act==='zpe'){const sp=document.getElementById('zp-pk-'+d.k);if(sp)sp.style.display=el.value==='Packung'?'':'none';return}
  if(d.act==='ftwahl'){S.ftv=+el.value;S.kasse=null;render();return}
  if(d.act==='eksel'){const id=+d.e,s=S.ekSel=(S.ekSel||[]).filter(x=>EK.some(y=>y.id===x)),i=s.indexOf(id);if(el.checked){if(i<0)s.push(id)}else if(i>=0)s.splice(i,1);render();const n=document.querySelector('input[data-act="eksel"][data-e="'+id+'"]');if(n)n.focus();return}
+ if(d.gklag){const g=gkG(d.id),v=el.value===''?null:+el.value;if(d.j==='')g.lag=v;else g.z[+d.j].lag=v;S.form='';S.gkOffen=g.id;toast(v?'Verbunden mit „'+LAG.find(x=>x.id===v).n+'“.':v===0?'Gemerkt: kommt nicht aus dem Lager.':'Zuordnung entfernt.');render();return}
  if(d.lag){const l=LAG.find(x=>x.id===+d.id);l[d.lag]=d.lag==='st'?el.value:el.value===''?'':Math.max(0,+el.value);if(d.lag==='ek'){l.pst='';l.stand=now().split(',')[0]}if(d.lag==='ist'||d.lag==='soll')lagSync(l,S.me);if(d.lag==='ist')lagGez=now()+' ('+pn(S.me)+')';
   const a=document.activeElement,q=a&&a.dataset&&a.dataset.lag?'[data-lag="'+a.dataset.lag+'"][data-id="'+a.dataset.id+'"]':null;render();if(q){const n=document.querySelector(q);if(n)n.focus()}return}
  if(d.ftk){const k=ftk(vaName(E[S.ftv]));if(d.ftk==='diesel')k.diesel=el.value;else k.gs[+d.j][d.ftk]=el.value;render();return}
@@ -2844,9 +2887,9 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
  else if(d.form==='absage'){a.fs='abgesagt';a.grund=(val('ab-g')||'').trim();logA(a,a.grund?'Abgesagt: '+a.grund:'Abgesagt');S.form='';toast('Abgesagt. Steht jetzt in der Übersicht für die Runde.');render()}
  else if(d.form==='ftadd'){const k=ftk(vaName(E[S.ftv])),g=gg(val('ft-add'));if(!g)return;k.gs.push({g:g.id,preis:g.preis,port:val('ft-port')||'',verk:''});toast(g.n+' steht auf der Speisekarte.');render()}
  else if(d.form==='gk'){const p=d.id||'neu',o={n:(val('gk-n-'+p)||'').trim(),k:val('gk-k-'+p),m:(val('gk-m-'+p)||'').trim(),vk:+val('gk-vk-'+p)||0,b:(val('gk-b-'+p)||'').trim(),zub:(val('gk-zub-'+p)||'').trim(),hin:(val('gk-hin-'+p)||'').trim(),zs:(val('gk-zs-'+p)||'').replace(/\s/g,'')};if(!o.n)return;
-  let g=d.id&&gkG(d.id);if(g)Object.assign(g,o);else{g=Object.assign({id:gkId++,z:[],von:S.me},o);GK.push(g)}
+  let g=d.id&&gkG(d.id);if(g)Object.assign(g,o);else{g=Object.assign({id:gkId++,z:[],von:S.me},o);GK.push(g)}if(BOHNE.includes(g.k)&&g.lag===undefined)g.lag=lagAuto(g.n);
   S.form='';S.gkOffen=g.id;toast(d.id?'Gespeichert.':'„'+g.n+'“ steht auf der Karte.'+(BOHNE.includes(g.k)?'':' Jetzt die Zutaten eintragen.'));render();const el=document.querySelector('details[open]');if(el)el.scrollIntoView({block:'center'})}
- else if(d.form==='gkz'){const g=gkG(d.id),n=(val('gkz-n-'+g.id)||'').trim(),m=+val('gkz-m-'+g.id)||0;if(!n)return;g.z.push(m?{n,m,e:val('gkz-e-'+g.id)}:{n});S.gkOffen=g.id;toast('Zutat ergänzt.');render()}
+ else if(d.form==='gkz'){const g=gkG(d.id),n=(val('gkz-n-'+g.id)||'').trim(),m=+val('gkz-m-'+g.id)||0;if(!n)return;g.z.push(m?{n,m,e:val('gkz-e-'+g.id),lag:lagAuto(n)}:{n,lag:lagAuto(n)});S.gkOffen=g.id;toast('Zutat ergänzt.');render()}
  else if(d.form==='lagfrei'){const n=(val('lf-n')||'').trim();if(!n)return;EK.push({id:ekId++,n,m:Math.max(1,+val('lf-m')||1),grund:'für die Bar',b:'bg',quelle:'eingetragen',o:'',von:S.me,am:now().split(',')[0]});toast('„'+n+'“ steht auf der Einkaufsliste.');render()}
  else if(d.form==='lag'){const n=(val('lag-n')||'').trim();if(!n)return;LAG.push({id:lagId++,n,geb:(val('lag-g')||'').trim(),lf:(val('lag-l')||'').trim(),soll:val('lag-s')===''?'':+val('lag-s'),ist:'',e:val('lag-e'),ek:val('lag-ek')===''?'':+val('lag-ek'),st:val('lag-st')||'brutto',pst:'',stand:val('lag-ek')===''?'':now().split(',')[0]});toast(n+' steht in der Lagerliste.');render()}
  else if(d.form==='ftg'){const n=(val('ftg-n')||'').trim();if(!n)return;const g={id:gid++,n,preis:+val('ftg-p')||0,zut:[],inv:[]};GER.push(g);
