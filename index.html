@@ -711,7 +711,7 @@ function vRueck(){const m=HIST.filter(h=>h.p===S.me);
   '<p class="muted" style="font-size:13px;margin-bottom:0">In der Test-App ist die Liste nach dem Neuladen leer. In der echten App bleibt sie gespeichert.</p></section></div>'}
 // Daueraufgaben entfernen darf, wer im Bereich freigeben darf (sonst der Admin) – Prüfung 03.12., Punkt 3
 const daWer=x=>fgIds({b:x.b}),canDa=x=>!!S.me&&daWer(x).includes(S.me);
-function go(view,o){if(view==='finanzen'){view='bereich';o=Object.assign({b:'fi',tab:'geld'},o)}if(S.stTab==='ber')S.stTab=null;if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null,_fokus:'h1'},o||{});render();window.scrollTo(0,0)}
+function go(view,o){if(view==='finanzen'){view='bereich';o=Object.assign({b:'fi',tab:'geld'},o)}if(view==='gema'){view='bereich';o=Object.assign({b:isMem('fi',S.me)?'fi':'va',tab:'gema'},o)}if(S.stTab==='ber')S.stTab=null;if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null,_fokus:'h1'},o||{});render();window.scrollTo(0,0)}
 function logA(a,t){a.log.unshift({p:S.me,t,am:now()})}
 const wer=a=>a.ext?esc(exN(a.ext))+' <span class="chip">extern</span>':(a.p?esc(pn(a.p)):'<strong>noch niemand</strong>');
 const ohneP=a=>!a.p&&!a.ext;
@@ -802,7 +802,7 @@ function aItem(a,showB,knopf){const kids=A.filter(x=>x.parent===a.id);
  (knopf?erlKnopf(a,true):'')+'</li>'}
 
 function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)),ha=h.filter(hGel);
- const nav=zg()==='einsatz'?[['einsaetze','Meine Einsätze'],['zeiten','Meine Zeiten'],['hilfe','So geht’s']]:zg()==='projekt'?[['projekt','Mein Projekt']].concat(pp().mittel?[['inventar','Inventar']]:[]).concat([['einkauf','Einkauf'],['hilfe','So geht’s']]):[['start','Start'],['kalender','Kalender'],['bereiche','Bereiche'],['einkauf','Einkauf'],['runde','Büro-Runde'],['zeiten','Meine Zeiten'],['foodtruck','Foodtruck'],['inventar','Inventar']].concat(wz()?[['presse','Sharepics']]:[]).concat([['externe','Externe']]).concat(isMem('va',S.me)||isMem('fi',S.me)?[['gema','GEMA & KSK']]:[]).concat([['hilfe','So geht’s']]);
+ const nav=zg()==='einsatz'?[['einsaetze','Meine Einsätze'],['zeiten','Meine Zeiten'],['hilfe','So geht’s']]:zg()==='projekt'?[['projekt','Mein Projekt']].concat(pp().mittel?[['inventar','Inventar']]:[]).concat([['einkauf','Einkauf'],['hilfe','So geht’s']]):[['start','Start'],['kalender','Kalender'],['bereiche','Bereiche'],['einkauf','Einkauf'],['runde','Büro-Runde'],['zeiten','Meine Zeiten'],['foodtruck','Foodtruck'],['inventar','Inventar']].concat(wz()?[['presse','Sharepics']]:[]).concat([['externe','Externe'],['hilfe','So geht’s']]);
  // Handy (unter 700 px): Leiste unten mit wenigen Hauptpunkten, Rest unter „Mehr“. PC: Menü oben, Abmelden im Namensmenü.
  const haupt=zg()==='einsatz'?['einsaetze','zeiten','hilfe']:zg()==='projekt'?['projekt','einkauf','inventar']:['start','kalender','bereiche','einkauf'],
   kurz={einsaetze:'Einsätze',zeiten:'Zeiten',hilfe:'So geht’s',projekt:'Projekt'},
@@ -930,10 +930,11 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
  // Finanzen, Veranstaltungen und Vermietung: Arbeit zuerst, Team hinten (Handy: kein langer Kopf über jedem Reiter)
  const vaB=b.id==='va',vmB=b.id==='vm',az=fin||vaB||vmB;
  if(!az)h+=k;
- h+='<div class="tabs" role="tablist">'+(fin?[['geld','Geld'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:vaB?[['termine','Termine'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:vmB?[['belegung','Belegungen'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben']].concat(b.id==='mi'?[['verein','Vereinsmitglieder']].concat(wz()?[['foerder','Fördermitglieder']]:[]):b.id==='pe'?(wz()?[['fz','Führungszeugnisse']]:[]).concat([['stz','Stundenzettel']]):b.id==='kj'&&wz()?[['anw','Anwesenheit']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map(t=>'<button role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+ h+='<div class="tabs" role="tablist">'+(fin?[['geld','Geld'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['gema','GEMA & KSK'],['leute','Team']]:vaB?[['termine','Termine'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe']].concat(isMem('va',S.me)||isMem('fi',S.me)?[['gema','GEMA & KSK']]:[]).concat([['leute','Team']]):vmB?[['belegung','Belegungen'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben']].concat(b.id==='mi'?[['verein','Vereinsmitglieder']].concat(wz()?[['foerder','Fördermitglieder']]:[]):b.id==='pe'?(wz()?[['fz','Führungszeugnisse']]:[]).concat([['stz','Stundenzettel']]):b.id==='kj'&&wz()?[['anw','Anwesenheit']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map(t=>'<button role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
  if(fin&&S.tab==='geld'){h+=finHtml();
  }else if(vaB&&S.tab==='termine'){h+=vaTermineHtml();
  }else if(vmB&&S.tab==='belegung'){h+=vmBelegHtml();
+ }else if((fin||vaB)&&S.tab==='gema'){h+=gemaHtml();
  }else if(S.tab==='aufgaben'){
   const top=A.filter(a=>a.b===b.id&&!a.parent),op=top.filter(open).sort((x,y)=>(x.frist||'9').localeCompare(y.frist||'9')),zu=top.filter(a=>!open(a));
   h+='<div class="row" style="margin-bottom:10px"><button class="primary" data-act="neu" data-b="'+b.id+'">'+(NV_VA(b.id)?'+ Neue Veranstaltung':'Neuer Vorgang aus Ablauf')+'</button><button data-act="form" data-f="neueAufgabe">Einzelne Aufgabe anlegen</button></div>';
@@ -1838,9 +1839,10 @@ function vaDatum(v){const e=VA_E[v];return e?e.d:''}
 function csvDl(name,rows){const s='﻿'+rows.map(r=>r.map(c=>{c=c==null?'':String(c);return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n');
  const u=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Excel-Datei (CSV) wird gespeichert.')}
 const zahl=x=>(Math.round((+x||0)*100)/100).toFixed(2).replace('.',',');
-function vGema(){const fin=isMem('fi',S.me);if(!(isMem('va',S.me)||fin))return '<div class="wrap"><h1>GEMA und KSK</h1><div class="box"><p>Diese Seite sehen Veranstaltungen und Finanzen.</p></div></div>';
+// Reiter „GEMA & KSK“ in den Bereichen Finanzen und Veranstaltungen (kein eigener Menüpunkt mehr)
+function gemaHtml(){const fin=isMem('fi',S.me);if(!(isMem('va',S.me)||fin))return '<div class="box"><p>Diesen Reiter sehen Veranstaltungen und Finanzen.</p></div>';
  const vs=VERANST.filter(v=>VD[v]).sort((p,q)=>vaDatum(p).localeCompare(vaDatum(q)));
- let h='<div class="wrap"><h1>GEMA und KSK</h1><p class="sub">Je Veranstaltung: Ist sie GEMA-pflichtig, wie viele zahlende Gäste, wo steht die Setlist? Gibt es eine Gage, die für die Künstlersozialkasse (KSK) zählt? Veranstaltungen kümmert sich um die GEMA, Finanzen um Gagen und Zahlung. Beträge sieht nur Finanzen.</p>';
+ let h='<p class="sub">Je Veranstaltung: Ist sie GEMA-pflichtig, wie viele zahlende Gäste, wo steht die Setlist? Gibt es eine Gage, die für die Künstlersozialkasse (KSK) zählt? Veranstaltungen kümmert sich um die GEMA, Finanzen um Gagen und Zahlung. Beträge sieht nur Finanzen.</p>';
  vs.forEach(v=>{const x=VD[v],i=VERANST.indexOf(v),inp=(k,t,extra)=>'<input data-vd="'+k+'" data-va="'+i+'" value="'+esc(x[k]||'')+'" '+(t||'')+' '+(extra||'')+'>';
   const auf=(S.gemaOffen=S.gemaOffen||{})[i],stand=(x.gema?'<span class="chip">GEMA</span> <span class="chip'+(x.setlist==='eingereicht'?'':' warn')+'">Setlist: '+SETL[x.setlist]+'</span>'+(x.gaeste?'':' <span class="chip warn">Gäste fehlt</span>'):'<span class="chip">ohne GEMA</span>')+(x.ksk?' <span class="chip">KSK</span>':'');
   h+='<details class="panel" style="margin-bottom:10px" data-gemaauf="'+i+'"'+(auf?' open':'')+'><summary style="cursor:pointer"><strong>'+esc(v)+'</strong><div style="margin-top:4px">'+stand+'</div></summary><div class="row" style="align-items:flex-end;margin-top:10px">'+
@@ -1863,7 +1865,7 @@ function vGema(){const fin=isMem('fi',S.me);if(!(isMem('va',S.me)||fin))return '
   kl.map(v=>{const x=VD[v];return '<tr><td>'+fd(vaDatum(v))+'</td><td>'+esc(v.replace(/ \(.*\)$/,''))+'</td><td>'+esc(x.kuenstler||'–')+'</td><td>'+GTYP[x.gtyp]+'</td><td>'+(x.gage!==''?eur(+x.gage):'<span class="chip warn">fehlt</span>')+'</td></tr>'}).join('')+
   '<tr><td colspan="4"><strong>Summe 2026</strong></td><td><strong>'+eur(sum)+'</strong></td></tr></tbody></table></div><div class="row" style="margin-top:8px"><button data-act="kskcsv">Als Excel (CSV) herunterladen</button></div>'+
   '<p class="muted" style="font-size:13px">Grundlage für die jährliche Meldung an die Künstlersozialkasse. Nicht geprüft: ab wann der Verein abgabepflichtig ist, welcher Satz gilt und ob der an die Band ausgezahlte Eintritt mitzählt. Bitte mit der Steuerberatung oder der KSK klären.</p></section>'}
- return h+'</div>'}
+ return h}
 function abendzettel(v){S.zettel=v;S.zurueck=S.view;go('zettel')}
 function vZettel(){const v=S.zettel,e=VA_E[v]||{},x=VD[v]||{};if(!v)return vStart();
  const leer='<td class="zl"></td>',rows=STUECK.map(c=>'<tr><td>'+stLbl(c)+'</td>'+leer+leer+leer+leer+'</tr>').join('');
@@ -2433,7 +2435,7 @@ function render(){let v;
  if(!S.me)v='<main id="inhalt" tabindex="-1">'+vLogin()+'</main>';
  else{const z=zg();if(z!=='team'){const ok=z==='einsatz'?['einsaetze','zeiten','hilfe','rueck','zdruck']:['projekt','einkauf','hilfe','aufgabe','rueck','suche'].concat(pp().mittel?['inventar']:[]);if(!ok.includes(S.view)||(S.view==='aufgabe'&&!ownTask(A.find(x=>x.id===S.a))))S.view=ok[0]}
  // Kopf (mit Leiste, Mehr, Hinweise) vor dem Inhalt; Inhalt in <main>, davor ein Sprunglink für die Tastatur
- v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,gema:vGema,zettel:vZettel,deal:vDeal,vertrag:vVertrag,bericht:vBericht,presse:vPresse,externe:vExterne,zeiten:vZeiten,runde:vRunde,zugang:vZugang,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche}[S.view]||vStart)()+'</main>'}
+ v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,zettel:vZettel,deal:vDeal,vertrag:vVertrag,bericht:vBericht,presse:vPresse,externe:vExterne,zeiten:vZeiten,runde:vRunde,zugang:vZugang,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche}[S.view]||vStart)()+'</main>'}
  $('#app').innerHTML=v;renderZeit=Date.now();kopfAbstand();if(S.view==='presse')spDraw();
  ueberschriften();scrollBereiche();fokusNachRender(merk);
  // Aufklapp-Menüs am PC im Bild halten (rechts nicht über den Rand)
