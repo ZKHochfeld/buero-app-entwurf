@@ -716,7 +716,7 @@ function vRueck(){const m=HIST.filter(h=>h.p===S.me);
   '<p class="muted" style="font-size:13px;margin-bottom:0">In der Test-App ist die Liste nach dem Neuladen leer. In der echten App bleibt sie gespeichert.</p></section></div>'}
 // Daueraufgaben entfernen darf, wer im Bereich freigeben darf (sonst der Admin) – Prüfung 03.12., Punkt 3
 const daWer=x=>fgIds({b:x.b}),canDa=x=>!!S.me&&daWer(x).includes(S.me);
-function go(view,o){if(view==='finanzen'){view='bereich';o=Object.assign({b:'fi',tab:'geld'},o)}if(view==='gema'){view='bereich';o=Object.assign({b:isMem('fi',S.me)?'fi':'va',tab:'gema'},o)}if(view==='zugang'){view='bereich';o=Object.assign({b:'pe',tab:'zugang'},o)}if(view==='presse'){view='bereich';o=Object.assign({b:'va',tab:'presse'},o)}if(view==='zeiten'&&zg()==='team'){view='start';o=Object.assign({zFenster:true},o)}if(S.stTab==='ber')S.stTab=null;if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,zFenster:false,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null,_fokus:'h1'},o||{});render();window.scrollTo(0,0)}
+function go(view,o){if(view==='finanzen'){view='bereich';o=Object.assign({b:'fi',tab:'geld'},o)}if(view==='gema'){view='bereich';o=Object.assign({b:isMem('fi',S.me)?'fi':'va',tab:'gema'},o)}if(view==='zugang'){view='bereich';o=Object.assign({b:'pe',tab:'zugang'},o)}if(view==='presse'){view='bereich';o=Object.assign({b:'va',tab:'presse'},o)}if(view==='theke'){view='bereich';o=Object.assign({b:'bg',tab:'aufgaben'},o)}if(view==='zeiten'&&zg()==='team'){view='start';o=Object.assign({zFenster:true},o)}if(S.stTab==='ber')S.stTab=null;if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,zFenster:false,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null,_fokus:'h1'},o||{});render();window.scrollTo(0,0)}
 function logA(a,t){a.log.unshift({p:S.me,t,am:now()})}
 const wer=a=>a.ext?esc(exN(a.ext))+' <span class="chip">extern</span>':(a.p?esc(pn(a.p)):'<strong>noch niemand</strong>');
 const ohneP=a=>!a.p&&!a.ext;
@@ -807,13 +807,13 @@ function aItem(a,showB,knopf){const kids=A.filter(x=>x.parent===a.id);
  (knopf?erlKnopf(a,true):'')+'</li>'}
 
 function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)),ha=h.filter(hGel);
- const nav=zg()==='einsatz'?[['einsaetze','Meine Einsätze'],['zeiten','Meine Zeiten'],['hilfe','So geht’s']]:zg()==='projekt'?[['projekt','Mein Projekt']].concat(pp().mittel?[['inventar','Inventar']]:[]).concat([['einkauf','Einkauf']]):[['start','Start'],['kalender','Kalender'],['bereiche','Bereiche'],['einkauf','Einkauf'],['runde','Büro-Runde'],['foodtruck','Foodtruck'],['inventar','Inventar']].concat([['externe','Externe']]);
+ const nav=zg()==='einsatz'?[['einsaetze','Meine Einsätze'],['zeiten','Meine Zeiten']].concat(barTheke()?[['theke','Bar und Gastronomie']]:[]).concat([['hilfe','So geht’s']]):zg()==='projekt'?[['projekt','Mein Projekt']].concat(pp().mittel?[['inventar','Inventar']]:[]).concat([['einkauf','Einkauf']]):[['start','Start'],['kalender','Kalender'],['bereiche','Bereiche'],['einkauf','Einkauf'],['runde','Büro-Runde'],['foodtruck','Foodtruck'],['inventar','Inventar']].concat([['externe','Externe']]);
  // Handy (unter 700 px): Leiste unten mit wenigen Hauptpunkten, Rest unter „Mehr“. PC: Menü oben, Abmelden im Namensmenü.
- const haupt=zg()==='einsatz'?['einsaetze','zeiten','hilfe']:zg()==='projekt'?['projekt','einkauf','inventar']:['start','kalender','bereiche','einkauf'],
-  kurz={einsaetze:'Einsätze',zeiten:'Zeiten',hilfe:'So geht’s',projekt:'Projekt'},
+ const haupt=zg()==='einsatz'?['einsaetze','zeiten','theke','hilfe']:zg()==='projekt'?['projekt','einkauf','inventar']:['start','kalender','bereiche','einkauf'],
+  kurz={einsaetze:'Einsätze',zeiten:'Zeiten',hilfe:'So geht’s',projekt:'Projekt',theke:'Bar'},
   unten=nav.filter(n=>haupt.includes(n[0])),mehr=nav.filter(n=>!haupt.includes(n[0])),
   // „Bereiche“ ist eine eigene Seite; markiert auch auf Bereich-Seiten
-  cur=v=>v==='foodtruck'?(S.view==='foodtruck'||S.view==='gerichte'):v==='bereiche'?S.view==='bereiche'||S.view==='bereich':v==='einkauf'?(S.view==='einkauf'||S.view==='ekdruck'):v==='zeiten'?(S.view==='zeiten'||S.view==='zdruck'):v===S.view,
+  cur=v=>v==='theke'?((S.view==='bereich'&&S.b==='bg')||['aufgabe','bar','bardruck'].includes(S.view)):v==='foodtruck'?(S.view==='foodtruck'||S.view==='gerichte'):v==='bereiche'?S.view==='bereiche'||S.view==='bereich':v==='einkauf'?(S.view==='einkauf'||S.view==='ekdruck'):v==='zeiten'?(S.view==='zeiten'||S.view==='zdruck'):v===S.view,
   imMehr=mehr.some(n=>cur(n[0]))||S.view==='rueck',
   mehrPop=k=>'<div class="pop '+k+'" role="dialog" aria-label="Mehr"><ul class="mehr-list">'+mehr.map(n=>'<li><button data-act="nav" data-v="'+n[0]+'"'+(cur(n[0])?' aria-current="page"':'')+'>'+n[1]+'</button></li>').join('')+'<li>'+rueckBtn+'</li>'+
   '</ul><div class="mehr-ich"><span class="muted">Angemeldet als <strong>'+ich+'</strong></span><button data-act="logout">Abmelden</button></div></div>',
@@ -916,7 +916,7 @@ function vmBelegHtml(){const c=CAL.find(x=>x.id==='rb'),alle=E.filter(e=>e.cal==
 // Leiste „Deine Bereiche“: direkt zwischen den eigenen Bereichen wechseln (ab zwei Bereichen)
 function bLeiste(id){const mine=B.filter(x=>isMem(x.id,S.me));if(mine.length<2)return '';return '<nav class="row" aria-label="Deine Bereiche" style="margin:-4px 0 12px;gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:13px">Deine Bereiche:</span>'+mine.map(x=>x.id===id?'<span class="chip ok" aria-current="page">'+esc(x.name)+'</span>':'<button class="chip" data-act="bereich" data-b="'+x.id+'">'+esc(x.name)+'</button>').join('')+'</nav>'}
 function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
- let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="bereiche">Bereiche</button> › '+esc(b.name)+'</div><h1>'+esc(b.name)+'</h1>'+bLeiste(b.id)+(b.id==='ft'&&canFt()&&wz()?'<p><button class="primary" data-act="ftopen">Einsätze: Speisekarte, Einkauf, Kasse</button></p>':'')+(b.id==='bg'?'<p><button class="primary" data-act="bar">Getränke: Karte, Rezepte, Lager</button></p>':'');
+ let h='<div class="wrap">'+(zg()==='einsatz'?'':'<div class="crumb"><button class="link" data-act="nav" data-v="bereiche">Bereiche</button> › '+esc(b.name)+'</div>')+'<h1>'+esc(b.name)+'</h1>'+bLeiste(b.id)+(b.id==='ft'&&canFt()&&wz()?'<p><button class="primary" data-act="ftopen">Einsätze: Speisekarte, Einkauf, Kasse</button></p>':'')+(b.id==='bg'?'<p><button class="primary" data-act="bar">Getränke: Karte, Rezepte, Lager</button></p>':'');
  const pending=mem.find(m=>m.p===me&&m.status==='angefragt');
  if(!canSee(b.id)){
   return h+'<div class="box"><p><strong>Dieser Bereich ist nur für Zuständige sichtbar.</strong> Die Aufgaben liegen in einem eigenen, geschützten Bereich.</p>'+
@@ -2363,20 +2363,22 @@ function vFoodtruck(){if(!canFt()||!wz())return vFtAlle();
  return h+'</div>'}
 // Bar: Getränkekarte mit Rezepten (alle sehen und drucken), Lager -> Einkaufsliste. Die Kalkulation bleibt die Excel-Datei.
 function barEdit(){return isMem('bg',S.me)||isMem('fi',S.me)}
+// Thekenkräfte (Zugang Einsatz, Fach Theke): Menüpunkt „Theke“ – Karte lesen, Bestand zählen, Fehlbestand auf die Einkaufsliste, eigene neue Getränke anlegen
+function barTheke(){return zg()==='einsatz'&&pp().fach==='Theke'}
 function gkG(id){return GK.find(g=>g.id===+id)}
 function zTxt(z){return !z.m?z.n:z.e==='Stück'?menge(z.m)+' '+z.n:menge(z.m)+' '+z.e+' '+z.n}
 function gkKopf(g){return esc(g.n)+(g.zs?' <sup>'+esc(g.zs)+'</sup>':'')}
 function lagFehl(l){return l.soll!==''&&l.ist!==''?Math.max(0,(+l.soll)-(+l.ist)):null}
-function vBar(){const ed=barEdit(),t=S.bt||'karte';
+function vBar(){const ed=barEdit(),th=barTheke(),t=S.bt||'karte';
  return '<div class="wrap"><div class="crumb"><button class="link" data-act="bereich" data-b="bg">Bar und Gastronomie</button> › Getränke</div><h1>Getränke: Karte, Rezepte, Lager</h1>'+
- '<p class="sub">Die Rezepte stehen hier, damit niemand sie auswendig wissen muss. Jedes Rezept lässt sich sofort drucken, auch wenn der Zettel an der Theke wieder weg ist. '+(ed?'Getränke anlegen, ändern und löschen können die Leute aus Bar und Gastronomie und Finanzen.':'Ändern können die Leute aus Bar und Gastronomie.')+'</p>'+
- '<div class="row"><button class="'+(t==='karte'?'primary':'')+'" data-act="bt" data-t="karte" aria-pressed="'+(t==='karte')+'">Karte und Rezepte</button>'+(wz()?'<button class="'+(t==='lager'?'primary':'')+'" data-act="bt" data-t="lager" aria-pressed="'+(t==='lager')+'">Lager</button>':'')+''+(ed?'<button data-act="barkalk">Kalkulation (Excel)</button>':'')+'</div>'+
- (t==='lager'&&wz()?barLager(ed):barKarte(ed))+'</div>'}
-function barKarte(ed){let h='<div class="row" style="margin:12px 0"><button class="primary" data-act="bardruck" data-d="alle">Alle Rezepte drucken</button><button data-act="bardruck" data-d="karte">Getränkekarte drucken</button>'+(ed?'<button data-act="form" data-f="gkneu">Neues Getränk</button>':'')+'</div>';
- if(ed&&S.form==='gkneu')h+=gkForm(null);
+ '<p class="sub">Die Rezepte stehen hier, damit niemand sie auswendig wissen muss. Jedes Rezept lässt sich sofort drucken, auch wenn der Zettel an der Theke wieder weg ist. '+(ed?'Getränke anlegen, ändern und löschen können die Leute aus Bar und Gastronomie und Finanzen.':th?'Du kannst den Bestand zählen, Fehlbestand auf die Einkaufsliste setzen und neue Getränke mit Rezept anlegen. Bestehende Getränke ändern die Leute aus Bar und Gastronomie.':'Ändern können die Leute aus Bar und Gastronomie.')+'</p>'+
+ '<div class="row"><button class="'+(t==='karte'?'primary':'')+'" data-act="bt" data-t="karte" aria-pressed="'+(t==='karte')+'">Karte und Rezepte</button>'+(wz()||th?'<button class="'+(t==='lager'?'primary':'')+'" data-act="bt" data-t="lager" aria-pressed="'+(t==='lager')+'">Lager</button>':'')+''+(ed?'<button data-act="barkalk">Kalkulation (Excel)</button>':'')+'</div>'+
+ (t==='lager'&&(wz()||th)?barLager(ed):barKarte(ed))+'</div>'}
+function barKarte(ed){let h='<div class="row" style="margin:12px 0"><button class="primary" data-act="bardruck" data-d="alle">Alle Rezepte drucken</button><button data-act="bardruck" data-d="karte">Getränkekarte drucken</button>'+(ed||barTheke()?'<button data-act="form" data-f="gkneu">Neues Getränk</button>':'')+'</div>';
+ if((ed||barTheke())&&S.form==='gkneu')h+=gkForm(null);
  BKAT.concat([...new Set(GK.map(g=>g.k))].filter(k=>!BKAT.includes(k))).forEach(k=>{const gs=GK.filter(g=>g.k===k);if(!gs.length)return;
-  h+='<h2>'+esc(k)+' <span class="muted" style="font-size:14px;font-weight:400">('+gs.length+')</span></h2>'+gs.map(g=>gkHtml(g,ed)).join('')});
- if(ed)h+='<datalist id="gk-liste">'+[...new Set(GK.flatMap(g=>g.z.map(z=>z.n)).concat(LAG.map(l=>l.n)))].map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist>';
+  h+='<h2>'+esc(k)+' <span class="muted" style="font-size:14px;font-weight:400">('+gs.length+')</span></h2>'+gs.map(g=>gkHtml(g,ed||(barTheke()&&g.von===S.me))).join('')});
+ if(ed||barTheke())h+='<datalist id="gk-liste">'+[...new Set(GK.flatMap(g=>g.z.map(z=>z.n)).concat(LAG.map(l=>l.n)))].map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist>';
  return h}
 function gkHtml(g,ed){const f=S.form;
  return '<details class="panel" style="margin-bottom:8px"'+(S.gkOffen===g.id?' open':'')+'><summary><strong>'+gkKopf(g)+'</strong>'+(g.m?' · '+esc(g.m):'')+' · '+eur(g.vk)+(g.z.length?' · <span class="chip">Rezept</span>':'')+'</summary>'+
@@ -2447,7 +2449,9 @@ function render(){let v;
  // Fokus merken, damit er nach dem Neuaufbau wieder auf demselben Bedienelement liegt (Tastatur, Vorlese-Programme)
  const ae=document.activeElement,merk=ae&&ae!==document.body&&$('#app').contains(ae)?{tag:ae.tagName,id:ae.id,ds:Object.assign({},ae.dataset),txt:ae.tagName==='BUTTON'?ae.textContent.trim():null,leiste:!!ae.closest('.tabbar')}:null;
  if(!S.me)v='<main id="inhalt" tabindex="-1">'+vLogin()+'</main>';
- else{const z=zg();if(z!=='team'){const ok=z==='einsatz'?['einsaetze','zeiten','hilfe','rueck','zdruck']:['projekt','einkauf','hilfe','aufgabe','rueck','suche'].concat(pp().mittel?['inventar']:[]);if(!ok.includes(S.view)||(S.view==='aufgabe'&&!ownTask(A.find(x=>x.id===S.a))))S.view=ok[0]}
+ else{const z=zg();if(z!=='team'){const ok=z==='einsatz'?['einsaetze','zeiten','hilfe','rueck','zdruck'].concat(barTheke()?['bar','bardruck','bereich','aufgabe']:[]):['projekt','einkauf','hilfe','aufgabe','rueck','suche'].concat(pp().mittel?['inventar']:[]);const aa=A.find(x=>x.id===S.a);
+  // Thekenkräfte: nur der Bereich Bar und Gastronomie und dessen Aufgaben
+  if(!ok.includes(S.view)||(S.view==='aufgabe'&&!(z==='einsatz'?!!aa&&aa.b==='bg':ownTask(aa)))||(z==='einsatz'&&S.view==='bereich'&&S.b!=='bg'))S.view=ok[0]}
  // Kopf (mit Leiste, Mehr, Hinweise) vor dem Inhalt; Inhalt in <main>, davor ein Sprunglink für die Tastatur
  v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,zettel:vZettel,deal:vDeal,vertrag:vVertrag,bericht:vBericht,externe:vExterne,zeiten:vZeiten,runde:vRunde,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche}[S.view]||vStart)()+'</main>'+(S.view==='start'&&S.zFenster?zFensterHtml():'')}
  const zfTop=($('.zfenster')||{}).scrollTop||0;$('#app').innerHTML=v;if($('.zfenster'))$('.zfenster').scrollTop=zfTop;renderZeit=Date.now();kopfAbstand();if(S.view==='bereich'&&S.b==='va'&&S.tab==='presse')spDraw();
@@ -2827,7 +2831,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
  else if(d.form==='absage'){a.fs='abgesagt';a.grund=(val('ab-g')||'').trim();logA(a,a.grund?'Abgesagt: '+a.grund:'Abgesagt');S.form='';toast('Abgesagt. Steht jetzt in der Übersicht für die Runde.');render()}
  else if(d.form==='ftadd'){const k=ftk(vaName(E[S.ftv])),g=gg(val('ft-add'));if(!g)return;k.gs.push({g:g.id,preis:g.preis,port:val('ft-port')||'',verk:''});toast(g.n+' steht auf der Speisekarte.');render()}
  else if(d.form==='gk'){const p=d.id||'neu',o={n:(val('gk-n-'+p)||'').trim(),k:val('gk-k-'+p),m:(val('gk-m-'+p)||'').trim(),vk:+val('gk-vk-'+p)||0,b:(val('gk-b-'+p)||'').trim(),zub:(val('gk-zub-'+p)||'').trim(),hin:(val('gk-hin-'+p)||'').trim(),zs:(val('gk-zs-'+p)||'').replace(/\s/g,'')};if(!o.n)return;
-  let g=d.id&&gkG(d.id);if(g)Object.assign(g,o);else{g=Object.assign({id:gkId++,z:[]},o);GK.push(g)}
+  let g=d.id&&gkG(d.id);if(g)Object.assign(g,o);else{g=Object.assign({id:gkId++,z:[],von:S.me},o);GK.push(g)}
   S.form='';S.gkOffen=g.id;toast(d.id?'Gespeichert.':'„'+g.n+'“ steht auf der Karte. Jetzt die Zutaten eintragen.');render();const el=document.querySelector('details[open]');if(el)el.scrollIntoView({block:'center'})}
  else if(d.form==='gkz'){const g=gkG(d.id),n=(val('gkz-n-'+g.id)||'').trim(),m=+val('gkz-m-'+g.id)||0;if(!n)return;g.z.push(m?{n,m,e:val('gkz-e-'+g.id)}:{n});S.gkOffen=g.id;toast('Zutat ergänzt.');render()}
  else if(d.form==='lag'){const n=(val('lag-n')||'').trim();if(!n)return;LAG.push({id:lagId++,n,geb:(val('lag-g')||'').trim(),lf:(val('lag-l')||'').trim(),soll:val('lag-s')===''?'':+val('lag-s'),ist:'',e:val('lag-e')});toast(n+' steht in der Lagerliste.');render()}
