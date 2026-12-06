@@ -716,7 +716,7 @@ function vRueck(){const m=HIST.filter(h=>h.p===S.me);
   '<p class="muted" style="font-size:13px;margin-bottom:0">In der Test-App ist die Liste nach dem Neuladen leer. In der echten App bleibt sie gespeichert.</p></section></div>'}
 // Daueraufgaben entfernen darf, wer im Bereich freigeben darf (sonst der Admin) – Prüfung 03.12., Punkt 3
 const daWer=x=>fgIds({b:x.b}),canDa=x=>!!S.me&&daWer(x).includes(S.me);
-function go(view,o){if(view==='finanzen'){view='bereich';o=Object.assign({b:'fi',tab:'geld'},o)}if(view==='gema'){view='bereich';o=Object.assign({b:isMem('fi',S.me)?'fi':'va',tab:'gema'},o)}if(view==='zugang'){view='bereich';o=Object.assign({b:'pe',tab:'zugang'},o)}if(view==='zeiten'&&zg()==='team'){view='start';o=Object.assign({zFenster:true},o)}if(S.stTab==='ber')S.stTab=null;if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,zFenster:false,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null,_fokus:'h1'},o||{});render();window.scrollTo(0,0)}
+function go(view,o){if(view==='finanzen'){view='bereich';o=Object.assign({b:'fi',tab:'geld'},o)}if(view==='gema'){view='bereich';o=Object.assign({b:isMem('fi',S.me)?'fi':'va',tab:'gema'},o)}if(view==='zugang'){view='bereich';o=Object.assign({b:'pe',tab:'zugang'},o)}if(view==='presse'){view='bereich';o=Object.assign({b:'va',tab:'presse'},o)}if(view==='zeiten'&&zg()==='team'){view='start';o=Object.assign({zFenster:true},o)}if(S.stTab==='ber')S.stTab=null;if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,zFenster:false,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null,_fokus:'h1'},o||{});render();window.scrollTo(0,0)}
 function logA(a,t){a.log.unshift({p:S.me,t,am:now()})}
 const wer=a=>a.ext?esc(exN(a.ext))+' <span class="chip">extern</span>':(a.p?esc(pn(a.p)):'<strong>noch niemand</strong>');
 const ohneP=a=>!a.p&&!a.ext;
@@ -807,7 +807,7 @@ function aItem(a,showB,knopf){const kids=A.filter(x=>x.parent===a.id);
  (knopf?erlKnopf(a,true):'')+'</li>'}
 
 function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)),ha=h.filter(hGel);
- const nav=zg()==='einsatz'?[['einsaetze','Meine Einsätze'],['zeiten','Meine Zeiten'],['hilfe','So geht’s']]:zg()==='projekt'?[['projekt','Mein Projekt']].concat(pp().mittel?[['inventar','Inventar']]:[]).concat([['einkauf','Einkauf'],['hilfe','So geht’s']]):[['start','Start'],['kalender','Kalender'],['bereiche','Bereiche'],['einkauf','Einkauf'],['runde','Büro-Runde'],['foodtruck','Foodtruck'],['inventar','Inventar']].concat(wz()?[['presse','Sharepics']]:[]).concat([['externe','Externe'],['hilfe','So geht’s']]);
+ const nav=zg()==='einsatz'?[['einsaetze','Meine Einsätze'],['zeiten','Meine Zeiten'],['hilfe','So geht’s']]:zg()==='projekt'?[['projekt','Mein Projekt']].concat(pp().mittel?[['inventar','Inventar']]:[]).concat([['einkauf','Einkauf'],['hilfe','So geht’s']]):[['start','Start'],['kalender','Kalender'],['bereiche','Bereiche'],['einkauf','Einkauf'],['runde','Büro-Runde'],['foodtruck','Foodtruck'],['inventar','Inventar']].concat([['externe','Externe'],['hilfe','So geht’s']]);
  // Handy (unter 700 px): Leiste unten mit wenigen Hauptpunkten, Rest unter „Mehr“. PC: Menü oben, Abmelden im Namensmenü.
  const haupt=zg()==='einsatz'?['einsaetze','zeiten','hilfe']:zg()==='projekt'?['projekt','einkauf','inventar']:['start','kalender','bereiche','einkauf'],
   kurz={einsaetze:'Einsätze',zeiten:'Zeiten',hilfe:'So geht’s',projekt:'Projekt'},
@@ -935,12 +935,13 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
  // Finanzen, Veranstaltungen und Vermietung: Arbeit zuerst, Team hinten (Handy: kein langer Kopf über jedem Reiter)
  const vaB=b.id==='va',vmB=b.id==='vm',az=fin||vaB||vmB;
  if(!az)h+=k;
- h+='<div class="tabs" role="tablist">'+(fin?[['geld','Geld'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['gema','GEMA & KSK'],['leute','Team']]:vaB?[['termine','Termine'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe']].concat(isMem('va',S.me)||isMem('fi',S.me)?[['gema','GEMA & KSK']]:[]).concat([['leute','Team']]):vmB?[['belegung','Belegungen'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben']].concat(b.id==='mi'?[['verein','Vereinsmitglieder']].concat(wz()?[['foerder','Fördermitglieder']]:[]):b.id==='pe'?(wz()?[['fz','Führungszeugnisse']]:[]).concat([['stz','Stundenzettel']]).concat(ADMINS.includes(S.me)?[['zugang','Zugänge']]:[]):b.id==='kj'&&wz()?[['anw','Anwesenheit']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map(t=>'<button role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+ h+='<div class="tabs" role="tablist">'+(fin?[['geld','Geld'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['gema','GEMA & KSK'],['leute','Team']]:vaB?[['termine','Termine'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe']].concat(isMem('va',S.me)||isMem('fi',S.me)?[['gema','GEMA & KSK']]:[]).concat(wz()?[['presse','Sharepics']]:[]).concat([['leute','Team']]):vmB?[['belegung','Belegungen'],['aufgaben','Aufgaben'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben']].concat(b.id==='mi'?[['verein','Vereinsmitglieder']].concat(wz()?[['foerder','Fördermitglieder']]:[]):b.id==='pe'?(wz()?[['fz','Führungszeugnisse']]:[]).concat([['stz','Stundenzettel']]).concat(ADMINS.includes(S.me)?[['zugang','Zugänge']]:[]):b.id==='kj'&&wz()?[['anw','Anwesenheit']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map(t=>'<button role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
  if(fin&&S.tab==='geld'){h+=finHtml();
  }else if(vaB&&S.tab==='termine'){h+=vaTermineHtml();
  }else if(vmB&&S.tab==='belegung'){h+=vmBelegHtml();
  }else if((fin||vaB)&&S.tab==='gema'){h+=gemaHtml();
  }else if(b.id==='pe'&&S.tab==='zugang'&&ADMINS.includes(S.me)){h+=zugangHtml();
+ }else if(vaB&&S.tab==='presse'&&wz()){h+=presseHtml();
  }else if(S.tab==='aufgaben'){
   const top=A.filter(a=>a.b===b.id&&!a.parent),op=top.filter(open).sort((x,y)=>(x.frist||'9').localeCompare(y.frist||'9')),zu=top.filter(a=>!open(a));
   h+='<div class="row" style="margin-bottom:10px"><button class="primary" data-act="neu" data-b="'+b.id+'">'+(NV_VA(b.id)?'+ Neue Veranstaltung':'Neuer Vorgang aus Ablauf')+'</button><button data-act="form" data-f="neueAufgabe">Einzelne Aufgabe anlegen</button></div>';
@@ -1808,8 +1809,9 @@ function spBlock(g,sp,st,F,tx,ty,tw,k,draw){g.textAlign='left';let y=ty,fs=(sp.f
 function spTexte(p,v){const kurz=p.text.split('. ')[0].replace(/\.$/,'')+'.';
  const anf=['Save the date!','Kommt vorbei!','Wir freuen uns auf euch!'][v%3];
  return anf+'\n\n'+(S.sp.titel||p.titel)+'\n'+(S.sp.zeile||p.datum+', '+p.zeit)+'\n'+(S.sp.ort||p.ort)+(S.sp.hinweis?'\n'+S.sp.hinweis:'')+'\n\n'+kurz+(v%2?'\n\nAlle Infos auf zkhochfeld.de':'')+'\n\n#Hochfeld #Duisburg #ZKHochfeld'}
-function vPresse(){const me=S.me;if(!S.sp)spInit(0);const sp=S.sp,p=PM[sp.i];
- let h='<div class="wrap"><h1>Pressematerial und Sharepics</h1><p class="sub">Bilder und Texte zu den Veranstaltungen, später automatisch aus dem Einreichformular der Webseite. Daraus entstehen Sharepics. Die KI schlägt einen Text vor, ein Mensch entscheidet.</p>';
+// Reiter „Sharepics“ im Bereich Veranstaltungen, nur für die WZ-Liste (kein eigener Menüpunkt mehr)
+function presseHtml(){const me=S.me;if(!S.sp)spInit(0);const sp=S.sp,p=PM[sp.i];
+ let h='<p class="sub">Pressematerial und Sharepics: Bilder und Texte zu den Veranstaltungen, später automatisch aus dem Einreichformular der Webseite. Daraus entstehen Sharepics. Die KI schlägt einen Text vor, ein Mensch entscheidet.</p>';
  h+='<h2>Pressematerial</h2><section class="panel"><ul class="list">'+PM.map((x,i)=>'<li class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0;flex:1"><strong>'+esc(x.titel)+'</strong> <span class="muted">· '+esc(x.datum)+'</span><br><span class="muted" style="font-size:13px">'+esc(x.quelle)+' · '+esc(x.bildnw)+'</span><br>'+
   (x.rechte?'<span class="chip ok">Bildrechte bestätigt</span>':'<span class="chip crit">Bildrechte nicht bestätigt</span>')+(x.status?' <span class="chip ok">'+esc(x.status)+'</span>':'')+'</div><button class="small'+(i===sp.i?' primary':'')+'" data-act="spwahl" data-i="'+i+'">'+(i===sp.i?'Ausgewählt':'Sharepic machen')+'</button></li>').join('')+'</ul></section>';
  h+='<h2>Sharepic: '+esc(p.titel)+'</h2>';
@@ -1832,7 +1834,7 @@ function vPresse(){const me=S.me;if(!S.sp)spInit(0);const sp=S.sp,p=PM[sp.i];
    '<p>Die KI macht einen Vorschlag aus Titel, Termin und dem Text der Band. Du entscheidest, was gepostet wird.</p><button class="primary" data-act="spki">Textvorschlag der KI</button>')+
   '<p class="muted" style="font-size:13px"><span class="nurentw">Nur im Entwurf</span> Der Vorschlag ist nur nachgebaut. In echt fragt man die Büro-KI, die nur auf Nachfrage arbeitet.</p></section>';
  h+='<section class="panel" style="margin-top:12px"><div class="row"><button data-act="spgepostet">Als gepostet markieren</button><span class="muted" style="font-size:13px">Setzt die Sharepic-Aufgabe in Öffentlichkeitsarbeit auf erledigt.</span></div></section>';
- return h+'</div>'}
+ return h}
 
 // ---- GEMA, KSK und Gage je Veranstaltung ----
 const VD={};const VA_E={};
@@ -2445,8 +2447,8 @@ function render(){let v;
  if(!S.me)v='<main id="inhalt" tabindex="-1">'+vLogin()+'</main>';
  else{const z=zg();if(z!=='team'){const ok=z==='einsatz'?['einsaetze','zeiten','hilfe','rueck','zdruck']:['projekt','einkauf','hilfe','aufgabe','rueck','suche'].concat(pp().mittel?['inventar']:[]);if(!ok.includes(S.view)||(S.view==='aufgabe'&&!ownTask(A.find(x=>x.id===S.a))))S.view=ok[0]}
  // Kopf (mit Leiste, Mehr, Hinweise) vor dem Inhalt; Inhalt in <main>, davor ein Sprunglink für die Tastatur
- v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,zettel:vZettel,deal:vDeal,vertrag:vVertrag,bericht:vBericht,presse:vPresse,externe:vExterne,zeiten:vZeiten,runde:vRunde,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche}[S.view]||vStart)()+'</main>'+(S.view==='start'&&S.zFenster?zFensterHtml():'')}
- const zfTop=($('.zfenster')||{}).scrollTop||0;$('#app').innerHTML=v;if($('.zfenster'))$('.zfenster').scrollTop=zfTop;renderZeit=Date.now();kopfAbstand();if(S.view==='presse')spDraw();
+ v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,zettel:vZettel,deal:vDeal,vertrag:vVertrag,bericht:vBericht,externe:vExterne,zeiten:vZeiten,runde:vRunde,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche}[S.view]||vStart)()+'</main>'+(S.view==='start'&&S.zFenster?zFensterHtml():'')}
+ const zfTop=($('.zfenster')||{}).scrollTop||0;$('#app').innerHTML=v;if($('.zfenster'))$('.zfenster').scrollTop=zfTop;renderZeit=Date.now();kopfAbstand();if(S.view==='bereich'&&S.b==='va'&&S.tab==='presse')spDraw();
  ueberschriften();scrollBereiche();fokusNachRender(merk);
  // Aufklapp-Menüs am PC im Bild halten (rechts nicht über den Rand)
  document.querySelectorAll('.anker>.pop').forEach(p=>{if(getComputedStyle(p).position!=='absolute')return;const r=p.getBoundingClientRect(),zuweit=r.right-(document.documentElement.clientWidth-8);if(zuweit>0)p.style.left=(-zuweit)+'px'})}
@@ -2952,7 +2954,7 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
  k2({t:'GEMA-Rechnung an Finanzen weitergeben',frist:'2027-01-31'});
  k2({t:'Tech-Rider prüfen',frist:'2026-11-28',rider:{datei:'TechRider_LosEjemplos_Dezember.pdf',von:'band@beispiel.invalid',ki:false,ok:false},notiz:'Von selbst angelegt: Mail an kontakt@ mit Anhang am 18.11. um 19:05.'}).log=[{p:'auto',t:'Aus E-Mail angelegt, Anhang abgelegt',am:'18.11., 19:05'}];
  k2({t:'Plakat gestalten',b:'oe',p:'jona',fs:'arbeit',frist:'2026-11-27',hilfe:[{von:'jona',an:'deniz',t:'Kannst du den Plakattext Korrektur lesen?',am:'19.11.2026, 10:15',st:'hilft'}]});
- k2({t:'Sharepic posten',b:'oe',p:'jona',frist:'2026-12-01',fn:true,notiz:'Bild und Text stehen unter „Sharepics“. Den Text schlägt die KI vor, ein Mensch gibt frei.'});
+ k2({t:'Sharepic posten',b:'oe',p:'jona',frist:'2026-12-01',fn:true,notiz:'Bild und Text stehen im Bereich Veranstaltungen unter „Sharepics“. Den Text schlägt die KI vor, ein Mensch gibt frei.'});
  const ek2=k2({t:'Getränke einkaufen',b:'bg',art:'Einkauf',p:'sam',frist:'2026-12-11',ks:'Eigenveranstaltung'});
  k2({t:'Aufbau und Stühle',art:'Einsatz',p:'jona',z:'zugesagt',datum:tg2,von:'16:00',bis:'18:00',frist:tg2});
  k2({t:'Abendkasse',art:'Einsatz',p:'mira',z:'angefragt',datum:tg2,von:'19:30',bis:'22:30',frist:tg2});
