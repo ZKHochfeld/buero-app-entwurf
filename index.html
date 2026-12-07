@@ -351,6 +351,7 @@ const P=[
 const ADMINS=['alex'];
 // Sonderwerkzeuge (Gerichte/Portionen, Prüftermine, Barlager, Sharepics, Führungszeugnisse, Fördermitglieder, Anwesenheit, Fahrtenbuch):
 // in echt nur Özkan und Lena, im Entwurf steht Alex für beide. Alle anderen sehen sie nicht.
+// Ausnahme (Özkan, 07.12.2026): Gerichte und Einsatz-Planung sieht auch der Bereich Foodtruck (und Finanzen), Code canFt().
 const WZ=['alex'],wz=()=>WZ.includes(S.me);
 const B=[
  {id:'vm',name:'Vermietung',k:'VM'},{id:'va',name:'Veranstaltungen',k:'VA'},{id:'bg',name:'Bar und Gastronomie',k:'BG'},
@@ -949,7 +950,7 @@ function vmBelegHtml(){const c=CAL.find(x=>x.id==='rb'),alle=E.filter(e=>e.cal==
 // Leiste „Deine Bereiche“: direkt zwischen den eigenen Bereichen wechseln (ab zwei Bereichen)
 function bLeiste(id){const mine=B.filter(x=>isMem(x.id,S.me));if(mine.length<2)return '';return '<nav class="row" aria-label="Deine Bereiche" style="margin:-4px 0 12px;gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:13px">Deine Bereiche:</span>'+mine.map(x=>x.id===id?'<span class="chip ok" aria-current="page">'+esc(x.name)+'</span>':'<button class="chip" data-act="bereich" data-b="'+x.id+'">'+esc(x.name)+'</button>').join('')+'</nav>'}
 function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
- let h='<div class="wrap">'+(zg()==='einsatz'?'':'<div class="crumb"><button class="link" data-act="nav" data-v="bereiche">Bereiche</button> › '+esc(b.name)+'</div>')+'<h1>'+esc(b.name)+'</h1>'+bLeiste(b.id)+(b.id==='ft'&&canFt()&&wz()?'<p><button class="primary" data-act="ftopen">Einsätze: Speisekarte, Einkauf, Kasse</button></p>':'')+(b.id==='bg'?'<p><button class="primary" data-act="bar">Getränke: Karte, Rezepte, Lager</button></p>':'');
+ let h='<div class="wrap">'+(zg()==='einsatz'?'':'<div class="crumb"><button class="link" data-act="nav" data-v="bereiche">Bereiche</button> › '+esc(b.name)+'</div>')+'<h1>'+esc(b.name)+'</h1>'+bLeiste(b.id)+(b.id==='ft'&&canFt()?'<p><button class="primary" data-act="ftopen">Einsätze: Speisekarte, Einkauf, Kasse</button></p>':'')+(b.id==='bg'?'<p><button class="primary" data-act="bar">Getränke: Karte, Rezepte, Lager</button></p>':'');
  const pending=mem.find(m=>m.p===me&&m.status==='angefragt');
  if(!canSee(b.id)){
   return h+'<div class="box"><p><strong>Dieser Bereich ist nur für Zuständige sichtbar.</strong> Die Aufgaben liegen in einem eigenen, geschützten Bereich.</p>'+
@@ -2344,7 +2345,7 @@ function zpForm(n,key){const p=ZP[n]||{pe:'kg',preis:'',inh:'',inhE:'kg'},o=(arr
  '<label class="row" style="gap:6px;align-items:center"><input type="checkbox" id="zp-t-'+key+'"'+(p.tag?' checked':'')+'> Tagespreis (z. B. Obst, Gemüse)</label>'+
  '<button class="primary">Preis speichern</button></form>'}
 // Unsere Gerichte: alle sehen Zubereitung und Zutaten je Portion; Preise und Bearbeiten nur Foodtruck und Finanzen
-function vGerichte(){if(!wz())return vFtAlle();const ed=canFt(),zl=['g','kg','ml','l','Stück'],opt=(arr,sel)=>arr.map(x=>'<option'+(x===sel?' selected':'')+'>'+x+'</option>').join('');
+function vGerichte(){if(!canFt()&&!wz())return vFtAlle();const ed=canFt(),zl=['g','kg','ml','l','Stück'],opt=(arr,sel)=>arr.map(x=>'<option'+(x===sel?' selected':'')+'>'+x+'</option>').join('');
  let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Start</button> › <button class="link" data-act="nav" data-v="foodtruck">Foodtruck</button> › Unsere Gerichte</div><h1>Unsere Gerichte</h1><p class="sub">Einmal anlegen, immer wieder nutzen: Zubereitung, Zutaten je Portion und das Inventar, das man dafür braucht.'+(ed?'':' Ändern können die Leute aus dem Bereich Foodtruck.')+'</p>';
  h+=GER.map(g=>'<details class="panel" style="margin-bottom:8px" data-gid="'+g.id+'" ontoggle="if(this.open)S.gOffen=+this.dataset.gid"'+(S.gOffen===g.id?' open':'')+'><summary><strong>'+esc(g.n)+'</strong>'+(ed?' · üblich '+eur(g.preis):'')+' · '+g.zut.length+' Zutaten, '+g.inv.length+' Gegenstände</summary>'+
   '<p style="margin:8px 0 4px"><strong>Zubereitung</strong></p>'+(ed?'<form data-form="ftzub" data-g="'+g.id+'" style="display:flex;flex-direction:column;gap:6px"><textarea id="ftzub-'+g.id+'" rows="5" aria-label="Zubereitung '+esc(g.n)+'" placeholder="z. B. Fett auf 175 °C, Pommes 4 Minuten frittieren, salzen. Allergene: …">'+esc(g.zub||'')+'</textarea><div><button>Zubereitung speichern</button></div></form>':(g.zub?'<p style="white-space:pre-wrap;margin:0">'+esc(g.zub)+'</p>':'<p class="muted" style="margin:0">Noch keine Zubereitung eingetragen.</p>'))+
@@ -2367,7 +2368,7 @@ function vFtAlle(){const evs=ftEvents().filter(evKommt),vg=e=>A.find(x=>!x.paren
   '<p style="margin:0 0 8px"><strong>Speisekarte:</strong> '+(gs.length?esc(gs.join(', ')):'<span class="muted">noch nicht geplant</span>')+'</p>'+
   '<p style="margin:0 0 4px"><strong>Freie Schichten</strong></p>'+(fr.length?'<ul class="list">'+fr.map(a=>'<li class="row" style="justify-content:space-between"><span>'+esc(a.t)+' · '+a.von+'–'+a.bis+' Uhr</span>'+(urlaubSperre(a)?URL_CHIP:'<button class="small primary" data-act="nehmeId" data-id="'+a.id+'">Ich mach das</button>')+'</li>').join('')+'</ul>':'<p class="muted" style="margin:0">Gerade fehlt niemand.</p>')+'</section>'}).join('');
  return h+'</div>'}
-function vFoodtruck(){if(!canFt()||!wz())return vFtAlle();
+function vFoodtruck(){if(!canFt())return vFtAlle();
  const evs=ftEvents();if(!evs.length)return '<div class="wrap"><h1>Foodtruck</h1><p class="muted">Noch keine Foodtruck-Termine im Kalender.</p><p class="row"><button class="primary" data-act="neu" data-b="ft">+ Neuer Einsatz</button><button data-act="nav" data-v="gerichte">Unsere Gerichte</button></p></div>';
  let e=E[S.ftv];if(!e||e.b!=='ft')e=evs.find(evKommt)||evs[evs.length-1];S.ftv=e.i;
  const v=ftNeuVa(e),k=ftk(v),pl=ftPlan(k),i=VERANST.indexOf(v),fi=isMem('fi',S.me);
@@ -3003,7 +3004,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
   v.items.filter(i=>i.typ==='Einsatz').forEach(i=>T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',datum:dd,von,bis,frist:dd,notiz:'Uhrzeit ist die Zeit der Veranstaltung. Bitte nach der Zeitleiste anpassen.'}));
   {const ks=[...f.querySelectorAll('input[name=bst]:checked')].map(x=>x.value);if(o)par.notiz+=' Ort: '+o+'.';if(ks.length)bstAdd(par,ks,weg)}
   if(v.b==='ft'){const w=((f.querySelector('#nv-ftw')||{}).value||'').trim();if(w){par.notiz+=' Wunsch der Kundschaft: '+w+'.';if(ev)ftk(vaName(ev)).wunsch=w}}
-  toast((ev?'Termin eingetragen in '+kal+'. ':'')+A.filter(x=>x.parent===par.id).length+' Teilaufgaben angelegt.');if(v.b==='ft'&&ev&&canFt()&&wz())go('foodtruck',{ftv:ev.i});else go('aufgabe',{a:par.id})}
+  toast((ev?'Termin eingetragen in '+kal+'. ':'')+A.filter(x=>x.parent===par.id).length+' Teilaufgaben angelegt.');if(v.b==='ft'&&ev&&canFt())go('foodtruck',{ftv:ev.i});else go('aufgabe',{a:par.id})}
  else if(d.form==='bst'){const par=A.find(x=>x.id===+d.id),ks=[...f.querySelectorAll('input[name=bst]:checked:not(:disabled)')].map(x=>x.value);if(!ks.length){toast('Bitte mindestens einen Baustein anhaken.');return}const n=bstAdd(par,ks);S.form='';toast(n+' Teilaufgaben angelegt.');render()}
  else if(d.form==='raum'){const x={o:val('rb-o'),d:val('rb-d'),von:val('rb-von'),bis:val('rb-bis'),t:(val('rb-t')||'').trim(),st:val('rb-st')};
   if(!x.t||!x.d){toast('Bitte Datum und „Wofür?“ eintragen.');return}if(x.von>=x.bis){toast('„Bis“ muss nach „Von“ liegen.');return}
