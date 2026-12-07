@@ -275,6 +275,9 @@ details>summary{padding-block:3px}
 .inv-meld,.inv-wahl button{white-space:nowrap}
 .inv-tab tr.inv-extra td{background:var(--surface-2)}
 .inv-list{list-style:none;margin:0;padding:0}
+.inv-gr{border-bottom:1px solid var(--line,rgba(127,127,127,.25));padding:8px 0}
+.inv-gr>summary{cursor:pointer;padding:6px 0;font-size:16px}
+.inv-gr[open]>summary{margin-bottom:6px}
 .inv-item{padding:6px 0;border-bottom:1px solid var(--line)}
 .inv-item:last-child{border-bottom:0}
 .inv-item{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
@@ -472,6 +475,10 @@ const FIN={
  'Konzert: Latin Night (Sa 05.12.)':[],
  'Ohne Veranstaltung (laufender Betrieb)':[]};
 const VERANST=['Kiezabend (So 22.11.)','Lesung: Geschichten aus Hochfeld (Fr 27.11.)','Nachbarschaftsfest mit Foodtruck (Sa 28.11.)','Konzert: Latin Night (Sa 05.12.)','Ohne Veranstaltung (laufender Betrieb)'];
+// Gruppen fuers Inventar (zum Aufklappen); jede Kategorie gehoert zu genau einer Gruppe (Entscheidung Oezkan 07.12.2026)
+const IGR=[['Technik',['Tontechnik','Lichttechnik','Videotechnik','Foto und Video','Strom und Kabel']],['Bühne und Musik',['Bühne','Musikinstrumente']],
+ ['Küche und Theke',['Küche','Theke','Geschirr und Gläser','Kasse']],['Möbel',['Möbel']],['Draußen',['Zelt und Draußen']],
+ ['Haus und Werkzeug',['Werkzeug','Reinigung','Haustechnik','Sicherheit']],['Spiel und Basteln',['Spiel und Sport','Basteln']],['Büro und Werbung',['Büro und IT','Werbemittel']],['Fahrzeuge',['Fahrzeug']]];
 const KAT=['Tontechnik','Lichttechnik','Videotechnik','Bühne','Strom und Kabel','Küche','Theke','Geschirr und Gläser','Kasse','Möbel','Werkzeug','Reinigung','Sicherheit','Haustechnik','Zelt und Draußen','Fahrzeug','Spiel und Sport','Musikinstrumente','Basteln','Foto und Video','Werbemittel','Büro und IT'];
 let invId=100,ekId=1;
 const EK=[
@@ -1279,7 +1286,11 @@ function vNeu(){const vs=VL.filter(v=>!S.b||v.b===S.b);const sel=S.vorlage||(vs.
  '<label>'+(tit==='Neuer Foodtruck-Einsatz'?'Name des Einsatzes<input id="nv-t" required placeholder="z. B. Catering Firma Yilmaz">':tit==='Neue Veranstaltung'?'Name der Veranstaltung<input id="nv-t" required placeholder="z. B. Konzert: Latin Night">':'Name<input id="nv-t" required placeholder="z. B. Geburtstag Familie Yilmaz">')+'</label><label>Datum<input id="nv-d" type="date" value="2026-12-12" required oninput="nvNeuPruefen()"></label>'+
  '<div class="row" style="gap:12px"><label style="flex:1">Von<input id="nv-von" type="time" value="18:00" required oninput="nvNeuPruefen()"></label><label style="flex:1">Bis<input id="nv-bis" type="time" value="22:00" required oninput="nvNeuPruefen()"></label></div>'+
  '<p id="nv-nacht" class="muted" style="font-size:13px;margin:-4px 0 0" aria-live="polite"></p>'+
- '<label>Ort<select id="nv-o" onchange="nvBst();nvNeuPruefen()">'+['','Saal','Gruppenraum','Hof','anderer Ort'].map(o=>'<option value="'+o+'">'+(o||'– bitte wählen –')+'</option>').join('')+'</select></label>'+
+ '<label>Ort<select id="nv-o" onchange="nvBst();nvNeuPruefen();document.getElementById(\'nv-ander\').style.display=this.value===\'anderer Ort\'?\'\':\'none\'">'+['','Saal','Gruppenraum','Hof','anderer Ort'].map(o=>'<option value="'+o+'">'+(o||'– bitte wählen –')+'</option>').join('')+'</select></label>'+
+ // Anderer Ort: wo genau (Pflicht, freier Text, auch Feld oder Park), Name freiwillig (Wunsch Oezkan 07.12.2026)
+ '<div id="nv-ander" style="display:none"><label>Name des Ortes (freiwillig)<input id="nv-on" placeholder="z. B. Stadtteilbibliothek oder Rheinpark"></label>'+
+ '<label>Wo genau?<input id="nv-ow" placeholder="z. B. Musterstraße 12, 47053 Duisburg – oder: Rheinpark, Wiese hinter dem Spielplatz"></label>'+
+ '<p class="muted" style="font-size:13px;margin:2px 0 0">Alles, womit man den Ort findet: Adresse oder eine Beschreibung.</p></div>'+
  '<div id="nv-warn"></div>'+
  '<div><h3 style="margin:0 0 2px;font-size:15px">Bausteine</h3><p class="muted" style="margin:0 0 4px;font-size:13px">Passend zum Ablauf schon angehakt. Im Saal ist die Theke immer dabei. Du kannst Häkchen dazunehmen oder abwählen.</p>'+bstRows((VL.find(v=>v.id==sel)||{bst:[]}).bst)+'</div>'+
  '<div id="nv-ft"'+((VL.find(v=>v.id==sel)||{}).b==='ft'?'':' style="display:none"')+'>'+nvFtHtml()+'</div>'+
@@ -1302,16 +1313,23 @@ function vKalender(){const k=konflikte();let h='<div class="wrap"><h1>Kalender</
  h+='<div class="row" style="margin-top:12px;align-items:flex-end"><div class="row" role="group" aria-label="Ansicht">'+[['liste','Liste'],['woche','Woche'],['monat','Monat']].map(([v,l])=>'<button class="small'+(S.calView===v?' primary':'')+'" data-act="calview" data-v="'+v+'" aria-pressed="'+(S.calView===v)+'">'+l+'</button>').join('')+'<button class="small" data-act="calheute">Heute</button></div>'+
  '<div class="kf2"><label>Raum / Ort<select data-cf="raum"><option value="">alle</option>'+[...new Set(E.map(e=>e.o).filter(Boolean))].map(o=>'<option'+(S.cf.raum===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'+
  '<label>Status<select data-cf="st"><option value="">alle</option>'+Object.keys(ST).map(x=>'<option value="'+x+'"'+(S.cf.st===x?' selected':'')+'>'+ST[x]+'</option>').join('')+'<option value="ohne"'+(S.cf.st==='ohne'?' selected':'')+'>ohne Status</option></select></label></div></div>';
+ // Kalenderauswahl ueber dem Kalenderblatt (Wunsch Oezkan 07.12.2026); Knoepfe bleiben darunter
+ h+='<div class="row" style="margin-top:12px">'+CAL.map(c=>'<label class="chip" style="--c:'+c.c+';cursor:pointer;flex-direction:row;color:var(--fg)"><input type="checkbox" data-act="cal" data-c="'+c.id+'"'+(S.cals[c.id]?' checked':'')+'> <span class="dot"></span> '+esc(c.name)+'</label>').join('')+'</div>';
  h+=kalAnsichtHtml();
  if(k.length)h+='<div class="box crit" style="margin-top:10px">'+k.map(p=>'<p><strong>Mögliche Doppelbelegung:</strong> '+fd(p[0].d)+', '+esc(p[0].o)+': „'+esc(ohneRaum(p[0]))+'“ ('+p[0].von+'–'+p[0].bis+') und „'+esc(ohneRaum(p[1]))+'“ ('+p[1].von+'–'+p[1].bis+')'+ausnHtml(p)+'</p>').join('')+'</div>';
- if(S.me)h+='<div class="row" style="margin-top:10px"><button class="primary" data-act="neu">+ Neue Veranstaltung</button><button data-act="form" data-f="raum">'+(S.form==='raum'?'Schließen':'Raum belegen')+'</button><button data-act="zfauf">Meine Zeiten</button></div>'+(S.form==='raum'?raumFormHtml():'');
- h+='<div class="row" style="margin-top:12px">'+CAL.map(c=>'<label class="chip" style="--c:'+c.c+';cursor:pointer;flex-direction:row;color:var(--fg)"><input type="checkbox" data-act="cal" data-c="'+c.id+'"'+(S.cals[c.id]?' checked':'')+'> <span class="dot"></span> '+esc(c.name)+'</label>').join('')+'</div>';
+ if(S.me)h+='<div class="row" style="margin-top:10px"><button class="primary" data-act="neu">+ Neue Veranstaltung</button><button data-act="form" data-f="raum">'+(S.form==='raum'?'Schließen':'Raum belegen')+'</button><button data-act="zfauf">Meine Zeiten</button><button data-act="form" data-f="urlaub">'+(S.form==='urlaub'?'Schließen':'Urlaub eintragen')+'</button></div>'+(S.form==='raum'?raumFormHtml():'')+(S.form==='urlaub'?urlaubFormHtml():'');
  h+=hilfe('kal','<div class="box" style="margin-top:12px"><p><strong>Öffentlich</strong> (Konzert, Vortrag, Fest) → Kalender „Veranstaltungen“. Auf die Webseite kommt ein Termin erst nach „Für Webseite freigeben“.</p><p><strong>Nur ein Raum</strong> (Vermietung, Probe, interne Nutzung, Sperrung) → „Raumbelegung“, mit Status angefragt, optioniert, fest oder gesperrt.</p><p><strong>Alles andere</strong> (Gedenken, Treffen mit Initiativen und Personen, Presse, Handwerker) → „Allgemein“. <strong>Urlaub</strong> → Google-Kalender „SGDV Urlaub“. Die <strong>Thekenschichten</strong> kommen von selbst aus den Einsätzen.</p><p class="muted" style="font-size:13px">Für die Freigabe zur Webseite braucht das Webseiten-Plugin eine kleine Änderung.</p></div>');
  return h+'<p class="muted" style="font-size:13px;margin-top:16px">Im Urlaubskalender steht nur „abwesend“, nie ein Grund.</p></div>'}
 
 function urlaubHtml(p){const u=E.filter(e=>e.cal==='ur'&&e.p===p&&(e.ende||e.d)>=HEUTE).sort((a,b)=>a.d.localeCompare(b.d));
  return '<section class="panel" style="margin-bottom:12px"><h2 style="margin-top:0">Abwesend (Urlaub)</h2>'+(u.length?'<ul class="list">'+u.map(e=>'<li>'+(e.ende&&e.ende!==e.d?fd(e.d)+' bis '+fd(e.ende):fd(e.d))+'</li>').join('')+'</ul>':'<p class="muted">Kein Urlaub eingetragen.</p>')+
- '<p class="muted" style="font-size:13px;margin-bottom:0">Das kommt aus dem Google-Kalender „SGDV Urlaub“. Eintragen dort: ganztägig, Titel „Name – Urlaub“, ohne Grund. An diesen Tagen kannst du keine Einsätze übernehmen, und niemand kann dich dafür einplanen. Kein Zugriff auf den Urlaubskalender? Frag deine Ansprechperson. <span class="nurentw">Nur im Entwurf</span> Die Einträge sind erfunden.</p></section>'}
+ '<p class="muted" style="font-size:13px;margin-bottom:0">Das steht im Google-Kalender „SGDV Urlaub“. Eintragen im Kalender mit dem Knopf „Urlaub eintragen“ (oder direkt in Google: ganztägig, Titel „Name – abwesend“, ohne Grund). An diesen Tagen kannst du keine Einsätze übernehmen, und niemand kann dich dafür einplanen. <span class="nurentw">Nur im Entwurf</span> Die Einträge sind erfunden.</p></section>'}
+// Urlaub direkt in der App eintragen: schreibt in den Google-Kalender „SGDV Urlaub“, ganztaegig, „Name – abwesend“, nie ein Grund (Wunsch Oezkan 07.12.2026)
+function urlaubFormHtml(){const d=S.calTag&&S.calTag>=HEUTE?S.calTag:HEUTE;
+ return '<section class="panel" style="margin-top:10px"><form data-form="urlaub"><h3 style="margin-top:0">Urlaub eintragen</h3>'+
+  '<div class="row" style="gap:12px"><label style="flex:1">Von<input id="ur-von" type="date" value="'+d+'" min="'+HEUTE+'" required></label><label style="flex:1">Bis (letzter Tag)<input id="ur-bis" type="date" value="'+d+'" min="'+HEUTE+'" required></label></div>'+
+  '<p class="muted" style="font-size:13px">Die App trägt dich im Google-Kalender „SGDV Urlaub“ ein: ganztägig, als „'+esc(pn(S.me))+' – abwesend“, ohne Grund. An diesen Tagen kannst du keine Einsätze übernehmen.</p>'+
+  '<button class="primary">Eintragen</button></form></section>'}
 // Monatszettel (Arbeitszeit): Einsaetze des Monats bis heute. Gestempelte Zeit oder geplante Zeit, die Person korrigiert (a.stk) und schickt an Personal.
 const ZETTEL={},zVorbei=a=>a.datum<HEUTE||(a.datum===HEUTE&&!!(a.stz&&a.stz.ab));const zMin=t=>{const[h,m]=(t||'0:0').split(':');return +h*60+ +m},zHm=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 function zZeile(a){const z=a.stz||{},k=a.stk||{},gest=!!(z.an&&z.ab),halb=!!(z.an&&!z.ab),an=k.an||(gest||halb?z.an:a.von),ab=k.ab||(gest?z.ab:a.bis),pause=k.pause!=null&&k.pause!==''?+k.pause:0;
@@ -1511,7 +1529,7 @@ function vHilfe(){if(zg()==='einsatz')return '<div class="wrap help"><h1>So geht
  '<li><strong>Finanzen</strong> sieht bestätigte Zettel unter Finanzen › Geld › „Stundenzettel zur Auszahlung“ mit Betrag (Stunden × Stundenlohn) und dem ganzen Zettel; bei geänderten Zeilen steht, was vorher war. Was schon bar am Abend aus der Kasse kam, ist abgezogen. Den Rest überweist Finanzen auf das Konto, das dort steht, und drückt „Überwiesen“. Damit nichts untergeht, steht jeder neue Zettel auch als Aufgabe im Bereich (bei Personal „Stundenzettel prüfen“, bei Finanzen „Lohn überweisen“, ebenso „Auslage erstatten“). Die Aufgabe erledigt sich von selbst, sobald es gemacht ist. Lohnsteuer und Abgaben rechnet die App nicht.</li>'+
  '<li><strong>Bar am Abend:</strong> Will jemand den Lohn bar, zeigt die App den Betrag nach „Ich bin fertig“. Wer die Kasse hat, gibt das Geld aus der Kasse und lässt sich eine Quittung unterschreiben. In der Kassenabrechnung steht der Betrag schon als Barausgabe.</li></ul></section>'+
  '<section class="panel"><h3>Etwas finden</h3><p>Oben auf jeder Seite steht der Knopf <strong>„Suchen“</strong>. Tipp ein Wort ein, zum Beispiel „Chor“ oder „Zelt“. Die App zeigt passende Aufgaben, Termine, Kontakte und Inventar. Ein Klick auf einen Treffer öffnet ihn.</p><p>Du findest nur, was du sowieso sehen darfst.</p><p><strong>Orange Schrift</strong> heißt: Das kannst du anklicken.</p></section>'+
- '<section class="panel"><h3>Kalender und Urlaub</h3><p>Im Kalender stehen die Kalender des Vereins in einer Ansicht: <strong>Allgemein</strong> (Gedenken, Treffen mit Initiativen, Presse, Handwerker), <strong>Veranstaltungen</strong>, <strong>Raumbelegung</strong> und <strong>Urlaub</strong>. Dazu kommen die <strong>Thekenschichten</strong>. Die macht die App von selbst aus den Einsätzen an der Theke.</p><p><strong>Urlaub</strong> trägst du im Google-Kalender „SGDV Urlaub“ ein, ganztägig, auch über mehrere Tage. An diesen Tagen kannst du keine Einsätze übernehmen, und niemand kann dich dafür einplanen. Fällt eine Frist in deinen Urlaub, fragt die App nach. Deinen Urlaub siehst du unter „Meine Zeiten“.</p></section>'+
+ '<section class="panel"><h3>Kalender und Urlaub</h3><p>Im Kalender stehen die Kalender des Vereins in einer Ansicht: <strong>Allgemein</strong> (Gedenken, Treffen mit Initiativen, Presse, Handwerker), <strong>Veranstaltungen</strong>, <strong>Raumbelegung</strong> und <strong>Urlaub</strong>. Dazu kommen die <strong>Thekenschichten</strong>. Die macht die App von selbst aus den Einsätzen an der Theke.</p><p><strong>Urlaub</strong> trägst du im Kalender mit „Urlaub eintragen“ ein, auch über mehrere Tage. Die App schreibt ihn in den Google-Kalender „SGDV Urlaub“. An diesen Tagen kannst du keine Einsätze übernehmen, und niemand kann dich dafür einplanen. Fällt eine Frist in deinen Urlaub, fragt die App nach. Deinen Urlaub siehst du unter „Meine Zeiten“.</p></section>'+
  '<section class="panel"><h3>Wörter kurz erklärt</h3><p><strong>Übergabe:</strong> In der Aufgabe steht alles Wichtige. So kann eine andere Person weitermachen.</p>'+
  '<p><strong>Vollmacht:</strong> Der Vorstand erlaubt einer Person schriftlich, für den Verein zu unterschreiben, zum Beispiel einen Mietvertrag nach Vorlage.</p><p><strong>Zusage:</strong> Niemand wird fest eingeplant, ohne selbst zuzusagen.</p><p><strong>Status von Raumbelegungen:</strong> angefragt, dann optioniert (vorgemerkt), dann fest gebucht. „Gesperrt“ heißt: Der Raum ist nicht nutzbar.</p><p><strong>Wiedervorlage:</strong> Die App erinnert dich an einem bestimmten Tag an eine Aufgabe.</p>'+
  '<h3 style="margin-top:14px">Was die KI macht und was nicht</h3><p>Sie liest, sortiert, rechnet und schreibt Entwürfe und Checklisten. Sie entscheidet nichts, verschickt nichts und unterschreibt nichts. Das machen Menschen.</p><p><strong>Beispiel Tech-Rider:</strong> Kommt ein Rider per Mail, legt die Automatik ihn ab und erstellt eine Aufgabe. Auf Knopfdruck liest die KI ihn und vergleicht ihn mit dem Inventar. Ein Mensch prüft das Ergebnis, erst dann entstehen Teilaufgaben. <button class="link" data-act="aufgabe" data-id="'+rid.id+'">Beispiel ansehen</button></p></section></div></div>'}
@@ -1647,13 +1665,18 @@ function vInventar(){const fin=isMem('fi',S.me),PR=zg()==='projekt';let h='<div 
   form=x=>S.invDel===x.id?'<form class="inline" data-form="invdel" data-x="'+x.id+'" style="margin:6px 0 0"><label>Wie viele?<input id="id-m" type="number" min="1" max="'+x.m+'" value="1" required></label><label>Was ist passiert?<select id="id-g">'+(x.mb?'<option>verbraucht</option>':'')+'<option>kaputt</option><option>verloren</option><option>gestohlen</option><option>ausgemustert</option></select></label>'+(x.mb?'<label>Für welche Veranstaltung?<select id="id-va">'+VERANST.map(v=>'<option>'+esc(v)+'</option>').join('')+'</select></label><span class="muted" style="font-size:13px;flex-basis:100%">Bei „verbraucht“ geht der Verbrauch als Rechnung dieser Veranstaltung an Finanzen. Fällt der Bestand unter '+x.mb+', kommt es von selbst auf die Einkaufsliste.</span>':'<label style="flex-direction:row;gap:6px;align-items:center;color:var(--fg)"><input id="id-ek" type="checkbox" checked> Auf die Einkaufsliste</label>')+'<button class="primary">Austragen</button><button type="button" data-act="invdel" data-x="'+x.id+'">Abbrechen</button></form>':'',
   mitZ=liste.some(x=>zust(x));
  h+='<section class="panel">';
- if(schmal){h+='<ul class="inv-list">'+liste.map(x=>'<li class="inv-item" data-sk="inv'+x.id+'"><div class="inv-name"><strong>'+esc(x.n)+'</strong> <span class="chip mini">'+esc(x.k||'–')+'</span></div>'+meld(x)+
+ const lst=L=>'<ul class="inv-list">'+L.map(x=>'<li class="inv-item" data-sk="inv'+x.id+'"><div class="inv-name"><strong>'+esc(x.n)+'</strong> <span class="chip mini">'+esc(x.k||'–')+'</span></div>'+meld(x)+
    '<div class="inv-zeile">'+menge(x)+(fin&&PREIS[x.id]!=null?' · <span class="muted">'+eur(PREIS[x.id])+' je Stück</span>':'')+(zust(x)?' '+zust(x):'')+(x.res.length||x.st==='reparatur'?'':' · <span class="muted">frei</span>')+'</div>'+
    (x.res.length?'<div class="inv-res">'+resL(x)+'</div>':'')+wahl(x)+form(x)+'</li>').join('')+'</ul>';
- }else{const sp=4+(fin?1:0)+(mitZ?1:0);
-  h+='<div class="scroll"><table class="inv-tab"><thead><tr><th style="width:27%">Gegenstand</th><th style="width:22%">Anzahl · Standort</th>'+(fin?'<th>Preis je Stück<br><span style="text-transform:none;letter-spacing:0">nur Finanzen</span></th>':'')+(mitZ?'<th>Prüfung / Zustand</th>':'')+'<th>Reserviert oder verliehen</th><th><span class="sr-only">Melden</span></th></tr></thead><tbody>'+
-  liste.map(x=>'<tr data-sk="inv'+x.id+'"><td><strong class="inv-n">'+esc(x.n)+'</strong><br><span class="chip mini">'+esc(x.k||'–')+'</span></td><td>'+menge(x)+'</td>'+(fin?'<td>'+(PREIS[x.id]!=null?eur(PREIS[x.id]):'–')+'</td>':'')+(mitZ?'<td>'+zust(x)+'</td>':'')+'<td>'+(x.res.length?resL(x):'<span class="muted">frei</span>')+'</td><td class="inv-akt">'+meld(x)+'</td></tr>'+
-   (wahl(x)||form(x)?'<tr class="inv-extra"><td colspan="'+sp+'">'+wahl(x)+form(x)+'</td></tr>':'')).join('')+'</tbody></table></div>';}
+ const sp=4+(fin?1:0)+(mitZ?1:0);
+ const tab=L=>'<div class="scroll"><table class="inv-tab"><thead><tr><th style="width:27%">Gegenstand</th><th style="width:22%">Anzahl · Standort</th>'+(fin?'<th>Preis je Stück<br><span style="text-transform:none;letter-spacing:0">nur Finanzen</span></th>':'')+(mitZ?'<th>Prüfung / Zustand</th>':'')+'<th>Reserviert oder verliehen</th><th><span class="sr-only">Melden</span></th></tr></thead><tbody>'+
+  L.map(x=>'<tr data-sk="inv'+x.id+'"><td><strong class="inv-n">'+esc(x.n)+'</strong><br><span class="chip mini">'+esc(x.k||'–')+'</span></td><td>'+menge(x)+'</td>'+(fin?'<td>'+(PREIS[x.id]!=null?eur(PREIS[x.id]):'–')+'</td>':'')+(mitZ?'<td>'+zust(x)+'</td>':'')+'<td>'+(x.res.length?resL(x):'<span class="muted">frei</span>')+'</td><td class="inv-akt">'+meld(x)+'</td></tr>'+
+   (wahl(x)||form(x)?'<tr class="inv-extra"><td colspan="'+sp+'">'+wahl(x)+form(x)+'</td></tr>':'')).join('')+'</tbody></table></div>';
+ // Inventar in Gruppen zum Aufklappen (Wunsch Team 07.12.2026). Kopfzeile nennt Anzahl und Warnungen; Finanzen: alles offen
+ const ohneGr=x=>!IGR.some(([,ks])=>ks.includes(x.k)),auf=S.invAuf||{};
+ IGR.concat([['Sonstiges',null]]).forEach(([g,ks])=>{const L=liste.filter(x=>ks?ks.includes(x.k):ohneGr(x));if(!L.length)return;
+  const mb=L.filter(x=>x.mb&&x.m<x.mb).length,rp=L.filter(x=>x.st==='reparatur').length,o=auf[g]!==undefined?auf[g]:fin||L.some(x=>S.invMeld===x.id||S.invDel===x.id);
+  h+='<details class="inv-gr" data-invauf="'+esc(g)+'"'+(o?' open':'')+'><summary><strong>'+esc(g)+'</strong> <span class="muted">· '+L.length+(L.length===1?' Ding':' Dinge')+'</span>'+(mb?' <span class="chip crit">'+mb+' unter Mindestbestand</span>':'')+(rp?' <span class="chip crit">'+rp+' in Reparatur</span>':'')+'</summary>'+(schmal?lst(L):tab(L))+'</details>'});
  if(!PR)h+='<form class="inline" data-form="invneu"><label class="grow">Neuer Gegenstand<input id="in-n" required placeholder="z. B. Stehtisch"></label><label>Kategorie<select id="in-k">'+KAT.map(k=>'<option>'+k+'</option>').join('')+'</select></label><label>Anzahl<input id="in-m" type="number" min="1" value="1" required></label><label>Mindestbestand<input id="in-mb" type="number" min="0" placeholder="nur Verbrauch"></label><label>Standort<input id="in-o" placeholder="z. B. Lager Hof"></label><label>Nächste Prüfung<input id="in-pr" type="date"></label><button>Ins Inventar</button></form>';
  h+='<form class="inline" data-form="inv"><label>Gegenstand<select id="iv-x">'+INV.map(x=>'<option value="'+x.id+'">'+esc(x.n)+'</option>').join('')+'</select></label><label>Datum<input id="iv-d" type="date" value="2026-11-28" required></label><label class="grow">Wofür oder an wen<input id="iv-z" required placeholder="z. B. Verleih an Kulturverein"></label><button class="primary">Reservieren</button></form>';
  if(S.invMsg)h+='<div class="box crit" style="margin-top:10px"><p>'+S.invMsg+'</p></div>';
@@ -2616,6 +2639,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||document.getElement
 
 document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.gemaauf;if(g!==undefined)(S.gemaOffen=S.gemaOffen||{})[g]=e.target.open},true);
 document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.dealauf;if(g!==undefined)(S.dealAuf=S.dealAuf||{})[g]=e.target.open},true);
+document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.invauf;if(g!==undefined)(S.invAuf=S.invAuf||{})[g]=e.target.open},true);
 // Rückfrage im eigenen Fenster statt Browser-„confirm“ (das hält die ganze Seite an und sieht je Browser anders aus).
 // Ablauf: frag() zeigt die Frage und bricht die Aktion erst einmal ab. Bei „Ja“ läuft derselbe Klick noch einmal, jetzt ist die Frage beantwortet.
 const JA=new Set();let fragOffen=null,fragNochmal=false,fragQuelle=null;
@@ -3027,13 +3051,16 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
  else if(d.form==='neu'){const v=VL.find(x=>x.id===+val('nv-v')),dd=val('nv-d'),von=val('nv-von'),bis=val('nv-bis'),o=val('nv-o'),raum=RAEUME.includes(o),name=(val('nv-t')||'').trim();
   const pub=nvPub(),rg=NV_REGEL[pub];if(!rg){toast('Bitte „Öffentlich“ oder „Privat“ wählen.');return}if(!v){toast('Bitte einen Ablauf wählen, z. B. „Konzert mit Band“.');return}
   if(!name||!dd)return;if(!von||!bis||von>=bis){toast('„Bis“ muss nach „Von“ liegen.');return}
+  const andr=o==='anderer Ort'?[(val('nv-on')||'').trim(),(val('nv-ow')||'').trim()]:null;
+  if(andr&&!andr[1]){toast('Bitte bei „Wo genau?“ eintragen, wo der Ort ist.');const x=document.getElementById('nv-ow');if(x)x.focus();return}
+  const oA=andr?andr.filter(Boolean).join(', '):o;
   if(raum&&!f.dataset.trotz){const k=nvKonflikt({d:dd,o,von,bis});if(k.length){const w=document.getElementById('nv-warn');w.innerHTML=nvWarnHtml(k);w.scrollIntoView({block:'center'});return}}
   // Kalendereintrag nach Regel: Öffentlich → „Veranstaltungen“ (nicht auf der Webseite, bis freigegeben) + Raum vormerken; Privat → „Raumbelegung“, ohne Raum „Allgemein“
   let ev=null,kal='';const rbSt=v.b==='vm'?'angefragt':'optioniert',rbE=()=>{const x={cal:'rb',d:dd,von,bis,t:o+': '+name,o,st:rbSt,b:v.b,i:E.length,wer:S.me};if(v.b==='vm')x.miete=true;if(f.dataset.trotz&&f.dataset.grund)x.ausn={grund:f.dataset.grund,wer:S.me,am:now()};E.push(x);return x};
-  if(rg.kal==='va'){ev={cal:'va',d:dd,von,bis,t:name,o:o==='anderer Ort'?'':o,web:false,b:v.b,i:E.length,wer:S.me};E.push(ev);VA_E[vaName(ev)]=ev;kal='„Veranstaltungen“';
+  if(rg.kal==='va'){ev={cal:'va',d:dd,von,bis,t:name,o:oA,web:false,b:v.b,i:E.length,wer:S.me};E.push(ev);VA_E[vaName(ev)]=ev;kal='„Veranstaltungen“';
    if(raum){rbE();kal+=' und „Raumbelegung“ – '+ST[rbSt]}}
   else if(raum){ev=rbE();kal='„Raumbelegung“ – '+ST[rbSt]}
-  else{ev={cal:'te',d:dd,von,bis,t:name,b:v.b,i:E.length,wer:S.me};E.push(ev);kal='„Allgemein“'}
+  else{ev={cal:'te',d:dd,von,bis,t:name,b:v.b,i:E.length,wer:S.me};if(oA)ev.o=oA;E.push(ev);kal='„Allgemein“'}
   const weg=t=>rg.ohne.some(re=>re.test(t))||(raum&&/^Ort festlegen/.test(t));
   const par=T({ersteller:S.me,t:name,b:v.b,p:S.me,frist:dd,fs:'arbeit',notiz:rg.name+'. Angelegt aus dem Ablauf „'+v.name+'“.',pub,pack:v.items.filter(i=>i.typ==='Packliste').map(i=>({t:i.t,ok:false})),vl:v.id});
   if(ev)par.ev=ev.i;else par.zt={d:dd,von,bis};if(!par.pack.length)par.pack=null;logA(par,'Vorgang aus Ablauf „'+v.name+'“ angelegt'+(ev?'; Termin '+fd(dd)+' '+von+'–'+bis+' in '+kal:'')+(f.dataset.trotz&&f.dataset.grund?'; Raum trotz Belegung eingetragen, Grund: „'+f.dataset.grund+'“':''));
@@ -3043,6 +3070,10 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
   if(v.b==='ft'){const w=((f.querySelector('#nv-ftw')||{}).value||'').trim();if(w){par.notiz+=' Wunsch der Kundschaft: '+w+'.';if(ev)ftk(vaName(ev)).wunsch=w}}
   toast((ev?'Termin eingetragen in '+kal+'. ':'')+A.filter(x=>x.parent===par.id).length+' Teilaufgaben angelegt.');if(v.b==='ft'&&ev&&canFt())go('foodtruck',{ftv:ev.i});else go('aufgabe',{a:par.id})}
  else if(d.form==='bst'){const par=A.find(x=>x.id===+d.id),ks=[...f.querySelectorAll('input[name=bst]:checked:not(:disabled)')].map(x=>x.value);if(!ks.length){toast('Bitte mindestens einen Baustein anhaken.');return}const n=bstAdd(par,ks);S.form='';toast(n+' Teilaufgaben angelegt.');render()}
+ else if(d.form==='urlaub'){const von=val('ur-von'),bis=val('ur-bis');if(!von||!bis)return;if(bis<von){toast('„Bis“ darf nicht vor „Von“ liegen.');return}
+  const x={cal:'ur',d:von,t:pn(S.me)+' – abwesend',p:S.me,i:E.length};if(bis!==von)x.ende=bis;E.push(x);S.form='';
+  const ein=A.filter(a=>isEinsatz(a)&&a.p===S.me&&a.z==='zugesagt'&&a.fs!=='abgesagt'&&a.datum>=von&&a.datum<=bis).length;
+  toast('Urlaub eingetragen: '+(bis!==von?fd(von)+' bis '+fd(bis):fd(von))+(ein?' Du hast in der Zeit '+ein+(ein===1?' Einsatz':' Einsätze')+' zugesagt, bitte abgeben.':''));render()}
  else if(d.form==='raum'){const x={o:val('rb-o'),d:val('rb-d'),von:val('rb-von'),bis:val('rb-bis'),t:(val('rb-t')||'').trim(),st:val('rb-st')};
   if(!x.t||!x.d){toast('Bitte Datum und „Wofür?“ eintragen.');return}if(x.von>=x.bis){toast('„Bis“ muss nach „Von“ liegen.');return}
   if(rbKonflikt(x).length){S.rbDraft=x;S.rbWarn=true;render()}else rbSpeichern(x)}
