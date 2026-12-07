@@ -372,7 +372,7 @@ M.push({b:'ep',p:'sam',r:'Vertretung',f:true,seit:'2026-11-19',status:'gefragt',
 
 let nid=100;
 const A=[];
-function T(o){const a=Object.assign({id:++nid,seit:HEUTE,blk:null,parent:null,p:'',frist:'',fs:'offen',art:'Büro',z:'',fn:false,fg:null,grund:'',k:[],pack:null,datum:'',von:'',bis:'',notiz:'',wv:'',wvText:'',ks:'',log:[],ext:null,fach:'',rider:null,rechnung:null,kasse:null,mit:[],erl:'einer',done:{},rem:'',remAn:'zust',ersteller:'',inv:null,hilfe:[]},o);A.push(a);return a}
+function T(o){const a=Object.assign({id:++nid,seit:HEUTE,blk:null,parent:null,p:'',frist:'',fs:'offen',art:'Büro',z:'',fn:false,fg:null,grund:'',k:[],pack:null,datum:'',von:'',bis:'',notiz:'',wv:'',wvText:'',ks:'',log:[],ext:null,fach:'',rider:null,rechnung:null,kasse:null,mit:[],erl:'einer',done:{},rem:'',remAn:'zust',ersteller:'',inv:null,hilfe:[],pflicht:null},o);A.push(a);return a}
 T({t:'Raumanfrage Geburtstagsfeier am 12.12. beantworten',b:'vm',p:'deniz',hilfe:[{von:'deniz',an:'mira',t:'Kannst du die Antwort heute rausschicken? Ich liege krank im Bett.',am:'19.11.2026, 18:40',st:'offen'}],frist:'2026-11-21',fs:'arbeit',fn:true,notiz:'Anfrage kam über das Formular auf der Webseite: Gruppenraum, 14 bis 19 Uhr, etwa 25 Gäste. Vortreffen am Telefon hat stattgefunden.',ks:'Vermietung',wv:'2026-11-19',wvText:'Rückruf: Gästezahl und Ende der Feier klären'});
 T({t:'Mietvertrag Chorprobe (Januar) vorbereiten',b:'vm',p:'deniz',frist:'2026-11-17',fn:true,fs:'arbeit',blk:{grund:'Warte auf Rückmeldung vom Chor, welche Probentage gelten',von:'deniz',am:'18.11.2026, 09:15'}});
 T({t:'Schlüsselübergabe für den Chor klären',b:'vm',frist:'2026-11-25'});
@@ -760,6 +760,7 @@ function hinweise(){const me=S.me,h=[];
   if(a.rechnung&&open(a)&&isMem('fi',me))h.push({a,t:'Neue Verbrauchsrechnung: '+a.rechnung.va});
   if(a.rem&&a.rem<=HEUTE&&open(a)&&(a.remAn==='alle'?(a.p===me||a.mit.includes(me)):a.remAn==='bereich'?isMem(a.b,me):a.p===me))h.push({a,t:'Erinnerung: '+a.t});
   if(isEinsatz(a)&&a.p===me&&a.z==='zugesagt'&&a.datum>=HEUTE&&a.datum<=dPlus(HEUTE,3))h.push({a,t:'Bald dein Einsatz: '+a.t+' ('+fd(a.datum)+', '+a.von+' Uhr)'});
+  if(isEinsatz(a)&&a.p===me&&a.z==='zugesagt'&&a.stz&&a.stz.an&&!a.stz.ab&&a.datum===dPlus(HEUTE,-1))h.push({a,t:'Ausstempeln vergessen? '+a.t+' ('+fd(a.datum)+'): bitte unter „Meine Einsätze“ „Ich bin fertig“ drücken',ziel:{v:'einsaetze'}});
   if(a.kasse&&open(a)&&isMem('fi',me))h.push({a,t:'Veranstaltung vorbei, Kasse abrechnen: '+a.kasse.va});
   if(a.rider&&!a.rider.ok&&isMem(a.b,me))h.push({a,t:'Neuer Tech-Rider eingegangen: '+a.t});
  });
@@ -822,22 +823,22 @@ function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)
   mehrPop=k=>'<div class="pop '+k+'" role="dialog" aria-label="Mehr"><ul class="mehr-list">'+mehr.map(n=>'<li><button data-act="nav" data-v="'+n[0]+'"'+(cur(n[0])?' aria-current="page"':'')+'>'+n[1]+'</button></li>').join('')+'<li>'+rueckBtn+'</li>'+
   '</ul><div class="mehr-ich"><span class="muted">Angemeldet als <strong>'+ich+'</strong></span><button data-act="logout">Abmelden</button></div></div>',
  ich=esc(pn(S.me)),rueckBtn='<button data-act="nav" data-v="rueck"'+(S.view==='rueck'?' aria-current="page"':'')+'>Rückgängig</button>';
- const hinw='<div class="pop pop-h" role="dialog" aria-label="Hinweise für dich"><h3>Hinweise für dich</h3>'+
+ const hinw='<div class="pop pop-h" role="dialog" aria-label="Nachrichten für dich"><h3>Nachrichten für dich</h3>'+
   (hn.length>1?'<p style="margin:0 0 6px"><button class="small" data-act="hgelalle">Alle als gelesen markieren</button></p>':'')+
   (hn.length?'<ul class="list">'+hn.map(x=>'<li class="row" style="flex-wrap:nowrap;align-items:center;gap:8px"><button class="go" style="flex:1" data-act="hinweis" data-id="'+x.a.id+'" data-k="'+esc(x.k)+'"'+(x.ziel?' data-ziel="'+esc(JSON.stringify(x.ziel))+'"':'')+'>'+esc(x.t)+'</button><button class="small" data-act="hgel" data-k="'+esc(x.k)+'" aria-label="Gelesen: '+esc(x.t)+'">✓ Gelesen</button></li>').join('')+'</ul>':'<p class="muted">Nichts Neues.</p>')+
   (ha.length?'<details style="margin-top:8px"><summary class="muted">Schon gesehen ('+ha.length+')</summary><ul class="list">'+ha.map(x=>'<li><button class="go muted" data-act="hinweis" data-id="'+x.a.id+'" data-k="'+esc(x.k)+'"'+(x.ziel?' data-ziel="'+esc(JSON.stringify(x.ziel))+'"':'')+'>'+esc(x.t)+'</button></li>').join('')+'</ul></details>':'')+
-  '<p class="muted" style="font-size:12px;margin-bottom:0">In der echten App kommen diese Hinweise zusätzlich per Teams oder E-Mail.</p></div>';
+  '<p class="muted" style="font-size:12px;margin-bottom:0">In der echten App kommen diese Nachrichten zusätzlich per Teams oder E-Mail.</p></div>';
  return '<header class="top"><div class="in" style="position:relative"><div class="brand"><i></i>Büro-App</div><nav class="nav-oben" aria-label="Hauptmenü">'+
  unten.map(n=>'<button data-act="nav" data-v="'+n[0]+'"'+(cur(n[0])?' aria-current="page"':'')+'>'+n[1]+'</button>').join('')+
  (mehr.length?'<span class="anker"><button data-act="mehr" aria-expanded="'+!!S.mehr+'"'+(imMehr?' aria-current="page"':'')+'>Mehr <span aria-hidden="true">▾</span></button>'+(S.mehr?mehrPop('pop-mehr-pc'):'')+'</span>':'')+
  '</nav>'+(zg()==='einsatz'?'':'<button class="such" data-act="suche"'+(S.view==='suche'?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Suchen</button>'+
  // „So geht’s“ immer sichtbar oben (Vorschlag aus dem Rollenspiel); Einsatz-Zugang hat es schon in der Leiste
- '<button class="such" data-act="nav" data-v="hilfe"'+(S.view==='hilfe'?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 17h.01"/></svg>So geht’s</button>')+'<span class="anker"><button class="bell" data-act="bell" aria-expanded="'+S.bell+'">Hinweise'+(hn.length?' <b>'+hn.length+'</b>':'')+'</button>'+(S.bell?hinw:'')+'</span>'+
+ '<button class="such" data-act="nav" data-v="hilfe"'+(S.view==='hilfe'?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 17h.01"/></svg>So geht’s</button>')+'<span class="anker"><button class="bell" data-act="bell" aria-expanded="'+S.bell+'">Nachrichten'+(hn.length?' <b>'+hn.length+'</b>':'')+'</button>'+(S.bell?hinw:'')+'</span>'+
  '<span class="anker"><button class="ich" data-act="ichmenu" aria-expanded="'+!!S.ichMenu+'" aria-haspopup="true">'+ich+' <span aria-hidden="true">▾</span></button>'+
  (S.ichMenu?'<div class="pop pop-ich"><p class="muted" style="margin:0 0 8px">Angemeldet als <strong>'+ich+'</strong></p><div class="row" style="gap:8px">'+rueckBtn+'<button data-act="logout">Abmelden</button></div></div>':'')+'</span>'+
  '</div></header>'+
  '<nav class="tabbar" aria-label="Hauptmenü unten">'+unten.map(n=>'<button data-act="nav" data-v="'+n[0]+'"'+(cur(n[0])?' aria-current="page"':'')+'>'+(kurz[n[0]]||n[1])+'</button>').join('')+
- '<button class="tb-bell" data-act="bell" aria-expanded="'+S.bell+'">Hinweise'+(hn.length?' <b>'+hn.length+'</b>':'')+'</button>'+
+ '<button class="tb-bell" data-act="bell" aria-expanded="'+S.bell+'">Nachrichten'+(hn.length?' <b>'+hn.length+'</b>':'')+'</button>'+
  '<button data-act="mehr" aria-expanded="'+!!S.mehr+'"'+(imMehr?' aria-current="page"':'')+'>Mehr</button></nav>'+
  (S.mehr||S.bell?'<button class="sheet-bg" data-act="zu" aria-label="Schließen" tabindex="-1"></button>':'')+
  (S.mehr?mehrPop('pop-mehr'):'')}
@@ -1050,7 +1051,7 @@ const BAUST=[
  {k:'K',n:'Theke',h:'Bestand, Thekenkasse, Abendzettel, Thekenkraft',i:[
   ['S','Getränke- und Verbrauchsbestand prüfen, Einkauf anlegen','bg',-7],['S','Thekenkasse mit Wechselgeld vorbereiten, PayPal POS bereitlegen','bg',-1,{mit:'E',t:'Theke- und Abendkasse mit Wechselgeld vorbereiten, PayPal POS bereitlegen'}],
   ['S','Abendzettel drucken','bg',0],['E','Theke','bg','theke','Theke'],
-  ['H','„Kasse abrechnen“ entsteht nach der Veranstaltung von selbst bei Finanzen. Am besten zu zweit zählen.',3]]},
+  ['H','„Kasse abrechnen“ entsteht nach der Veranstaltung von selbst bei Finanzen.',3]]},
  {k:'E',n:'Eintritt und Einlass',h:'Eintritt klären (auch: Künstler*in nimmt ihn selbst, ohne Vertrag), Abendkasse, Einlass',i:[
   ['S','Eintritt klären: Höhe, wer kassiert, wer ihn bekommt (auch möglich: die Künstler*in nimmt den Eintritt selbst, ohne Vertrag)','va',-28,{ohne:'B'}],
   ['S','Abendkasse mit Wechselgeld vorbereiten, PayPal POS bereitlegen','fi',-1,{ohne:'K'}],['E','Einlass und Abendkasse','va','kasse'],
@@ -1194,7 +1195,7 @@ function abendExtraHtml(a){const e=E[a.ev],v=vaName(e),kids=A.filter(x=>x.parent
  const sum=(t,z)=>'<summary style="cursor:pointer;padding:6px 0"><strong>'+t+'</strong> <span class="muted">· '+z+'</span></summary>';
  let st,ko=false;
  if(KKEINE[v])st='<span class="chip ok">Keine Kasse</span> <span class="muted">vermerkt von '+esc(pn(KKEINE[v].von))+', '+esc(KKEINE[v].am)+'</span>';
- else if(k&&k.fertig)st='<span class="chip ok">Kasse abgerechnet</span> <span class="muted">von '+esc(pn(k.fertig.von))+(k.fertig.zweit?' und '+esc(pn(k.fertig.zweit)):'')+', '+esc(k.fertig.am)+'</span>';
+ else if(k&&k.fertig)st='<span class="chip ok">Kasse abgerechnet</span> <span class="muted">von '+esc(pn(k.fertig.von))+', '+esc(k.fertig.am)+'</span>';
  else if(kt&&open(kt)){ko=true;st='<span class="chip warn">Kasse noch nicht abgerechnet</span> <button class="small" data-act="aufgabe" data-id="'+kt.id+'">Zur Aufgabe „Kasse abrechnen“</button>'}
  else st='<span class="muted">Nach dem Abend legt die App bei Finanzen von selbst die Aufgabe „Kasse abrechnen“ an.</span>';
  let h='<h2>Rund um den Abend</h2><section class="panel">';
@@ -1249,6 +1250,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.
  if(a.rider)h+='<div style="margin-top:14px">'+riderHtml(a)+'</div>';
  if(a.rechnung)h+='<div style="margin-top:14px">'+rechnungHtml(a)+'</div>';
  if(a.kasse)h+='<div style="margin-top:14px">'+kasseHtml(a.kasse.va)+'</div>';
+ if(a.pflicht&&a.pflicht.ziel&&open(a))h+='<p style="margin-top:14px"><button class="primary" data-act="pfgo" data-ziel="'+esc(JSON.stringify(a.pflicht.ziel))+'">Dorthin, wo es erledigt wird</button></p>';
  if(!a.parent){const meine=meineHier(a),frei=kids.filter(k=>open(k)&&!k.p&&!k.ext);
   h+=(kids.length?'<h2>Teilaufgaben ('+kids.filter(open).length+' offen von '+kids.length+')</h2>':'<h2>Teilaufgaben</h2><p class="muted" style="margin-top:0">Keine Teilaufgaben.</p>')+(kids.length?'<section class="panel">'+(frei.length?'<div class="row" style="margin-bottom:8px"><button class="primary" data-act="nehmealle" data-id="'+a.id+'">Alle freien Teilaufgaben übernehmen ('+frei.length+')</button></div>':'')+(a.ev!=null&&E[a.ev]?phasenHtml(kids,E[a.ev].d):'<ul class="list">'+kids.map(aItemHub).join('')+'</ul>')+'</section>':'')+
   (meine.some(x=>x!==a)?'<div style="margin-top:10px">'+(S.form==='abgebenalle'?abgebenHtml('abgebenalle',meine):'<button data-act="form" data-f="abgebenalle">Meine Aufgaben hier abgeben ('+meine.length+')</button>')+'</div>':'')+
@@ -1318,10 +1320,17 @@ function urlaubHtml(p){const u=E.filter(e=>e.cal==='ur'&&e.p===p&&(e.ende||e.d)>
  '<p class="muted" style="font-size:13px;margin-bottom:0">Das kommt aus dem Google-Kalender „SGDV Urlaub“. Eintragen dort: ganztägig, Titel „Name – Urlaub“, ohne Grund. An diesen Tagen kannst du keine Einsätze übernehmen, und niemand kann dich dafür einplanen. Kein Zugriff auf den Urlaubskalender? Frag deine Ansprechperson. <span class="nurentw">Nur im Entwurf</span> Die Einträge sind erfunden.</p></section>'}
 // Monatszettel (Arbeitszeit): Einsaetze des Monats bis heute. Gestempelte Zeit oder geplante Zeit, die Person korrigiert (a.stk) und schickt an Personal.
 const ZETTEL={},zVorbei=a=>a.datum<HEUTE||(a.datum===HEUTE&&!!(a.stz&&a.stz.ab));const zMin=t=>{const[h,m]=(t||'0:0').split(':');return +h*60+ +m},zHm=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
-function zZeile(a){const z=a.stz||{},k=a.stk||{},gest=!!(z.an&&z.ab),an=k.an||(gest?z.an:a.von),ab=k.ab||(gest?z.ab:a.bis),pause=k.pause!=null&&k.pause!==''?+k.pause:0;
- let d=zMin(ab)-zMin(an);if(d<0)d+=1440;return {a,an,ab,pause,min:Math.max(0,d-pause),gest,geaend:!!(k.an||k.ab||k.pause),bar:a.barAus?a.barAus.c:0}}
+function zZeile(a){const z=a.stz||{},k=a.stk||{},gest=!!(z.an&&z.ab),halb=!!(z.an&&!z.ab),an=k.an||(gest||halb?z.an:a.von),ab=k.ab||(gest?z.ab:a.bis),pause=k.pause!=null&&k.pause!==''?+k.pause:0;
+ let d=zMin(ab)-zMin(an);if(d<0)d+=1440;return {a,an,ab,pause,min:Math.max(0,d-pause),gest,halb,fehlt:halb&&!k.ab,geaend:!!(k.an||k.ab||k.pause),bar:a.barAus?a.barAus.c:0}}
 const zMonN=mon=>MONATE[+mon.slice(5)-1]+' '+mon.slice(0,4),zMonPlus=(mon,d)=>{let y=+mon.slice(0,4),m=+mon.slice(5)-1+d;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+String(m+1).padStart(2,'0')};
 function zDaten(me,mon){const zt=ZETTEL[me+'|'+mon],zl=zt&&zt.st!=='zurueck'?zt.zeilen:A.filter(a=>isEinsatz(a)&&a.p===me&&a.z==='zugesagt'&&a.fs!=='abgesagt'&&a.datum.slice(0,7)===mon&&zVorbei(a)).sort((x,y)=>x.datum.localeCompare(y.datum)).map(zZeile);return {zt,zl,sum:zl.reduce((n,r)=>n+r.min,0)}}
+// Geaenderte Zeile: was vorher stand (gestempelt oder geplant). Lohnzeile: Stunden x Stundenlohn, abzueglich bar. Fuer Person, Personal und Finanzen gleich (Wunsch Oezkan 07.12.2026)
+const zWar=r=>(r.gest&&r.a.stz?'gestempelt war '+r.a.stz.an+'–'+r.a.stz.ab:r.halb&&r.a.stz?'eingestempelt '+r.a.stz.an+', Ende fehlte':'geplant war '+r.a.von+'–'+r.a.bis)+(r.pause?', ohne Pause':'');
+function zGeld(min,l,bar,html){if(l==null||l==='')return 'Stundenlohn fehlt noch, den trägt Personal ein.';const b=Math.round(min/60*(+l)*100)/100,rest=Math.round((b-bar)*100)/100,st=x=>html?'<strong>'+x+'</strong>':x;
+ return zHm(min)+' Std. × '+eur(+l)+' = '+st(eur(b))+(bar?' · davon bar am Abend '+eur(bar)+' · '+(rest>=0?'zu überweisen '+st(eur(rest)):'zu viel bar: '+eur(-rest)):'')}
+function zTab(z){const sm=zHm(z.zeilen.reduce((n,r)=>n+r.min,0)),bar=z.zeilen.reduce((n,r)=>n+(r.bar||0),0)/100,l=z.lohn!=null?z.lohn:pp(z.p).lohn;
+ const her=r=>(r.bar?'<span class="chip warn">bar '+eur(r.bar/100)+'</span> ':'')+(r.fehlt&&!r.geaend?'<span class="chip warn">Ende fehlt, geplantes Ende eingesetzt</span>':r.geaend?'<span class="chip">geändert</span> <span class="muted" style="font-size:12px">'+zWar(r)+'</span>':r.gest?'<span class="chip ok">gestempelt</span>':'<span class="chip warn">geplante Zeit</span>');
+ return '<div class="scroll"><table><thead><tr><th>Tag</th><th>Einsatz</th><th>Beginn</th><th>Ende</th><th>Pause</th><th>Stunden</th><th>Herkunft</th></tr></thead><tbody>'+z.zeilen.map(r=>'<tr><td>'+fd(r.a.datum)+'</td><td>'+esc(r.a.t)+'</td><td>'+r.an+'</td><td>'+r.ab+'</td><td>'+(r.pause||0)+' min</td><td><strong>'+zHm(r.min)+'</strong></td><td>'+her(r)+'</td></tr>').join('')+'</tbody><tfoot><tr><th colspan="5">Summe</th><th>'+sm+' Std.</th><th></th></tr><tr><th colspan="5">Lohn</th><td colspan="2">'+zGeld(z.zeilen.reduce((n,r)=>n+r.min,0),l,bar,1)+'</td></tr></tfoot></table></div>'}
 // Beispiel (erfunden): Nele hat den Oktober schon an Personal geschickt
 (()=>{const zl=zDaten('nele','2026-10').zl;if(zl.length)ZETTEL['nele|2026-10']={p:'nele',mon:'2026-10',zeilen:zl,am:'02.11.',st:'eingereicht'}})();
 function zettelHtml(me){const mon=S.zMon||HEUTE.slice(0,7),{zt,zl,sum}=zDaten(me,mon),ed=!zt||zt.st==='zurueck',jetzt=mon===HEUTE.slice(0,7);
@@ -1329,15 +1338,14 @@ function zettelHtml(me){const mon=S.zMon||HEUTE.slice(0,7),{zt,zl,sum}=zDaten(me
   '<p class="muted" style="margin-top:0;font-size:13px">Deine Einsätze im Monat (ein Einsatz von heute erst, wenn du „Ich bin fertig“ gedrückt hast). Hast du gestempelt, steht hier die gestempelte Zeit. Sonst steht die geplante Zeit da: bitte prüfen und ändern, wenn es anders war. Am Monatsende schickst du den Zettel an Personal. Mit ‹ › siehst du frühere Monate.</p>';
  if(!zl.length)return h+'<p class="muted">In diesem Monat hattest du '+(jetzt?'noch ':'')+'keinen Einsatz.</p></section>';
  const inp=(r,w,typ)=>ed?'<input type="'+typ+'" data-stk="'+w+'" data-id="'+r.a.id+'" value="'+(w==='pause'?(r.pause||''):r[w])+'"'+(typ==='number'?' min="0" step="5" style="width:70px"':'')+' aria-label="'+esc(r.a.t)+', '+(w==='an'?'Beginn':w==='ab'?'Ende':'Pause in Minuten')+'">':(w==='pause'?(r.pause||0)+' min':r[w]);
- h+='<table><thead><tr><th>Tag</th><th>Einsatz</th><th>Beginn</th><th>Ende</th><th>Pause (min)</th><th>Stunden</th><th></th></tr></thead><tbody>'+zl.map(r=>'<tr><td>'+fd(r.a.datum)+'</td><td>'+esc(r.a.t)+'</td><td>'+inp(r,'an','time')+'</td><td>'+inp(r,'ab','time')+'</td><td>'+inp(r,'pause','number')+'</td><td><strong>'+zHm(r.min)+'</strong></td><td>'+(r.geaend?'<span class="chip">geändert</span>':r.gest?'<span class="chip ok">gestempelt</span>':'<span class="chip warn">geplant, bitte prüfen</span>')+(r.bar?' <span class="chip warn">bar '+eur(r.bar/100)+'</span>':'')+'</td></tr>').join('')+'</tbody><tfoot><tr><th colspan="5">Summe</th><th>'+zHm(sum)+' Std.</th><th></th></tr></tfoot></table>';
+ h+='<table><thead><tr><th>Tag</th><th>Einsatz</th><th>Beginn</th><th>Ende</th><th>Pause (min)</th><th>Stunden</th><th></th></tr></thead><tbody>'+zl.map(r=>'<tr><td>'+fd(r.a.datum)+'</td><td>'+esc(r.a.t)+'</td><td>'+inp(r,'an','time')+'</td><td>'+inp(r,'ab','time')+'</td><td>'+inp(r,'pause','number')+'</td><td><strong>'+zHm(r.min)+'</strong></td><td>'+(r.fehlt&&!r.geaend?'<span class="chip warn">Ende fehlt, bitte prüfen</span>':r.geaend?'<span class="chip">geändert</span> <span class="muted" style="font-size:12px">'+zWar(r)+'</span>':r.gest?'<span class="chip ok">gestempelt</span>':'<span class="chip warn">geplant, bitte prüfen</span>')+(r.bar?' <span class="chip warn">bar '+eur(r.bar/100)+'</span>':'')+'</td></tr>').join('')+'</tbody><tfoot><tr><th colspan="5">Summe</th><th>'+zHm(sum)+' Std.</th><th></th></tr><tr><th colspan="5">Lohn</th><td colspan="2">'+zGeld(sum,zt&&zt.lohn!=null?zt.lohn:pp(me).lohn,zl.reduce((n,r)=>n+(r.bar||0),0)/100,1)+'</td></tr></tfoot></table>';
  h+=!zt?'':zt.st==='zurueck'?'<div class="box crit" style="margin:8px 0"><p style="margin:0"><strong>Personal hat den Zettel zurückgegeben:</strong> '+esc(zt.grund)+'</p><p style="margin:4px 0 0;font-size:13px">Bitte prüfen, ändern und neu schicken.</p></div>':zt.st==='bestaetigt'?'<p style="margin-bottom:6px"><span class="chip ok">Bestätigt von '+esc(pn(zt.okVon))+' am '+esc(zt.okAm)+'</span>'+(zt.aus?' <span class="chip ok">Ausgezahlt am '+esc(zt.aus.am)+'</span>':'')+'</p>':'<p style="margin-bottom:6px"><span class="chip warn">An Personal geschickt am '+esc(zt.am)+'</span> <span class="muted" style="font-size:13px">Personal prüft und bestätigt den Zettel.</span></p>';
  h+='<p class="row" style="margin-bottom:0">'+(!ed?'':'<button class="primary" data-act="zsend" data-mon="'+mon+'">An Personal schicken</button>')+'<button data-act="nav" data-v="zdruck">Drucken</button></p>';
  return h+'</section>'}
 // Personal: eingereichte Stundenzettel pruefen, bestaetigen oder mit Grund zurueckgeben (Vier-Augen: nie den eigenen)
 function stzHtml(){const ks=Object.keys(ZETTEL),off=ks.filter(k=>ZETTEL[k].st==='eingereicht'),ok=ks.filter(k=>ZETTEL[k].st==='bestaetigt'),zr=ks.filter(k=>ZETTEL[k].st==='zurueck');
  const sm=z=>zHm(z.zeilen.reduce((n,r)=>n+r.min,0)),kopf=z=>esc(pn(z.p))+' · '+zMonN(z.mon)+' · '+sm(z)+' Std.';
- const her=r=>(r.bar?'<span class="chip warn">bar '+eur(r.bar/100)+'</span> ':'')+(r.geaend?'<span class="chip">geändert</span> <span class="muted" style="font-size:12px">'+(r.gest&&r.a.stz?'gestempelt '+r.a.stz.an+'–'+r.a.stz.ab:'geplant '+r.a.von+'–'+r.a.bis)+'</span>':r.gest?'<span class="chip ok">gestempelt</span>':'<span class="chip warn">geplante Zeit</span>');
- const tab=z=>'<div class="scroll"><table><thead><tr><th>Tag</th><th>Einsatz</th><th>Beginn</th><th>Ende</th><th>Pause</th><th>Stunden</th><th>Herkunft</th></tr></thead><tbody>'+z.zeilen.map(r=>'<tr><td>'+fd(r.a.datum)+'</td><td>'+esc(r.a.t)+'</td><td>'+r.an+'</td><td>'+r.ab+'</td><td>'+(r.pause||0)+' min</td><td><strong>'+zHm(r.min)+'</strong></td><td>'+her(r)+'</td></tr>').join('')+'</tbody><tfoot><tr><th colspan="5">Summe</th><th>'+sm(z)+' Std.</th><th></th></tr></tfoot></table></div>';
+ const tab=zTab;
  let h='<div class="box" style="margin-bottom:12px"><p style="margin:0;font-size:13px"><strong>Stundenzettel der Leute mit Zugang „Einsatz“.</strong> Bitte mit den Einsätzen im Kalender vergleichen, besonders Zeilen mit „geplante Zeit“ (nicht gestempelt) und „geändert“. Stimmt etwas nicht, gib den Zettel mit Grund zurück. <span class="nurentw">Nur im Entwurf</span> In der echten App liegen die Zettel in einer geschützten Tabelle und werden 2 Jahre aufbewahrt.</p></div>';
  h+='<section class="panel"><h3 style="margin-top:0">Zu prüfen ('+off.length+')</h3>'+(off.length?off.map(k=>{const z=ZETTEL[k];return '<div style="border-top:1px solid var(--line);padding:10px 0"><p style="margin:0 0 6px"><strong>'+kopf(z)+'</strong> <span class="muted" style="font-size:13px">· eingereicht am '+esc(z.am)+'</span></p>'+tab(z)+
   (z.p===S.me?'<p class="muted" style="font-size:13px">Das ist dein eigener Zettel. Den bestätigt jemand anderes.</p>':
@@ -1346,7 +1354,7 @@ function stzHtml(){const ks=Object.keys(ZETTEL),off=ks.filter(k=>ZETTEL[k].st===
  if(zr.length)h+='<section class="panel" style="margin-top:12px"><h3 style="margin-top:0">Zurückgegeben ('+zr.length+')</h3><ul class="list">'+zr.map(k=>{const z=ZETTEL[k];return '<li><div class="main"><strong>'+kopf(z)+'</strong><div class="muted" style="font-size:13px">Grund: '+esc(z.grund)+'</div></div><span class="chip warn">wartet auf Korrektur</span></li>'}).join('')+'</ul></section>';
  if(ok.length)h+='<details class="panel" style="margin-top:12px"><summary><strong>Bestätigt ('+ok.length+')</strong></summary><ul class="list">'+ok.map(k=>{const z=ZETTEL[k];return '<li><div class="main"><strong>'+kopf(z)+'</strong><div class="muted" style="font-size:13px">bestätigt am '+esc(z.okAm)+' von '+esc(pn(z.okVon))+'</div></div><span class="chip ok">bestätigt</span></li>'}).join('')+'</ul></details>';
  const ep=P.filter(p=>zg(p.id)==='einsatz');
- h+='<section class="panel" style="margin-top:12px"><h3 style="margin-top:0">Stundenlohn</h3><p class="muted" style="font-size:13px;margin-top:0">Damit Finanzen den Betrag sieht (Stunden × Stundenlohn). Sehen nur Personal und Finanzen.</p><ul class="list">'+ep.map(p=>'<li><div class="main"><strong>'+esc(p.name)+'</strong><div class="muted" style="font-size:13px">'+esc(p.info||'')+'</div></div><label style="flex-direction:row;align-items:center;gap:6px">€ pro Stunde<input type="number" min="0" step="0.01" style="width:90px" data-lohn="'+p.id+'" value="'+(p.lohn!=null?p.lohn:'')+'" aria-label="Stundenlohn '+esc(p.name)+'"></label></li>').join('')+'</ul></section>';
+ h+='<section class="panel" style="margin-top:12px"><h3 style="margin-top:0">Stundenlohn</h3><p class="muted" style="font-size:13px;margin-top:0">Damit der Betrag ausgerechnet wird (Stunden × Stundenlohn). Die Liste sehen nur Personal und Finanzen. Jede Person sieht ihren eigenen Stundenlohn und Betrag auf ihrem Stundenzettel.</p><ul class="list">'+ep.map(p=>'<li><div class="main"><strong>'+esc(p.name)+'</strong><div class="muted" style="font-size:13px">'+esc(p.info||'')+'</div></div><label style="flex-direction:row;align-items:center;gap:6px">€ pro Stunde<input type="number" min="0" step="0.01" style="width:90px" data-lohn="'+p.id+'" value="'+(p.lohn!=null?p.lohn:'')+'" aria-label="Stundenlohn '+esc(p.name)+'"></label></li>').join('')+'</ul></section>';
  return h}
 // Finanzen: Auslagenerstattung festhalten – wer, wie viel, wann ueberwiesen; steht danach auch in Einnahmen und Ausgaben und in der CSV (fuer das Finanzamt). Probelauf Lena 05.12.2026
 function auslHtml(){const al=BEL.filter(b=>b.bez.startsWith('Auslage')),wart=al.filter(b=>b.st!=='geprüft'),off=al.filter(b=>b.st==='geprüft'&&!b.erst),fertig=al.filter(b=>b.erst);
@@ -1361,7 +1369,7 @@ function auslHtml(){const al=BEL.filter(b=>b.bez.startsWith('Auslage')),wart=al.
 // Finanzen: von Personal bestaetigte Stundenzettel auszahlen (Betrag = Stunden x Stundenlohn, den Personal eintraegt)
 const zSum=z=>z.zeilen.reduce((n,r)=>n+r.min,0),zLohn=z=>{const l=z.lohn!=null?z.lohn:pp(z.p).lohn;return l==null||l===''?null:+l},zBetrag=z=>{const l=zLohn(z);return l==null?null:Math.round(zSum(z)/60*l*100)/100},zBar=z=>z.zeilen.reduce((n,r)=>n+(r.bar||0),0)/100,zRest=z=>{const b=zBetrag(z);return b==null?null:Math.round((b-zBar(z))*100)/100};
 function lohnHtml(){const ks=Object.keys(ZETTEL).filter(k=>ZETTEL[k].st==='bestaetigt'),off=ks.filter(k=>!ZETTEL[k].aus),fertig=ks.filter(k=>ZETTEL[k].aus);
- const zeile=(k,knopf)=>{const z=ZETTEL[k],l=zLohn(z),b=zBetrag(z),bar=zBar(z),rest=zRest(z),q=pp(z.p);return '<li><div class="main"><strong>'+esc(pn(z.p))+' · '+zMonN(z.mon)+'</strong><div class="muted" style="font-size:13px">'+zHm(zSum(z))+' Std. × '+(l!=null?eur(l):'?')+(b!=null?' = '+eur(b):'')+(bar?' · davon bar am Abend '+eur(bar):'')+' · bestätigt von '+esc(pn(z.okVon))+' am '+esc(z.okAm)+(z.aus?' · erledigt am '+esc(z.aus.am)+' von '+esc(pn(z.aus.von)):'')+'</div>'+(rest>0?'<div class="muted" style="font-size:13px">Konto: '+(q.iban?esc(q.kinh||'')+' · '+esc(q.iban):'<span class="chip crit">keine Bankverbindung</span> ('+esc(pn(z.p))+' trägt sie unter „Meine Zeiten“ ein)')+'</div>':'')+'</div><div class="row">'+(b==null?'<span class="chip crit">Stundenlohn fehlt (Personal)</span>':rest<0?'<span class="chip crit">zu viel bar: '+eur(-rest)+', bitte klären</span>':'<strong>'+(rest>0?'zu überweisen '+eur(rest):'alles bar bezahlt')+'</strong>')+(knopf&&b!=null?'<button class="small primary" data-act="lohnaus" data-k="'+esc(k)+'">'+(rest>0?'Überwiesen':rest<0?'Geklärt':'Erledigt')+'</button>':'')+'</div></li>'};
+ const zeile=(k,knopf)=>{const z=ZETTEL[k],l=zLohn(z),b=zBetrag(z),bar=zBar(z),rest=zRest(z),q=pp(z.p);return '<li><div class="main"><strong>'+esc(pn(z.p))+' · '+zMonN(z.mon)+'</strong><div class="muted" style="font-size:13px">'+zHm(zSum(z))+' Std. × '+(l!=null?eur(l):'?')+(b!=null?' = '+eur(b):'')+(bar?' · davon bar am Abend '+eur(bar):'')+' · bestätigt von '+esc(pn(z.okVon))+' am '+esc(z.okAm)+(z.aus?' · erledigt am '+esc(z.aus.am)+' von '+esc(pn(z.aus.von)):'')+'</div>'+zTab(z)+(rest>0?'<div class="muted" style="font-size:13px">Konto: '+(q.iban?esc(q.kinh||'')+' · '+esc(q.iban):'<span class="chip crit">keine Bankverbindung</span> ('+esc(pn(z.p))+' trägt sie unter „Meine Zeiten“ ein)')+'</div>':'')+'</div><div class="row">'+(b==null?'<span class="chip crit">Stundenlohn fehlt (Personal)</span>':rest<0?'<span class="chip crit">zu viel bar: '+eur(-rest)+', bitte klären</span>':'<strong>'+(rest>0?'zu überweisen '+eur(rest):'alles bar bezahlt')+'</strong>')+(knopf&&b!=null?'<button class="small primary" data-act="lohnaus" data-k="'+esc(k)+'">'+(rest>0?'Überwiesen':rest<0?'Geklärt':'Erledigt')+'</button>':'')+'</div></li>'};
  let h='<h2>Stundenzettel zur Auszahlung</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:13px">Von Personal bestätigt. Betrag = Stunden × Stundenlohn (den Stundenlohn trägt Personal ein). Was schon bar aus der Kasse kam, ist abgezogen. Lohnsteuer und Abgaben, z. B. beim Minijob, rechnet die App nicht.</p>'+(off.length?'<ul class="list">'+off.map(k=>zeile(k,true)).join('')+'</ul>':'<p class="muted">Nichts auszuzahlen.</p>');
  if(fertig.length)h+='<details style="margin-top:8px"><summary class="muted">Schon ausgezahlt ('+fertig.length+')</summary><ul class="list">'+fertig.map(k=>zeile(k,false)).join('')+'</ul></details>';
  return h+'</section>'}
@@ -1369,7 +1377,7 @@ function lohnHtml(){const ks=Object.keys(ZETTEL).filter(k=>ZETTEL[k].st==='besta
 function vZDruck(){const me=S.me,mon=S.zMon||HEUTE.slice(0,7),{zt,zl,sum}=zDaten(me,mon),fa=pp().fach||'';
  let h='<div class="wrap zettel"><div class="row noprint" style="margin-bottom:12px"><button class="primary" onclick="window.print()">Drucken</button><button data-act="nav" data-v="zeiten">Zurück</button><span class="muted" style="font-size:13px">Im Druckfenster kannst du auch „Als PDF speichern“ wählen.</span></div>'+
   '<h1>Stundenzettel '+zMonN(mon)+'</h1><p class="k">'+esc(pn(me))+(fa?' · Einsatzbereich: '+esc(fa):'')+'</p>';
- h+=zl.length?'<table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">Tag</th><th style="text-align:left">Einsatz</th><th>Beginn</th><th>Ende</th><th>Pause</th><th>Stunden</th></tr></thead><tbody>'+zl.map(r=>'<tr><td style="white-space:nowrap">'+fd(r.a.datum)+'</td><td>'+esc(r.a.t)+(r.geaend?' <span class="k">(geändert)</span>':r.gest?'':' <span class="k">(geplante Zeit)</span>')+(r.bar?' <span class="k">(bar ausgezahlt '+eur(r.bar/100)+')</span>':'')+'</td><td style="text-align:center">'+r.an+'</td><td style="text-align:center">'+r.ab+'</td><td style="text-align:center">'+(r.pause||0)+' min</td><td style="text-align:right"><strong>'+zHm(r.min)+'</strong></td></tr>').join('')+'</tbody><tfoot><tr><th colspan="5" style="text-align:left">Summe</th><th style="text-align:right">'+zHm(sum)+' Std.</th></tr></tfoot></table>':'<p>In diesem Monat gab es keinen Einsatz.</p>';
+ h+=zl.length?'<table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">Tag</th><th style="text-align:left">Einsatz</th><th>Beginn</th><th>Ende</th><th>Pause</th><th>Stunden</th></tr></thead><tbody>'+zl.map(r=>'<tr><td style="white-space:nowrap">'+fd(r.a.datum)+'</td><td>'+esc(r.a.t)+(r.fehlt&&!r.geaend?' <span class="k">(Ende fehlt, geplantes Ende eingesetzt)</span>':r.geaend?' <span class="k">(geändert, '+zWar(r)+')</span>':r.gest?'':' <span class="k">(geplante Zeit)</span>')+(r.bar?' <span class="k">(bar ausgezahlt '+eur(r.bar/100)+')</span>':'')+'</td><td style="text-align:center">'+r.an+'</td><td style="text-align:center">'+r.ab+'</td><td style="text-align:center">'+(r.pause||0)+' min</td><td style="text-align:right"><strong>'+zHm(r.min)+'</strong></td></tr>').join('')+'</tbody><tfoot><tr><th colspan="5" style="text-align:left">Summe</th><th style="text-align:right">'+zHm(sum)+' Std.</th></tr><tr><td colspan="6" style="text-align:right">'+zGeld(sum,zt&&zt.lohn!=null?zt.lohn:pp(me).lohn,zl.reduce((n,r)=>n+(r.bar||0),0)/100)+'</td></tr></tfoot></table>':'<p>In diesem Monat gab es keinen Einsatz.</p>';
  h+='<p class="k">'+(!zt||zt.st==='zurueck'?'Noch nicht an Personal geschickt (Stand '+fd(HEUTE)+').':zt.st==='bestaetigt'?'Bestätigt von '+esc(pn(zt.okVon))+' (Personal) am '+esc(zt.okAm):'An Personal geschickt am '+esc(zt.am))+'</p>';
  return h+'<div class="row zpk" style="gap:40px;margin-top:36px;align-items:flex-end"><div style="flex:1"><div class="l"></div><span class="k">Datum, Unterschrift '+esc(pn(me))+'</span></div><div style="flex:1"><div class="l"></div><span class="k">Datum, Unterschrift Personal</span></div></div></div>'}
 // Auszahlung: wie die Person ihren Lohn bekommt (Standard). Bankverbindung sehen nur sie und Finanzen.
@@ -1416,23 +1424,32 @@ function vRunde(){const op=A.filter(open);const sec=(t,arr,f)=>'<section class="
  return h+'</div></div>'}
 
 // Stempeln (Arbeitszeit): freiwillig, am Tag des Einsatzes; die App merkt die echte Uhrzeit. Wer nicht stempelt, traegt die Zeit spaeter im Monatszettel ein.
+// Stempeln (auch fuer „Ich bin fertig“ am Tag danach mit nachgetragener Zeit)
+function stempeln(a,w,t,nach){a.stz=a.stz||{};a.stz[w]=t;
+  logA(a,(w==='an'?'Angefangen':'Fertig')+' um '+t+' Uhr '+(nach?'(am Tag danach nachgetragen)':'(gestempelt)'));merke((w==='an'?'Angefangen gestempelt: ':'Fertig gestempelt: ')+a.t,()=>{delete a.stz[w];if(w==='ab'&&a.barAus&&!a.barAus.drin)delete a.barAus;return true},()=>JSON.stringify(a.stz));
+  let bt='';if(w==='ab'&&auswA(a)==='bar'){const l=pp(a.p).lohn;if(l==null||l==='')bt=' Kein Stundenlohn hinterlegt: Bar geht heute nicht, bitte Personal fragen.';else{let m=zMin(a.stz.ab)-zMin(a.stz.an);if(m<0)m+=1440;const c=Math.round(m/60*l*100),va=einsVa(a);a.barAus={c,am:now(),va,kasse:einsKasse(a)};bt=' Bitte '+eur(c/100)+' bar aus der '+KS2[a.barAus.kasse]+' geben lassen und quittieren.'+(va?'':' Keine Veranstaltung gefunden: Ausgabe bitte von Hand in die Kasse eintragen.')}}
+  toast(w==='an'?'Gestempelt: angefangen um '+t+' Uhr.':(nach?'Eingetragen: fertig um ':'Gestempelt: fertig um ')+t+' Uhr.'+(bt||' Danke!'));render()}
 function stempelBtn(a){const z=a.stz||{},ab='<button class="small" data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Doch absagen</button>';
- if(a.datum!==HEUTE)return ab;
- const wahl='<label style="flex-direction:row;align-items:center;gap:6px;font-size:13px">Lohn heute<select data-ausw-heute="'+a.id+'"><option value="ueb"'+(auswA(a)==='ueb'?' selected':'')+'>überweisen</option><option value="bar"'+(auswA(a)==='bar'?' selected':'')+'>bar am Abend</option></select></label>';
+ // Abend ueber Mitternacht (Wunsch Oezkan 07.12.2026): am Tag danach noch „Ich bin fertig“ und Foto, aber kein neues Anfangen
+ const gestern=a.datum===dPlus(HEUTE,-1);if(a.datum!==HEUTE&&!gestern)return ab;if(gestern&&!z.an)return '<span class="chip">gestern</span>';
+ const wahl='<label style="flex-direction:row;align-items:center;gap:6px;font-size:13px">'+(gestern?'Lohn für gestern':'Lohn heute')+'<select data-ausw-heute="'+a.id+'"><option value="ueb"'+(auswA(a)==='ueb'?' selected':'')+'>überweisen</option><option value="bar"'+(auswA(a)==='bar'?' selected':'')+'>bar am Abend</option></select></label>';
  if(!z.an)return wahl+'<button class="small primary" data-act="stempel" data-id="'+a.id+'" data-w="an">Ich fange an</button>'+ab;
- if(!z.ab)return wahl+'<span class="chip">Angefangen '+z.an+' Uhr</span><button class="small primary" data-act="stempel" data-id="'+a.id+'" data-w="ab">Ich bin fertig</button>';
+ // Vergessen auszustempeln (Wunsch Oezkan 07.12.2026): am Tag danach ab 6 Uhr nicht die Uhrzeit nehmen, sondern fragen
+ if(!z.ab&&gestern&&+now().slice(-5,-3)>=6)return wahl+'<span class="chip warn">Ausstempeln vergessen? Angefangen '+z.an+' Uhr</span><form class="inline" data-form="stzende" data-id="'+a.id+'" style="display:flex;gap:6px;align-items:flex-end"><label style="flex-direction:row;align-items:center;gap:6px;font-size:13px">Wann warst du fertig?<input type="time" id="se-'+a.id+'" value="'+a.bis+'" required></label><button class="small primary">Ich bin fertig</button></form>';
+ if(!z.ab)return wahl+(gestern?'<span class="chip warn">Ausstempeln vergessen? Angefangen '+z.an+' Uhr</span>':'<span class="chip">Angefangen '+z.an+' Uhr</span>')+'<button class="small primary" data-act="stempel" data-id="'+a.id+'" data-w="ab">Ich bin fertig</button>';
  return '<span class="chip ok">Gestempelt '+z.an+'–'+z.ab+' Uhr</span>'+(a.barAus?'<span class="chip warn">Bar: '+eur(a.barAus.c/100)+' aus der '+KS2[a.barAus.kasse]+', bitte quittieren</span>':'')}
 function vEinsaetze(){const me=S.me,fa=pp().fach||'',byD=(x,y)=>(x.datum+x.von).localeCompare(y.datum+y.von);
  const ein=A.filter(a=>isEinsatz(a)&&open(a)),passt=a=>!!fa&&(a.fach===fa||(fa==='Theke'&&a.art==='Theke'));
- const anfr=ein.filter(a=>a.p===me&&a.z==='angefragt').sort(byD),zu=ein.filter(a=>a.p===me&&a.z==='zugesagt'&&a.datum>=HEUTE).sort(byD),frei=ein.filter(a=>!a.p&&!a.ext&&a.datum>=HEUTE&&passt(a)).sort(byD);
+ const anfr=ein.filter(a=>a.p===me&&a.z==='angefragt').sort(byD).concat(ein.filter(a=>a.p===me&&a.z==='abgesagt'&&a.datum>=HEUTE).sort(byD)),zu=ein.filter(a=>a.p===me&&a.z==='zugesagt'&&a.datum>=dPlus(HEUTE,-1)).sort(byD),frei=ein.filter(a=>!a.p&&!a.ext&&a.datum>=HEUTE&&passt(a)).sort(byD);
  const par=a=>a.parent&&A.find(x=>x.id===a.parent);
  const mit=a=>[...new Set(A.filter(x=>x!==a&&isEinsatz(x)&&x.datum===a.datum&&x.z==='zugesagt'&&x.p&&x.p!==me).map(x=>pn(x.p)).concat(A.filter(x=>isEinsatz(x)&&x.datum===a.datum&&x.ext).map(x=>exN(x.ext)+' (extern)')))];
  const card=(a,btn)=>{const v=par(a),m=mit(a),ve=v&&v.ev!=null?E[v.ev]:null,ort=a.o||(ve&&ve.o)||'',an=v&&v.p?pn(v.p):'',teams=v&&v.p?' <button class="link" data-act="teams" data-p="'+v.p+'">Im Teams-Chat schreiben</button>':'';return '<li><div class="main"><strong>'+esc(a.t)+'</strong><div class="muted" style="font-size:13px">'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr'+(ort?' · <strong>'+esc(ort)+'</strong>':'')+(v?' · '+esc(v.t):'')+'</div>'+(a.notiz?'<div class="muted" style="font-size:13px">'+esc(a.notiz)+'</div>':'')+
   (m.length?'<div class="muted" style="font-size:13px">Am selben Tag dabei: '+m.map(esc).join(', ')+'</div>':'')+(an?'<div class="muted" style="font-size:13px">Fragen an: '+esc(an)+teams+'</div>':'')+'</div><div class="row">'+btn+'</div></li>'};
  const sec=(t,l,f,leer)=>'<section class="panel" style="margin-bottom:12px"><h3 style="margin-top:0">'+t+' ('+l.length+')</h3>'+(l.length?'<ul class="list">'+l.map(f).join('')+'</ul>':'<p class="muted">'+leer+'</p>')+'</section>';
  let h='<div class="wrap"><h1>Meine Einsätze</h1><p class="sub">'+(fa?'Dein Einsatzbereich: '+esc(fa)+'. ':'')+'Du wirst nur mit deiner Zusage eingeplant.</p>';
- h+=sec('Anfragen an dich',anfr,a=>card(a,(urlaubSperre(a)?URL_CHIP:'<button class="small primary" data-act="zusage" data-id="'+a.id+'" data-z="zugesagt">Zusagen</button>')+'<button class="small" data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Absagen</button>'),'Keine offenen Anfragen.');
- h+=sec('Zugesagt',zu,a=>card(a,stempelBtn(a)),'Noch keine Einsätze.');
+ // Abgesagte Anfrage bleibt stehen (blass, Schild „Abgesagt“), bis jemand anderes angefragt wird; „Doch zusagen“ holt sie zurueck (Wunsch Oezkan 07.12.2026)
+ h+=sec('Anfragen an dich',anfr,a=>a.z==='abgesagt'?card(a,'<span class="chip crit">Abgesagt</span>'+(urlaubSperre(a)?URL_CHIP:'<button class="small" data-act="zusage" data-id="'+a.id+'" data-z="zugesagt">Doch zusagen</button>')).replace('<div class="main">','<div class="main" style="opacity:.6">'):card(a,(urlaubSperre(a)?URL_CHIP:'<button class="small primary" data-act="zusage" data-id="'+a.id+'" data-z="zugesagt">Zusagen</button>')+'<button class="small" data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Absagen</button>'),'Keine offenen Anfragen.');
+ h+=sec('Zugesagt',zu,a=>card(a,stempelBtn(a)+azBtn(a)),'Noch keine Einsätze.');
  h+='<p class="muted" style="font-size:13px;margin-top:-4px">Am Tag des Einsatzes kannst du mit „Ich fange an“ und „Ich bin fertig“ deine Zeit stempeln. Das ist freiwillig.</p>';
  h+=sec('Offen'+(fa?' für '+esc(fa):''),frei,a=>card(a,urlaubSperre(a)?URL_CHIP:'<button class="small primary" data-act="einNehme" data-id="'+a.id+'">Ich mach das</button>'),'Gerade fehlt niemand.');
  return h+'<p class="muted" style="font-size:13px">Aufgaben, Finanzen und Kontaktdaten bleiben beim Team. Telefonnummern stehen hier nicht.</p></div>'}
@@ -1463,8 +1480,9 @@ function vHilfe(){if(zg()==='einsatz')return '<div class="wrap help"><h1>So geht
  '<li><strong>Offen in deinem Einsatzbereich:</strong> Einsätze, für die noch jemand fehlt. Mit „Ich mach das“ trägst du dich ein.</li>'+
  '<li><strong>Meine Zeiten:</strong> Trag ein, wann du kannst. Eingeplant wirst du nur in diesen Zeiten und nur mit deiner Zusage.</li>'+
  '<li><strong>Stempeln:</strong> Am Tag des Einsatzes drückst du unter „Meine Einsätze“ auf „Ich fange an“ und am Ende auf „Ich bin fertig“. Das ist freiwillig.</li>'+
- '<li><strong>Stundenzettel:</strong> Unter „Meine Zeiten“ stehen deine Einsätze des Monats mit der gestempelten oder der geplanten Zeit. Stimmt etwas nicht, änderst du es. Am Monatsende drückst du „An Personal schicken“. Mit ‹ › siehst du frühere Monate, mit „Drucken“ bekommst du den Zettel auf Papier oder als PDF.</li>'+
- '<li><strong>Danach:</strong> Personal prüft deinen Zettel. Gibt Personal ihn zurück, steht der Grund dabei: ändern und neu schicken. Ob er bestätigt und ausgezahlt ist, siehst du unter „Hinweise“.</li>'+
+ '<li><strong>Stundenzettel:</strong> Unter „Meine Zeiten“ stehen deine Einsätze des Monats mit der gestempelten oder der geplanten Zeit. Stimmt etwas nicht, änderst du es. Bei einer geänderten Zeile steht dabei, was vorher gestempelt oder geplant war; das sehen auch Personal und Finanzen. Unter der Summe steht, wie viel Geld du dafür bekommst. Am Monatsende drückst du „An Personal schicken“. Mit ‹ › siehst du frühere Monate, mit „Drucken“ bekommst du den Zettel auf Papier oder als PDF.</li>'+
+ '<li><strong>Danach:</strong> Personal prüft deinen Zettel. Gibt Personal ihn zurück, steht der Grund dabei: ändern und neu schicken. Ob er bestätigt und ausgezahlt ist, siehst du unter „Nachrichten“.</li>'+
+ '<li><strong>Abendzettel:</strong> Bei einem Einsatz an einem Veranstaltungsabend öffnest du unter „Meine Einsätze“ mit „Abendzettel“ den Zettel zum Drucken. Am Abend fotografierst du den ausgefüllten Zettel und lädst das Foto dort hoch. Das geht auch noch am Tag danach, falls es nach Mitternacht wird; dann kannst du dort auch noch „Ich bin fertig“ drücken. Ab 6 Uhr morgens fragt die App dabei, wann du fertig warst. Vergisst du es ganz, steht im Stundenzettel „Ende fehlt, bitte prüfen“: Dann trägst du dort dein Ende ein. Finanzen sieht es bei der Kassenabrechnung.</li>'+
  '<li><strong>Auszahlung:</strong> Unter „Meine Zeiten“ wählst du, wie du deinen Lohn bekommst: Überweisung am Monatsende oder bar am Abend aus der Kasse. Dort trägst du auch deine Bankverbindung ein. Am Einsatztag kannst du bei „Lohn heute“ für diesen Abend umstellen. Bei bar zeigt dir die App nach „Ich bin fertig“ den Betrag. Den bekommst du aus der Kasse und unterschreibst eine Quittung.</li>'+
  '<li><strong>Fragen:</strong> An die Ansprechperson, die beim Einsatz steht. Mit „Im Teams-Chat schreiben“ erreichst du sie direkt.</li></ol>'+
  '<p class="muted" style="font-size:13px">Du siehst nur deine Einsätze und wer am selben Tag mitarbeitet. Aufgaben, Finanzen und Kontaktdaten bleiben beim Team.</p></section></div>';
@@ -1495,8 +1513,8 @@ function vHilfe(){if(zg()==='einsatz')return '<div class="wrap help"><h1>So geht
  '<li><strong>„Unsere Gerichte“</strong>: Rezept, Zubereitung, Zutaten und Preis je Gericht.</li></ul></section>'+
  '<section class="panel"><h3>Stundenzettel</h3><ul>'+
  '<li>Leute mit Zugang „Einsatz“, zum Beispiel Thekenkräfte, stempeln am Einsatztag freiwillig und schicken am Monatsende ihren Stundenzettel an Personal.</li>'+
- '<li><strong>Personal</strong> findet die Zettel unter Bereiche › Personal › „Stundenzettel“ und unter „Hinweise“. Zeilen mit „geplante Zeit“ oder „geändert“ genau ansehen. Dann „Bestätigen“ oder mit Grund „Zurückgeben“. Den eigenen Zettel bestätigt immer jemand anderes. Dort steht auch der Stundenlohn je Person.</li>'+
- '<li><strong>Finanzen</strong> sieht bestätigte Zettel unter Finanzen › Geld › „Stundenzettel zur Auszahlung“ mit Betrag (Stunden × Stundenlohn). Was schon bar am Abend aus der Kasse kam, ist abgezogen. Den Rest überweist Finanzen auf das Konto, das dort steht, und drückt „Überwiesen“. Lohnsteuer und Abgaben rechnet die App nicht.</li>'+
+ '<li><strong>Personal</strong> findet die Zettel unter Bereiche › Personal › „Stundenzettel“ und unter „Nachrichten“. Zeilen mit „geplante Zeit“ oder „geändert“ genau ansehen (bei „geändert“ steht dabei, was vorher war). Dann „Bestätigen“ oder mit Grund „Zurückgeben“. Den eigenen Zettel bestätigt immer jemand anderes. Dort steht auch der Stundenlohn je Person.</li>'+
+ '<li><strong>Finanzen</strong> sieht bestätigte Zettel unter Finanzen › Geld › „Stundenzettel zur Auszahlung“ mit Betrag (Stunden × Stundenlohn) und dem ganzen Zettel; bei geänderten Zeilen steht, was vorher war. Was schon bar am Abend aus der Kasse kam, ist abgezogen. Den Rest überweist Finanzen auf das Konto, das dort steht, und drückt „Überwiesen“. Damit nichts untergeht, steht jeder neue Zettel auch als Aufgabe im Bereich (bei Personal „Stundenzettel prüfen“, bei Finanzen „Lohn überweisen“, ebenso „Auslage erstatten“). Die Aufgabe erledigt sich von selbst, sobald es gemacht ist. Lohnsteuer und Abgaben rechnet die App nicht.</li>'+
  '<li><strong>Bar am Abend:</strong> Will jemand den Lohn bar, zeigt die App den Betrag nach „Ich bin fertig“. Wer die Kasse hat, gibt das Geld aus der Kasse und lässt sich eine Quittung unterschreiben. In der Kassenabrechnung steht der Betrag schon als Barausgabe.</li></ul></section>'+
  '<section class="panel"><h3>Etwas finden</h3><p>Oben auf jeder Seite steht der Knopf <strong>„Suchen“</strong>. Tipp ein Wort ein, zum Beispiel „Chor“ oder „Zelt“. Die App zeigt passende Aufgaben, Termine, Kontakte und Inventar. Ein Klick auf einen Treffer öffnet ihn.</p><p>Du findest nur, was du sowieso sehen darfst.</p><p><strong>Orange Schrift</strong> heißt: Das kannst du anklicken.</p></section>'+
  '<section class="panel"><h3>Kalender und Urlaub</h3><p>Im Kalender stehen die Kalender des Vereins in einer Ansicht: <strong>Allgemein</strong> (Gedenken, Treffen mit Initiativen, Presse, Handwerker), <strong>Veranstaltungen</strong>, <strong>Raumbelegung</strong> und <strong>Urlaub</strong>. Dazu kommen die <strong>Thekenschichten</strong>. Die macht die App von selbst aus den Einsätzen an der Theke.</p><p><strong>Urlaub</strong> trägst du im Google-Kalender „SGDV Urlaub“ ein, ganztägig, auch über mehrere Tage. An diesen Tagen kannst du keine Einsätze übernehmen, und niemand kann dich dafür einplanen. Fällt eine Frist in deinen Urlaub, fragt die App nach. Deinen Urlaub siehst du unter „Meine Zeiten“.</p></section>'+
@@ -1705,7 +1723,7 @@ function pruefMappeHtml(v){const e=VA_E[v];if(!e)return '';const d=dealVon(v),x=
     '<button class="small" data-act="deal" data-ev="'+e.i+'">Deal ansehen</button>')}
  bel.filter(b=>b.honorar).forEach(b=>zeile(b.datei?true:false,'Honorar extern: '+esc(b.n.replace(/^Honorar\s*/,'')),eur(b.betrag)+' · '+(b.st==='geprüft'?'übernommen':'noch zu prüfen'),zeig(b)));
  if(KKEINE[v])zeile(true,'Zählprotokoll (Kasse)','Keine Kasse an diesem Abend · vermerkt von '+esc(pn(KKEINE[v].von))+' am '+esc(KKEINE[v].am),'');
- else if(vorbei||k)zeile(k&&k.fertig?true:false,'Zählprotokoll (Kasse)',k&&k.fertig?'Abgerechnet von '+esc(pn(k.fertig.von))+(k.fertig.zweit?' und '+esc(pn(k.fertig.zweit)):'')+' am '+esc(k.fertig.am)+(k.gaeste?' · '+esc(k.gaeste)+' zahlende Gäste':''):'Noch nicht abgerechnet','');
+ else if(vorbei||k)zeile(k&&k.fertig?true:false,'Zählprotokoll (Kasse)',k&&k.fertig?'Abgerechnet von '+esc(pn(k.fertig.von))+' am '+esc(k.fertig.am)+(k.gaeste?' · '+esc(k.gaeste)+' zahlende Gäste':''):'Noch nicht abgerechnet','');
  if(FIN[v].some(f=>f.pp))zeile(FIN[v].some(f=>f.pp==='offen')?'Auszahlung offen':true,'PayPal POS','Kartenzahlungen: Auszahlung laut Kontoauszug abhaken','');
  const bOffen=bel.filter(b=>b.st==='zu prüfen'&&!b.vertrag&&!b.honorar),ohne=bel.filter(b=>!b.datei);
  if(bel.length)zeile(bOffen.length?bOffen.length+' zu prüfen':true,'Belege zu dieser Veranstaltung',bel.length+' Beleg'+(bel.length>1?'e':'')+(ohne.length?' · '+ohne.length+' ohne Quittung':'')+' · '+bel.map(b=>esc(b.n)+' '+eur(b.teile.filter(t=>t.va===v).reduce((s,t)=>s+t.b,0))).join(', '),'');
@@ -1744,7 +1762,7 @@ function tagesberichtHtml(){const y=S.finM.y,m=S.finM.m;
   h+='<div class="panel" style="margin-top:10px;background:var(--bg)"><div class="row" style="justify-content:space-between"><strong>'+esc(kurz(v))+'</strong><span class="muted" style="font-size:13px">'+(ev&&ev.von?zeitE(ev)+' Uhr':'')+(ev&&ev.o?' · '+esc(ev.o):'')+'</span></div>'+
   (FIN[v].length?'<div class="scroll"><table><thead><tr><th>Art</th><th>Posten</th><th>MwSt</th><th>Betrag</th><th>Herkunft</th></tr></thead><tbody>'+FIN[v].map(x=>'<tr><td><span class="chip'+(x.art==='Einnahme'?' ok':'')+'">'+x.art+'</span></td><td>'+esc(x.p)+'</td><td>'+esc(x.mw||'')+'</td><td>'+(x.art==='Ausgabe'?'– ':'')+eur(x.b)+'</td><td class="muted">'+esc(x.q)+finQKnopf(x)+'</td></tr>').join('')+'</tbody></table></div>'+finQZeig(v):'<p class="muted">Noch keine Einnahmen oder Ausgaben eingetragen.</p>')+
   '<p style="margin:8px 0">Einnahmen '+eur(e)+' · Ausgaben '+eur(a)+' · <strong>Ergebnis '+eur(e-a)+'</strong></p>'+
-  (k&&k.fertig?'<p class="muted" style="font-size:13px;margin:0">Kasse abgerechnet von '+esc(pn(k.fertig.von))+(k.fertig.zweit?' und '+esc(pn(k.fertig.zweit)):'')+' am '+esc(k.fertig.am)+'.</p>'+kAktiv(k).map(s=>'<details open><summary>Zählprotokoll '+KS2[s]+'</summary>'+kProtokoll(k[s],false,i,s)+'</details>').join('')
+  (k&&k.fertig?'<p class="muted" style="font-size:13px;margin:0">Kasse abgerechnet von '+esc(pn(k.fertig.von))+' am '+esc(k.fertig.am)+'.</p>'+kAktiv(k).map(s=>'<details open><summary>Zählprotokoll '+KS2[s]+'</summary>'+kProtokoll(k[s],false,i,s)+'</details>').join('')
    :KKEINE[v]?'<p class="muted" style="font-size:13px;margin:0">Keine Kasse an diesem Abend (vermerkt von '+esc(pn(KKEINE[v].von))+').</p>'
    :'<p class="row" style="margin:0"><span class="chip warn">Kasse noch nicht abgerechnet</span><button class="small" data-act="kopen" data-va="'+i+'">Kasse abrechnen (Zählprotokoll)</button></p>')+'</div>'});
  if(vs.length>1)h+='<p style="margin-top:10px"><strong>Tag gesamt:</strong> Einnahmen '+eur(ge)+' · Ausgaben '+eur(ga)+' · <strong>Ergebnis '+eur(ge-ga)+'</strong></p>';
@@ -1776,27 +1794,28 @@ function kTeil(k,s,i){const kk=k[s],r=kCalc(kk);
  '<p class="muted" style="font-size:13px;margin:4px 0 0">Den Tagesbericht aus PayPal POS als PDF in die Aufgabe hängen. Nur den Kartenanteil eintragen, damit Bargeld nicht doppelt zählt.</p>'+
  '<div class="box ok" id="kz-'+i+'-'+s+'-erg" style="margin-top:10px">'+ergHtml(r,s)+'</div></div>'}
 function ftVa(v){return /Foodtruck/.test(v)||(VA_E[v]&&VA_E[v].b==='ft')}
-function kasseHtml(v){if(!(isMem('fi',S.me)||(ftVa(v)&&isMem('ft',S.me))))return '<div class="box"><p>Die Kassenabrechnung sehen nur die Personen, die Finanzen machen.</p></div>';
+function kasseHtml(v){const h=kasseHtml0(v);return (isMem('fi',S.me)||(ftVa(v)&&isMem('ft',S.me))?azFotoHtml(v):'')+h}
+function kasseHtml0(v){if(!(isMem('fi',S.me)||(ftVa(v)&&isMem('ft',S.me))))return '<div class="box"><p>Die Kassenabrechnung sehen nur die Personen, die Finanzen machen.</p></div>';
  if(KKEINE[v])return '<section class="panel"><h3>Keine Kasse: '+esc(v)+'</h3><p>An diesem Abend gab es keine Kasse. Vermerkt von '+esc(pn(KKEINE[v].von))+' am '+esc(KKEINE[v].am)+'.</p><button class="small" data-act="kkeinweg" data-vn="'+esc(v)+'">Doch eine Kasse abrechnen</button></section>';
- const i=VERANST.indexOf(v),neu=()=>({a:{},e:{},aus:[],karte:0}),k=KASSE[v]||(KASSE[v]={abend:neu(),theke:neu(),ft:ftVa(v)?neu():null,modus:ftVa(v)?'kein':'verein',mw:{abend:'',theke:'19 %',ft:''},von:S.me,zweit:'',fertig:null});
+ const i=VERANST.indexOf(v),neu=()=>({a:{},e:{},aus:[],karte:0}),k=KASSE[v]||(KASSE[v]={abend:neu(),theke:neu(),ft:ftVa(v)?neu():null,modus:ftVa(v)?'kein':'verein',mw:{abend:'',theke:'19 %',ft:''},von:S.me,fertig:null});
  // Lohn bar am Abend (Stundenzettel): kommt von selbst als Barausgabe in die passende Kasse
  if(!k.fertig)A.forEach(a=>{const b=a.barAus;if(b&&!b.drin&&b.va===v){const s=k[b.kasse]?b.kasse:'abend';k[s].aus.push({p:'Lohn bar: '+pn(a.p)+' ('+a.t+')',c:b.c,beleg:'Quittung '+pn(a.p)});b.drin=true}});
  if(k.fertig){const r=kAlle(k);return '<section class="panel"><h3>Kasse abgerechnet: '+esc(v)+'</h3><p>'+esc(MODUS[k.modus])+'.</p>'+kAktiv(k).map(s=>'<div class="box ok" style="margin-top:8px"><p><strong>'+KS2[s]+'</strong> (Mehrwertsteuer '+esc(s==='ft'?'Essen 7 %, Getränke 19 %':k.mw[s]||'nicht gewählt')+')</p>'+ergHtml(r[s],s)+'</div>').join('')+
-  '<p class="muted" style="font-size:13px">Gezählt von '+esc(pn(k.fertig.von))+(k.fertig.zweit?' und '+esc(pn(k.fertig.zweit)):' (allein)')+' am '+esc(k.fertig.am)+'.</p>'+
+  '<p class="muted" style="font-size:13px">Gezählt von '+esc(pn(k.fertig.von))+' am '+esc(k.fertig.am)+'.</p>'+
   kAktiv(k).map(s=>'<details open><summary>Zählprotokoll '+KS2[s]+'</summary>'+kProtokoll(k[s],false,i,s)+(k[s].aus.length?'<ul>'+k[s].aus.map(x=>'<li>'+esc(x.p)+': '+cent(x.c)+' (Beleg '+esc(x.beleg||'fehlt')+')</li>').join('')+'</ul>':'')+'</details>').join('')+'</section>'}
  const opt=(sel,leer)=>(leer?'<option value="">niemand</option>':'')+P.filter(p=>planbar(p.id)).map(p=>'<option value="'+p.id+'"'+(p.id===sel?' selected':'')+'>'+esc(p.name)+'</option>').join('');
- return '<section class="panel" id="kasse"><h3>Kasse abrechnen: '+esc(v)+'</h3>'+(k.ft?'':'<p class="muted" style="font-size:13px">')+(k.ft?'':'Zwei Kassen: Abendkasse für den Eintritt, Thekenkasse für Getränke. Je Kasse ein Zählprotokoll, dazu die Kartenzahlungen aus PayPal POS. Die App rechnet die Einnahmen aus. Am besten zu zweit zählen.</p>')+
+ return '<section class="panel" id="kasse"><h3>Kasse abrechnen: '+esc(v)+'</h3>'+(k.ft?'':'<p class="muted" style="font-size:13px">')+(k.ft?'':'Zwei Kassen: Abendkasse für den Eintritt, Thekenkasse für Getränke. Je Kasse ein Zählprotokoll, dazu die Kartenzahlungen aus PayPal POS. Die App rechnet die Einnahmen aus.</p>')+
  (k.ft?'<p class="muted" style="font-size:13px">Foodtruck: Verkauft wird aus dem Wagen heraus. Eine Barkasse mit Zählprotokoll, dazu die Kartenzahlungen aus PayPal POS.</p>':'')+
  '<form data-form="kasse" data-va="'+i+'">'+(k.ft?'':'<label style="max-width:520px">Eintritt bei dieser Veranstaltung<select data-act="kmodus" data-va="'+i+'">'+Object.keys(MODUS).map(m=>'<option value="'+m+'"'+(m===k.modus?' selected':'')+'>'+MODUS[m]+'</option>').join('')+'</select></label>')+
  (k.modus!=='kein'?'<label style="max-width:320px;margin-top:8px">Zahlende Gäste laut Strichliste (für die GEMA)<input type="number" min="0" data-kg="1" data-va="'+i+'" value="'+(k.gaeste||'')+'"></label>':'')+kAktiv(k).map(s=>kTeil(k,s,i)).join('')+
- '<div class="row" style="align-items:flex-end;margin-top:12px"><label>Gezählt von<select data-act="kvon" data-va="'+i+'">'+opt(k.von)+'</select></label><label>Zweite Person<select data-act="kzweit" data-va="'+i+'">'+opt(k.zweit,1)+'</select></label><button type="button" class="primary" data-act="kfertig" data-va="'+i+'">Abrechnung abschließen</button><button type="button" data-act="kkeine" data-vn="'+esc(v)+'">Es gab keine Kasse</button></div>'+
+ '<div class="row" style="align-items:flex-end;margin-top:12px"><label>Gezählt von<select data-act="kvon" data-va="'+i+'">'+opt(k.von)+'</select></label><button type="button" class="primary" data-act="kfertig" data-va="'+i+'">Abrechnung abschließen</button><button type="button" data-act="kkeine" data-vn="'+esc(v)+'">Es gab keine Kasse</button></div>'+
  '<p class="muted" style="font-size:13px">Beim Abschließen kommen die Einnahmen getrennt nach Eintritt und Getränke, bar und Karte, mit Mehrwertsteuersatz in die Übersicht, dazu jede Barausgabe. Eine geschätzte Einnahme wird ersetzt. Bekommt die Band den Eintritt, steht die Auszahlung an die Band als Ausgabe darin.</p></form></section>'}
 function kFertig(i){const v=VERANST[i],k=KASSE[v],r=kAlle(k),akt=kAktiv(k);
  if(!akt.some(s=>r[s].e>0||r[s].karte>0)){toast('Bitte erst zählen: Nachher ist noch leer.');return}
  if(akt.includes('ft')&&r.ft.ges!==0){if(r.ft.getr==null){toast('Bitte eintragen, wie viel davon Getränke waren (Tagesbericht PayPal POS). Keine Getränke verkauft? Dann 0.');return}if(r.ft.getr>r.ft.ges){toast('Die Getränke sind mehr als der ganze Verkauf. Bitte den Tagesbericht prüfen.');return}}
  const ohneSatz=akt.filter(s=>s!=='ft'&&r[s].ges!==0&&!k.mw[s]);if(ohneSatz.length){toast('Bitte den Mehrwertsteuersatz wählen: '+ohneSatz.map(s=>POS2[s]).join(', ')+'.');return}
- if(k.zweit&&k.zweit===k.von){toast('Die zweite Person muss eine andere sein.');return}
- k.fertig={von:k.von,zweit:k.zweit,am:now()};const wer=pn(k.von)+(k.zweit?' und '+pn(k.zweit):'');
+ 
+ k.fertig={von:k.von,am:now()};const wer=pn(k.von);
  const vorher=FIN[v].length;FIN[v]=FIN[v].filter(x=>!(x.art==='Einnahme'&&/Schätzung/.test(x.p)));const ersetzt=vorher-FIN[v].length;
  akt.forEach(s=>{const x=r[s],mw=k.mw[s];
   const kt=s==='ft'?'Essen und Foodtruck':undefined;
@@ -1920,17 +1939,23 @@ function gemaHtml(){const fin=isMem('fi',S.me);if(!(isMem('va',S.me)||fin))retur
   '<tr><td colspan="4"><strong>Summe 2026</strong></td><td><strong>'+eur(sum)+'</strong></td></tr></tbody></table></div><div class="row" style="margin-top:8px"><button data-act="kskcsv">Als Excel (CSV) herunterladen</button></div>'+
   '<p class="muted" style="font-size:13px">Grundlage für die jährliche Meldung an die Künstlersozialkasse. Nicht geprüft: ab wann der Verein abgabepflichtig ist, welcher Satz gilt und ob der an die Band ausgezahlte Eintritt mitzählt. Bitte mit der Steuerberatung oder der KSK klären.</p></section>'}
  return h}
+// Foto vom ausgefuellten Abendzettel (je Veranstaltung und Person). Papier bleibt in der Barkasse und geht spaeter an Finanzen (Entscheidung Oezkan 07.12.2026)
+const AZFOTO={};
+function azBtn(a){const v=einsVa(a);if(!v)return '';const f=(AZFOTO[v]||{})[S.me];
+ return '<button class="small" data-act="azoffen" data-v="'+esc(v)+'">Abendzettel</button>'+(a.datum!==HEUTE&&a.datum!==dPlus(HEUTE,-1)?'':(f?'<span class="chip ok">Foto vom Zettel hochgeladen</span>':'')+'<label class="small" style="flex-direction:row;align-items:center;gap:6px;font-size:13px">'+(f?'Neues Foto':'Foto vom ausgefüllten Zettel')+'<input type="file" accept="image/*" capture="environment" data-azfoto="'+esc(v)+'" aria-label="Foto vom ausgefüllten Abendzettel hochladen"></label>')}
+function azFotoHtml(v){const o=AZFOTO[v];if(!o||!Object.keys(o).length)return '';
+ return '<section class="panel" style="margin-bottom:12px"><h3 style="margin-top:0">Foto vom Abendzettel</h3>'+Object.keys(o).map(p=>'<figure style="margin:8px 0"><img src="'+o[p].foto+'" alt="Foto vom Abendzettel, hochgeladen von '+esc(pn(p))+'" style="max-width:100%;border:1px solid var(--line);border-radius:8px"><figcaption class="muted" style="font-size:13px">Hochgeladen von '+esc(pn(p))+' am '+esc(o[p].am)+'. Der Papierzettel liegt in der Barkasse.</figcaption></figure>').join('')+'</section>'}
 function abendzettel(v){S.zettel=v;S.zurueck=S.view;go('zettel')}
 function vZettel(){const v=S.zettel,e=VA_E[v]||{},x=VD[v]||{};if(!v)return vStart();
  const leer='<td class="zl"></td>',rows=STUECK.map(c=>'<tr><td>'+stLbl(c)+'</td>'+leer+leer+leer+leer+'</tr>').join('');
  const strich=Array.from({length:12},()=>'<span class="sb"></span>').join('');
- return '<div class="wrap zettel"><div class="row noprint" style="margin-bottom:12px"><button class="primary" onclick="window.print()">Drucken</button><button data-act="nav" data-v="'+(S.zurueck||'start')+'">Zurück</button><span class="muted" style="font-size:13px">Auf Papier für den Abend. Danach in der App unter Finanzen › Kasse abrechnen eintragen.</span></div>'+
+ return '<div class="wrap zettel"><div class="row noprint" style="margin-bottom:12px"><button class="primary" onclick="window.print()">Drucken</button><button data-act="nav" data-v="'+(S.zurueck||'start')+'">Zurück</button><span class="muted" style="font-size:13px">'+(zg()==='einsatz'?'Auf Papier für den Abend. Am Ende ausgefüllt fotografieren und das Foto unter „Meine Einsätze“ hochladen.':'Auf Papier für den Abend. Danach in der App unter Finanzen › Kasse abrechnen eintragen.')+'</span></div>'+
   '<h1>Abendzettel: '+esc(v)+'</h1><p class="k">ZK Hochfeld · SGDV e.V. · Ort: '+esc(e.o||'')+' · Eintritt: '+(x.preis&&+x.preis?esc(x.preis)+' €':'frei / ohne')+' · GEMA: '+(x.gema?'ja':'nein')+'</p>'+
   '<h2>Ablauf</h2><table><tr><th>Aufbau</th><th>Soundcheck</th><th>Einlass</th><th>Beginn</th><th>Ende</th><th>Abbau bis</th></tr><tr>'+(()=>{const dz=dealVon(v)||{zl:{}},zc=u=>u?'<td>'+esc(u)+'</td>':leer;return zc(dz.zl.aufbau)+zc(dz.zl.soundcheck)+zc(dz.einlass)+zc(e.von)+zc(dz.ende||e.bis)+zc(dz.zl.abbau)})()+'</tr></table>'+
   '<h2>Zahlende Gäste (Strichliste, je Kästchen 5 Striche)</h2><div>'+strich+'</div><p>Summe zahlende Gäste: ________ (für die GEMA)</p>'+
   '<div class="zpk"><h2>Zählprotokoll</h2><div class="scroll"><table><tr><th>Schein / Münze</th><th>Abendkasse vorher</th><th>Abendkasse nachher</th><th>Thekenkasse vorher</th><th>Thekenkasse nachher</th></tr>'+rows+'<tr><th>Summe</th>'+leer+leer+leer+leer+'</tr></table></div>'+
   '<p>Karte laut PayPal POS: Abendkasse ________ €   Thekenkasse ________ €</p>'+
-  '<h2>Gezählt</h2><table><tr><th>Name</th><th>Unterschrift</th></tr><tr>'+leer+leer+'</tr><tr>'+leer+leer+'</tr></table></div>'+
+  '<h2>Gezählt</h2><table><tr><th>Name</th><th>Unterschrift</th></tr><tr>'+leer+leer+'</tr></table></div>'+
   '<h2>Barausgaben aus der Kasse (Beleg in die Kasse)</h2><table><tr><th>Wofür</th><th>Betrag</th><th>Beleg-Nr.</th></tr><tr>'+leer+leer+leer+'</tr><tr>'+leer+leer+leer+'</tr></table>'+
   (x.gtyp==='eintritt'?'<p><strong>Eintritt geht an die Band:</strong> erst zählen, dann gegen Quittung auszahlen.</p>':'')+
   '<h2>Besondere Vorkommnisse</h2><div class="l"></div><div class="l"></div>'+
@@ -2268,7 +2293,7 @@ function vBericht(){const bt=S.bt;
    (d.vereinb?'<h2>Vereinbarungen</h2><p>'+esc(d.vereinb)+'</p>':'')+(d.vnr?'<p class="k">Vertrag Nr. '+esc(d.vnr)+' ('+VSTAT[d.vstat]+')</p>':'')}
  else{const s=salden(e),k=KASSE[v],off=evAufg(e).filter(open);
   h+='<h2>Zahlen</h2><table><tr><td></td><th>Plan</th><th>Ist</th></tr><tr><td>Zahlende Gäste</td><td>'+esc(d.erw||'–')+'</td><td>'+esc(x.gaeste||'–')+'</td></tr><tr><td>Einnahmen</td><td>'+eur(s.pE)+'</td><td>'+eur(s.iE)+'</td></tr><tr><td>Ausgaben</td><td>'+eur(s.pA)+'</td><td>'+eur(s.iA)+'</td></tr><tr><th>Ergebnis</th><th>'+eur(s.pE-s.pA)+'</th><th>'+eur(s.iE-s.iA)+'</th></tr></table>'+
-   '<h2>Stand</h2><p>Kasse: '+(k&&k.fertig?'abgerechnet von '+esc(pn(k.fertig.von))+(k.fertig.zweit?' und '+esc(pn(k.fertig.zweit)):''):'noch nicht abgerechnet')+'<br>GEMA: '+(x.gema?'Setlist '+esc(SETL[x.setlist]):'nicht nötig')+'<br>Vertrag: '+VSTAT[d.vstat]+'</p>'+
+   '<h2>Stand</h2><p>Kasse: '+(k&&k.fertig?'abgerechnet von '+esc(pn(k.fertig.von)):'noch nicht abgerechnet')+'<br>GEMA: '+(x.gema?'Setlist '+esc(SETL[x.setlist]):'nicht nötig')+'<br>Vertrag: '+VSTAT[d.vstat]+'</p>'+
    '<h2>Noch offen ('+off.length+')</h2>'+(off.length?'<ul>'+off.map(a=>'<li>'+esc(a.t)+' – '+(a.p?esc(pn(a.p)):'noch niemand')+'</li>').join('')+'</ul>':'<p>Nichts offen.</p>')}
  if(hin)h+='<h2>'+(bt==='nach'?'Was lief gut, was nicht?':'Hinweis')+'</h2><p>'+esc(hin)+'</p>';
  return h+'</div>'}
@@ -2543,14 +2568,26 @@ function kopfAbstand(){const hd=$('header.top'),s=document.documentElement.style
 addEventListener('resize',kopfAbstand);
 // Doppelklick-Schutz: Nach dem Neuzeichnen rutscht die nächste Zeile unter die Maus. Löschen-Knöpfe kurz danach nicht annehmen.
 let renderZeit=0;const KLICK_SCHUTZ=['ekdel','teilweg','zdel'];
-function render(){let v;
+// Pflicht-Aufgaben (Wunsch Oezkan 07.12.2026): Was eine Nachricht verlangt, steht auch als Aufgabe im Bereich, damit es nicht untergeht.
+// Die Aufgabe legt sich selbst an, erledigt sich selbst, sobald die Sache an ihrer Stelle gemacht ist, und geht bei „Rueckgaengig“ wieder auf.
+function pflichtAufgaben(){const soll={},MON=z=>pn(z.p)+', '+zMonN(z.mon);
+ Object.keys(ZETTEL).forEach(k=>{const z=ZETTEL[k];
+  if(z.st==='eingereicht')soll['stzp|'+k]={t:'Stundenzettel prüfen: '+MON(z),b:'pe',ziel:{v:'bereich',b:'pe',tab:'stz'},was:'den Stundenzettel unter Personal › „Stundenzettel“ prüfen, dann bestätigen oder mit Grund zurückgeben',fertig:'Stundenzettel bestätigt oder zurückgegeben'};
+  if(z.st==='bestaetigt'&&!z.aus)soll['stza|'+k]={t:'Lohn überweisen: '+MON(z),b:'fi',ziel:{v:'bereich',b:'fi',tab:'geld'},was:'den Lohn unter Finanzen › Geld › „Stundenzettel zur Auszahlung“ überweisen und dort „Überwiesen“ drücken',fertig:'Lohn als überwiesen abgehakt'}});
+ BEL.forEach(b=>{if(b.bez.startsWith('Auslage')&&b.st==='geprüft'&&!b.erst)soll['ausl|'+b.id]={t:'Auslage erstatten: '+pn(b.von)+', '+zahl(b.betrag)+' €',b:'fi',ziel:{v:'bereich',b:'fi',tab:'geld'},was:'den Betrag unter Finanzen › Geld › „Auslagenerstattung“ überweisen und dort „Überwiesen“ drücken',fertig:'Auslage als erstattet abgehakt'}});
+ FZ.forEach(f=>{if(f.ende&&fzLoesch(f.ende)<=HEUTE)soll['fz|'+f.p+'|'+f.ende]={t:'Führungszeugnis-Eintrag löschen: '+pn(f.p),b:'pe',frist:fzLoesch(f.ende),ziel:{v:'bereich',b:'pe',tab:'fz'},was:'den Eintrag unter Personal › „Führungszeugnisse“ löschen (Pflicht: 3 Monate nach Ende der Tätigkeit)',fertig:'Eintrag gelöscht'}});
+ Object.keys(soll).forEach(k=>{const x=soll[k];let a=A.find(y=>y.pflicht&&y.pflicht.k===k);
+  if(!a){a=T({t:x.t,b:x.b,frist:x.frist||dPlus(HEUTE,7),notiz:'Von selbst angelegt, damit es nicht untergeht. Zu tun: '+x.was+'. Die Aufgabe erledigt sich von selbst, sobald das gemacht ist.',pflicht:{k,ziel:x.ziel,fertig:x.fertig}});a.log=[{p:'auto',t:'Von selbst angelegt',am:now()}]}
+  else if(a.fs==='erledigt'&&a.pflicht.auto){a.fs='offen';a.pflicht.auto=false;a.log.unshift({p:'auto',t:'Wieder offen (zurückgenommen)',am:now()})}});
+ A.forEach(a=>{if(a.pflicht&&open(a)&&!soll[a.pflicht.k]){a.fs='erledigt';a.pflicht.auto=true;a.log.unshift({p:'auto',t:'Von selbst erledigt: '+a.pflicht.fertig+(S.me?' ('+pn(S.me)+')':''),am:now()})}})}
+function render(){let v;pflichtAufgaben();
  // Fokus merken, damit er nach dem Neuaufbau wieder auf demselben Bedienelement liegt (Tastatur, Vorlese-Programme)
  const ae=document.activeElement,merk=ae&&ae!==document.body&&$('#app').contains(ae)?{tag:ae.tagName,id:ae.id,ds:Object.assign({},ae.dataset),txt:ae.tagName==='BUTTON'?ae.textContent.trim():null,leiste:!!ae.closest('.tabbar')}:null;
  if(!S.me)v='<main id="inhalt" tabindex="-1">'+vLogin()+'</main>';
- else{const z=zg();if(z!=='team'){const ok=z==='einsatz'?['einsaetze','zeiten','hilfe','rueck','zdruck'].concat(barTheke()?['bar','bardruck','bereich','aufgabe']:[]):['projekt','einkauf','hilfe','aufgabe','rueck','suche'].concat(pp().mittel?['inventar']:[]);const aa=A.find(x=>x.id===S.a);
+ else{const z=zg();if(z!=='team'){const ok=z==='einsatz'?['einsaetze','zeiten','hilfe','rueck','zdruck','zettel'].concat(barTheke()?['bar','bardruck','bereich','aufgabe']:[]):['projekt','einkauf','hilfe','aufgabe','rueck','suche'].concat(pp().mittel?['inventar']:[]);const aa=A.find(x=>x.id===S.a);
   // Thekenkräfte: nur der Bereich Bar und Gastronomie und dessen Aufgaben
   if(!ok.includes(S.view)||(S.view==='aufgabe'&&!(z==='einsatz'?!!aa&&aa.b==='bg':ownTask(aa)))||(z==='einsatz'&&S.view==='bereich'&&S.b!=='bg'))S.view=ok[0]}
- // Kopf (mit Leiste, Mehr, Hinweise) vor dem Inhalt; Inhalt in <main>, davor ein Sprunglink für die Tastatur
+ // Kopf (mit Leiste, Mehr, Nachrichten) vor dem Inhalt; Inhalt in <main>, davor ein Sprunglink für die Tastatur
  v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,zettel:vZettel,deal:vDeal,vertrag:vVertrag,bericht:vBericht,externe:vExterne,zeiten:vZeiten,runde:vRunde,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche}[S.view]||vStart)()+'</main>'+(S.view==='kalender'&&S.zFenster?zFensterHtml():'')}
  const zfTop=($('.zfenster')||{}).scrollTop||0;$('#app').innerHTML=v;if($('.zfenster'))$('.zfenster').scrollTop=zfTop;renderZeit=Date.now();kopfAbstand();if(S.view==='bereich'&&S.b==='va'&&S.tab==='presse')spDraw();
  ueberschriften();scrollBereiche();fokusNachRender(merk);
@@ -2571,7 +2608,7 @@ function fokusNachRender(merk){const fx=el=>{try{el.focus({preventScroll:true})}
  if(el)fx(el);else{const m=$('#inhalt');if(m)fx(m)}}
 // Aufgeklapptes Menü: Fokus auf den ersten Eintrag (Tastatur)
 function fokusIn(sel){const p=document.querySelector(sel);const b=p&&[...p.querySelectorAll('button,a[href]')].find(x=>x.offsetWidth>0);if(b)b.focus({preventScroll:true})}
-// Escape schließt Mehr, Hinweise und Namensmenü und setzt den Fokus zurück auf den Knopf
+// Escape schließt Mehr, Nachrichten und Namensmenü und setzt den Fokus zurück auf den Knopf
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||document.getElementById('frag').open)return;const w=S.mehr?'mehr':S.bell?'bell':S.ichMenu?'ichmenu':null;if(!w)return;S.mehr=false;S.bell=false;S.ichMenu=false;render();
  const b=[...document.querySelectorAll('[data-act="'+w+'"]')].find(x=>x.offsetWidth>0);if(b)b.focus()});
 
@@ -2587,7 +2624,7 @@ function fragZu(ok){const f=fragOffen,dlg=document.getElementById('frag');fragOf
  const b=document.createElement('button');b.type='button';b.hidden=true;Object.assign(b.dataset,f.ds);document.body.appendChild(b);
  fragNochmal=true;try{b.click()}finally{fragNochmal=false;b.remove()}}
 document.getElementById('frag').addEventListener('cancel',e=>{e.preventDefault();fragZu(false)});
-// Aufgeklapptes Menü (Mehr, Hinweise, Namens-Menü): Klick daneben schließt es. Der Klick selbst wirkt weiter (z. B. ein Knopf auf der Seite).
+// Aufgeklapptes Menü (Mehr, Nachrichten, Namens-Menü): Klick daneben schließt es. Der Klick selbst wirkt weiter (z. B. ein Knopf auf der Seite).
 document.addEventListener('click',e=>{if(!(S.mehr||S.bell||S.ichMenu))return;if(e.target.closest('.pop-mehr,.pop-mehr-pc,.pop-h,.pop-ich,[data-act="mehr"],[data-act="bell"],[data-act="ichmenu"]'))return;
  S.mehr=false;S.bell=false;S.ichMenu=false;document.querySelectorAll('.pop-mehr,.pop-mehr-pc,.pop-h,.pop-ich').forEach(x=>x.remove());
  document.querySelectorAll('[data-act="mehr"],[data-act="bell"],[data-act="ichmenu"]').forEach(b=>{if(b.hasAttribute('aria-expanded'))b.setAttribute('aria-expanded','false')})},true);
@@ -2628,6 +2665,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   A.filter(t=>t.b==='ft'&&t.pack&&t.frist===e.d).forEach(t=>inv.forEach(o=>{if(!t.pack.some(q=>q.t===o.x.n)){t.pack.push({t:o.x.n+(o.n>1?' × '+o.n:''),ok:false});pk++}}));
   k.res=now();toast(r+' reserviert, '+pk+' in die Packliste.');render()}
  else if(act==='bell'){S.bell=!S.bell;S.mehr=false;S.ichMenu=false;render();if(S.bell)fokusIn('.pop-h')}
+ else if(act==='pfgo'){const {v,...o}=JSON.parse(d.ziel);go(v,o)}
  else if(act==='hinweis'){hMark(d.k);if(d.ziel){const {v,...o}=JSON.parse(d.ziel);go(v,o)}else go('aufgabe',{a:+d.id})}
  else if(act==='hgel'){hMark(d.k);render();fokusIn('.pop-h')}
  else if(act==='hgelalle'){hinweise().forEach(x=>hMark(x.k));render();fokusIn('.pop-h')}
@@ -2702,6 +2740,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='calsh'){const n=+d.d;if(S.calView==='woche'){const x=new Date((S.calTag||HEUTE)+'T12:00');x.setDate(x.getDate()+n*7);S.calTag=isoD(x);S.calM={y:x.getFullYear(),m:x.getMonth()}}
    else{let m=S.calM.m+n,y=S.calM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.calM={y,m}}render()}
  else if(act==='calm'){let m=S.calM.m+(+d.d),y=S.calM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.calM={y,m};render()}
+ else if(act==='azoffen')abendzettel(d.v);
  else if(act==='zettel')abendzettel(d.ev!=null?vaName(E[+d.ev]):VERANST[+d.va]);
  else if(act==='fincsv')finCsv();
  else if(act==='gemacsv'){const rows=[['Datum','Veranstaltung','Ort','Eintritt (EUR)','Zahlende Gäste','Setlist']];VERANST.filter(v=>VD[v]&&VD[v].gema).forEach(v=>{const x=VD[v],e=VA_E[v]||{};rows.push([fd(vaDatum(v)),v.replace(/ \(.*\)$/,''),e.o||'',zahl(x.preis),x.gaeste,SETL[x.setlist]])});csvDl('GEMA-Liste_November_2026.csv',rows)}
@@ -2803,16 +2842,13 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='blkweg'&&a){const g=a.blk?a.blk.grund:'';a.blk=null;a.fs='arbeit';logA(a,'Geht wieder weiter (war blockiert: '+g+')');toast('Weiter geht’s. „Blockiert“ ist weg.');render()}
  else if(act==='teams'){toast('In der echten App öffnet sich hier der Teams-Chat mit '+pn(d.p)+'.')}
  else if(act==='zmon'){const n=zMonPlus(S.zMon||HEUTE.slice(0,7),+d.d);if(n>HEUTE.slice(0,7))return;S.zMon=n;render()}
- else if(act==='stempel'){const a=A.find(x=>x.id===+d.id);if(!a||a.p!==S.me)return;const w=d.w==='ab'?'ab':'an',t=now().slice(-5);a.stz=a.stz||{};a.stz[w]=t;
-  logA(a,(w==='an'?'Angefangen':'Fertig')+' um '+t+' Uhr (gestempelt)');merke((w==='an'?'Angefangen gestempelt: ':'Fertig gestempelt: ')+a.t,()=>{delete a.stz[w];if(w==='ab'&&a.barAus&&!a.barAus.drin)delete a.barAus;return true},()=>JSON.stringify(a.stz));
-  let bt='';if(w==='ab'&&auswA(a)==='bar'){const l=pp(a.p).lohn;if(l==null||l==='')bt=' Kein Stundenlohn hinterlegt: Bar geht heute nicht, bitte Personal fragen.';else{let m=zMin(a.stz.ab)-zMin(a.stz.an);if(m<0)m+=1440;const c=Math.round(m/60*l*100),va=einsVa(a);a.barAus={c,am:now(),va,kasse:einsKasse(a)};bt=' Bitte '+eur(c/100)+' bar aus der '+KS2[a.barAus.kasse]+' geben lassen und quittieren.'+(va?'':' Keine Veranstaltung gefunden: Ausgabe bitte von Hand in die Kasse eintragen.')}}
-  toast(w==='an'?'Gestempelt: angefangen um '+t+' Uhr.':'Gestempelt: fertig um '+t+' Uhr.'+(bt||' Danke!'));render()}
+ else if(act==='stempel'){const a=A.find(x=>x.id===+d.id);if(!a||a.p!==S.me)return;stempeln(a,d.w==='ab'?'ab':'an',now().slice(-5),false)}
  else if(act==='zusage'){const t=A.find(x=>x.id===+d.id);if(!t)return;
   if(d.z==='zugesagt'&&urlaubSperre(t)){toast('Am '+fd(t.datum)+' bist du laut Urlaubskalender abwesend. Zusagen geht nicht, bitte absagen.');return}
   // Absagen: bei schon zugesagtem Einsatz erst nachfragen, danach 10 Sekunden „Rückgängig“ (Probelauf Ehrenamt mit Handy, 05.12.2026)
   if(d.z==='abgesagt'){const q='Einsatz „'+t.t+'“ am '+fd(t.datum)+' wirklich absagen? Die zuständige Person sieht das.';if(t.z==='zugesagt'){if(!frag(q))return;JA.delete(q)}
    const st=aStand(t);t.z='abgesagt';logA(t,'Einsatz abgesagt');merke('Abgesagt: „'+t.t+'“',()=>aZurueck(t,st,'Absage zurückgenommen'),aZust(t));toastUndo('Abgesagt. Die zuständige Person sieht das.');render();return}
-  t.z=d.z;logA(t,'Zugesagt');toast('Zugesagt. Danke!');render()}
+  const vorher=t.z;t.z=d.z;logA(t,vorher==='abgesagt'?'Doch zugesagt (nach Absage)':'Zugesagt');toast('Zugesagt. Danke!');render()}
  else if(act==='anfragen'){a.ext=null;a.p=d.p;a.z='angefragt';logA(a,pn(d.p)+' angefragt');toast(pn(d.p)+' wurde angefragt und bekommt einen Hinweis.');render()}
  else if(act==='freigeben'){if(!canFgA(a)){toast('Wer bearbeitet, gibt nicht selbst frei.');return}a.fg={von:S.me,am:now(),art:'knopf'};logA(a,'Freigegeben (Knopf)');toast('Freigegeben.');render()}
  else if(act==='zdel'){const i=V.findIndex(x=>x.id===+d.id);if(i>-1){const v=V[i],txt=v.tag+' '+v.von+'–'+v.bis;V.splice(i,1);
@@ -2837,7 +2873,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.act==='cal'){S.cals[d.c]=el.checked?1:0;render()}
  else if(d.act==='belzw'){BEL.find(x=>x.id===+d.id).teile[+d.j].zweck=el.value;render()}
  else if(d.act==='belkat'){BEL.find(x=>x.id===+d.id).teile[+d.j].kat=el.value;render()}
- else if(d.act==='kvon'||d.act==='kzweit'){KASSE[VERANST[+d.va]][d.act==='kvon'?'von':'zweit']=el.value}
+ else if(d.act==='kvon'){KASSE[VERANST[+d.va]].von=el.value}
  else if(d.act==='kmw'){KASSE[VERANST[+d.va]].mw[d.ks]=el.value}
  else if(d.cf){S.cf[d.cf]=el.value;render()}
  else if(d.dl){const ev=E[+d.ev],x=dl(ev);x[d.dl]=el.type==='checkbox'?el.checked:el.value;syncVD(ev);if(d.dl==='rdat'||d.dl==='zweg')gageAufg(ev);render()}
@@ -2854,6 +2890,10 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.act==='mitadd'&&a&&el.value){a.mit.push(el.value);logA(a,pn(el.value)+' dazugenommen');render()}
  else if(d.act==='extrow'&&el.value){const t=A.find(y=>y.id===+d.id),e2=EX.find(x=>x.id===+el.value);if(t&&e2){t.ext=e2.id;t.p='';t.z='angefragt';if(!/ehrenamt/i.test(e2.kond)&&!t.fn){t.fn=true;logA(t,'Freigabe nötig: Honorar für '+e2.n)}logA(t,e2.n+' (extern) per Outlook-Einladung angefragt');toast(e2.n+' angefragt.');render()}}
  else if(d.act==='done'&&a){a.done[d.p]=el.checked;const alle=[a.p].concat(a.mit).filter(Boolean);if(alle.every(x=>a.done[x])){a.fs='erledigt';logA(a,'Alle haben abgehakt')}else if(a.fs==='erledigt')a.fs='arbeit';logA(a,pn(d.p)+(el.checked?' hat abgehakt':' hat Haken entfernt'));render()}
+ else if(d.azfoto&&el.files&&el.files[0]){const fl=el.files[0],v=d.azfoto;
+  if(!/^image\//.test(fl.type)){toast('Bitte ein Foto wählen.');el.value='';return}
+  if(fl.size>15e6){toast('Das Foto ist zu groß (höchstens 15 MB).');el.value='';return}
+  const r=new FileReader();r.onerror=()=>toast('Das Foto konnte nicht gelesen werden.');r.onload=()=>{(AZFOTO[v]=AZFOTO[v]||{})[S.me]={foto:r.result,am:now()};const t=A.find(x=>x.kasse&&x.kasse.va===v);if(t)logA(t,'Foto vom Abendzettel hochgeladen');toast('Foto hochgeladen. Finanzen sieht es bei der Kassenabrechnung.');render()};r.readAsDataURL(fl)}
  else if(d.webfoto&&el.files&&el.files[0]){const fl=el.files[0];
   if(!/^image\/(jpeg|png)$/.test(fl.type)){toast('Bitte ein JPG- oder PNG-Bild wählen.');el.value='';return}
   if(fl.size>15e6){toast('Das Bild ist zu groß (höchstens 15 MB).');el.value='';return}
@@ -2937,6 +2977,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
   else{x.res.push({d:dd,z,p:S.me});S.invMsg='';toast('Reserviert: '+x.n+', '+fd(dd)+'.');render()}}
  else if(d.form==='abgeben'&&a)gebAb([a]);
  else if(d.form==='abgebenalle'&&a)gebAb(meineHier(a));
+ else if(d.form==='stzende'){const a=A.find(x=>x.id===+d.id),t=val('se-'+d.id);if(!a||a.p!==S.me||!t)return;stempeln(a,'ab',t,true)}
  else if(d.form==='absage'){a.fs='abgesagt';a.grund=(val('ab-g')||'').trim();logA(a,a.grund?'Abgesagt: '+a.grund:'Abgesagt');S.form='';toast('Abgesagt. Steht jetzt in der Übersicht für die Runde.');render()}
  else if(d.form==='ftadd'){const k=ftk(vaName(E[S.ftv])),g=gg(val('ft-add'));if(!g)return;k.gs.push({g:g.id,preis:g.preis,port:val('ft-port')||'',verk:''});toast(g.n+' steht auf der Speisekarte.');render()}
  else if(d.form==='gk'){const p=d.id||'neu',o={n:(val('gk-n-'+p)||'').trim(),k:val('gk-k-'+p),m:(val('gk-m-'+p)||'').trim(),vk:+val('gk-vk-'+p)||0,b:(val('gk-b-'+p)||'').trim(),zub:(val('gk-zub-'+p)||'').trim(),hin:(val('gk-hin-'+p)||'').trim(),zs:(val('gk-zs-'+p)||'').replace(/\s/g,'')};if(!o.n)return;
@@ -3014,10 +3055,10 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
  VD[v1]={gema:true,setlist:'da',gaeste:'',preis:'10',ksk:true,gtyp:'fest',gage:'450',kuenstler:band};
  VD[v2]={gema:true,setlist:'offen',gaeste:'',preis:'10',ksk:true,gtyp:'anteil',gage:'300',kuenstler:band};
  syncVD(e1);syncVD(e2);
- // Kasse 14.11.: je 100 € Wechselgeld, gezählt zu zweit
+ // Kasse 14.11.: je 100 € Wechselgeld
  const W=()=>({1000:5,500:4,200:10,100:10});
  KASSE[v1]={abend:{a:W(),e:{5000:6,2000:15,1000:16,500:16,200:10,100:20},aus:[],karte:10000},theke:{a:W(),e:{5000:4,2000:12,1000:15,500:14,200:20,100:30,50:20},aus:[{p:'Eiswürfel von der Tankstelle',c:1200,beleg:'Bon liegt in der Kasse'}],karte:9800},
-  ft:null,modus:'verein',mw:{abend:'7 %',theke:'19 %',ft:''},von:'mira',zweit:'sam',fertig:null,gaeste:'92'};
+  ft:null,modus:'verein',mw:{abend:'7 %',theke:'19 %',ft:''},von:'mira',fertig:null,gaeste:'92'};
  kFertig(VERANST.indexOf(v1));KASSE[v1].fertig.am='14.11.2026, 23:40';
  A.filter(t=>t.kasse&&t.kasse.va===v1).forEach(t=>{t.p='mira';if(t.log[0]){t.log[0].p='mira';t.log[0].am='14.11., 23:40'}});
  FIN[v1].push({art:'Ausgabe',p:'Werbung: Druck: Plakate und Flyer (Druckerei)',b:45,q:'Beleg von Jona, Eigenveranstaltung',kat:'Werbung: Druck'});
@@ -3033,7 +3074,7 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
   notiz:'Musterabend zum Zeigen in der Runde. Der Abend ist vorbei: Vorbereitung, Einsätze und Kassenabrechnung sind erledigt. Offen ist nur die Nachbereitung (Setlist, GEMA-Rechnung, Gage überweisen, Nachbericht). Finanzen findet alle Unterlagen unter „Unterlagen zur Prüfung“.',
   pack:[{t:'Kabeltrommel',ok:true},{t:'Wechselgeld Abendkasse (100 €)',ok:true},{t:'Wechselgeld Theke (100 €)',ok:true},{t:'Stempel und Gästeliste',ok:true},{t:'Getränkekarte ausdrucken',ok:true}]});
  par1.k=[{p:'sam',t:'Getränke sind kalt gestellt, Eis hole ich auf dem Weg.',am:'14.11., 17:20'},{p:'mira',t:'Band ist da, Soundcheck um 18 Uhr.',am:'14.11., 16:40'}];
- par1.log=[{p:'mira',t:'Kasse zu zweit abgerechnet (mit Sam)',am:'14.11., 23:40'},{p:'jona',t:'Freigegeben: Zusage an die Band',am:'21.10., 18:02'},{p:'mira',t:'Vorgang aus Ablauf „Konzert mit Band (GEMA)“ angelegt',am:'20.10., 10:05'}];
+ par1.log=[{p:'mira',t:'Kasse abgerechnet',am:'14.11., 23:40'},{p:'jona',t:'Freigegeben: Zusage an die Band',am:'21.10., 18:02'},{p:'mira',t:'Vorgang aus Ablauf „Konzert mit Band (GEMA)“ angelegt',am:'20.10., 10:05'}];
  const k1=o=>T(Object.assign({b:'va',parent:par1.id,fs:'erledigt'},o,{t:t1+o.t}));
  k1({t:'Mit der Band klären: Gage, Eintritt, Setlist',p:'mira',frist:'2026-10-20'});
  k1({t:'Bei der GEMA anmelden',p:'mira',frist:'2026-11-07',notiz:'Am 21.10. im GEMA Onlineportal angemeldet.'});
