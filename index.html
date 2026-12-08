@@ -351,6 +351,25 @@ const HEUTE='2026-11-19';
 const P=[
  {id:'alex',name:'Alex',info:'Admin'},{id:'deniz',name:'Deniz'},{id:'mira',name:'Mira'},{id:'sam',name:'Sam'},{id:'jona',name:'Jona'},
  {id:'nele',name:'Nele',info:'Thekenkraft',zugang:'einsatz',fach:'Theke',lohn:13.9,ausw:'ueb',kinh:'Nele Beispiel',iban:'DE00 1234 5678 9012 3456 78'},{id:'bora',name:'Bora',info:'Sicherheit',zugang:'einsatz',fach:'Sicherheit'},{id:'kim',name:'Kim',info:'Honorarkraft',zugang:'projekt',mittel:true,proj:['Projekt Nachbarschaft (Fördermittel)']}];
+// Nachrichten (Entscheidung Oezkan 08.12.2026): an Alle, an einen oder mehrere Bereiche oder an einzelne Personen.
+// Alle duerfen an alle schreiben, auch Thekenkraefte. „Lesen bestaetigen“ mit Frist: dann oben bei den Aufgaben nur der Knopf „Gelesen“.
+// n.ges = geoeffnet, n.gel = gelesen/bestaetigt (je Person mit Datum)
+const NA=[{id:1,von:'sam',an:{alle:false,b:['bg'],p:['mira','deniz']},t:'Neue Hygieneregeln an der Theke',am:'2026-11-17',best:true,frist:'2026-11-27',datei:'Hygieneregeln_Theke_2026.pdf',ges:{mira:1},gel:{mira:'2026-11-18'},
+ text:'Hallo zusammen,\n\nab sofort gilt an der Theke:\n1. Vor Schichtbeginn und nach jeder Pause Hände waschen.\n2. Gläser nur in der Spülmaschine spülen, nicht im Handwaschbecken.\n3. Offene Lebensmittel abdecken und mit Datum beschriften.\n4. Zu Schichtbeginn die Kühlschrank-Temperatur auf dem Zettel eintragen (höchstens 7 °C).\n5. Wer krank ist (Durchfall, Fieber), arbeitet nicht an der Theke und sagt Bescheid.\n\nDie ausführlichen Regeln hängen als Datei an. Bitte lesen und bestätigen.\n\nSam'},
+ {id:2,von:'alex',an:{alle:true,b:[],p:[]},t:'Büro über Weihnachten zu',am:'2026-11-16',best:false,frist:'',datei:'',ges:{},gel:{},
+ text:'Vom 23.12. bis 2.1. ist das Büro zu. Dringendes bitte in den Bereich schreiben, der zuständig ist.'}];
+let naNr=2;
+function naEmpf(n){const r=new Set();if(n.an.alle)P.forEach(x=>r.add(x.id));
+ n.an.b.forEach(b=>{M.filter(m=>m.b===b&&m.status==='aktiv').forEach(m=>r.add(m.p));if(b==='bg')P.filter(x=>x.zugang==='einsatz'&&x.fach==='Theke').forEach(x=>r.add(x.id))});
+ n.an.p.forEach(x=>r.add(x));r.delete(n.von);return [...r]}
+const naFuer=n=>naEmpf(n).includes(S.me),naOffen=n=>n.best&&naFuer(n)&&!n.gel[S.me];
+function naAnTxt(n){const l=[];if(n.an.alle)l.push('Alle');n.an.b.forEach(b=>l.push(bb(b).name));n.an.p.forEach(x=>l.push(pn(x)));return l.join(', ')}
+// Fuer die Glocke: neu (noch nicht geoeffnet) oder Frist naht und noch nicht bestaetigt
+function naGlocke(){return NA.filter(n=>naFuer(n)&&(!(n.ges||{})[S.me]||(naOffen(n)&&n.frist&&n.frist<=dPlus(HEUTE,2)))).map(n=>({n,t:naOffen(n)&&(n.ges||{})[S.me]?'Bitte bis '+fd(n.frist)+' lesen und bestätigen: '+n.t:'Nachricht von '+pn(n.von)+': '+n.t}))}
+// Kasten oben auf der Startseite: Nachrichten, die man lesen und bestaetigen soll
+function naBox(){const l=NA.filter(naOffen);if(!l.length)return '';
+ return '<section class="panel" style="margin:12px 0;border-left:4px solid var(--warn,#d9a400)"><h2 style="margin-top:0">Bitte lesen und bestätigen</h2><ul class="list">'+
+  l.map(n=>'<li><button class="go" data-act="na" data-id="'+n.id+'">'+esc(n.t)+'</button><div class="muted" style="font-size:13px">von '+esc(pn(n.von))+(n.frist?' · bis '+fd(n.frist):'')+'</div></li>').join('')+'</ul></section>'}
 // Admin ist, wer auf der Liste steht oder in Finanzen ist (Entscheidung Oezkan 07.12.2026)
 const ADMINS=['alex'],isAdm=p=>!!p&&(ADMINS.includes(p)||M.some(m=>m.b==='fi'&&m.p===p&&m.status==='aktiv'));
 // Sonderwerkzeuge (Gerichte/Portionen, Prüftermine, Barlager, Sharepics, Führungszeugnisse, Fördermitglieder, Anwesenheit, Fahrtenbuch):
@@ -391,7 +410,6 @@ T({t:'Kiezabend 22.11. (mit Band): bei der GEMA anmelden',b:'va',p:'mira',frist:
 T({t:'Kiezabend 22.11.: Setlist von der Band anfordern',b:'va',p:'mira',frist:'2026-11-22',fs:'arbeit',notiz:'Vorlage „E-Mail an die Band“ nutzen. Die Band gibt uns immer eine Setlist, auch bei GEMA-freier Musik. Mit der Band ist vereinbart: Wir kassieren, die Band bekommt den Eintritt gegen Quittung.'});
 T({t:'Kiezabend 22.11.: Setlist bei der GEMA einreichen',b:'va',frist:'2027-01-03',notiz:'Spätestens 6 Wochen nach der Veranstaltung im GEMA Onlineportal unter „Meine Setlists“. Oder dort den Link per E-Mail an die Band weiterleiten, dann reicht die Band selbst ein.'});
 T({t:'Getränke für Dezember bestellen',b:'bg',art:'Einkauf',p:'sam',frist:'2026-11-24',rem:'2026-11-19',remAn:'zust'});
-T({t:'Neue Hygieneregeln lesen und abhaken',b:'bg',p:'sam',mit:['mira','deniz'],erl:'jeder',frist:'2026-11-27',ersteller:'sam',notiz:'Jede Person liest die Regeln und hakt für sich ab.'});
 T({t:'Kiezabend 22.11.: Abendkasse',b:'va',art:'Einsatz',p:'mira',z:'zugesagt',datum:'2026-11-22',von:'17:30',bis:'22:00',frist:'2026-11-22'});
 T({t:'Theke beim Café-Nachmittag',b:'bg',art:'Theke',p:'nele',z:'zugesagt',datum:'2026-11-07',von:'14:00',bis:'18:00',frist:'2026-11-07',fs:'erledigt'});
 T({t:'Theke beim Musterabend',b:'bg',art:'Theke',p:'nele',z:'zugesagt',datum:'2026-11-14',von:'18:00',bis:'23:00',frist:'2026-11-14',fs:'erledigt',stz:{an:'17:52',ab:'23:20'}});
@@ -726,7 +744,9 @@ function vRueck(){const m=HIST.filter(h=>h.p===S.me);
   '<p class="muted" style="font-size:13px;margin-bottom:0">In der Test-App ist die Liste nach dem Neuladen leer. In der echten App bleibt sie gespeichert.</p></section></div>'}
 // Daueraufgaben entfernen darf, wer im Bereich mitmacht, und wer in Finanzen ist (in jedem Bereich, Wunsch Oezkan 07.12.2026); mit „Rueckgaengig“
 const daWer=x=>[...new Set(M.filter(m=>(m.b===x.b||m.b==='fi')&&m.status==='aktiv').map(m=>m.p))],canDa=x=>canFg(x.b)||canFg('fi');
-function go(view,o){const von={v:S.view,b:S.b,a:S.a,ev:S.ev};if(view==='deal'&&!['deal','vertrag','bericht'].includes(S.view))S.dealVon=von;if(view==='aufgabe'&&S.view!=='aufgabe')S.aufVon=von;if(view==='bereich'&&S.view!=='bereich')S.berVon=von;if(view==='finanzen'){view='bereich';o=Object.assign({b:'fi',tab:'geld'},o)}if(view==='gema'){view='bereich';o=Object.assign({b:isMem('fi',S.me)?'fi':'va',tab:'gema'},o)}if(view==='zugang'){view='bereich';o=Object.assign({b:'pe',tab:'zugang'},o)}if(view==='presse'){view='bereich';o=Object.assign({b:'va',tab:'presse'},o)}if(view==='theke'){view='bereich';o=Object.assign({b:'bg',tab:'aufgaben'},o)}if(view==='zeiten'&&zg()==='team'){view='kalender';o=Object.assign({zFenster:true},o)}if(S.stTab==='ber')S.stTab=null;if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,zFenster:false,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null,_fokus:'h1'},o||{});render();window.scrollTo(0,0)}
+let perPfad=false;
+// Herkunft merken. Klick im Pfad oben = zurueck: dann bleibt die Herkunft der Zielseite, wie sie im Pfad stand (Fund Wege-Pruefung 08.12.2026)
+function go(view,o){const pf=perPfad;perPfad=false;const von={v:S.view,b:S.b,a:S.a,ev:S.ev},hier={aufgabe:S.aufVon,deal:S.dealVon,vertrag:S.vertVon,bericht:S.vertVon}[S.view];if(view==='deal'&&!['deal','vertrag','bericht'].includes(S.view)&&!pf)S.dealVon=von;if(view==='aufgabe'&&S.view!=='aufgabe'&&!pf)S.aufVon=von;if(view==='bereich'&&S.view!=='bereich')S.berVon=pf&&hier?hier:von;if((view==='vertrag'||view==='bericht')&&!['vertrag','bericht'].includes(S.view)&&!pf)S.vertVon=S.view==='deal'?null:von;if(view==='finanzen'){view='bereich';o=Object.assign({b:'fi',tab:'geld'},o)}if(view==='gema'){view='bereich';o=Object.assign({b:isMem('fi',S.me)?'fi':'va',tab:'gema'},o)}if(view==='zugang'){view='bereich';o=Object.assign({b:'pe',tab:'zugang'},o)}if(view==='presse'){view='bereich';o=Object.assign({b:'va',tab:'presse'},o)}if(view==='theke'){view='bereich';o=Object.assign({b:'bg',tab:'aufgaben'},o)}if(view==='zeiten'&&zg()==='team'){view='kalender';o=Object.assign({zFenster:true},o)}if(S.stTab==='ber')S.stTab=null;if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,zFenster:false,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null,_fokus:'h1'},o||{});render();window.scrollTo(0,0)}
 function logA(a,t){a.log.unshift({p:S.me,t,am:now()})}
 const wer=a=>a.ext?esc(exN(a.ext))+' <span class="chip">extern</span>':(a.p?esc(pn(a.p)):'<strong>noch niemand</strong>');
 const ohneP=a=>!a.p&&!a.ext;
@@ -816,7 +836,7 @@ function aItem(a,showB,knopf){const kids=A.filter(x=>x.parent===a.id);
  (a.frist?' · bis '+fd(a.frist):'')+wartHtml(a)+(kids.length?' · '+kids.filter(open).length+' von '+kids.length+' Teilaufgaben offen':'')+(chipsFor(a)?' <span class="chipsin">'+chipsFor(a)+'</span>':'')+'</div></div>'+
  (knopf?erlKnopf(a,true):'')+'</li>'}
 
-function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)),ha=h.filter(hGel);
+function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)),ha=h.filter(hGel),ng=naGlocke(),nz=hn.length+ng.length;
  const nav=zg()==='einsatz'?[['einsaetze','Meine Einsätze'],['zeiten','Meine Zeiten']].concat(barTheke()?[['theke','Bar und Gastronomie']]:[]).concat([['hilfe','So geht’s']]):zg()==='projekt'?[['projekt','Mein Projekt']].concat(pp().mittel?[['inventar','Inventar']]:[]).concat([['einkauf','Einkauf']]):[['start','Aufgaben'],['kalender','Kalender'],['bereiche','Bereiche'],['einkauf','Einkauf'],['runde','Büro-Runde'],['foodtruck','Foodtruck'],['inventar','Inventar']].concat([['externe','Externe']]);
  // Handy (unter 700 px): Leiste unten mit wenigen Hauptpunkten, Rest unter „Mehr“. PC: Menü oben, Abmelden im Namensmenü.
  const haupt=zg()==='einsatz'?['einsaetze','zeiten','theke','hilfe']:zg()==='projekt'?['projekt','einkauf','inventar']:['start','kalender','bereiche','einkauf'],
@@ -829,8 +849,10 @@ function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)
   '</ul><div class="mehr-ich"><span class="muted">Angemeldet als <strong>'+ich+'</strong></span><button data-act="logout">Abmelden</button></div></div>',
  ich=esc(pn(S.me)),rueckBtn='<button data-act="nav" data-v="rueck"'+(S.view==='rueck'?' aria-current="page"':'')+'>Rückgängig</button>';
  const hinw='<div class="pop pop-h" role="dialog" aria-label="Nachrichten für dich"><h3>Nachrichten für dich</h3>'+
+  '<p class="row" style="margin:0 0 8px;gap:6px"><button class="small primary" data-act="naschreib">Nachricht schreiben</button><button class="small" data-act="nav" data-v="nachrichten">Alle Nachrichten</button></p>'+
+  (ng.length?'<ul class="list">'+ng.map(x=>'<li><button class="go" data-act="na" data-id="'+x.n.id+'">✉ '+esc(x.t)+'</button></li>').join('')+'</ul>':'')+
   (hn.length>1?'<p style="margin:0 0 6px"><button class="small" data-act="hgelalle">Alle als gelesen markieren</button></p>':'')+
-  (hn.length?'<ul class="list">'+hn.map(x=>'<li class="row" style="flex-wrap:nowrap;align-items:center;gap:8px"><button class="go" style="flex:1" data-act="hinweis" data-id="'+x.a.id+'" data-k="'+esc(x.k)+'"'+(x.ziel?' data-ziel="'+esc(JSON.stringify(x.ziel))+'"':'')+'>'+esc(x.t)+'</button><button class="small" data-act="hgel" data-k="'+esc(x.k)+'" aria-label="Gelesen: '+esc(x.t)+'">✓ Gelesen</button></li>').join('')+'</ul>':'<p class="muted">Nichts Neues.</p>')+
+  (hn.length?'<ul class="list">'+hn.map(x=>'<li class="row" style="flex-wrap:nowrap;align-items:center;gap:8px"><button class="go" style="flex:1" data-act="hinweis" data-id="'+x.a.id+'" data-k="'+esc(x.k)+'"'+(x.ziel?' data-ziel="'+esc(JSON.stringify(x.ziel))+'"':'')+'>'+esc(x.t)+'</button><button class="small" data-act="hgel" data-k="'+esc(x.k)+'" aria-label="Gelesen: '+esc(x.t)+'">✓ Gelesen</button></li>').join('')+'</ul>':ng.length?'':'<p class="muted">Nichts Neues.</p>')+
   (ha.length?'<details style="margin-top:8px"><summary class="muted">Schon gesehen ('+ha.length+')</summary><ul class="list">'+ha.map(x=>'<li><button class="go muted" data-act="hinweis" data-id="'+x.a.id+'" data-k="'+esc(x.k)+'"'+(x.ziel?' data-ziel="'+esc(JSON.stringify(x.ziel))+'"':'')+'>'+esc(x.t)+'</button></li>').join('')+'</ul></details>':'')+
   '<p class="muted" style="font-size:12px;margin-bottom:0">In der echten App kommen diese Nachrichten zusätzlich per Teams oder E-Mail.</p></div>';
  return '<header class="top"><div class="in" style="position:relative"><div class="brand"><i></i>Büro-App</div><nav class="nav-oben" aria-label="Hauptmenü">'+
@@ -838,12 +860,12 @@ function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)
  (mehr.length?'<span class="anker"><button data-act="mehr" aria-expanded="'+!!S.mehr+'"'+(imMehr?' aria-current="page"':'')+'>Mehr <span aria-hidden="true">▾</span></button>'+(S.mehr?mehrPop('pop-mehr-pc'):'')+'</span>':'')+
  '</nav>'+(zg()==='einsatz'?'':'<button class="such" data-act="suche"'+(S.view==='suche'?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Suchen</button>'+
  // „So geht’s“ immer sichtbar oben (Vorschlag aus dem Rollenspiel); Einsatz-Zugang hat es schon in der Leiste
- '<button class="such" data-act="nav" data-v="hilfe"'+(S.view==='hilfe'?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 17h.01"/></svg>So geht’s</button>')+'<span class="anker"><button class="bell" data-act="bell" aria-expanded="'+S.bell+'">Nachrichten'+(hn.length?' <b>'+hn.length+'</b>':'')+'</button>'+(S.bell?hinw:'')+'</span>'+
+ '<button class="such" data-act="nav" data-v="hilfe"'+(S.view==='hilfe'?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 17h.01"/></svg>So geht’s</button>')+'<span class="anker"><button class="bell" data-act="bell" aria-expanded="'+S.bell+'">Nachrichten'+(nz?' <b>'+nz+'</b>':'')+'</button>'+(S.bell?hinw:'')+'</span>'+
  '<span class="anker"><button class="ich" data-act="ichmenu" aria-expanded="'+!!S.ichMenu+'" aria-haspopup="true">'+ich+' <span aria-hidden="true">▾</span></button>'+
  (S.ichMenu?'<div class="pop pop-ich"><p class="muted" style="margin:0 0 8px">Angemeldet als <strong>'+ich+'</strong></p><div class="row" style="gap:8px">'+rueckBtn+'<button data-act="logout">Abmelden</button></div></div>':'')+'</span>'+
  '</div></header>'+
  '<nav class="tabbar" aria-label="Hauptmenü unten">'+unten.map(n=>'<button data-act="nav" data-v="'+n[0]+'"'+(cur(n[0])?' aria-current="page"':'')+'>'+(kurz[n[0]]||n[1])+'</button>').join('')+
- '<button class="tb-bell" data-act="bell" aria-expanded="'+S.bell+'">Nachrichten'+(hn.length?' <b>'+hn.length+'</b>':'')+'</button>'+
+ '<button class="tb-bell" data-act="bell" aria-expanded="'+S.bell+'">Nachrichten'+(nz?' <b>'+nz+'</b>':'')+'</button>'+
  '<button data-act="mehr" aria-expanded="'+!!S.mehr+'"'+(imMehr?' aria-current="page"':'')+'>Mehr</button></nav>'+
  (S.mehr||S.bell?'<button class="sheet-bg" data-act="zu" aria-label="Schließen" tabindex="-1"></button>':'')+
  (S.mehr?mehrPop('pop-mehr'):'')}
@@ -863,7 +885,7 @@ function vStart(){const me=S.me,mine=B.filter(b=>isMem(b.id,me));
  // Handy: Reiter. Ohne eigene Arbeit öffnet „Mitmachen“, damit niemand nach Arbeit fragen muss.
  const st=S.stTab||(nFuer?'fuer':'mit');
  let h='<div class="wrap"><p class="sub">'+fd(HEUTE)+'2026</p><h1>Hallo '+esc(pn(me))+'</h1><p class="sub" style="margin-top:2px">Hier siehst du, was für dich ansteht (Für mich), wo noch jemand gebraucht wird (Mitmachen) und was heute los ist (Heute). Alle Arbeitsgebiete findest du unter „Bereiche“. Neu hier? <button class="link" data-act="nav" data-v="hilfe">So geht’s</button></p>';
- h+='<div class="row" style="margin-top:6px"><span class="muted">Meine Bereiche:</span>'+(mine.length?mine.map(b=>'<button class="chip" data-act="bereich" data-b="'+b.id+'">'+esc(b.name)+'</button>').join(''):'<span class="muted">noch keiner. Bei „Bereiche“ einen öffnen und beitreten.</span>')+'</div>';
+ h+=naBox();h+='<div class="row" style="margin-top:6px"><span class="muted">Meine Bereiche:</span>'+(mine.length?mine.map(b=>'<button class="chip" data-act="bereich" data-b="'+b.id+'">'+esc(b.name)+'</button>').join(''):'<span class="muted">noch keiner. Bei „Bereiche“ einen öffnen und beitreten.</span>')+'</div>';
  h+='<div class="tabs st-tabs" role="tablist" aria-label="Startseite">'+[['fuer','Für mich',nFuer],['mit','Mitmachen',nTopf],['heute','Heute','']].map(t=>'<button role="tab" aria-selected="'+(st===t[0])+'" data-act="sttab" data-t="'+t[0]+'">'+t[1]+(t[2]!==''?' '+t[2]:'')+'</button>').join('')+'</div>';
  h+='<div class="st-body st-'+st+'"><div class="cols" style="margin-top:14px">'+topfHtml().replace('<section class="panel">','<section class="panel" data-st="mit" data-o="4">');
  h+='<section class="panel" data-st="fuer" data-o="2"><h3>Meine Aufgaben ('+my.length+')</h3>'+(my.length?'<ul class="list">'+my.map(a=>aItem(a,true,true)).join('')+'</ul>':'<p class="muted">Keine offenen Aufgaben.</p>')+'</section></div>';
@@ -950,7 +972,7 @@ function vmBelegHtml(){const c=CAL.find(x=>x.id==='rb'),alle=E.filter(e=>e.cal==
 // Leiste „Deine Bereiche“: direkt zwischen den eigenen Bereichen wechseln (ab zwei Bereichen)
 function bLeiste(id){const mine=B.filter(x=>isMem(x.id,S.me));if(mine.length<2)return '';return '<nav class="row" aria-label="Deine Bereiche" style="margin:-4px 0 12px;gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:13px">Deine Bereiche:</span>'+mine.map(x=>x.id===id?'<span class="chip ok" aria-current="page">'+esc(x.name)+'</span>':'<button class="chip" data-act="bereich" data-b="'+x.id+'">'+esc(x.name)+'</button>').join('')+'</nav>'}
 function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
- let h='<div class="wrap">'+(zg()==='einsatz'?'':'<div class="crumb">'+(S.berVon&&VON_N[S.berVon.v]&&!['bereiche','start'].includes(S.berVon.v)?vonCrumb(S.berVon):'<button class="link" data-act="nav" data-v="bereiche">Bereiche</button>')+' › '+esc(b.name)+'</div>')+'<h1>'+esc(b.name)+'</h1>'+bLeiste(b.id)+(b.id==='ft'&&canFt()?'<p><button class="primary" data-act="ftopen">Einsätze: Speisekarte, Einkauf, Kasse</button></p>':'')+(b.id==='bg'?'<p><button class="primary" data-act="bar">Getränke: Karte, Rezepte, Lager</button></p>':'');
+ let h='<div class="wrap">'+(zg()==='einsatz'?'':'<div class="crumb">'+(S.berVon&&(VON_N[S.berVon.v]||S.berVon.v==='aufgabe'||S.berVon.v==='deal')&&S.berVon.v!=='bereiche'?vonCrumb(S.berVon):'<button class="link" data-act="nav" data-v="bereiche">Bereiche</button>')+' › '+esc(b.name)+'</div>')+'<h1>'+esc(b.name)+'</h1>'+bLeiste(b.id)+(b.id==='ft'&&canFt()?'<p><button class="primary" data-act="ftopen">Einsätze: Speisekarte, Einkauf, Kasse</button></p>':'')+(b.id==='bg'?'<p><button class="primary" data-act="bar">Getränke: Karte, Rezepte, Lager</button></p>':'');
  const pending=mem.find(m=>m.p===me&&m.status==='angefragt');
  if(!canSee(b.id)){
   return h+'<div class="box"><p><strong>Dieser Bereich ist nur für Zuständige sichtbar.</strong> Die Aufgaben liegen in einem eigenen, geschützten Bereich.</p>'+
@@ -1165,7 +1187,8 @@ function abgebenHtml(f,liste){const n=liste.length,nah=liste.some(x=>x.frist&&(D
  return '<div class="box" style="margin-top:10px"><p><strong>'+(n>1?n+' Aufgaben abgeben?':'Aufgabe abgeben?')+'</strong></p>'+
  '<p>Du bleibst im Bereich. '+(n>1?'Deine offenen Aufgaben in diesem Vorgang werden wieder frei und erscheinen':'Die Aufgabe wird wieder frei und erscheint')+' in der Runde unter „Noch ohne Person“, damit jemand anderes „Ich mach das“ drückt.</p>'+
  (nah?'<p><span class="chip warn">Frist nah</span> Frag lieber zusätzlich gezielt jemanden mit „Hilfe anfordern“, damit nichts liegen bleibt.</p>':'')+
- '<form class="inline" data-form="'+f+'"><label class="grow">Grund (freiwillig, erscheint in der Runde)<input id="ag-g" placeholder="z. B. Ich schaffe es zeitlich nicht"></label><button class="primary">Abgeben</button><button type="button" data-act="form" data-f="'+f+'">Abbrechen</button></form></div>'}
+ '<form class="inline" data-form="'+f+'"><label class="grow">Grund (freiwillig, erscheint in der Runde)<select id="ag-g"><option value="">– ohne Grund –</option><option>Schaffe es zeitlich nicht</option><option>Gerade zu viel</option><option>Kenne mich damit nicht aus</option></select></label><button class="primary">Abgeben</button><button type="button" data-act="form" data-f="'+f+'">Abbrechen</button></form></div>'}
+// Grund beim Abgeben: feste Auswahl statt freiem Text, damit nichts Privates in der Runde landet (Entscheidung Oezkan 08.12.2026)
 function gebAb(liste){const g=(document.getElementById('ag-g')||{}).value||'',gr=g.trim();
  const sts=liste.map(aStand);liste.forEach(x=>{x.p='';x.z='';x.abg={von:S.me,grund:gr};logA(x,'Abgegeben'+(gr?': '+gr:''))});
  merke(liste.length>1?liste.length+' Aufgaben abgegeben':'Abgegeben: „'+liste[0].t+'“',()=>liste.forEach((x,i)=>aZurueck(x,sts[i],'wieder bei '+pn(sts[i].p))),()=>liste.map(x=>aZust(x)()).join('#'));
@@ -1214,7 +1237,7 @@ function abendExtraHtml(a){const e=E[a.ev],v=vaName(e),kids=A.filter(x=>x.parent
   (!ek.length&&!bel.length?'<p class="muted" style="margin:4px 0 8px">Noch nichts. Wer für diesen Abend etwas braucht, drückt in der passenden Teilaufgabe auf „Einkaufen“.</p>':'')+'</details>';
  return h+'</section>'}
 function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.ueb.von===me)a.ueb.gesehen=true;const par=a.parent&&A.find(x=>x.id===a.parent),kids=A.filter(x=>x.parent===a.id); const isEK=a.art==='Einkauf',isES=a.art==='Einsatz',isAdv=isEK||isES;
- if(!canSee(b.id))return '<div class="wrap"><h1>Kein Zugriff</h1><p>Diese Aufgabe liegt in einem geschützten Bereich, in dem du nicht mitmachst.</p></div>';
+ if(!canSee(b.id))return '<div class="wrap"><div class="crumb">'+vonCrumb(S.aufVon)+'</div><h1>Kein Zugriff</h1><p>Diese Aufgabe liegt in einem geschützten Bereich, in dem du nicht mitmachst.</p></div>';
  // Brotkrumen nach Herkunft: Kalender, Deal und Vertrag, Bereiche oder Aufgaben (Menuepunkt „Start“ gibt es nicht mehr, Fund Oezkan 07.12.2026)
  let h='<div class="wrap"><div class="crumb">'+vonCrumb(S.aufVon,b.id)+(par?' › <button class="link" data-act="aufgabe" data-id="'+par.id+'">'+esc(par.t)+'</button>':'')+'</div>';
  h+='<h1>'+esc(a.t)+'</h1><div class="chips" style="margin-bottom:12px">'+chipsFor(a)+'</div>';
@@ -1299,8 +1322,43 @@ function vNeu(){const vs=VL.filter(v=>!S.b||v.b===S.b);const sel=S.vorlage||(vs.
 
 function evZiel(e){return e.b||({va:'va',rb:'vm'})[e.cal]||null}
 // Brotkrumen: erster Teil = woher man kam (eine Regel fuer alle Seiten, Fund Oezkan 07.12.2026: „Weg muss zum Klick passen“)
-const VON_N={start:'Aufgaben',kalender:'Kalender',bereiche:'Bereiche',einkauf:'Einkauf',runde:'Büro-Runde',foodtruck:'Foodtruck',inventar:'Inventar',externe:'Externe',einsaetze:'Meine Einsätze',zeiten:'Meine Zeiten',projekt:'Mein Projekt',suche:'Suche',hilfe:'So geht’s'};
-function vonCrumb(o,b){o=o||{};const bL=b?' › <button class="link" data-act="bereich" data-b="'+b+'">'+esc(bb(b).name)+'</button>':'',
+const VON_N={nachrichten:'Nachrichten',start:'Aufgaben',kalender:'Kalender',bereiche:'Bereiche',einkauf:'Einkauf',runde:'Büro-Runde',foodtruck:'Foodtruck',inventar:'Inventar',externe:'Externe',einsaetze:'Meine Einsätze',zeiten:'Meine Zeiten',projekt:'Mein Projekt',suche:'Suche',hilfe:'So geht’s'};
+// Nachrichten: lesen, schreiben, wer hat gelesen (Entscheidung Oezkan 08.12.2026). Privat: nur Empfangende und wer geschrieben hat, auch Finanzen sieht fremde Nachrichten nicht.
+function naFormHtml(){const pers=P.filter(x=>x.id!==S.me);
+ return '<section class="panel" style="margin:10px 0"><form data-form="naschreiben"><h2 style="margin-top:0">Nachricht schreiben</h2>'+
+  '<fieldset style="border:0;padding:0;margin:0 0 10px"><legend><strong>An wen?</strong> (mehreres geht)</legend>'+
+  '<label class="row" style="gap:6px"><input type="checkbox" id="na-alle"> <strong>Alle</strong></label>'+
+  '<p class="muted" style="margin:8px 0 2px">Bereiche (alle, die dort mitmachen; bei Bar und Gastronomie auch die Thekenkräfte):</p><div class="row" style="flex-wrap:wrap;gap:4px 14px">'+B.map(b=>'<label><input type="checkbox" name="na-b" value="'+b.id+'"> '+esc(b.name)+'</label>').join('')+'</div>'+
+  '<p class="muted" style="margin:8px 0 2px">Einzelne Personen:</p><div class="row" style="flex-wrap:wrap;gap:4px 14px">'+pers.map(x=>'<label><input type="checkbox" name="na-p" value="'+x.id+'"> '+esc(x.name)+'</label>').join('')+'</div></fieldset>'+
+  '<label>Betreff<input id="na-t" required placeholder="z. B. Neue Hygieneregeln an der Theke"></label>'+
+  '<label>Text<textarea id="na-text" rows="7" required placeholder="Was sollen die anderen wissen?"></textarea></label>'+
+  '<label>Datei anhängen (freiwillig)<input id="na-datei" type="file"></label>'+
+  '<div class="row" style="gap:14px;align-items:flex-end;margin:8px 0"><label class="row" style="gap:6px"><input type="checkbox" id="na-best"> Lesen bestätigen lassen</label><label>Bis wann?<input id="na-frist" type="date" value="'+dPlus(HEUTE,7)+'" min="'+HEUTE+'"></label></div>'+
+  '<p class="muted" style="font-size:13px">Mit „Lesen bestätigen lassen“ steht die Nachricht bei allen oben unter „Aufgaben“, bis sie „Gelesen“ geklickt haben. Kurz vor der Frist erinnert die App. Du siehst, wer schon gelesen hat.</p>'+
+  '<div class="row"><button class="primary">Schicken</button><button type="button" data-act="form" data-f="naschreiben">Abbrechen</button></div></form></section>'}
+function naZeile(n,mitLese){const e=naEmpf(n),g=e.filter(x=>n.gel[x]).length,neu=naFuer(n)&&!(n.ges||{})[S.me];
+ return '<li><button class="go" data-act="na" data-id="'+n.id+'">'+(neu?'<strong>':'')+esc(n.t)+(neu?'</strong>':'')+'</button><div class="muted" style="font-size:13px">'+fd(n.am)+' · von '+esc(pn(n.von))+' an '+esc(naAnTxt(n))+
+  (neu?' <span class="chip warn">neu</span>':'')+(naOffen(n)?' <span class="chip warn">bitte bestätigen'+(n.frist?' bis '+fd(n.frist):'')+'</span>':'')+(mitLese&&n.best?' · '+g+' von '+e.length+' gelesen':'')+'</div></li>'}
+function vNachrichten(){const an=NA.filter(naFuer),von=NA.filter(n=>n.von===S.me);
+ let h='<div class="wrap"><h1>Nachrichten</h1><p class="sub">Hier schreibst du an alle, an einen oder mehrere Bereiche oder an einzelne Personen. In der echten App kommt jede Nachricht zusätzlich per Teams oder E-Mail.</p>';
+ h+=S.form==='naschreiben'?naFormHtml():'<p><button class="primary" data-act="form" data-f="naschreiben">Nachricht schreiben</button></p>';
+ h+='<section class="panel"><h2 style="margin-top:0">An dich</h2>'+(an.length?'<ul class="list">'+an.map(n=>naZeile(n,false)).join('')+'</ul>':'<p class="muted">Noch keine Nachrichten.</p>')+'</section>';
+ if(von.length)h+='<section class="panel"><h2 style="margin-top:0">Von dir geschrieben</h2><ul class="list">'+von.map(n=>naZeile(n,true)).join('')+'</ul></section>';
+ return h+'</div>'}
+function vNachricht(){const n=NA.find(x=>x.id===S.na),cr='<div class="crumb">'+vonCrumb(S.naVon||{v:'nachrichten'})+(n?' › '+esc(n.t):'')+'</div>';
+ if(!n||!(naFuer(n)||n.von===S.me))return '<div class="wrap">'+cr+'<h1>Kein Zugriff</h1><p>Diese Nachricht ist nicht an dich.</p></div>';
+ const e=naEmpf(n),ja=e.filter(x=>n.gel[x]),nein=e.filter(x=>!n.gel[x]);
+ let h='<div class="wrap">'+cr+'<h1>'+esc(n.t)+'</h1><p class="sub">Von '+esc(pn(n.von))+' an '+esc(naAnTxt(n))+', '+fd(n.am)+'2026'+(n.best?' · <span class="chip warn">lesen und bestätigen'+(n.frist?' bis '+fd(n.frist):'')+'</span>':'')+'</p>';
+ h+='<section class="panel" style="white-space:pre-line">'+esc(n.text)+'</section>';
+ if(n.datei)h+='<p><button data-act="nadatei">📎 '+esc(n.datei)+'</button></p>';
+ if(n.best&&naFuer(n))h+=n.gel[S.me]?'<p class="ok">✓ Du hast am '+fd(n.gel[S.me])+' bestätigt, dass du es gelesen hast.</p>':'<p><button class="primary" data-act="nagel" data-id="'+n.id+'">Gelesen</button></p>';
+ if(n.von===S.me)h+='<section class="panel"><h2 style="margin-top:0">'+(n.best?'Wer hat bestätigt?':'Wer hat es geöffnet?')+'</h2>'+
+  '<p><strong>'+(n.best?'Gelesen':'Geöffnet')+' ('+ja.length+'):</strong> '+(ja.length?ja.map(x=>esc(pn(x))+' <span class="muted">'+fd(n.gel[x])+'</span>').join(', '):'noch niemand')+'</p>'+
+  '<p><strong>Noch nicht ('+nein.length+'):</strong> '+(nein.length?nein.map(x=>esc(pn(x))).join(', '):'alle haben gelesen')+'</p></section>';
+ return h+'</div>'}
+// Vertrag und Abrechnung: vom Deal aus "Deal und Vertrag", sonst woher man kam (z. B. Bereiche › Finanzen)
+function vtVonCrumb(e){return S.vertVon?vonCrumb(S.vertVon):'<button class="link" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag</button>'}
+function vonCrumb(o,b){o=o||{};if(zg()==='einsatz'&&(o.v==='bereich'||o.v==='bereiche'))return '<button class="link" data-act="nav" data-v="theke">Bar und Gastronomie</button>';const bL=b?' › <button class="link" data-act="bereich" data-b="'+b+'">'+esc(bb(b).name)+'</button>':'',
   t=o.v==='aufgabe'&&A.find(x=>x.id===o.a);
  if(o.v==='bereich'&&o.b)return '<button class="link" data-act="nav" data-v="bereiche">Bereiche</button> › <button class="link" data-act="bereich" data-b="'+o.b+'">'+esc(bb(o.b).name)+'</button>';
  if(t)return '<button class="link" data-act="aufgabe" data-id="'+t.id+'">'+esc(t.t)+'</button>';
@@ -2264,7 +2322,7 @@ function vVertrag(){const e=E[S.ev];if(!e||!canDeal(e))return vStart();const d=d
  // Schluss zusammenhalten: letzter Paragraf + Ort/Datum + Unterschriften nie getrennt (sonst rutschen die Unterschriften allein auf Seite 2)
  const iU=txt.indexOf('___'),iP=iU<0?-1:txt.lastIndexOf('\n§ ',iU),iA=iU<0?-1:txt.lastIndexOf('\n\n',iU-3),iS=iP>=0?iP+1:iA>=0?iA+2:-1;
  const iE=iU<0?-1:txt.indexOf('\n\nAnlage',iU),txtD=iS<0?txt:txt.slice(0,iS)+'<span class="vende">'+txt.slice(iS,iE<0?undefined:iE)+'</span>'+(iE<0?'':txt.slice(iE));
- let h='<div class="wrap zettel"><div class="noprint"><div class="crumb"><button class="link" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag</button> › Vertrag</div><h1 class="sr-only">Vertrag: '+esc(vo.n)+'</h1>'+
+ let h='<div class="wrap zettel"><div class="noprint"><div class="crumb">'+vtVonCrumb(e)+' › Vertrag</div><h1 class="sr-only">Vertrag: '+esc(vo.n)+'</h1>'+
   '<div class="row" style="align-items:flex-end;margin-bottom:10px"><label>Vorlage<select data-vo="1">'+Object.keys(VORL).map(x=>'<option value="'+x+'"'+(x===k?' selected':'')+'>'+esc(VORL[x].n)+'</option>').join('')+'</select></label>'+
   '<button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="form" data-f="vorl">Vorlage bearbeiten</button><button data-act="form" data-f="phl">Platzhalter-Liste</button></div>'+
   (d.art==='miete'&&d.mart==='ohne'&&/^miete_/.test(k)?'<div class="box"><p>Im Deal steht „Ohne Miete“. Passend ist die Vorlage „Nutzungsvereinbarung ohne Miete“.</p></div>':'')+
@@ -2314,7 +2372,7 @@ function salden(e){const d=dl(e),v=vaName(e),isVa=e.cal==='va'&&FIN[v],s=(art,f)
 function vBericht(){const bt=S.bt;
  if(bt==='monat')return vMonat();
  const e=E[S.ev];if(!e||!canDeal(e))return vStart();const d=dl(e),v=e.cal==='va'?vaName(e):e.t,x=VD[v]||{},adr=VEREIN.haus+(VEREIN.anschrift?', '+VEREIN.anschrift:' (Anschrift in der Platzhalter-Liste eintragen)'),hin=d.hin[bt]||'';
- let h='<div class="wrap zettel"><div class="noprint"><div class="crumb"><button class="link" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag</button> › '+BT[bt]+'</div>'+
+ let h='<div class="wrap zettel"><div class="noprint"><div class="crumb">'+vtVonCrumb(e)+' › '+BT[bt]+'</div>'+
   '<div class="row" style="margin-bottom:10px"><button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="bmail" data-ev="'+e.i+'">Per Mail senden</button></div>'+
   '<label class="grow" style="margin-bottom:10px">Hinweis für diesen Empfänger'+(bt==='nach'?' (Was lief gut, was nicht?)':'')+'<textarea data-bh="'+bt+'" data-ev="'+e.i+'" rows="2" placeholder="'+(bt==='technik'?'z. B. Bühne erst ab 16 Uhr frei':bt==='info'?'z. B. Die Kasse ist 30 Minuten vor Beginn besetzt':'z. B. Einlass war zu knapp, nächstes Mal früher')+'">'+esc(hin)+'</textarea></label></div>';
  h+='<h1>'+BT[bt]+': '+esc(e.t.replace(/^Saal: /,''))+'</h1><p class="k">'+fd(e.d)+e.d.slice(0,4)+' · '+esc(e.o||'')+' · '+esc(adr)+(d.abend?' · Ansprechperson am Abend: '+esc(d.abend):'')+'</p>';
@@ -2592,7 +2650,7 @@ function gageBezahlt(e){const t=A.find(a=>a.ev===e.i&&/Gage.*überweisen/.test(a
 function gageKnopf(a){if(!open(a)||a.b!=='fi'||!/Gage.*überweisen/.test(a.t)||!canSee('fi'))return '';return '<button class="primary" data-act="bereich" data-b="fi">Rechnung prüfen</button>'}
 // Knopf „Deal und Vertrag öffnen“ an Teilaufgaben: eigener Termin wie bisher; sonst bei „Vertrag“/„Deal“ im Namen der Termin des Vorgangs
 function vtKnopf(a){if(!a.parent||!open(a))return '';const btn=e=>'<button class="primary" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag öffnen</button>';if(a.ev!=null){const e=E[a.ev];return e&&canDeal(e)?btn(e):''}if(!/Vertrag|Deal/i.test(a.t))return '';const par=A.find(x=>x.id===a.parent),e=par&&par.ev!=null?E[par.ev]:null;if(e&&isDealEv(e))return canDeal(e)?btn(e):'';return '<p class="muted" style="margin:0;font-size:13px;flex-basis:100%">Für einen Vertrag braucht der Vorgang einen Termin mit Raum (Saal, Gruppenraum oder Hof). Dieser Vorgang wurde ohne Raum angelegt.</p>'}
-function vtAufg(e){const ts=A.filter(t=>t.ev===e.i);return ts.length?'<p class="row" style="margin:0 0 6px">'+ts.map(t=>'<button class="small" data-act="aufgabe" data-id="'+t.id+'">Zur Aufgabe: '+esc(t.t)+'</button>').join('')+'</p>':''}
+function vtAufg(e){const ts=A.filter(t=>t.ev===e.i&&canSee(t.b));return ts.length?'<p class="row" style="margin:0 0 6px">'+ts.map(t=>'<button class="small" data-act="aufgabe" data-id="'+t.id+'">Zur Aufgabe: '+esc(t.t)+'</button>').join('')+'</p>':''}
 function vtForm(a){const va=a.b==='va',evs=E.filter(e=>isDealEv(e)&&canDeal(e)&&(va?e.cal==='va':e.cal==='rb')).sort((x,y)=>x.d<y.d?-1:1),
   raeume=[...new Set(E.map(e=>e.o).filter(Boolean))],name=a.t.replace(/^Mietvertrag\s*/,'').replace(/\s*vorbereiten$/,''),kern=name.replace(/\s*\(.*\)$/,''),ahn=E.filter(e=>kern&&e.t.includes(kern)).pop(),raum=ahn&&ahn.o?ahn.o:'Saal',erst=(evs.find(evKommt)||{}).i;
  return '<div class="box" style="margin-top:10px"><p style="margin:0"><strong>Ein Vertrag gehört zu einem Termin.</strong> Wähle den Termin aus dem Kalender oder lege ihn neu an. Danach bleibt die Aufgabe mit dem Termin verknüpft.</p>'+
@@ -2622,11 +2680,11 @@ function render(){let v;pflichtAufgaben();
  // Fokus merken, damit er nach dem Neuaufbau wieder auf demselben Bedienelement liegt (Tastatur, Vorlese-Programme)
  const ae=document.activeElement,merk=ae&&ae!==document.body&&$('#app').contains(ae)?{tag:ae.tagName,id:ae.id,ds:Object.assign({},ae.dataset),txt:ae.tagName==='BUTTON'?ae.textContent.trim():null,leiste:!!ae.closest('.tabbar')}:null;
  if(!S.me)v='<main id="inhalt" tabindex="-1">'+vLogin()+'</main>';
- else{const z=zg();if(z!=='team'){const ok=z==='einsatz'?['einsaetze','zeiten','hilfe','rueck','zdruck','zettel'].concat(barTheke()?['bar','bardruck','bereich','aufgabe']:[]):['projekt','einkauf','hilfe','aufgabe','rueck','suche'].concat(pp().mittel?['inventar']:[]);const aa=A.find(x=>x.id===S.a);
+ else{const z=zg();if(z!=='team'){const ok=z==='einsatz'?['einsaetze','zeiten','hilfe','rueck','zdruck','zettel','nachrichten','nachricht'].concat(barTheke()?['bar','bardruck','bereich','aufgabe']:[]):['projekt','einkauf','hilfe','aufgabe','rueck','suche','nachrichten','nachricht'].concat(pp().mittel?['inventar']:[]);const aa=A.find(x=>x.id===S.a);
   // Thekenkräfte: nur der Bereich Bar und Gastronomie und dessen Aufgaben
   if(!ok.includes(S.view)||(S.view==='aufgabe'&&!(z==='einsatz'?!!aa&&aa.b==='bg':ownTask(aa)))||(z==='einsatz'&&S.view==='bereich'&&S.b!=='bg'))S.view=ok[0]}
  // Kopf (mit Leiste, Mehr, Nachrichten) vor dem Inhalt; Inhalt in <main>, davor ein Sprunglink für die Tastatur
- v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,zettel:vZettel,deal:vDeal,vertrag:vVertrag,bericht:vBericht,externe:vExterne,zeiten:vZeiten,runde:vRunde,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche}[S.view]||vStart)()+'</main>'+(S.view==='kalender'&&S.zFenster?zFensterHtml():'')}
+ v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,zettel:vZettel,deal:vDeal,vertrag:vVertrag,bericht:vBericht,externe:vExterne,zeiten:vZeiten,runde:vRunde,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche,nachrichten:vNachrichten,nachricht:vNachricht}[S.view]||vStart)().replace(['einsaetze','projekt'].includes(S.view)?'</h1>':'\u0000','</h1>'+naBox())+'</main>'+(S.view==='kalender'&&S.zFenster?zFensterHtml():'')}
  const zfTop=($('.zfenster')||{}).scrollTop||0;$('#app').innerHTML=v;if($('.zfenster'))$('.zfenster').scrollTop=zfTop;renderZeit=Date.now();kopfAbstand();if(S.view==='bereich'&&S.b==='va'&&S.tab==='presse')spDraw();
  ueberschriften();scrollBereiche();fokusNachRender(merk);
  // Aufklapp-Menüs am PC im Bild halten (rechts nicht über den Rand)
@@ -2671,7 +2729,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  if(el.dataset.act==='fragja'||el.dataset.act==='fragnein'){fragZu(el.dataset.act==='fragja');return}
  if(!fragNochmal){JA.clear();if(KLICK_SCHUTZ.includes(el.dataset.act)&&Date.now()-renderZeit<400)return}
  fragQuelle=Object.assign({},el.dataset);setTimeout(()=>{fragQuelle=null});
- const d=el.dataset,act=d.act,a=S.a&&A.find(x=>x.id===S.a);if(act&&act!=='vgneu'&&act!=='vganlegen')S.vgFrage=null;
+ perPfad=!!el.closest('.crumb');const d=el.dataset,act=d.act,a=S.a&&A.find(x=>x.id===S.a);if(act&&act!=='vgneu'&&act!=='vganlegen')S.vgFrage=null;
  {const mf=(d.f||'').match(/^gk(?:del|l)?(\d+)(?:-\d+)?$/);if(act==='form'&&mf)S.gkOffen=+mf[1]}
  if(act==='login'){S.me=d.p;S.stTab=null;go('start')}
  else if(act==='sttab'){S.stTab=d.t;render()}
@@ -2730,6 +2788,11 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='fzweg'){const j=FZ.findIndex(x=>x.p===d.p&&x.ende);if(j<0)return;if(!frag('Eintrag für '+pn(d.p)+' endgültig löschen? Das Datum „eingesehen am“ ist dann weg.'))return;const f=FZ.splice(j,1)[0];merke('Gelöscht: Führungszeugnis-Eintrag '+pn(d.p),()=>{FZ.splice(j,0,f);return true});toastUndo('Eintrag für '+pn(d.p)+' gelöscht.');render()}
  else if(act==='mgEdit'){const i=+d.id;S.form=i<0?'':'mg';S.mgEdit=i;render()}
  else if(act==='form'){S.form=S.form===d.f?'':d.f;render()}
+ else if(act==='naschreib')go('nachrichten',{form:'naschreiben'});
+ else if(act==='na'){const n=NA.find(x=>x.id===+d.id);if(!n)return;if(naFuer(n)){(n.ges=n.ges||{})[S.me]=1;if(!n.best&&!n.gel[S.me])n.gel[S.me]=HEUTE}
+  S.naVon=el.closest('.pop-h')?{v:'nachrichten'}:{v:S.view,b:S.b,a:S.a,ev:S.ev};go('nachricht',{na:n.id})}
+ else if(act==='nagel'){const n=NA.find(x=>x.id===+d.id);n.gel[S.me]=HEUTE;(n.ges=n.ges||{})[S.me]=1;toast('Danke! Du hast bestätigt, dass du „'+n.t+'“ gelesen hast.');render()}
+ else if(act==='nadatei')toast('Im Klick-Entwurf gibt es die Datei nicht. In der echten App öffnet sie sich hier.');
  else if(act==='neu')go('neu',{b:d.b||null,vorlage:d.v?+d.v:null});
  else if(act==='join'){const b=bb(d.b);
   const r=d.r||'zuständig';for(let i=M.length-1;i>=0;i--){if(M[i].b===b.id&&M[i].p===S.me&&M[i].status==='gefragt')M.splice(i,1)}
@@ -3083,6 +3146,11 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
   if(v.b==='ft'){const w=((f.querySelector('#nv-ftw')||{}).value||'').trim();if(w){par.notiz+=' Wunsch der Kundschaft: '+w+'.';if(ev)ftk(vaName(ev)).wunsch=w}}
   toast((ev?'Termin eingetragen in '+kal+'. ':'')+A.filter(x=>x.parent===par.id).length+' Teilaufgaben angelegt.');if(v.b==='ft'&&ev&&canFt())go('foodtruck',{ftv:ev.i});else go('aufgabe',{a:par.id})}
  else if(d.form==='bst'){const par=A.find(x=>x.id===+d.id),ks=[...f.querySelectorAll('input[name=bst]:checked:not(:disabled)')].map(x=>x.value);if(!ks.length){toast('Bitte mindestens einen Baustein anhaken.');return}const n=bstAdd(par,ks);S.form='';toast(n+' Teilaufgaben angelegt.');render()}
+ else if(d.form==='naschreiben'){const an={alle:!!(document.getElementById('na-alle')||{}).checked,b:[...f.querySelectorAll('[name=na-b]:checked')].map(x=>x.value),p:[...f.querySelectorAll('[name=na-p]:checked')].map(x=>x.value)};
+  const t=(val('na-t')||'').trim(),text=(val('na-text')||'').trim(),best=!!(document.getElementById('na-best')||{}).checked,fr=val('na-frist')||'',fi=document.getElementById('na-datei');
+  if(!an.alle&&!an.b.length&&!an.p.length){toast('Bitte wähle, an wen die Nachricht geht.');return}if(!t||!text){toast('Bitte Betreff und Text schreiben.');return}if(best&&!fr){toast('Bitte eine Frist zum Lesen wählen.');return}
+  const n={id:++naNr,von:S.me,an,t,text,am:HEUTE,best,frist:best?fr:'',datei:fi&&fi.files&&fi.files[0]?fi.files[0].name:'',ges:{},gel:{}};NA.unshift(n);const z=naEmpf(n).length;
+  toast('Nachricht an '+naAnTxt(n)+' geschickt ('+z+(z===1?' Person':' Personen')+').');S.naVon={v:'nachrichten'};go('nachricht',{na:n.id})}
  else if(d.form==='urlaub'){const von=val('ur-von'),bis=val('ur-bis');if(!von||!bis)return;if(bis<von){toast('„Bis“ darf nicht vor „Von“ liegen.');return}
   const x={cal:'ur',d:von,t:pn(S.me)+' – abwesend',p:S.me,i:E.length};if(bis!==von)x.ende=bis;E.push(x);S.form='';
   const ein=A.filter(a=>isEinsatz(a)&&a.p===S.me&&a.z==='zugesagt'&&a.fs!=='abgesagt'&&a.datum>=von&&a.datum<=bis).length;
