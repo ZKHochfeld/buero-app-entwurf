@@ -299,6 +299,15 @@ details>summary{padding-block:3px}
   .tabbar .tb-bell{overflow:visible}
   /* 08.12.2026: schmale Handys – Spalten nach Wortlänge statt gleich breit, damit nichts abgeschnitten wird */
   @media (max-width:420px){.tabbar{grid-auto-columns:auto;gap:0}.tabbar button{font-size:12.5px;padding:4px 3px}}
+  /* 08.12.2026 (Özkan, Variante B): Bereichs-Kästen ohne Kürzel, am Handy zwei Spalten, Zahlen als ruhiger Text */
+  .tile .n{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+  @media (max-width:600px){
+   .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+   .tiles .tile{min-height:0;min-width:0;padding:10px;gap:6px}
+   .tiles .tile .meta{gap:0 8px}
+   .tiles .tile .meta .chip{background:none;border:0;padding:0;font-size:12.5px;min-height:0;white-space:normal}
+   .tiles .tile .meta .chip .big{font-size:inherit}
+  }
   .tabbar .tb-bell b{position:absolute;top:1px;right:4px;background:var(--accent-fill);color:var(--on-accent);font-size:11px;border-radius:999px;padding:0 5px;line-height:16px}
   #app{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
   .toast{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
@@ -928,13 +937,15 @@ function vKiProt(){const f=S.kpf||(S.kpf={b:'',st:''}),vis=KIPL().filter(k=>canS
    (k.pv?'<div class="muted" style="font-size:13px;margin-top:4px">Geprüft: '+esc(pn(k.pv))+', '+esc(k.pam)+' Uhr</div>':'')+
    (k.stand==='zu prüfen'?(k.art?'<p class="muted" style="font-size:13px;margin:6px 0 0">Prüfen und übernehmen geht '+(k.art==='sp'?'unter „Sharepics“':'im Vorgang')+'.</p>':kpDarf(k)?'<div class="row" style="margin-top:6px"><button class="small primary" data-act="kpst" data-id="'+k.id+'" data-st="übernommen">Übernommen</button><button class="small" data-act="kpst" data-id="'+k.id+'" data-st="verworfen">Verworfen</button></div>':''):'')+'</li>'}).join('')+'</ul>':'<p class="muted">Keine Einträge.</p>';
  return h+'<p class="muted" style="font-size:13px;margin-top:12px">Einträge werden nicht nachträglich geändert. Eine Korrektur ist ein neuer Eintrag. Daten aus Sozialberatung, Personal- und Mitgliederlisten kommen hier nie hinein.</p></div>'}
+// Bereichsname mit Trennstelle für schmale Kästen (z. B. Öffentlichkeits-arbeit)
+function bnTeil(n){return esc(n).replace(/(keits|tungs|ungs)(?=[a-zäöü])/g,'$1&shy;')}
 function tile(b){const mine=isMem(b.id,S.me);
- if(!canSee(b.id))return '<button class="tile locked" data-act="bereich" data-b="'+b.id+'"><span class="k" aria-hidden="true">'+esc(b.k)+'</span><span class="n">'+esc(b.name)+'</span><span class="meta"><span class="chip">nur für Zuständige</span></span></button>';
+ if(!canSee(b.id))return '<button class="tile locked" data-act="bereich" data-b="'+b.id+'"><span class="n">'+bnTeil(b.name)+'</span><span class="meta"><span class="chip">nur für Zuständige</span></span></button>';
  const op=A.filter(a=>a.b===b.id&&open(a)),ov=op.filter(over),noP=op.filter(ohneP);
  const ak=M.filter(m=>m.b===b.id&&m.status==='aktiv'),nm=r=>ak.filter(m=>m.r===r).map(m=>esc(pn(m.p))).join(', ');
  const leute=[nm('zuständig'),nm('Vertretung')?'Vertretung: '+nm('Vertretung'):''].filter(Boolean).join(' · ');
- return '<button class="tile'+(mine?' mine':'')+'" data-act="bereich" data-b="'+b.id+'"><span class="k" aria-hidden="true">'+esc(b.k)+'</span><span class="n">'+esc(b.name)+'</span>'+(leute?'<span class="muted" style="font-size:13px">'+leute+'</span>':'')+'<span class="meta"><span class="chip"><span class="big">'+op.length+'</span> offen</span>'+
- (ov.length?'<span class="chip crit">'+ov.length+' überfällig</span>':'')+(noP.length?'<span class="chip warn">'+noP.length+' ohne Person</span>':'')+
+ return '<button class="tile'+(mine?' mine':'')+'" data-act="bereich" data-b="'+b.id+'"><span class="n">'+bnTeil(b.name)+'</span>'+(leute?'<span class="muted" style="font-size:13px">'+leute+'</span>':'')+'<span class="meta"><span class="chip"><span class="big">'+op.length+'</span> offen</span>'+
+ (ov.length?'<span class="chip crit">'+ov.length+' überfällig</span>':'')+(noP.length?'<span class="chip warn">'+noP.length+' frei</span>':'')+
  (M.some(m=>m.b===b.id&&m.status==='aktiv'&&m.r==='zuständig')?'':'<span class="chip crit">niemand zuständig</span>')+'</span></button>'}
 
 // Webseite (Entscheidung 06.12.2026): Künstler*innen schicken Bild und Text per Mail, wir laden beides hier beim Termin hoch.
@@ -1016,7 +1027,7 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
  if(S.form==='verlassen'){const rest=M.filter(m=>m.b===b.id&&m.p!==me&&m.status==='aktiv'&&m.r==='zuständig'),offen=A.filter(a=>a.b===b.id&&a.p===me&&open(a));
   k+='<div class="box" style="margin-top:10px"><p><strong>Bereich „'+esc(b.name)+'“ wirklich verlassen?</strong></p>'+
   (rest.length?'':'<p>Danach ist <strong>niemand mehr zuständig</strong>. Das erscheint in der Übersicht für die Runde.</p>')+
-  (offen.length?'<p>Deine <strong>'+offen.length+' offenen Aufgaben</strong> hier werden frei. Sie erscheinen in der Runde unter „Noch ohne Person“, damit jemand anderes sie übernimmt.</p>':'')+
+  (offen.length?'<p>Deine <strong>'+offen.length+' offenen Aufgaben</strong> hier werden frei. Sie erscheinen in der Runde unter „Noch frei“, damit jemand anderes sie übernimmt.</p>':'')+
   (b.s?'<p>Ein Admin entfernt danach deinen Zugang zur geschützten Seite.</p>':'')+
   '<div class="row"><button class="primary" data-act="leave" data-b="'+b.id+'">Ja, verlassen</button><button data-act="form" data-f="verlassen">Abbrechen</button></div></div>';}
  // Finanzen, Veranstaltungen und Vermietung: Arbeit zuerst, Team hinten (Handy: kein langer Kopf über jedem Reiter)
@@ -1214,14 +1225,14 @@ function nvFtEk(){const el=document.getElementById('nv-ftek');if(!el)return;cons
 const meineHier=par=>[par].concat(A.filter(x=>x.parent===par.id)).filter(x=>x.p===S.me&&open(x));
 function abgebenHtml(f,liste){const n=liste.length,nah=liste.some(x=>x.frist&&(Date.parse(x.frist)-Date.parse(HEUTE))/864e5<=3);
  return '<div class="box" style="margin-top:10px"><p><strong>'+(n>1?n+' Aufgaben abgeben?':'Aufgabe abgeben?')+'</strong></p>'+
- '<p>Du bleibst im Bereich. '+(n>1?'Deine offenen Aufgaben in diesem Vorgang werden wieder frei und erscheinen':'Die Aufgabe wird wieder frei und erscheint')+' in der Runde unter „Noch ohne Person“, damit jemand anderes „Ich mach das“ drückt.</p>'+
+ '<p>Du bleibst im Bereich. '+(n>1?'Deine offenen Aufgaben in diesem Vorgang werden wieder frei und erscheinen':'Die Aufgabe wird wieder frei und erscheint')+' in der Runde unter „Noch frei“, damit jemand anderes „Ich mach das“ drückt.</p>'+
  (nah?'<p><span class="chip warn">Frist nah</span> Frag lieber zusätzlich gezielt jemanden mit „Hilfe anfordern“, damit nichts liegen bleibt.</p>':'')+
  '<form class="inline" data-form="'+f+'"><label class="grow">Grund (freiwillig, erscheint in der Runde)<select id="ag-g"><option value="">– ohne Grund –</option><option>Schaffe es zeitlich nicht</option><option>Gerade zu viel</option><option>Kenne mich damit nicht aus</option></select></label><button class="primary">Abgeben</button><button type="button" data-act="form" data-f="'+f+'">Abbrechen</button></form></div>'}
 // Grund beim Abgeben: feste Auswahl statt freiem Text, damit nichts Privates in der Runde landet (Entscheidung Oezkan 08.12.2026)
 function gebAb(liste){const g=(document.getElementById('ag-g')||{}).value||'',gr=g.trim();
  const sts=liste.map(aStand);liste.forEach(x=>{x.p='';x.z='';x.abg={von:S.me,grund:gr};logA(x,'Abgegeben'+(gr?': '+gr:''))});
  merke(liste.length>1?liste.length+' Aufgaben abgegeben':'Abgegeben: „'+liste[0].t+'“',()=>liste.forEach((x,i)=>aZurueck(x,sts[i],'wieder bei '+pn(sts[i].p))),()=>liste.map(x=>aZust(x)()).join('#'));
- S.form='';toastUndo(liste.length>1?liste.length+' Aufgaben abgegeben. Sie stehen jetzt in der Runde unter „Noch ohne Person“.':'Abgegeben. Die Aufgabe steht jetzt in der Runde unter „Noch ohne Person“.');render()}
+ S.form='';toastUndo(liste.length>1?liste.length+' Aufgaben abgegeben. Sie stehen jetzt in der Runde unter „Noch frei“.':'Abgegeben. Die Aufgabe steht jetzt in der Runde unter „Noch frei“.');render()}
 
 // Seite des Abends: Kasten "Auf einen Blick" (Termin, Raum, Webseite, Deal, Einsaetze, Aufgaben, Belege)
 function blickHtml(a){const e=E[a.ev];if(!e)return '';
@@ -1236,9 +1247,9 @@ function blickHtml(a){const e=E[a.ev];if(!e)return '';
  const li=(k,v)=>'<li><span class="muted">'+k+':</span> '+v+'</li>';
  let r=li('Termin','<strong>'+fd(e.d)+'</strong>'+(e.von?', '+e.von+(e.bis?'–'+e.bis:'')+' Uhr':''))+li('Raum',e.o?esc(e.o)+(kf.length?ausnHtml(kf[0]):''):'noch kein Raum eingetragen');
  const mitP=ein.filter(x=>!ohneP(x)&&x.z!=='angefragt').length,ang=ein.filter(x=>x.p&&x.z==='angefragt').length,off=ein.filter(ohneP).length;
- r+=li('Einsätze',ein.length?ein.length+' geplant: '+mitP+' zugesagt'+(ang?', '+ang+' angefragt':'')+(off?', <strong>'+off+' noch ohne Person</strong>':''):'keine Einsätze eingeplant');
+ r+=li('Einsätze',ein.length?ein.length+' geplant: '+mitP+' zugesagt'+(ang?', '+ang+' angefragt':'')+(off?', <strong>'+off+' noch frei</strong>':''):'keine Einsätze eingeplant');
  const oP=auf.filter(ohneP).length,bl=auf.filter(x=>x.blk).length;
- r+=li('Aufgaben (ohne Einsätze)',auf.length?auf.length+' offen'+(oP?', <strong>'+oP+' ohne Person</strong>':'')+(bl?', '+bl+' blockiert':''):'alles erledigt');
+ r+=li('Aufgaben (ohne Einsätze)',auf.length?auf.length+' offen'+(oP?', <strong>'+oP+' frei</strong>':'')+(bl?', '+bl+' blockiert':''):'alles erledigt');
  if(dl&&va){const bel=BEL.filter(b=>b.teile.some(t=>t.va===vaName(e))),zp=bel.filter(b=>b.st==='zu prüfen').length;
   r+=li('Belege',bel.length?bel.length+(bel.length===1?' Beleg':' Belege')+(zp?', '+zp+' noch zu prüfen':', alle geprüft'):'noch keine Belege')}
  return '<section class="panel" style="margin-bottom:14px"><h2 style="margin-top:0">Auf einen Blick</h2>'+(c?'<div class="chips" style="margin-bottom:8px">'+c+'</div>':'')+'<ul style="margin:0;padding-left:18px;line-height:1.7">'+r+'</ul>'+(va?webForm(e):'')+'</section>'}
@@ -1530,7 +1541,7 @@ function vRunde(){const op=A.filter(open);const sec=(t,arr,f)=>'<section class="
   '<section class="panel" style="margin-top:14px"><h3>Was hängt gerade? ('+haengt.length+')</h3><p class="muted" style="font-size:13px;margin-top:0">Hier sammelt die App, was liegen bleibt: überfällig, bald fällig und noch niemand dran oder blockiert. Wer kann, nimmt sich etwas.</p>'+
   (haengt.length?'<ul class="list">'+haengt.slice(0,8).map(a=>aItem(a,true)).join('')+'</ul>'+(haengt.length>8?'<details><summary class="muted" style="font-size:14px;padding:6px 0">Weitere '+(haengt.length-8)+' zeigen</summary><ul class="list">'+haengt.slice(8).map(a=>aItem(a,true)).join('')+'</ul></details>':''):'<p class="muted">Gerade hängt nichts.</p>')+'</section>'+dauerHtml()+'<div class="cols" style="margin-top:14px">';
  h+=sec('Absagen dieser Woche',A.filter(a=>a.fs==='abgesagt').filter(vis),a=>'<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button><div class="muted" style="font-size:13px">'+esc(bb(a.b).name)+' · '+esc(pn(a.p))+(a.grund?' · Grund: '+esc(a.grund):'')+'</div></div></li>');
- h+=sec('Noch ohne Person',op.filter(ohneP).filter(vis),a=>aItem(a,true));
+ h+=sec('Noch frei',op.filter(ohneP).filter(vis),a=>aItem(a,true));
  h+=sec('KI-Entwürfe noch zu prüfen',KIPL().filter(k=>k.stand==='zu prüfen'&&canSee(k.b)),k=>'<li><div class="main"><button class="link" data-act="nav" data-v="kiprot">'+esc(k.t)+'</button><div class="muted" style="font-size:13px">'+esc(bb(k.b).name)+' · '+esc(k.am)+' Uhr</div></div></li>');
  h+=sec('Bereiche ohne Zuständige',B.filter(b=>!M.some(m=>m.b===b.id&&m.status==='aktiv'&&m.r==='zuständig')),b=>'<li><button class="link" data-act="bereich" data-b="'+b.id+'">'+esc(b.name)+'</button></li>');
  const req=M.filter(m=>m.status==='angefragt');
@@ -1614,7 +1625,7 @@ function vHilfe(){if(zg()==='einsatz')return '<div class="wrap help"><h1>So geht
  '<li>Für Einsätze schlägt die App Leute vor, deren Zeiten passen. Die Leute <strong>sagen zu oder ab</strong>.</li><li>Die KI hilft beim Vorbereiten, etwa beim Entwurf einer Antwort oder eines Vertrags. Sie verschickt nichts.</li>'+
  '<li>Wer ausfällt: Alles steht in der Aufgabe. Eine andere Person kann weitermachen.</li></ol>'+
  '<p><button class="link" data-act="aufgabe" data-id="'+ft.id+'">Beispiel ansehen: Foodtruck beim Nachbarschaftsfest</button></p></section>'+
- '<section class="panel"><h3>Arbeit gemeinsam statt verteilt</h3><p>Bei uns verteilt nicht eine Person die Arbeit. Alle legen Aufgaben an, nehmen sich selbst welche, bitten um Hilfe und suchen gemeinsam Lösungen. Jede Person entscheidet selbst, wann und in welchen Bereichen sie arbeitet.</p><h4 style="margin:12px 0 4px">Warum wir so arbeiten</h4><p>Im Alltag landet das Verteilen der Arbeit schnell bei einer Person, und manche Arbeit bleibt still bei denselben Leuten hängen. Das wollen wir nicht. Viel von dem, was wir tun, geschieht ehrenamtlich und neben dem übrigen Leben. Die Last soll deshalb auf vielen Schultern liegen. Wer mitmacht, soll selbst entscheiden können, wann und wo, und sich trotzdem nicht allein fühlen.</p><p>Die App ist dafür nur ein Werkzeug. Wie wir zusammen arbeiten, besprechen wir in der Runde. Das darf sich ändern, und deine Meinung zählt dabei genauso.</p><h4 style="margin:12px 0 4px">So geht es im Alltag</h4><ul><li><strong>Was kann ich tun?</strong> Unter „Aufgaben“ › „Mitmachen“ steht alles, was noch niemand übernommen hat. Mit „Ich mach das“ nimmst du dir etwas.</li><li><strong>Aufgabe für alle anlegen:</strong> Dir fällt etwas auf? Schreib es als Aufgabe auf, ohne Person. Dann sieht es das ganze Team.</li><li><strong>Daueraufgaben</strong> wie Post oder Kühlschrank erscheinen von selbst neu.</li><li><strong>Fertig?</strong> Knopf „Erledigt ✓“ an der Aufgabe oder direkt in „Meine Aufgaben“ unter „Aufgaben“ › „Für mich“.</li><li><strong>Teilaufgabe passt nicht mehr?</strong> Mit „Entfernen“ nimmst du sie heraus. Hat sie schon jemand übernommen, fragt die App nach. Die Person bekommt dann einen Hinweis.</li><li><strong>Hilfe anfordern</strong> an jeder Aufgabe, <strong>Vertretung anfragen</strong> im Bereich.</li><li>Was liegen bleibt, bespricht die <strong>Runde</strong>: ohne Person, überfällig, abgesagt.</li></ul></section>'+
+ '<section class="panel"><h3>Arbeit gemeinsam statt verteilt</h3><p>Bei uns verteilt nicht eine Person die Arbeit. Alle legen Aufgaben an, nehmen sich selbst welche, bitten um Hilfe und suchen gemeinsam Lösungen. Jede Person entscheidet selbst, wann und in welchen Bereichen sie arbeitet.</p><h4 style="margin:12px 0 4px">Warum wir so arbeiten</h4><p>Im Alltag landet das Verteilen der Arbeit schnell bei einer Person, und manche Arbeit bleibt still bei denselben Leuten hängen. Das wollen wir nicht. Viel von dem, was wir tun, geschieht ehrenamtlich und neben dem übrigen Leben. Die Last soll deshalb auf vielen Schultern liegen. Wer mitmacht, soll selbst entscheiden können, wann und wo, und sich trotzdem nicht allein fühlen.</p><p>Die App ist dafür nur ein Werkzeug. Wie wir zusammen arbeiten, besprechen wir in der Runde. Das darf sich ändern, und deine Meinung zählt dabei genauso.</p><h4 style="margin:12px 0 4px">So geht es im Alltag</h4><ul><li><strong>Was kann ich tun?</strong> Unter „Aufgaben“ › „Mitmachen“ steht alles, was noch niemand übernommen hat. Mit „Ich mach das“ nimmst du dir etwas.</li><li><strong>Aufgabe für alle anlegen:</strong> Dir fällt etwas auf? Schreib es als Aufgabe auf, ohne Person. Dann sieht es das ganze Team.</li><li><strong>Daueraufgaben</strong> wie Post oder Kühlschrank erscheinen von selbst neu.</li><li><strong>Fertig?</strong> Knopf „Erledigt ✓“ an der Aufgabe oder direkt in „Meine Aufgaben“ unter „Aufgaben“ › „Für mich“.</li><li><strong>Teilaufgabe passt nicht mehr?</strong> Mit „Entfernen“ nimmst du sie heraus. Hat sie schon jemand übernommen, fragt die App nach. Die Person bekommt dann einen Hinweis.</li><li><strong>Hilfe anfordern</strong> an jeder Aufgabe, <strong>Vertretung anfragen</strong> im Bereich.</li><li>Was liegen bleibt, bespricht die <strong>Runde</strong>: noch frei, überfällig, abgesagt.</li></ul></section>'+
  '<section class="panel"><h3>Einkaufen und Belege</h3><ul>'+
  '<li>Auf der <strong>Einkaufsliste</strong> steht, was gebraucht wird. <strong>„Liste drucken“</strong> macht einen Zettel mit Kästchen für den Laden.</li>'+
  '<li>Eine Sache gekauft? <strong>„Gekauft“</strong> drücken, Betrag eintragen und die Quittung fotografieren.</li>'+
@@ -2098,7 +2109,7 @@ vdInit();
 // ---- Kalender: Monatsansicht und Filter ----
 function evFilter(e){const f=S.cf||{};return S.cals[e.cal]&&(!f.raum||e.o===f.raum||e.cal==='th')&&(!f.st||(f.st==='ohne'?!e.st:e.st===f.st))&&(!f.fehlt||evFehlt(e,f.fehlt))}
 // 08.12.2026: „Was fehlt noch?“ zeigt Termine mit Lücken (keine Personen-Auswertung)
-const EVFEHLT=[['einsatz','Einsätze noch ohne Person'],['web','Noch nicht auf der Webseite'],['gema','GEMA-Setlist noch offen'],['vertrag','Vertrag noch nicht unterschrieben']];
+const EVFEHLT=[['einsatz','Einsätze noch frei'],['web','Noch nicht auf der Webseite'],['gema','GEMA-Setlist noch offen'],['vertrag','Vertrag noch nicht unterschrieben']];
 function evFehlt(e,k){if(e.cal==='th')return false;
  if(k==='einsatz'){const vo=vorgangEv(e);return !!vo&&evKommt(e)&&A.some(x=>x.parent===vo.id&&isEinsatz(x)&&ohneP(x)&&x.fs!=='abgesagt')}
  if(k==='web')return e.cal==='va'&&evKommt(e)&&!e.web;
