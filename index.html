@@ -370,6 +370,16 @@ details>summary{padding-block:3px}
 @media (max-width:640px){.stapel thead{display:none}.stapel,.stapel tbody,.stapel tr,.stapel td{display:block;width:100%}.stapel tr{padding:8px 0;border-bottom:1px solid var(--line)}.stapel td{border:0;padding:3px 0}.stapel td[data-l]::before{content:attr(data-l);display:block;font-size:.8125rem;color:var(--muted)}.stapel select{width:100%}}
 /* Weiterentwicklung: verdichtete Arbeitssteuerung, auch auf schmalen Bildschirmen */
 .cock-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0}.cock-card{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card)}.cock-card h2{font-size:.9375rem;margin:0 0 7px}.cock-num{font-size:1.75rem;font-weight:800;line-height:1}.status-rail{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0}.status-rail span{padding:5px 8px;border:1px solid var(--line);border-radius:999px;font-size:.75rem}.status-rail .current{background:var(--fg);color:var(--bg);border-color:var(--fg)}.desk-stack{display:grid;gap:10px}.desk-row{border-left:4px solid var(--line);padding:10px;background:var(--card);border-radius:6px}.desk-row.risk{border-left-color:var(--crit)}.desk-meta{font-size:.8125rem;color:var(--muted);line-height:1.55}.filterbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:12px 0}.filterbar label{font-size:.8125rem;min-width:145px}.filterbar select{width:100%;margin-top:3px}.warntext{font-size:.8125rem;color:var(--fg);font-weight:650}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media (max-width:640px){.cock-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cock-card{padding:10px}.filterbar label{min-width:calc(50% - 4px);flex:1}.desk-row{padding:9px}.status-rail span{font-size:.6875rem;padding:4px 6px}}
+/* Weniger Rahmen (Özkan 10.12.2026, Ideen aus dem Video „Modernes Interface Design“): Nähe und Fläche ordnen statt Linien.
+   Kästen: weicher Schatten statt Rahmen · Listen: Abstand statt Trennlinie · Schildchen: nur Fläche · normale Knöpfe: beige Fläche statt Rahmen.
+   Rahmen mit Bedeutung bleiben: gestrichelt (öffentlich, gesperrt), Eingabefelder, Tabellen, Druck. */
+.panel,.tile{border-color:transparent;box-shadow:0 1px 2px rgba(80,40,10,.08),0 2px 8px rgba(80,40,10,.06)}
+.tile.locked{border-color:var(--line);box-shadow:none}
+.list{gap:4px}
+.list li{border-top-color:transparent}
+.chip{border-color:transparent}
+.chip.pub{border-color:var(--line)}
+button,.btn{border-color:transparent;background:var(--surface-2)}
 </style>
 
 <aside class="demo" aria-label="Hinweis zum Entwurf"><span class="demo-text"><span class="lang">Klick-Entwurf mit erfundenen Daten · nichts wird gespeichert · Neu laden setzt alles zurück</span><span class="kurz">Klick-Entwurf · erfundene Daten</span></span></aside>
