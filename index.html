@@ -241,13 +241,13 @@ mark.fehlt{background:#ffd9d4;color:#8a1408;padding:0 2px;border-radius:3px}
 .frag{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);padding:20px;max-width:min(440px,calc(100vw - 32px));box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .frag::backdrop{background:rgba(20,7,0,.5)}
 /* Fenster „Meine Zeiten“ über der Startseite; am Handy ganzer Bildschirm */
-.zf-bg{position:fixed;inset:0;background:rgba(20,7,0,.5);z-index:50}
-.zfenster{position:fixed;z-index:51;top:4vh;left:50%;transform:translateX(-50%);width:min(980px,calc(100vw - 24px));max-height:92vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.zfenster::backdrop{background:rgba(20,7,0,.5)}
+.zfenster{position:fixed;z-index:51;inset:auto;margin:0;padding:0;max-width:none;color:var(--fg);top:4vh;left:50%;transform:translateX(-50%);width:min(980px,calc(100vw - 24px));max-height:92vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg);box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .zf-x{position:sticky;top:8px;float:right;margin:8px 8px 0 0;z-index:1}
-@media(max-width:700px){.zfenster{inset:0;transform:none;width:auto;max-height:none;border-radius:0;border:0}}
+@media(max-width:700px){.zfenster{inset:0;transform:none;width:auto;height:auto;max-height:none;border-radius:0;border:0}}
 .frag p{margin:0 0 18px;font-size:1.0625rem;line-height:1.45}
 .frag .row{justify-content:flex-end}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:8px;font-weight:600;z-index:30;max-width:calc(100vw - 32px)}
+.toast{position:fixed;top:auto;right:auto;margin:0;border:0;overflow:visible;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:8px;font-weight:600;z-index:30;max-width:calc(100vw - 32px)}
 .check{display:flex;flex-direction:row;gap:8px;align-items:center;padding:4px 0}
 .check input{width:18px;height:18px}
 .done{text-decoration:line-through;color:var(--muted)}
@@ -384,7 +384,7 @@ details>summary{padding-block:3px}
 <aside class="demo" aria-label="Hinweis zum Entwurf"><span class="demo-text"><span class="lang">Klick-Entwurf mit erfundenen Daten · nichts wird gespeichert · Neu laden setzt alles zurück</span><span class="kurz">Klick-Entwurf · erfundene Daten</span></span></aside>
 <div id="app"></div>
 <dialog id="frag" class="frag" aria-label="Rückfrage" aria-describedby="frag-t"><p id="frag-t"></p><div class="row"><button type="button" class="primary" data-act="fragja">Ja</button><button type="button" data-act="fragnein">Abbrechen</button></div></dialog>
-<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" popover="manual" hidden></div>
 
 <script>
 const HEUTE='2026-11-19';
@@ -792,7 +792,9 @@ const isEinsatz=a=>!!a.datum;
 // Lohn-Auszahlung: Standard je Person (ueb = Ueberweisung, bar = bar am Abend aus der Einnahmekasse), am Einsatztag aenderbar (a.ausw)
 const auswA=a=>a.ausw||pp(a.p).ausw||'ueb',einsVa=a=>{const par=a.parent&&A.find(x=>x.id===a.parent),e=par&&par.ev!=null?E[par.ev]:E.find(e=>e.cal==='va'&&e.d===a.datum&&!e.weg);return e?vaName(e):null},einsKasse=a=>a.b==='ft'?'ft':a.art==='Theke'?'theke':'abend';
 const now=()=>{const d=new Date();return '19.11.2026, '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,2600)}
+// Meldungen als Popover: so liegen sie auch über dem Fenster „Meine Zeiten“ (10.12.2026)
+function toastOben(el){if(el.showPopover){try{el.hidePopover()}catch(e){}try{el.showPopover()}catch(e){}}}
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;toastOben(el);clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,2600)}
 // „Meine letzten Aktionen“: Rückgängig ohne Zeitlimit (Özkan 05.12.2026), je Person die letzten 10.
 // merke(Text, wie rückgängig, Zustand): Zustand zeigt beim Rückgängigmachen, ob inzwischen jemand etwas geändert hat.
 const HIST=[],WEGH=[];let hid=1;
@@ -805,7 +807,7 @@ const aZust=x=>()=>[x.fs,x.p||'',x.z||'',x.ext?1:0,JSON.stringify(x.done||{})].j
 const aStand=x=>({fs:x.fs,p:x.p,z:x.z,ext:x.ext,ueb:x.ueb,abg:x.abg,done:x.done?Object.assign({},x.done):x.done});
 function aZurueck(x,s,was){Object.assign(x,s);logA(x,'Rückgängig gemacht: '+was)}
 // Meldung mit „Rückgängig“ für die zuletzt gemerkte Aktion; danach bleibt sie unter „Rückgängig“ erreichbar
-function toastUndo(t){const el=$('#toast'),h=HIST.find(x=>x.p===S.me);el.innerHTML=esc(t)+(h?' <button type="button" data-act="hundo" data-h="'+h.id+'" class="small" style="margin-left:10px">Rückgängig</button>':'');el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{el.hidden=true},10000)}
+function toastUndo(t){const el=$('#toast'),h=HIST.find(x=>x.p===S.me);el.innerHTML=esc(t)+(h?' <button type="button" data-act="hundo" data-h="'+h.id+'" class="small" style="margin-left:10px">Rückgängig</button>':'');el.hidden=false;toastOben(el);clearTimeout(toast.h);toast.h=setTimeout(()=>{el.hidden=true},10000)}
 function vRueck(){const m=HIST.filter(h=>h.p===S.me);
  return '<div class="wrap"><h1>Rückgängig</h1><p class="sub">Deine letzten Aktionen, die man versehentlich auslösen kann: Erledigt, Übernehmen, Abgeben und Löschen. Ohne Zeitlimit. Es bleiben die letzten 10.</p>'+
   '<section class="panel">'+(m.length?'<ul class="list">'+m.map(h=>'<li class="row" style="justify-content:space-between;align-items:center"><span><span class="muted">'+esc(h.am)+'</span> · '+esc(h.txt)+'</span><button class="small" data-act="hundo" data-h="'+h.id+'">Rückgängig</button></li>').join('')+'</ul>':'<p class="muted">Noch nichts. Hier erscheint, was du erledigst, übernimmst, abgibst oder löschst.</p>')+
@@ -814,7 +816,20 @@ function vRueck(){const m=HIST.filter(h=>h.p===S.me);
 const daWer=x=>[...new Set(M.filter(m=>(m.b===x.b||m.b==='fi')&&m.status==='aktiv').map(m=>m.p))],canDa=x=>canFg(x.b)||canFg('fi');
 let perPfad=false;
 // Herkunft merken. Klick im Pfad oben = zurueck: dann bleibt die Herkunft der Zielseite, wie sie im Pfad stand (Fund Wege-Pruefung 08.12.2026)
-function go(view,o){const pf=perPfad;perPfad=false;const von={v:S.view,b:S.b,a:S.a,ev:S.ev,zf:S.zFenster},hier={aufgabe:S.aufVon,deal:S.dealVon,vertrag:S.vertVon,bericht:S.vertVon}[S.view];if(view==='deal'&&!['deal','vertrag','bericht'].includes(S.view)&&!pf)S.dealVon=von;if(view==='aufgabe'&&S.view!=='aufgabe'&&!pf)S.aufVon=von;if(view==='bereich'&&S.view!=='bereich')S.berVon=pf&&hier?hier:von;if((view==='vertrag'||view==='bericht')&&!['vertrag','bericht'].includes(S.view)&&!pf)S.vertVon=S.view==='deal'?null:von;if(view==='finanzen'){view='bereich';o=Object.assign({b:'fi',tab:'geld'},o)}if(view==='gema'){view='bereich';o=Object.assign({b:isMem('fi',S.me)?'fi':'va',tab:'gema'},o)}if(view==='zugang'){view='bereich';o=Object.assign({b:'pe',tab:'zugang'},o)}if(view==='presse'){view='bereich';o=Object.assign({b:'va',tab:'presse'},o)}if(view==='theke'){view='bereich';o=Object.assign({b:'bg',tab:'aufgaben'},o)}if(view==='zeiten'&&zg()==='team'){view='kalender';o=Object.assign({zFenster:true},o)}if(S.stTab==='ber')S.stTab=null;if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,zFenster:false,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null,_fokus:'h1'},o||{});render();window.scrollTo(0,0)}
+function go(view,o){const pf=perPfad;perPfad=false;const von={v:S.view,b:S.b,a:S.a,ev:S.ev,zf:S.zFenster},hier={aufgabe:S.aufVon,deal:S.dealVon,vertrag:S.vertVon,bericht:S.vertVon}[S.view];if(view==='deal'&&!['deal','vertrag','bericht'].includes(S.view)&&!pf)S.dealVon=von;if(view==='aufgabe'&&S.view!=='aufgabe'&&!pf)S.aufVon=von;if(view==='bereich'&&S.view!=='bereich')S.berVon=pf&&hier?hier:von;if((view==='vertrag'||view==='bericht')&&!['vertrag','bericht'].includes(S.view)&&!pf)S.vertVon=S.view==='deal'?null:von;if(view==='finanzen'){view='bereich';o=Object.assign({b:'fi',tab:'geld'},o)}if(view==='gema'){view='bereich';o=Object.assign({b:isMem('fi',S.me)?'fi':'va',tab:'gema'},o)}if(view==='zugang'){view='bereich';o=Object.assign({b:'pe',tab:'zugang'},o)}if(view==='presse'){view='bereich';o=Object.assign({b:'va',tab:'presse'},o)}if(view==='theke'){view='bereich';o=Object.assign({b:'bg',tab:'aufgaben'},o)}if(view==='zeiten'&&zg()==='team'){view='kalender';o=Object.assign({zFenster:true},o)}if(S.stTab==='ber')S.stTab=null;if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,zFenster:false,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null,_fokus:'h1'},o||{});render();window.scrollTo(0,0);verlauf('push')}
+// Zurück-/Vor-Taste des Browsers und Zurück-Geste am Handy (Özkan 10.12.2026, Video „Tastatur, Fokus und Navigation“ Kap. 6/10):
+// Jeder Seitenwechsel kommt in den Browser-Verlauf. Gemerkt wird nur, WELCHE Seite offen ist – keine Daten. In der echten App (Google Apps Script) dasselbe mit google.script.history.
+const NAVK=['view','b','tab','a','ev','zFenster','calView','calM','calTag','bd','bm','bt','ftv','m','na','vo','vorlage','y','v','aufVon','dealVon','vertVon','berVon','jVon','jAbs','jArt','stTab'];
+let nachZurueck=null,verlaufErsetzen=false;
+function navSnap(){const o={};NAVK.forEach(k=>{if(S[k]!==undefined)o[k]=S[k]});return JSON.parse(JSON.stringify(o))}
+function verlauf(art){if(art==='push'&&verlaufErsetzen){art='replace';verlaufErsetzen=false}const n=navSnap(),alt=history.state&&history.state.bueroNav;if(art==='push'&&alt&&JSON.stringify(alt)===JSON.stringify(n))return;
+ try{history[art==='push'?'pushState':'replaceState']({bueroNav:n},'')}catch(e){}}
+window.addEventListener('popstate',e=>{const n=e.state&&e.state.bueroNav;if(!n)return;
+ Object.assign(S,{zFenster:false,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null,_fokus:nachZurueck?null:'h1'},n);render();
+ if(nachZurueck){const b=[...document.querySelectorAll(nachZurueck)].find(x=>x.offsetWidth>0);nachZurueck=null;if(b)b.focus()}else window.scrollTo(0,0)});
+// Fenster „Meine Zeiten“ schließen: war das Öffnen ein Verlaufsschritt, geht es einen Schritt zurück (dann schließt auch die Zurück-Geste das Fenster)
+function zfSchliessen(){if(history.state&&history.state.bueroNav&&history.state.bueroNav.zFenster){nachZurueck='[data-act="zfauf"]';history.back();return}
+ S.zFenster=false;render();const b=$('[data-act="zfauf"]');if(b)b.focus()}
 function logA(a,t){a.log.unshift({p:S.me,t,am:now()})}
 const wer=a=>a.ext?esc(exN(a.ext))+' <span class="chip">extern</span>':(a.p?esc(pn(a.p)):'<strong>noch niemand</strong>');
 const ohneP=a=>!a.p&&!a.ext;
@@ -1100,7 +1115,7 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
  const vaB=b.id==='va',vmB=b.id==='vm',az=fin||vaB||vmB;
  if(fin)h+='<div class="box '+(z.some(m=>m.r==='Vertretung')?'':'crit')+'" style="margin:10px 0"><strong>Finanzen: Admin und Mitglied sind getrennt.</strong><br><span class="muted">Aktive Finanzmitglieder erhalten automatisch Adminrechte. Alex ist unabhängig davon Admin.</span>'+(!z.some(m=>m.r==='Vertretung')?'<br><strong>Risiko: Für Finanzen fehlt eine Vertretung.</strong>':'')+'</div>';
  if(!az)h+=k;
- h+='<div class="tabs" role="tablist">'+(fin?[['cockpit','Cockpit'],['geld','Geld'],['aufgaben','Aufgaben im Bereich'],['ablaeufe','Abläufe'],['gema','GEMA & KSK'],['leute','Team']]:vaB?[['termine','Termine'],['aufgaben','Aufgaben im Bereich'],['ablaeufe','Abläufe']].concat(isMem('va',S.me)||isMem('fi',S.me)?[['gema','GEMA & KSK']]:[]).concat(wz()?[['presse','Sharepics']]:[]).concat([['leute','Team']]):vmB?[['belegung','Belegungen'],['aufgaben','Aufgaben im Bereich'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben im Bereich']].concat(b.id==='mi'?[['verein','Vereinsmitglieder']].concat(wz()?[['foerder','Fördermitglieder']]:[]):b.id==='pe'?(wz()?[['fz','Führungszeugnisse']]:[]).concat([['stz','Stundenzettel']]).concat(isAdm(S.me)?[['zugang','Zugänge']]:[]):b.id==='kj'&&wz()?[['anw','Anwesenheit']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map(t=>'<button role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+ h+='<div class="tabs" role="tablist">'+(fin?[['cockpit','Cockpit'],['geld','Geld'],['aufgaben','Aufgaben im Bereich'],['ablaeufe','Abläufe'],['gema','GEMA & KSK'],['leute','Team']]:vaB?[['termine','Termine'],['aufgaben','Aufgaben im Bereich'],['ablaeufe','Abläufe']].concat(isMem('va',S.me)||isMem('fi',S.me)?[['gema','GEMA & KSK']]:[]).concat(wz()?[['presse','Sharepics']]:[]).concat([['leute','Team']]):vmB?[['belegung','Belegungen'],['aufgaben','Aufgaben im Bereich'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben im Bereich']].concat(b.id==='mi'?[['verein','Vereinsmitglieder']].concat(wz()?[['foerder','Fördermitglieder']]:[]):b.id==='pe'?(wz()?[['fz','Führungszeugnisse']]:[]).concat([['stz','Stundenzettel']]).concat(isAdm(S.me)?[['zugang','Zugänge']]:[]):b.id==='kj'&&wz()?[['anw','Anwesenheit']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map((t,_,TL)=>'<button role="tab" aria-selected="'+(t[0]===(TL.some(x=>x[0]===S.tab)?S.tab:TL[TL.length-1][0]))+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
  if(fin&&S.tab==='cockpit'){h+=vFinanzCockpit();
  }else if(fin&&S.tab==='geld'){h+=finHtml();
  }else if(vaB&&S.tab==='termine'){h+=vaTermineHtml();
@@ -1600,8 +1615,11 @@ function auszHtml(me){const q=pp(me),w=q.ausw||'ueb',ed=S.form==='konto'||!q.iba
  h+='<h3 style="margin-bottom:4px">Bankverbindung</h3>'+(ed?'<form class="inline" data-form="konto"><label>Kontoinhaber*in<input id="kt-inh" required value="'+esc(q.kinh||'')+'"></label><label class="grow">IBAN<input id="kt-iban" required value="'+esc(q.iban||'')+'" placeholder="DE.."></label><button class="primary">Speichern</button></form>':'<p style="margin:0">'+esc(q.kinh)+' · '+esc(q.iban)+' <button class="small" data-act="form" data-f="konto">Ändern</button></p>');
  return h+'<p class="muted" style="font-size:.8125rem;margin-bottom:0">Deine Bankverbindung sehen nur du und Finanzen. Trag sie auch ein, wenn du meist bar nimmst. <span class="nurentw">Nur im Entwurf</span> Die Daten sind erfunden.</p></section>'}
 // „Meine Zeiten“ als Fenster über dem Kalender (Knopf neben „Raum belegen“, seit 07.12.2026; vorher auf der Startseite); Esc oder × schließt
-function zFensterHtml(){return '<div class="zf-bg" data-act="zfzu"></div><div class="zfenster" role="dialog" aria-modal="true" aria-label="Meine Zeiten"><button class="small zf-x" data-act="zfzu" aria-label="Meine Zeiten schließen">× Schließen</button>'+vZeiten()+'</div>'}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.zFenster&&S.view==='kalender'){S.zFenster=false;render();const b=$('[data-act="zfauf"]');if(b)b.focus()}});
+// 10.12.2026 (Özkan, Video Kap. 7): natives <dialog> mit showModal – Fokus bleibt im Fenster, Seite dahinter ist nicht bedienbar, Escape schließt
+function zFensterHtml(){return '<dialog class="zfenster" aria-label="Meine Zeiten"><button class="small zf-x" data-act="zfzu" aria-label="Meine Zeiten schließen">× Schließen</button>'+vZeiten()+'</dialog>'}
+document.addEventListener('cancel',e=>{if(e.target.classList&&e.target.classList.contains('zfenster'))e.preventDefault()},true);
+document.addEventListener('click',e=>{if(e.target.matches&&e.target.matches('dialog.zfenster'))zfSchliessen()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.zFenster&&S.view==='kalender')zfSchliessen()});
 function vZeiten(){const me=S.me,mine=V.filter(v=>v.p===me).sort((a,b)=>TAGE.indexOf(a.tag)-TAGE.indexOf(b.tag)||a.von.localeCompare(b.von));
  const ez=zg()==='einsatz',fa=pp().fach||'';let h='<div class="wrap"><h1>Meine Zeiten</h1><p class="sub">Trag ein, wann du regelmäßig da bist und wann du einspringen kannst. Eingeplant wirst du nur in diesen Zeiten, und nur mit deiner Zusage. Selbst eintragen kannst du dich jederzeit, auch außerhalb deiner Zeiten.</p>'+urlaubHtml(me);
  h+='<section class="panel scroll"><table><thead><tr><th>Tag</th><th>Von</th><th>Bis</th><th>Art</th><th>'+(ez?'Einsatzbereich':'Bereiche')+'</th><td></td></tr></thead><tbody>'+(mine.length?mine.map(v=>'<tr><td>'+v.tag+'</td><td>'+v.von+'</td><td>'+v.bis+'</td><td><span class="chip'+(v.art==='fest'?'':' warn')+'">'+(v.art==='fest'?'Feste Zeit':'Kann einspringen')+'</span></td><td style="font-size:.8125rem">'+(ez?esc(fa||'–'):(v.b||[]).length?v.b.map(k=>esc(bb(k).name)).join(', '):'<span class="muted">alle Bereiche</span>')+'</td><td><button class="small" data-act="zdel" data-id="'+v.id+'">Entfernen</button></td></tr>').join(''):'<tr><td colspan="6" class="muted">Noch keine Zeiten eingetragen.</td></tr>')+'</tbody></table>'+
@@ -2998,7 +3016,10 @@ function render(){let v;pflichtAufgaben();
   if(!ok.includes(S.view)||((S.view==='aufgabe'||S.view==='journal')&&!(z==='einsatz'?!!aa&&aa.b==='bg':ownTask(aa)))||(z==='einsatz'&&S.view==='bereich'&&S.b!=='bg'))S.view=ok[0]}
  // Kopf (mit Leiste, Mehr, Nachrichten) vor dem Inhalt; Inhalt in <main>, davor ein Sprunglink für die Tastatur
  v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,zettel:vZettel,journal:vJournal,deal:vDeal,vertrag:vVertrag,bericht:vBericht,externe:vExterne,zeiten:vZeiten,runde:vRunde,kiprot:vKiProt,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bereichverwaltung:vBereichVerwaltung,dokumente:vDokumente,cockpit:vCockpit,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche,nachrichten:vNachrichten,nachricht:vNachricht}[S.view]||vStart)().replace(['einsaetze','projekt'].includes(S.view)?'</h1>':'\u0000','</h1>'+naBox())+'</main>'+(S.view==='kalender'&&S.zFenster?zFensterHtml():'')}
- const zfTop=($('.zfenster')||{}).scrollTop||0;$('#app').innerHTML=v;if($('.zfenster'))$('.zfenster').scrollTop=zfTop;renderZeit=Date.now();kopfAbstand();if(S.view==='bereich'&&S.b==='va'&&S.tab==='presse')spDraw();
+ const zfTop=($('.zfenster')||{}).scrollTop||0;$('#app').innerHTML=v;const zfd=$('dialog.zfenster');if(zfd){try{zfd.showModal()}catch(e){}zfd.scrollTop=zfTop}
+ // 10.12.2026: Seitentitel im Browser-Tab nennt die Seite (Screenreader sagen ihn an)
+ {const h=(zfd&&zfd.querySelector('h1'))||$('#inhalt h1');document.title=(h&&S.me?h.textContent.trim()+' – ':'')+'Büro-App Kulturzentrum'}
+ reiterTastatur();renderZeit=Date.now();kopfAbstand();if(S.view==='bereich'&&S.b==='va'&&S.tab==='presse')spDraw();
  ueberschriften();scrollBereiche();fokusNachRender(merk);
  // Aufklapp-Menüs am PC im Bild halten (rechts nicht über den Rand)
  document.querySelectorAll('.anker>.pop').forEach(p=>{if(getComputedStyle(p).position!=='absolute')return;const r=p.getBoundingClientRect(),zuweit=r.right-(document.documentElement.clientWidth-8);if(zuweit>0)p.style.left=(-zuweit)+'px'})}
@@ -3009,6 +3030,11 @@ function scrollBereiche(){document.querySelectorAll('#inhalt .scroll').forEach(e
 // Überschriften ohne Sprünge (h1 → h3 wird für Vorlese-Programme zu Ebene 2); Aussehen bleibt gleich
 function ueberschriften(){const st=[];document.querySelectorAll('#inhalt h1,#inhalt h2,#inhalt h3,#inhalt h4').forEach(h=>{const l=+h.tagName[1];while(st.length&&st[st.length-1][0]>=l)st.pop();const e=st.length?st[st.length-1][1]+1:1;if(e!==l)h.setAttribute('aria-level',e);st.push([l,e])})}
 // Nach Seitenwechsel Fokus auf die Überschrift, sonst zurück auf das zuletzt bediente Element
+// Reiter (10.12.2026, Folie „Zwei Muster im Vergleich“): ein Tabstopp je Leiste, Pfeiltasten wechseln, Pos1/Ende springen an die Ränder
+function reiterTastatur(){document.querySelectorAll('[role="tablist"]').forEach(l=>{const t=[...l.querySelectorAll('[role="tab"]')],sel=t.find(x=>x.getAttribute('aria-selected')==='true')||t[0];t.forEach(x=>x.tabIndex=x===sel?0:-1)})}
+document.addEventListener('keydown',e=>{const t=e.target;if(!t.getAttribute||t.getAttribute('role')!=='tab'||!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
+ const alle=[...t.closest('[role="tablist"]').querySelectorAll('[role="tab"]')],i=alle.indexOf(t),n=alle.length;
+ const z=alle[e.key==='Home'?0:e.key==='End'?n-1:(i+(e.key==='ArrowRight'?1:-1)+n)%n];e.preventDefault();if(z&&z!==t){z.focus();z.click()}});
 function fokusNachRender(merk){const fx=el=>{try{el.focus({preventScroll:true})}catch(e){}};
  if(S._fokus==='h1'){S._fokus=null;const h=document.querySelector('#inhalt h1');if(h){h.setAttribute('tabindex','-1');fx(h)}else{const m=$('#inhalt');if(m)fx(m)}return}
  if(!merk)return;
@@ -3044,10 +3070,10 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  fragQuelle=Object.assign({},el.dataset);setTimeout(()=>{fragQuelle=null});
  perPfad=!!el.closest('.crumb');const d=el.dataset,act=d.act,a=S.a&&A.find(x=>x.id===S.a);if(act&&act!=='vgneu'&&act!=='vganlegen')S.vgFrage=null;
  {const mf=(d.f||'').match(/^gk(?:del|l)?(\d+)(?:-\d+)?$/);if(act==='form'&&mf)S.gkOffen=+mf[1]}
- if(act==='login'){S.me=d.p;S.stTab=null;go('start')}
+ if(act==='login'){S.me=d.p;S.stTab=null;verlaufErsetzen=true;go('start')}
  else if(act==='sttab'){S.stTab=d.t;render()}
- else if(act==='zfauf'){S.zFenster=true;render();const x=$('.zf-x');if(x)x.focus()}
- else if(act==='zfzu'){S.zFenster=false;render();const b=$('[data-act="zfauf"]');if(b)b.focus()}
+ else if(act==='zfauf'){S.zFenster=true;render();verlauf('push');const x=$('.zf-x');if(x)x.focus()}
+ else if(act==='zfzu')zfSchliessen()
  else if(act==='logout'){S.me=null;S.q='';S.zMon=null;go('login')}
  // Farbvarianten zum Vergleich fürs Team (nur Farben, keine Logik); gilt für die ganze App, bis neu geladen wird
  else if(act==='nav')go(d.v);
@@ -3117,10 +3143,10 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   let x=A.find(y=>y.id===+d.id);const darf=y=>y&&canSee(y.b)&&(zg()==='team'||(zg()==='einsatz'?y.b==='bg':ownTask(y)));
   while(x&&x.parent){const p=A.find(y=>y.id===x.parent);if(!darf(p))break;x=p}
   // Hängt die Aufgabe nur über den Termin am Vorgang (z. B. „Gage überweisen“), zeigt das Journal den Vorgang
-  if(x){const v=jVorgang(x);if(v&&darf(v))x=v}S.jVon=+d.id;S.a=x?x.id:+d.id;S.jAbs=d.abs?+d.abs:null;S.jArt='team';S.view='journal';render();window.scrollTo(0,0)}
+  if(x){const v=jVorgang(x);if(v&&darf(v))x=v}S.jVon=+d.id;S.a=x?x.id:+d.id;S.jAbs=d.abs?+d.abs:null;S.jArt='team';S.view='journal';render();window.scrollTo(0,0);verlauf('push')}
  else if(act==='jart'){S.jArt=d.v;render()}
  else if(act==='jabs'){S.jAbs=+d.n||null;render()}
- else if(act==='jzurueck'){if(S.jVon)S.a=S.jVon;S.view='aufgabe';render();window.scrollTo(0,0)}
+ else if(act==='jzurueck'){if(S.jVon)S.a=S.jVon;S.view='aufgabe';render();window.scrollTo(0,0);verlauf('push')}
  else if(act==='vfass'){go('vertrag',{ev:+d.ev,vo:''});S.vfass=+d.n?{ev:+d.ev,n:+d.n}:null;render()}
  else if(act==='zeitenteam'){S.ztV='tage';go('zeiten')}
  else if(act==='ztw'){S.ztStart=+d.n?dPlus(S.ztStart||HEUTE,+d.n):HEUTE;render()}
@@ -3630,7 +3656,7 @@ upgradeBureau();
 // Inventar wechselt zwischen Tabelle (PC) und Liste (Handy): beim Drehen oder Ändern der Fensterbreite neu zeichnen
 {const mq=matchMedia('(max-width:699.98px)'),neu=()=>{const l=document.querySelector('#app .inv-list'),t=document.querySelector('#app .inv-tab');if(S.me&&S.view==='inventar'&&((mq.matches&&t)||(!mq.matches&&l)))render()};
  mq.addEventListener('change',neu);addEventListener('resize',()=>{clearTimeout(neu.h);neu.h=setTimeout(()=>{neu();if(S.me)scrollBereiche()},150)})}
-render();
+render();verlauf('replace');
 </script>
 
 </body>
