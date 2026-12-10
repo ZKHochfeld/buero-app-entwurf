@@ -1335,7 +1335,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.
  if(!canSee(b.id))return '<div class="wrap"><div class="crumb">'+vonCrumb(S.aufVon)+'</div><h1>Kein Zugriff</h1><p>Diese Aufgabe liegt in einem geschützten Bereich, in dem du nicht mitmachst.</p></div>';
  // Brotkrumen nach Herkunft: Kalender, Deal und Vertrag, Bereiche oder Aufgaben (Menuepunkt „Start“ gibt es nicht mehr, Fund Oezkan 07.12.2026)
  let h='<div class="wrap"><div class="crumb">'+vonCrumb(S.aufVon,b.id)+(par?' › <button class="link" data-act="aufgabe" data-id="'+par.id+'">'+esc(par.t)+'</button>':'')+'</div>';
- h+='<h1>'+esc(a.t)+'</h1><div class="chips" style="margin-bottom:12px">'+chipsFor(a)+'</div>';
+ h+='<h1>'+esc(a.t)+'</h1><div class="chips" style="margin-bottom:12px">'+chipsFor(a)+' <button class="small" data-act="journal" data-id="'+a.id+'">Journal (Drucken / als PDF)</button></div>';
  h+=(!a.parent&&a.ev!=null&&(E[a.ev].cal==='va'||E[a.ev].miete)&&canDeal(E[a.ev])?'<p style="margin:-2px 0 12px"><button class="go" data-act="deal" data-ev="'+a.ev+'">Deal und Vertrag · Unterlagen</button></p>':'');
   h+=(!a.parent&&a.ev!=null&&E[a.ev]?blickHtml(a):'');
   h+=(!a.parent&&a.ev!=null&&E[a.ev]&&(isMem(a.b,me)||wz())?vschHtml(a):'');
@@ -2166,6 +2166,28 @@ function azBtn(a){const v=einsVa(a);if(!v)return '';const f=(AZFOTO[v]||{})[S.me
  return '<button class="small" data-act="azoffen" data-v="'+esc(v)+'">Abendzettel</button>'+(a.datum!==HEUTE&&a.datum!==dPlus(HEUTE,-1)?'':(f?'<span class="chip ok">Foto vom Zettel hochgeladen</span>':'')+'<label class="small" style="flex-direction:row;align-items:center;gap:6px;font-size:13px">'+(f?'Neues Foto':'Foto vom ausgefüllten Zettel')+'<input type="file" accept="image/*" capture="environment" data-azfoto="'+esc(v)+'" aria-label="Foto vom ausgefüllten Abendzettel hochladen"></label>')}
 function azFotoHtml(v){const o=AZFOTO[v];if(!o||!Object.keys(o).length)return '';
  return '<section class="panel" style="margin-bottom:12px"><h3 style="margin-top:0">Foto vom Abendzettel</h3>'+Object.keys(o).map(p=>'<figure style="margin:8px 0"><img src="'+o[p].foto+'" alt="Foto vom Abendzettel, hochgeladen von '+esc(pn(p))+'" style="max-width:100%;border:1px solid var(--line);border-radius:8px"><figcaption class="muted" style="font-size:13px">Hochgeladen von '+esc(pn(p))+' am '+esc(o[p].am)+'. Der Papierzettel liegt in der Barkasse.</figcaption></figure>').join('')+'</section>'}
+// Journal einer Aufgabe (Wunsch Özkan 10.12.2026): was erledigt ist, was offen ist, Einsätze, Verlauf und Kommentare auf einer Seite, druckbar als PDF.
+// Keine privaten Nachrichten und keine Geldangaben (Privatsphäre zuerst; Geld steht auf Deal und Finanzen).
+function jSort(am){const m=String(am||'').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})?,?\s*(\d{1,2}:\d{2})?/);return m?(m[3]||HEUTE.slice(0,4))+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')+' '+(m[4]||'00:00').padStart(5,'0'):'0'}
+function vJournal(){const a=A.find(x=>x.id===S.a);if(!a||!canSee(a.b))return vStart();
+ const kids=A.filter(x=>x.parent===a.id),auf=kids.filter(x=>!isEinsatz(x)),ein=kids.filter(isEinsatz),e=a.ev!=null?E[a.ev]:null,
+  erl=x=>(x.log||[]).find(l=>/^Erledigt/.test(l.t)),dn=auf.filter(x=>x.fs==='erledigt'),op=auf.filter(open),ab=auf.filter(x=>x.fs==='abgesagt');
+ const td=t=>'<td>'+t+'</td>',tab=(kopf,zeilen)=>'<div class="scroll"><table><thead><tr>'+kopf.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+zeilen.join('')+'</tbody></table></div>';
+ let h='<div class="wrap zettel"><div class="row noprint" style="margin-bottom:12px"><button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="jzurueck">Zurück zur Aufgabe</button><span class="muted" style="font-size:13px">Im Druckfenster „Als PDF speichern“ wählen, dann ist es eine PDF-Datei.</span></div>'+
+  '<h1>Journal: '+esc(a.t)+'</h1><p class="muted" style="margin:0 0 10px">Stand '+esc(now())+' · erstellt von '+esc(pn(S.me))+'</p>'+
+  tab(['Bereich','Person','Art','Frist','Status'],['<tr>'+td(esc(bb(a.b).name))+td(wer(a))+td(esc(a.art||''))+td(a.frist?fd(a.frist)+(over(a)?' (überfällig)':''):'–')+td(esc(FS[a.fs]||a.fs))+'</tr>'])+
+  (e?'<p style="margin:6px 0"><strong>Termin:</strong> '+fd(e.d)+(e.von?', '+zeitE(e):'')+(e.o?' · '+esc(e.o):'')+'</p>':'')+(a.notiz?'<p style="margin:6px 0"><strong>Notiz:</strong> '+esc(a.notiz)+'</p>':'');
+ if(auf.length){h+='<h2>Teilaufgaben: '+dn.length+' von '+(auf.length-ab.length)+' erledigt</h2>';
+  if(dn.length)h+='<h3>Erledigt</h3>'+tab(['Was','Von','Wann'],dn.map(x=>{const l=erl(x);return '<tr>'+td(esc(x.t))+td(esc(pn(l?l.p:x.p)||'–'))+td(esc(l?l.am:'–'))+'</tr>'}));
+  if(op.length)h+='<h3>Noch offen</h3>'+tab(['Was','Wer','Frist','Stand'],op.map(x=>'<tr>'+td(esc(x.t))+td(x.p||x.ext?wer(x):'frei')+td(x.frist?fd(x.frist)+(over(x)?' <strong>(überfällig)</strong>':''):'–')+td(esc(FS[x.fs]||''))+'</tr>'));
+  if(ab.length)h+='<p class="muted" style="font-size:13px">Abgesagt: '+ab.map(x=>esc(x.t)).join(', ')+'</p>'}
+ if(ein.length)h+='<h2>Einsätze</h2>'+tab(['Wann','Was','Person','Stand'],ein.slice().sort((x,y)=>(x.datum+x.von).localeCompare(y.datum+y.von)).map(x=>'<tr>'+td(fd(x.datum)+', '+x.von+'–'+x.bis)+td(esc(x.t))+td(x.p||x.ext?wer(x):'frei')+td(x.fs==='abgesagt'||x.z==='abgesagt'?'abgesagt':x.fs==='erledigt'?'erledigt':!x.p&&!x.ext?'noch frei':x.z==='angefragt'?'angefragt':'zugesagt')+'</tr>'));
+ if(a.pack&&a.pack.length)h+='<h2>Packliste: '+a.pack.filter(x=>x.ok).length+' von '+a.pack.length+' eingepackt</h2><p>'+a.pack.map(x=>(x.ok?'☑ ':'☐ ')+esc(x.t)).join('<br>')+'</p>';
+ if(a.hilfe&&a.hilfe.length)h+='<h2>Hilfe angefragt</h2><p>'+a.hilfe.map(x=>esc(pn(x.an))+': '+(x.st==='hilft'?'hilft':x.st==='offen'?'noch keine Antwort':'kann gerade nicht')).join('<br>')+'</p>';
+ const lg=[a].concat(kids).flatMap(x=>(x.log||[]).map(l=>({l,x}))).sort((p,q)=>jSort(p.l.am).localeCompare(jSort(q.l.am)));
+ h+='<h2>Verlauf ('+lg.length+')</h2>'+(lg.length?tab(['Wann','Wer','Was'],lg.map(o=>'<tr>'+td(esc(o.l.am))+td(esc(pn(o.l.p)||(o.l.p==='auto'?'App':'–')))+td((o.x!==a?'<span class="muted">'+esc(o.x.t)+':</span> ':'')+esc(o.l.t))+'</tr>')):'<p class="muted">Noch keine Einträge.</p>');
+ h+='<h2>Kommentare ('+a.k.length+')</h2>'+(a.k.length?tab(['Wann','Wer','Kommentar'],a.k.map(k=>'<tr>'+td(esc(k.am))+td(esc(pn(k.p)))+td(esc(k.t))+'</tr>')):'<p class="muted">Keine.</p>');
+ return h+'</div>'}
 function abendzettel(v){S.zettel=v;S.zurueck=S.view;go('zettel')}
 function vZettel(){const v=S.zettel,e=VA_E[v]||{},x=VD[v]||{};if(!v)return vStart();
  const leer='<td class="zl"></td>',rows=STUECK.map(c=>'<tr><td>'+stLbl(c)+'</td>'+leer+leer+leer+leer+'</tr>').join('');
@@ -2844,11 +2866,11 @@ function render(){let v;pflichtAufgaben();
  // Fokus merken, damit er nach dem Neuaufbau wieder auf demselben Bedienelement liegt (Tastatur, Vorlese-Programme)
  const ae=document.activeElement,merk=ae&&ae!==document.body&&$('#app').contains(ae)?{tag:ae.tagName,id:ae.id,ds:Object.assign({},ae.dataset),txt:ae.tagName==='BUTTON'?ae.textContent.trim():null,leiste:!!ae.closest('.tabbar')}:null;
  if(!S.me)v='<main id="inhalt" tabindex="-1">'+vLogin()+'</main>';
- else{const z=zg();if(z!=='team'){const ok=z==='einsatz'?['einsaetze','zeiten','hilfe','rueck','zdruck','zettel','nachrichten','nachricht'].concat(barTheke()?['bar','bardruck','bereich','aufgabe']:[]):['projekt','einkauf','hilfe','aufgabe','rueck','suche','nachrichten','nachricht'].concat(pp().mittel?['inventar']:[]);const aa=A.find(x=>x.id===S.a);
+ else{const z=zg();if(z!=='team'){const ok=z==='einsatz'?['einsaetze','zeiten','hilfe','rueck','zdruck','zettel','nachrichten','nachricht'].concat(barTheke()?['bar','bardruck','bereich','aufgabe','journal']:[]):['projekt','einkauf','hilfe','aufgabe','journal','rueck','suche','nachrichten','nachricht'].concat(pp().mittel?['inventar']:[]);const aa=A.find(x=>x.id===S.a);
   // Thekenkräfte: nur der Bereich Bar und Gastronomie und dessen Aufgaben
-  if(!ok.includes(S.view)||(S.view==='aufgabe'&&!(z==='einsatz'?!!aa&&aa.b==='bg':ownTask(aa)))||(z==='einsatz'&&S.view==='bereich'&&S.b!=='bg'))S.view=ok[0]}
+  if(!ok.includes(S.view)||((S.view==='aufgabe'||S.view==='journal')&&!(z==='einsatz'?!!aa&&aa.b==='bg':ownTask(aa)))||(z==='einsatz'&&S.view==='bereich'&&S.b!=='bg'))S.view=ok[0]}
  // Kopf (mit Leiste, Mehr, Nachrichten) vor dem Inhalt; Inhalt in <main>, davor ein Sprunglink für die Tastatur
- v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,zettel:vZettel,deal:vDeal,vertrag:vVertrag,bericht:vBericht,externe:vExterne,zeiten:vZeiten,runde:vRunde,kiprot:vKiProt,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche,nachrichten:vNachrichten,nachricht:vNachricht}[S.view]||vStart)().replace(['einsaetze','projekt'].includes(S.view)?'</h1>':'\u0000','</h1>'+naBox())+'</main>'+(S.view==='kalender'&&S.zFenster?zFensterHtml():'')}
+ v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,zettel:vZettel,journal:vJournal,deal:vDeal,vertrag:vVertrag,bericht:vBericht,externe:vExterne,zeiten:vZeiten,runde:vRunde,kiprot:vKiProt,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche,nachrichten:vNachrichten,nachricht:vNachricht}[S.view]||vStart)().replace(['einsaetze','projekt'].includes(S.view)?'</h1>':'\u0000','</h1>'+naBox())+'</main>'+(S.view==='kalender'&&S.zFenster?zFensterHtml():'')}
  const zfTop=($('.zfenster')||{}).scrollTop||0;$('#app').innerHTML=v;if($('.zfenster'))$('.zfenster').scrollTop=zfTop;renderZeit=Date.now();kopfAbstand();if(S.view==='bereich'&&S.b==='va'&&S.tab==='presse')spDraw();
  ueberschriften();scrollBereiche();fokusNachRender(merk);
  // Aufklapp-Menüs am PC im Bild halten (rechts nicht über den Rand)
@@ -2955,6 +2977,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='einV'){S.einV=d.v;render()}
  else if(act==='ztv'){S.ztV=d.v;render()}
  else if(act==='mfweg'){S.mf={};render()}
+ else if(act==='journal'){S.a=+d.id;S.view='journal';render();window.scrollTo(0,0)}
+ else if(act==='jzurueck'){S.view='aufgabe';render();window.scrollTo(0,0)}
  else if(act==='vfass'){go('vertrag',{ev:+d.ev,vo:''});S.vfass=+d.n?{ev:+d.ev,n:+d.n}:null;render()}
  else if(act==='zeitenteam'){S.ztV='tage';go('zeiten')}
  else if(act==='ztw'){S.ztStart=+d.n?dPlus(S.ztStart||HEUTE,+d.n):HEUTE;render()}
