@@ -2169,9 +2169,16 @@ function azFotoHtml(v){const o=AZFOTO[v];if(!o||!Object.keys(o).length)return ''
 // Journal einer Aufgabe (Wunsch Özkan 10.12.2026): was erledigt ist, was offen ist, Einsätze, Verlauf und Kommentare auf einer Seite, druckbar als PDF.
 // Keine privaten Nachrichten und keine Geldangaben (Privatsphäre zuerst; Geld steht auf Deal und Finanzen).
 function jSort(am){const m=String(am||'').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})?,?\s*(\d{1,2}:\d{2})?/);return m?(m[3]||HEUTE.slice(0,4))+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')+' '+(m[4]||'00:00').padStart(5,'0'):'0'}
+// Aufgaben, die zum selben Termin gehören, aber nicht als Teilaufgabe am Vorgang hängen (z. B. „Gage überweisen“ in Finanzen, „Kasse abrechnen“)
+function jPre(a){return a&&a.ev!=null&&a.t.indexOf(':')>0?a.t.split(':')[0]+':':null}
+function jVorgang(x){const ev=x.ev!=null?x.ev:x.kasse&&VA_E[x.kasse.va]?VA_E[x.kasse.va].i:null;
+ if(ev!=null&&E[ev]){const v=A.find(a=>!a.parent&&a.ev===ev&&A.some(k=>k.parent===a.id))||vorgangEv(E[ev]);return v&&v!==x?v:null}
+ const p=x.t.indexOf(':')>0?x.t.split(':')[0]+':':null;return p?A.find(a=>!a.parent&&a!==x&&a.ev!=null&&jPre(a)===p&&A.some(k=>k.parent===a.id))||null:null}
+function jWeitere(a){if(a.parent||a.ev==null||!E[a.ev])return [];const v=vaName(E[a.ev]),p=jPre(a);
+ return A.filter(y=>!y.parent&&y!==a&&canSee(y.b)&&(y.ev===a.ev||(y.kasse&&y.kasse.va===v)||(p&&y.ev==null&&y.t.startsWith(p))))}
 function vJournal(){const a=A.find(x=>x.id===S.a);if(!a||!canSee(a.b))return vStart();
  const kids=A.filter(x=>x.parent===a.id),auf=kids.filter(x=>!isEinsatz(x)),ein=kids.filter(isEinsatz),e=a.ev!=null?E[a.ev]:null,
-  erl=x=>(x.log||[]).find(l=>/^Erledigt/.test(l.t)),dn=auf.filter(x=>x.fs==='erledigt'),op=auf.filter(open),ab=auf.filter(x=>x.fs==='abgesagt');
+  erl=x=>(x.log||[]).find(l=>/^Erledigt/.test(l.t)),dn=auf.filter(x=>x.fs==='erledigt'),op=auf.filter(open),ab=auf.filter(x=>x.fs==='abgesagt'),wt=jWeitere(a);
  const td=t=>'<td>'+t+'</td>',tab=(kopf,zeilen)=>'<div class="scroll"><table><thead><tr>'+kopf.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+zeilen.join('')+'</tbody></table></div>';
  let h='<div class="wrap zettel"><div class="row noprint" style="margin-bottom:12px"><button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="jzurueck">Zurück zur Aufgabe</button><span class="muted" style="font-size:13px">Im Druckfenster „Als PDF speichern“ wählen, dann ist es eine PDF-Datei.</span></div>'+
   '<h1>Journal: '+esc(a.t)+'</h1><p class="muted" style="margin:0 0 10px">Stand '+esc(now())+' · erstellt von '+esc(pn(S.me))+'</p>'+
@@ -2181,10 +2188,12 @@ function vJournal(){const a=A.find(x=>x.id===S.a);if(!a||!canSee(a.b))return vSt
   if(dn.length)h+='<h3>Erledigt</h3>'+tab(['Was','Von','Wann'],dn.map(x=>{const l=erl(x);return '<tr>'+td(esc(x.t))+td(esc(pn(l?l.p:x.p)||'–'))+td(esc(l?l.am:'–'))+'</tr>'}));
   if(op.length)h+='<h3>Noch offen</h3>'+tab(['Was','Wer','Frist','Stand'],op.map(x=>'<tr>'+td(esc(x.t))+td(x.p||x.ext?wer(x):'frei')+td(x.frist?fd(x.frist)+(over(x)?' <strong>(überfällig)</strong>':''):'–')+td(esc(FS[x.fs]||''))+'</tr>'));
   if(ab.length)h+='<p class="muted" style="font-size:13px">Abgesagt: '+ab.map(x=>esc(x.t)).join(', ')+'</p>'}
+ if(wt.length){const wd=wt.filter(x=>x.fs==='erledigt'),wo=wt.filter(open);h+='<h2>Weitere Aufgaben zu diesem Termin: '+wd.length+' von '+wt.filter(x=>x.fs!=='abgesagt').length+' erledigt</h2>'+
+  tab(['Was','Bereich','Wer','Frist / erledigt','Stand'],wo.concat(wd).map(x=>{const l=erl(x);return '<tr>'+td(esc(x.t))+td(esc(bb(x.b).name))+td(x.p||x.ext?wer(x):'frei')+td(x.fs==='erledigt'?(l?'erledigt '+esc(l.am):'erledigt'):x.frist?fd(x.frist)+(over(x)?' <strong>(überfällig)</strong>':''):'–')+td(esc(FS[x.fs]||''))+'</tr>'}))}
  if(ein.length)h+='<h2>Einsätze</h2>'+tab(['Wann','Was','Person','Stand'],ein.slice().sort((x,y)=>(x.datum+x.von).localeCompare(y.datum+y.von)).map(x=>'<tr>'+td(fd(x.datum)+', '+x.von+'–'+x.bis)+td(esc(x.t))+td(x.p||x.ext?wer(x):'frei')+td(x.fs==='abgesagt'||x.z==='abgesagt'?'abgesagt':x.fs==='erledigt'?'erledigt':!x.p&&!x.ext?'noch frei':x.z==='angefragt'?'angefragt':'zugesagt')+'</tr>'));
  if(a.pack&&a.pack.length)h+='<h2>Packliste: '+a.pack.filter(x=>x.ok).length+' von '+a.pack.length+' eingepackt</h2><p>'+a.pack.map(x=>(x.ok?'☑ ':'☐ ')+esc(x.t)).join('<br>')+'</p>';
  if(a.hilfe&&a.hilfe.length)h+='<h2>Hilfe angefragt</h2><p>'+a.hilfe.map(x=>esc(pn(x.an))+': '+(x.st==='hilft'?'hilft':x.st==='offen'?'noch keine Antwort':'kann gerade nicht')).join('<br>')+'</p>';
- const lg=[a].concat(kids).flatMap(x=>(x.log||[]).map(l=>({l,x}))).sort((p,q)=>jSort(p.l.am).localeCompare(jSort(q.l.am)));
+ const lg=[a].concat(kids,wt).flatMap(x=>(x.log||[]).map(l=>({l,x}))).sort((p,q)=>jSort(p.l.am).localeCompare(jSort(q.l.am)));
  h+='<h2>Verlauf ('+lg.length+')</h2>'+(lg.length?tab(['Wann','Wer','Was'],lg.map(o=>'<tr>'+td(esc(o.l.am))+td(esc(pn(o.l.p)||(o.l.p==='auto'?'App':'–')))+td((o.x!==a?'<span class="muted">'+esc(o.x.t)+':</span> ':'')+esc(o.l.t))+'</tr>')):'<p class="muted">Noch keine Einträge.</p>');
  h+='<h2>Kommentare ('+a.k.length+')</h2>'+(a.k.length?tab(['Wann','Wer','Kommentar'],a.k.map(k=>'<tr>'+td(esc(k.am))+td(esc(pn(k.p)))+td(esc(k.t))+'</tr>')):'<p class="muted">Keine.</p>');
  return h+'</div>'}
@@ -2979,7 +2988,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='mfweg'){S.mf={};render()}
  else if(act==='journal'){// Aus einer Teilaufgabe zeigt das Journal die ganze Aufgabe (Özkan 10.12.2026), wenn man sie sehen darf
   let x=A.find(y=>y.id===+d.id);const darf=y=>y&&canSee(y.b)&&(zg()==='team'||(zg()==='einsatz'?y.b==='bg':ownTask(y)));
-  while(x&&x.parent){const p=A.find(y=>y.id===x.parent);if(!darf(p))break;x=p}S.jVon=+d.id;S.a=x?x.id:+d.id;S.view='journal';render();window.scrollTo(0,0)}
+  while(x&&x.parent){const p=A.find(y=>y.id===x.parent);if(!darf(p))break;x=p}
+  // Hängt die Aufgabe nur über den Termin am Vorgang (z. B. „Gage überweisen“), zeigt das Journal den Vorgang
+  if(x){const v=jVorgang(x);if(v&&darf(v))x=v}S.jVon=+d.id;S.a=x?x.id:+d.id;S.view='journal';render();window.scrollTo(0,0)}
  else if(act==='jzurueck'){if(S.jVon)S.a=S.jVon;S.view='aufgabe';render();window.scrollTo(0,0)}
  else if(act==='vfass'){go('vertrag',{ev:+d.ev,vo:''});S.vfass=+d.n?{ev:+d.ev,n:+d.n}:null;render()}
  else if(act==='zeitenteam'){S.ztV='tage';go('zeiten')}
