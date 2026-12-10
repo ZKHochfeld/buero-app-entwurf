@@ -68,6 +68,11 @@ button:hover{border-color:var(--muted)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 nav button{border-color:transparent;background:transparent}
 nav button[aria-current="page"]{background:var(--surface-2);font-weight:600}
+/* Kopfleiste rechts (Suchen, So geht’s, Nachrichten, Name) ohne Rahmen wie die Navigation links – Özkan 10.12.2026 */
+header.top .such,header.top .bell,header.top .ich{border-color:transparent;background:transparent}
+header.top .such:hover,header.top .bell:hover,header.top .ich:hover{border-color:var(--muted)}
+header.top .such[aria-current="page"],header.top .bell[aria-expanded="true"],header.top .ich[aria-expanded="true"]{background:var(--surface-2)}
+header.top .such[aria-current="page"]{font-weight:600}
 .primary{background:var(--btn-bg,var(--accent-fill));border-color:var(--btn-bg,var(--accent-fill));color:var(--btn-fg,var(--on-accent));font-weight:600}
 .primary:hover{border-color:var(--fg)}
 .small{padding:4px 9px;font-size:13px}
