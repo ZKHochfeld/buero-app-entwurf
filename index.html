@@ -773,6 +773,9 @@ function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTim
 // „Meine letzten Aktionen“: Rückgängig ohne Zeitlimit (Özkan 05.12.2026), je Person die letzten 10.
 // merke(Text, wie rückgängig, Zustand): Zustand zeigt beim Rückgängigmachen, ob inzwischen jemand etwas geändert hat.
 const HIST=[],WEGH=[];let hid=1;
+// 10.12.2026: Entfernen überall mit Rückgängig (Vorschlag „Entfernen absichern“). Nimmt ein Element aus einer Liste und merkt es sich.
+function wegUndo(arr,j,was){const x=arr.splice(+j,1)[0];if(x===undefined){render();return}const nm=was||('Entfernt'+(x&&(x.n||x.t||x.p)?': '+(x.n||x.t||x.p):''));
+ merke(nm,()=>{if(!arr.includes(x))arr.splice(Math.min(+j,arr.length),0,x)},()=>arr.includes(x)?'da':'weg');toastUndo(nm+'.');render();return x}
 function merke(txt,undo,zust){const z=zust||(()=>'');HIST.unshift({id:hid++,p:S.me,am:now().slice(-5),txt,undo,zust:z,z0:z()});
  const m=HIST.filter(h=>h.p===S.me);if(m.length>10)HIST.splice(HIST.indexOf(m[10]),1)}
 const aZust=x=>()=>[x.fs,x.p||'',x.z||'',x.ext?1:0,JSON.stringify(x.done||{})].join('|');
@@ -934,7 +937,7 @@ function vStart(){const me=S.me,mine=B.filter(b=>isMem(b.id,me));
  const ms=S.mySort||'frist';if(ms==='neu')my.sort((x,y)=>y.id-x.id);else if(ms==='art')my.sort((x,y)=>(x.art||'').localeCompare(y.art||'')||(x.frist||'9').localeCompare(y.frist||'9'));
  h+='<section class="panel" data-st="fuer" data-o="2"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Meine Aufgaben ('+my.length+')</h3>'+(my.length>1?'<label style="font-size:13px">Sortieren<select data-ms="1">'+[['frist','bald fällig'],['neu','neueste zuerst'],['art','nach Art']].map(([v,t])=>'<option value="'+v+'"'+(ms===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>':'')+'</div>'+(my.length?'<ul class="list">'+my.map(a=>aItem(a,true,true)).join('')+'</ul>':'<p class="muted">Keine offenen Aufgaben.</p>')+'</section></div>';
  h+='<div class="cols" style="margin-top:14px"><section class="panel" data-st="fuer" data-o="1"'+(nReq?'':' data-leer')+'><h3>Anfragen an mich ('+(req.length+vreq.length+hreq.length)+')</h3>'+(hreq.length?'<p class="muted" style="font-size:13px;margin:4px 0 0"><strong style="color:var(--text)">Braucht deine Hilfe</strong> · Die Aufgabe bleibt bei der Person, du hilfst mit.</p><ul class="list">'+hreq.map(r=>'<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+r.a.id+'">Hilfe: '+esc(r.a.t)+'</button><div class="muted" style="font-size:13px">'+esc(pn(r.x.von))+': „'+esc(r.x.t)+'“</div></div><div class="row"><button class="small primary" data-act="hilfe" data-id="'+r.a.id+'" data-i="'+r.i+'" data-z="hilft">Ich helfe</button><button class="small" data-act="hilfe" data-id="'+r.a.id+'" data-i="'+r.i+'" data-z="nein">Kann gerade nicht</button></div></li>').join('')+'</ul>':'')+((vreq.length||req.length)?'<p class="muted" style="font-size:13px;margin:10px 0 0"><strong style="color:var(--text)">Fragt, ob du übernimmst</strong> · Sagst du zu, gehört es dir.</p>':'')+(vreq.length?'<ul class="list">'+vreq.map(m=>'<li><div class="main"><button class="link" data-act="bereich" data-b="'+m.b+'">Vertretung für '+esc(bb(m.b).name)+'</button><div class="muted" style="font-size:13px">'+esc(pn(m.von))+' fragt dich</div></div><div class="row"><button class="small primary" data-act="vzusage" data-b="'+m.b+'" data-z="ja">Zusagen</button><button class="small" data-act="vzusage" data-b="'+m.b+'" data-z="nein">Absagen</button></div></li>').join('')+'</ul>':'')+(req.length?'<ul class="list">'+req.map(a=>'<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button><div class="muted" style="font-size:13px">'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr · '+esc(bb(a.b).name)+'</div></div><div class="row">'+(urlaubSperre(a)?URL_CHIP:'<button class="small primary" data-act="zusage" data-id="'+a.id+'" data-z="zugesagt">Zusagen</button>')+'<button class="small" data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Absagen</button></div></li>').join('')+'</ul>':(vreq.length||hreq.length?'':'<p class="muted">Keine offenen Anfragen.</p>'))+'</section>';
- h+='<section class="panel" data-st="fuer" data-o="3"'+(wvs.length?'':' data-leer')+'><h3>Wiedervorlagen ('+wvs.length+')</h3>'+(wvs.length?'<ul class="list">'+wvs.map(a=>'<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.wvText)+'</button><div class="muted" style="font-size:13px">'+esc(a.t)+'</div></div></li>').join('')+'</ul>':'<p class="muted">Nichts fällig.</p>')+'</section>';
+ h+='<section class="panel" data-st="fuer" data-o="3"'+(wvs.length?'':' data-leer')+'><h3>Wiedervorlagen ('+wvs.length+')</h3>'+(wvs.length?'<p class="muted" style="font-size:13px;margin:4px 0 0">Merkzettel, keine neue Aufgabe: Heute wieder auf eine bestehende Aufgabe schauen.</p><ul class="list">'+wvs.map(a=>'<li><div class="main"><span class="chip">Wiedervorlage</span> <button class="go" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.wvText)+'</button><div class="muted" style="font-size:13px">gehört zur Aufgabe: '+esc(a.t)+'</div></div></li>').join('')+'</ul>':'<p class="muted">Nichts fällig.</p>')+'</section>';
  h+='<section class="panel" data-st="heute" data-o="5"><h3>Heute</h3>'+(today.length?today.map(evHtml).join(''):'<p class="muted">Keine Termine.</p>')+'</section></div></div></div>';
  return h}
 // Seite „Bereiche“: Verzeichnis aller Arbeitsgebiete – eigene oben, dann die übrigen
@@ -972,15 +975,29 @@ function tile(b){const mine=isMem(b.id,S.me);
 // „Freigeben“ stellt die Veranstaltung sofort in den Veranstaltungskalender der Webseite (Foto ohne Schrift, Infotext, Zeiten, Ort, Kategorie);
 // „Von der Webseite nehmen“ nimmt sie wieder herunter. Nach dem echten Ende verschwindet sie dort von selbst. Kategorie freiwillig und ergänzbar.
 const WKAT=['Kids-Workshops','Beratung','Kultur','Bildung','Quartier'];
-function webWb(e){return e.wb||(e.wb={foto:'',bn:'',recht:false,txt:'',kat:''})}
+function webWb(e){return e.wb||(e.wb={foto:'',bn:'',recht:false,txt:'',kat:'',ein:'',bf:''})}
+// 10.12.2026 (Vorschlag „Termine verlässlich veröffentlichen“): Eintritt/Anmeldung und Barrierefreiheit als eigene Pflichtfelder.
+// Eintritt kommt als Vorschlag aus dem Deal, Barrierefreiheit wird je Ort gemerkt (gleicher Raum, gleiche Angabe).
+const BF_ORT={};
+function webEinVorschlag(e){const d=VD[vaName(e)];if(!d||!d.preis)return '';
+ if(!+d.preis)return 'Eintritt frei';return 'Eintritt '+d.preis+' €'+(d.erm?', ermäßigt '+d.erm+' €':'')+(d.vvk&&d.vvkPreis?', Vorverkauf '+d.vvkPreis+' €':'')}
+function webFehlt(e){const w=webWb(e),f=[];if(!w.txt)f.push('Infotext');if(!(w.ein||'').trim())f.push('Eintritt / Anmeldung');if(!(w.bf||'').trim())f.push('Barrierefreiheit');
+ if(!e.o)f.push('Ort (im Termin)');if(w.foto&&!w.recht)f.push('Bildrechte für das Foto');return f}
+function webCheck(e){const w=webWb(e),f=webFehlt(e),ok=t=>'<li>✓ '+t+'</li>',no=t=>'<li><strong style="color:var(--crit)">fehlt:</strong> '+t+'</li>';
+ return '<div class="box" style="margin:0 0 10px"><p style="margin:0 0 4px"><strong>'+(f.length?'Was fehlt noch für die Webseite?':'Alles da für die Webseite')+'</strong></p><ul style="margin:0;padding-left:18px;font-size:14px;list-style:none">'+
+  ok('Titel, Tag und Uhrzeit (aus dem Termin)')+(e.o?ok('Ort: '+esc(e.o)):no('Ort (im Termin eintragen)'))+
+  (w.txt?ok('Infotext'):no('Infotext'))+((w.ein||'').trim()?ok('Eintritt / Anmeldung'):no('Eintritt / Anmeldung'))+((w.bf||'').trim()?ok('Barrierefreiheit'):no('Barrierefreiheit'))+
+  (w.foto?(w.recht?ok('Foto mit geklärten Bildrechten'):no('Bildrechte für das Foto')):'<li class="muted">○ Foto (freiwillig)</li>')+(w.kat?ok('Kategorie: '+esc(w.kat)):'<li class="muted">○ Kategorie (freiwillig)</li>')+
+  '</ul></div>'}
 // Webseite: Veranstaltungen und Finanzen (Finanzen sieht alles, Entscheidung Oezkan 07.12.2026)
 const canWeb=()=>!!S.me&&(canFg('va')||canFg('fi'));
 function webChip(e){const kann=canWeb()&&(e.web||evKommt(e)),offen=S.webEd===e.i;
- return (e.web?'<span class="chip ok">auf der Webseite</span>':'<span class="chip warn">noch nicht auf der Webseite</span>')+
+ const fe=e.web?webFehlt(e):[];
+ return (e.web?(fe.length?'<span class="chip warn" title="Es fehlt: '+esc(fe.join(', '))+'">auf der Webseite, aber unvollständig</span>':'<span class="chip ok">auf der Webseite</span>'):'<span class="chip warn">noch nicht auf der Webseite</span>')+
   (kann?'<button class="small'+(offen?' primary':'')+'" data-act="webed" data-i="'+e.i+'" aria-expanded="'+offen+'">Für die Webseite</button>':'')}
 function webForm(e){if(S.webEd!==e.i||!canWeb())return '';const w=webWb(e),k='wb-'+e.i;
  return '<form class="panel" data-form="webed" data-i="'+e.i+'" style="margin:4px 0 12px">'+
-  '<p style="margin-top:0"><strong>Für die Webseite: '+esc(e.t)+'</strong><br><span class="muted" style="font-size:13px">Bild und Text schicken die Künstler*innen per Mail, ihr ladet sie hier hoch. Titel, Tag, Uhrzeit ('+zeitE(e)+') und Ort kommen aus dem Termin.</span></p>'+
+  '<p style="margin-top:0"><strong>Für die Webseite: '+esc(e.t)+'</strong><br><span class="muted" style="font-size:13px">Bild und Text schicken die Künstler*innen per Mail, ihr ladet sie hier hoch. Titel, Tag, Uhrzeit ('+zeitE(e)+') und Ort kommen aus dem Termin.</span></p>'+webCheck(e)+
   '<div class="row" style="align-items:flex-start;gap:14px;flex-wrap:wrap">'+
    (w.foto?'<div><img src="'+w.foto+'" alt="Foto für die Webseite" style="max-width:220px;max-height:160px;border-radius:6px;display:block"><button type="button" class="small" data-act="webfotoweg" data-i="'+e.i+'" style="margin-top:6px">Foto entfernen</button></div>':'')+
    '<div style="flex:1;min-width:240px">'+
@@ -989,7 +1006,13 @@ function webForm(e){if(S.webEd!==e.i||!canWeb())return '';const w=webWb(e),k='wb
     '<label>Bildnachweis<input id="'+k+'-bn" value="'+esc(w.bn)+'" placeholder="z. B. Foto: Name der Fotografin"></label>'+
     '<label class="check" style="flex-direction:row;color:var(--fg);margin-top:6px"><input id="'+k+'-recht" type="checkbox"'+(w.recht?' checked':'')+'> Bildrechte geklärt: Wir dürfen das Foto auf der Webseite zeigen.</label>'+
    '</div></div>'+
-  '<label style="margin-top:8px">Infotext<textarea id="'+k+'-txt" rows="5" placeholder="Was erwartet die Leute? Wer spielt, worum geht es, Eintritt?">'+esc(w.txt)+'</textarea></label>'+
+  '<label style="margin-top:8px">Infotext<textarea id="'+k+'-txt" rows="5" placeholder="Was erwartet die Leute? Wer spielt, worum geht es?">'+esc(w.txt)+'</textarea></label>'+
+  (()=>{const ev=(w.ein||'')||webEinVorschlag(e),bf=(w.bf||'')||BF_ORT[e.o]||'';
+   return '<label style="margin-top:8px">Eintritt / Anmeldung (Pflicht)<input id="'+k+'-ein" value="'+esc(ev)+'" placeholder="z. B. Eintritt 10 €, ermäßigt 6 € · oder: Eintritt frei, Anmeldung per Mail"></label>'+
+   '<span class="row" style="gap:4px;margin:4px 0 0">'+['Eintritt frei','Eintritt frei, Spende erwünscht','Anmeldung nötig: '].map(t=>'<button type="button" class="small" data-t="'+t+'" onclick="var i=document.getElementById(&quot;'+k+'-ein&quot;);i.value=this.dataset.t;i.focus()">'+t.replace(/: $/,'')+'</button>').join('')+'</span>'+
+   (!w.ein&&ev?'<p class="muted" style="font-size:13px;margin:2px 0 0">Vorschlag aus dem Deal. Bitte prüfen.</p>':'')+
+   '<label style="margin-top:8px">Barrierefreiheit (Pflicht)<input id="'+k+'-bf" value="'+esc(bf)+'" placeholder="z. B. stufenloser Zugang, barrierefreies WC · oder: leider nicht barrierefrei"></label>'+
+   '<p class="muted" style="font-size:13px;margin:2px 0 0">Auch „leider nicht barrierefrei“ ist eine wichtige Angabe. Die App merkt sich die Angabe für '+(e.o?'„'+esc(e.o)+'“':'diesen Ort')+'.'+(!w.bf&&bf?' Vorschlag vom letzten Mal, bitte prüfen.':'')+'</p>'})()+
   '<label style="margin-top:8px;max-width:320px">Kategorie (freiwillig)<input id="'+k+'-kat" list="wkat-liste" value="'+esc(w.kat)+'" placeholder="z. B. Kultur – oder neue eintragen"></label>'+
   '<datalist id="wkat-liste">'+WKAT.map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist>'+
   '<p class="muted" style="font-size:13px;margin:2px 0 0">Wie die Filter auf der Webseite. Ohne Kategorie steht die Veranstaltung nur unter „Alle“. Eine neue Kategorie einfach eintippen.</p>'+
@@ -1005,7 +1028,7 @@ function vaTermineHtml(){const c=CAL.find(x=>x.id==='va'),alle=E.filter(e=>e.cal
  kommt=alle.filter(evKommt),vorbei=alle.filter(evVorbei).reverse();
  const zeile=e=>{let x='';const dl=canDeal(e),d=DEAL[e.i],g=VD[vaName(e)],vo=vorgangEv(e);
   x+=webChip(e);
-  if(dl)x+=!d?'<span class="chip warn">Deal fehlt</span>':'<span class="chip'+(d.vstat==='unterschrieben'?' ok':' warn')+'">Vertrag: '+VSTAT[d.vstat]+'</span>';
+  if(dl)x+=!d?'<span class="chip warn">Deal fehlt</span>':'<span class="chip'+(d.vstat==='unterschrieben'?' ok':' warn')+'">Vertrag: '+VSTAT[d.vstat]+'</span>'+vtAendChip(e,d);
   if(g&&g.gema)x+='<span class="chip'+(g.setlist==='eingereicht'?' ok':' warn')+'">Setlist: '+SETL[g.setlist]+'</span>';
   return '<div class="ev" style="--c:'+c.c+'"><time>'+fd(e.d)+(e.von?' '+e.von:'')+'</time><span class="main" style="min-width:0;flex:1">'+(vo?'<button class="go" data-act="aufgabe" data-id="'+vo.id+'"><strong>'+esc(e.t)+'</strong></button>':dl?'<button class="go" data-act="deal" data-ev="'+e.i+'"><strong>'+esc(e.t)+'</strong></button>':'<button class="go" data-act="vgneu" data-ev="'+e.i+'">'+'<strong>'+esc(e.t)+'</strong></button>')+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span>'+x+'</div>'+webForm(e)};
  let h='<div class="row" style="margin-bottom:6px"><span class="muted" style="flex:1">Die Veranstaltungen aus dem Kalender. Eine neue legst du mit „+ Neue Veranstaltung“ an, die App trägt sie in den Kalender ein.</span>'+(S.me?'<button class="small primary" data-act="neu" data-b="va">+ Neue Veranstaltung</button>':'')+'<button class="small" data-act="nav" data-v="kalender">Zum Kalender</button></div>';
@@ -1019,7 +1042,7 @@ function vmBelegHtml(){const c=CAL.find(x=>x.id==='rb'),alle=E.filter(e=>e.cal==
  const zeile=e=>{let x='<span class="chip'+(e.st==='fest'?' ok':e.st==='gesperrt'?' crit':' warn')+'">'+ST[e.st]+'</span>';
   if(e.miete)x+='<span class="chip">Vermietung</span>';else if(e.b&&e.b!=='vm')x+='<span class="chip">'+esc(bb(e.b).name)+'</span>';
   const dl=e.miete&&canDeal(e),d=DEAL[e.i],vo=vorgangEv(e);
-  if(dl)x+=!d?'<span class="chip warn">Deal fehlt</span>':'<span class="chip'+(d.vstat==='unterschrieben'?' ok':' warn')+'">Mietvertrag: '+VSTAT[d.vstat]+'</span>';
+  if(dl)x+=!d?'<span class="chip warn">Deal fehlt</span>':'<span class="chip'+(d.vstat==='unterschrieben'?' ok':' warn')+'">Mietvertrag: '+VSTAT[d.vstat]+'</span>'+vtAendChip(e,d);
   if(evKommt(e)&&(e.st==='optioniert'||e.st==='angefragt')&&canFg('vm'))x+='<button class="small" data-act="fest" data-i="'+e.i+'">Fest buchen</button>';
   return '<div class="ev" style="--c:'+c.c+'"><time>'+fd(e.d)+(e.von?' '+zeitE(e):'')+'</time><span class="main" style="min-width:0;flex:1">'+evNameLink(e,'<strong>'+esc(ohneRaum(e))+'</strong>')+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span>'+x+'</div>'};
  let h='';
@@ -1261,7 +1284,7 @@ function blickHtml(a){const e=E[a.ev];if(!e)return '';
   kf=e.von?konflikte().filter(p=>p.some(x=>x.o===e.o&&ueberlapp(x,e))):[];
  let c='';
  if(va)c+=webChip(e);
- if(dl)c+=!d?'<span class="chip warn">Deal fehlt</span>':'<span class="chip'+(d.vstat==='unterschrieben'?' ok':' warn')+'">Vertrag: '+VSTAT[d.vstat]+'</span>';
+ if(dl)c+=!d?'<span class="chip warn">Deal fehlt</span>':'<span class="chip'+(d.vstat==='unterschrieben'?' ok':' warn')+'">Vertrag: '+VSTAT[d.vstat]+'</span>'+vtAendChip(e,d);
  if(g&&g.gema)c+='<span class="chip'+(g.setlist==='eingereicht'?' ok':' warn')+'">Setlist: '+SETL[g.setlist]+'</span>';
  if(kf.length)c+='<span class="chip warn">Raum doppelt belegt</span>';
  const li=(k,v)=>'<li><span class="muted">'+k+':</span> '+v+'</li>';
@@ -1699,7 +1722,7 @@ function vHilfe(){if(zg()==='einsatz')return '<div class="wrap help"><h1>So geht
  '<section class="panel"><h3>Etwas finden</h3><p>Oben auf jeder Seite steht der Knopf <strong>„Suchen“</strong>. Tipp ein Wort ein, zum Beispiel „Chor“ oder „Zelt“. Die App zeigt passende Aufgaben, Termine, Kontakte und Inventar. Ein Klick auf einen Treffer öffnet ihn.</p><p>Du findest nur, was du sowieso sehen darfst.</p><p><strong>Orange Schrift</strong> heißt: Das kannst du anklicken.</p></section>'+
  '<section class="panel"><h3>Kalender und Urlaub</h3><p>Im Kalender stehen die Kalender des Vereins in einer Ansicht: <strong>Allgemein</strong> (Gedenken, Treffen mit Initiativen, Presse, Handwerker), <strong>Veranstaltungen</strong>, <strong>Raumbelegung</strong> und <strong>Urlaub</strong>. Dazu kommen die <strong>Thekenschichten</strong>. Die macht die App von selbst aus den Einsätzen an der Theke.</p><p><strong>Urlaub</strong> trägst du im Kalender mit „Urlaub eintragen“ ein, auch über mehrere Tage. Die App schreibt ihn in den Google-Kalender „SGDV Urlaub“. An diesen Tagen kannst du keine Einsätze übernehmen, und niemand kann dich dafür einplanen. Fällt eine Frist in deinen Urlaub, fragt die App nach. Deinen Urlaub siehst du unter „Meine Zeiten“.</p></section>'+
  '<section class="panel"><h3>Wörter kurz erklärt</h3><p><strong>Übergabe:</strong> In der Aufgabe steht alles Wichtige. So kann eine andere Person weitermachen.</p>'+
- '<p><strong>Vollmacht:</strong> Der Vorstand erlaubt einer Person schriftlich, für den Verein zu unterschreiben, zum Beispiel einen Mietvertrag nach Vorlage.</p><p><strong>Zusage:</strong> Niemand wird fest eingeplant, ohne selbst zuzusagen.</p><p><strong>Status von Raumbelegungen:</strong> angefragt, dann optioniert (vorgemerkt), dann fest gebucht. „Gesperrt“ heißt: Der Raum ist nicht nutzbar.</p><p><strong>Wiedervorlage:</strong> Die App erinnert dich an einem bestimmten Tag an eine Aufgabe.</p>'+
+ '<p><strong>Vollmacht:</strong> Der Vorstand erlaubt einer Person schriftlich, für den Verein zu unterschreiben, zum Beispiel einen Mietvertrag nach Vorlage.</p><p><strong>Zusage:</strong> Niemand wird fest eingeplant, ohne selbst zuzusagen.</p><p><strong>Status von Raumbelegungen:</strong> angefragt, dann optioniert (vorgemerkt), dann fest gebucht. „Gesperrt“ heißt: Der Raum ist nicht nutzbar.</p><p><strong>Wiedervorlage:</strong> Ein Merkzettel an einer bestehenden Aufgabe. Die App legt sie dir an einem bestimmten Tag wieder hin. Das ist keine neue Aufgabe.</p>'+
  '<h3 style="margin-top:14px">Was die KI macht und was nicht</h3><p>Alles, was die KI vorbereitet oder vorschlägt, steht im <strong>KI-Protokoll</strong> (Menü), zusammen mit dem, was ein Mensch daraus gemacht hat.</p><p>Sie liest, sortiert, rechnet und schreibt Entwürfe und Checklisten. Sie entscheidet nichts, verschickt nichts und unterschreibt nichts. Das machen Menschen.</p><p><strong>Beispiel Tech-Rider:</strong> Kommt ein Rider per Mail, legt die Automatik ihn ab und erstellt eine Aufgabe. Auf Knopfdruck liest die KI ihn und vergleicht ihn mit dem Inventar. Ein Mensch prüft das Ergebnis, erst dann entstehen Teilaufgaben. <button class="link" data-act="aufgabe" data-id="'+rid.id+'">Beispiel ansehen</button></p></section></div></div>'}
 
 function riderHtml(a){const r=a.rider;let h='<section class="panel"><h3>Tech-Rider</h3><p>Datei: <strong>'+esc(r.datei)+'</strong> <span class="muted">(von '+esc(r.von)+')</span></p>';
@@ -2345,7 +2368,7 @@ function vDeal(){const e=E[S.ev];if(!e)return vStart();
   FF.map(n=>'<label>'+esc(n)+'<input data-dlf="'+esc(n)+'" data-ev="'+i+'" value="'+esc(d.ff[n]||'')+'"></label>').join('')+'</div>'+
   '<form class="inline" data-form="ffneu" style="margin-top:8px"><label>Neues Freifeld für alle Termine<input id="ff-n" required placeholder="z. B. Merch-Stand"></label><button>Freifeld anlegen</button></form></section>';
  h+=zeitHtml(e,d);h+=kalkHtml(e,d,v);
- h+='<section class="panel"><h3>Vertrag</h3><div class="row" style="align-items:flex-end">'+dSel(i,'vstat','Stand',VSTAT)+'<label>Vertragsnummer<input value="'+esc(d.vnr||'kommt beim Erzeugen')+'" disabled style="width:150px"></label><button class="primary" data-act="vertrag" data-ev="'+i+'">Vertrag erzeugen</button></div><p class="muted" style="font-size:13px">Die App füllt die Vorlage mit den Feldern oben. Was fehlt, ist rot markiert. Ein Mensch prüft, bevor er rausgeht.</p></section>';
+ h+='<section class="panel"><h3>Vertrag</h3>'+vtFassHtml(e,d)+'<div class="row" style="align-items:flex-end">'+dSel(i,'vstat','Stand',VSTAT)+'<label>Vertragsnummer<input value="'+esc(d.vnr||'kommt beim Erzeugen')+'" disabled style="width:150px"></label><button class="primary" data-act="vertrag" data-ev="'+i+'">Vertrag erzeugen</button></div><p class="muted" style="font-size:13px">Die App füllt die Vorlage mit den Feldern oben. Was fehlt, ist rot markiert. Ein Mensch prüft, bevor er rausgeht.</p></section>';
  h+=berHtml(e)+kopHtml(e);
  return dGliedern(h,e,d)+'</div>'}
 // Deal und Vertrag: alle Unterlagen zum Termin an einer Stelle (Tech-Rider, Vertrag, Belege nur für Finanzen, Pressematerial, GEMA)
@@ -2408,6 +2431,18 @@ function phWerte(e,d){const n=x=>x===''||x==null?'':zahl(x),dd=x=>x?x.slice(8)+'
  FF.forEach(f=>w['Freifeld: '+f]=d.ff[f]||'');return w}
 // Vertrag: passende Vorlage zum Deal, freiwillige Platzhalter, was im Vertrag noch fehlt (für Deal-Seite und Vertragsseite)
 const VT_FREI=['Abrechnung','Firma','Ansprechperson','Genre','Gage-Bemerkung','E-Mail','Gage und Umsatzsteuer','Zahlung','Vorschuss','Ausländersteuer','Soundcheck','Sets und Pausen'];
+// 10.12.2026 (Özkan: „ja Einfrieren“): Beim Stand „unterschrieben“ wird die Vertragsfassung eingefroren (Werte und Vorlagentext).
+// Ändert sich danach etwas, das im Vertrag steht, zeigt die App das an: Das wird die nächste Fassung, bitte neu unterschreiben lassen.
+function vtFass(e,d){if(!d.fass){d.fass=[];if(d.vstat==='unterschrieben')vtSnap(e,d,d.vdat||HEUTE,'')}return d.fass}
+function vtSnap(e,d,am,von){const k=(S.view==='vertrag'&&S.ev===e.i&&S.vo)||vtStd(d),vo=VORL[k],w=JSON.parse(JSON.stringify(phWerte(e,d))),L=(d.fass=d.fass||[])[d.fass.length-1];
+ if(L&&L.k===k&&L.t===vo.t&&JSON.stringify(L.w)===JSON.stringify(w))return L;const f={nr:d.fass.length+1,am:am||HEUTE,von:von===undefined?S.me:von,k,n:vo.n,t:vo.t,w};d.fass.push(f);return f}
+function vtAend(e,d){const F=vtFass(e,d),f=F[F.length-1];if(!f)return [];const w=phWerte(e,d),k=(S.view==='vertrag'&&S.ev===e.i&&S.vo)||vtStd(d);
+ const a=[...new Set(Object.keys(w).concat(Object.keys(f.w)))].filter(p=>String(w[p]==null?'':w[p])!==String(f.w[p]==null?'':f.w[p]));
+ if(k!==f.k)a.push('Vorlage');else if(VORL[k]&&VORL[k].t!==f.t)a.push('Vertragstext');return a}
+function vtAendChip(e,d){return d&&d.vstat==='unterschrieben'&&vtAend(e,d).length?'<span class="chip warn">geändert seit Unterschrift</span>':''}
+function vtFassHtml(e,d){const F=vtFass(e,d);if(!F.length)return '';const a=d.vstat==='unterschrieben'?vtAend(e,d):[],L=F[F.length-1];
+ return (a.length?'<div class="box crit" style="margin:0 0 10px"><p style="margin:0"><strong>Seit der Unterschrift geändert:</strong> '+esc(a.join(', '))+'.</p><p style="margin:4px 0 0">Das wird <strong>Fassung '+(L.nr+1)+'</strong>. Bitte den Vertrag neu erzeugen, verschicken und neu unterschreiben lassen (Stand auf „verschickt“, dann wieder „unterschrieben“). Fassung '+L.nr+' bleibt gespeichert.</p></div>':'')+
+  '<p class="muted" style="font-size:13px;margin:0 0 8px">Eingefroren: '+F.map(f=>'Fassung '+f.nr+' unterschrieben am '+fd(f.am)+(f.von?' (eingetragen von '+esc(pn(f.von))+')':'')+' <button class="small" data-act="vfass" data-ev="'+e.i+'" data-n="'+f.nr+'">Ansehen</button>').join(' · ')+'</p>'}
 function vtStd(d){return d.art==='miete'?(d.mart==='ohne'?'nutzung':d.mart==='proz'?'miete_proz':'miete_fest'):d.art==='koop'?'koop':d.dtyp==='tuer'?'eintritt':'band'}
 function vtFehlt(e,d){const w=phWerte(e,d),f=[];VORL[vtStd(d)].t.replace(/\{\{([^}]+)\}\}/g,(m,p)=>w[p]&&/\{\{/.test(w[p])?w[p]:m).replace(/\{\{([^}]+)\}\}/g,(m,p)=>{const x=w[p];if((x===undefined||x==='')&&!VT_FREI.includes(p)&&!f.includes(p))f.push(p);return m});return f}
 // Deal-Seite gegliedert: Abschnitte zum Aufklappen mit Kurzinfo. Offen bleibt, wo für den Vertrag noch etwas fehlt; für Finanzen ist alles offen (Rechenschaft); Zahlung und Steuer (Finanzen) und Vertrag sind nie zugeklappt.
@@ -2428,7 +2463,7 @@ function dGliedern(h,e,d){const f=vtFehlt(e,d),st=S.dealAuf||{},fi=isMem('fi',S.
   const key=e.i+'|'+t,n=(DSEK[t]||[]).filter(p=>f.includes(p)).length,auf=st[key]!==undefined?st[key]:fi||n>0,info=dSekInfo(t,body);
   return '<details class="panel" data-dealauf="'+esc(key)+'"'+(auf?' open':'')+'><summary style="cursor:pointer"><strong>'+t+'</strong>'+rest+(n?' <span class="chip warn">'+n+' fehlt im Vertrag</span>':'')+
    (info?'<div class="muted" style="font-size:13px;margin-top:2px">'+info+'</div>':'')+'</summary><div style="margin-top:10px">'+body+'</div></details>'})}
-function vVertrag(){const e=E[S.ev];if(!e||!canDeal(e))return vStart();const d=dl(e),w=phWerte(e,d),k=S.vo||vtStd(d),vo=VORL[k];
+function vVertrag(){const e=E[S.ev];if(!e||!canDeal(e))return vStart();const d=dl(e),fz=S.vfass&&S.vfass.ev===e.i&&vtFass(e,d).find(f=>f.nr===S.vfass.n),w=fz?fz.w:phWerte(e,d),k=fz?fz.k:S.vo||vtStd(d),vo=fz?{n:fz.n,t:fz.t}:VORL[k];
  let fehlt=0;const FREI=VT_FREI,L='\u0001';
  const txt=esc(vo.t.replace(/\{\{([^}]+)\}\}/g,(m,p)=>w[p]&&/\{\{/.test(w[p])?w[p]:m)).replace(/\{\{([^}]+)\}\}/g,(m,p)=>{const x=w[p];if(x===undefined||x===''){if(FREI.includes(p))return L;fehlt++;return '<mark class="fehlt">['+esc(p)+' fehlt]</mark>'}return '<b>'+esc(x)+'</b>'})
   .replace(new RegExp(', '+L,'g'),'').replace(new RegExp(L+', ','g'),'').replace(new RegExp(' ?'+L,'g'),'');
@@ -2436,10 +2471,10 @@ function vVertrag(){const e=E[S.ev];if(!e||!canDeal(e))return vStart();const d=d
  const iU=txt.indexOf('___'),iP=iU<0?-1:txt.lastIndexOf('\n§ ',iU),iA=iU<0?-1:txt.lastIndexOf('\n\n',iU-3),iS=iP>=0?iP+1:iA>=0?iA+2:-1;
  const iE=iU<0?-1:txt.indexOf('\n\nAnlage',iU),txtD=iS<0?txt:txt.slice(0,iS)+'<span class="vende">'+txt.slice(iS,iE<0?undefined:iE)+'</span>'+(iE<0?'':txt.slice(iE));
  let h='<div class="wrap zettel"><div class="noprint"><div class="crumb">'+vtVonCrumb(e)+' › Vertrag</div><h1 class="sr-only">Vertrag: '+esc(vo.n)+'</h1>'+
-  '<div class="row" style="align-items:flex-end;margin-bottom:10px"><label>Vorlage<select data-vo="1">'+Object.keys(VORL).map(x=>'<option value="'+x+'"'+(x===k?' selected':'')+'>'+esc(VORL[x].n)+'</option>').join('')+'</select></label>'+
-  (fehlt?'<button onclick="window.print()" title="Es fehlen noch Angaben">Entwurf drucken</button>':'<button class="primary" onclick="window.print()">Drucken / als PDF</button>')+'<button data-act="form" data-f="vorl">Vorlage bearbeiten</button><button data-act="form" data-f="phl">Platzhalter-Liste</button></div>'+
+  (fz?'<div class="box"><p style="margin:0"><strong>Unterschriebene Fassung '+fz.nr+'</strong> vom '+fd(fz.am)+' · eingefroren: nur lesen und drucken.</p><p class="row" style="margin:8px 0 0"><button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="vfass" data-ev="'+e.i+'" data-n="0">Zur aktuellen Fassung</button></p></div>':vtFassHtml(e,d)+'<div class="row" style="align-items:flex-end;margin-bottom:10px"><label>Vorlage<select data-vo="1">'+Object.keys(VORL).map(x=>'<option value="'+x+'"'+(x===k?' selected':'')+'>'+esc(VORL[x].n)+'</option>').join('')+'</select></label>'+
+  (fehlt?'<button onclick="window.print()" title="Es fehlen noch Angaben">Entwurf drucken</button>':'<button class="primary" onclick="window.print()">Drucken / als PDF</button>')+'<button data-act="form" data-f="vorl">Vorlage bearbeiten</button><button data-act="form" data-f="phl">Platzhalter-Liste</button></div>')+
   (d.art==='miete'&&d.mart==='ohne'&&/^miete_/.test(k)?'<div class="box"><p>Im Deal steht „Ohne Miete“. Passend ist die Vorlage „Nutzungsvereinbarung ohne Miete“.</p></div>':'')+
-  (fehlt?'<div class="box"><p><strong>'+fehlt+' Angaben fehlen</strong> (rot markiert). Bitte im Deal ergänzen'+(VEREIN.anschrift&&VEREIN.vertreten?'':', die Vereinsangaben unten unter „Platzhalter-Liste“')+'.</p></div>':'<div class="box"><p>Alle Platzhalter sind gefüllt. Bitte trotzdem lesen, bevor der Vertrag rausgeht.</p></div>')+
+  (fz?'':fehlt?'<div class="box"><p><strong>'+fehlt+' Angaben fehlen</strong> (rot markiert). Bitte im Deal ergänzen'+(VEREIN.anschrift&&VEREIN.vertreten?'':', die Vereinsangaben unten unter „Platzhalter-Liste“')+'.</p></div>':'<div class="box"><p>Alle Platzhalter sind gefüllt. Bitte trotzdem lesen, bevor der Vertrag rausgeht.</p></div>')+
   (S.form==='vorl'?'<form class="inline panel" data-form="vorl" data-k="'+k+'" style="flex-direction:column;align-items:stretch"><label class="grow">Vorlage „'+esc(vo.n)+'“ (Platzhalter in {{…}})<textarea id="vo-t" rows="14">'+esc(vo.t)+'</textarea></label><button class="primary">Vorlage speichern</button><p class="muted" style="font-size:13px">In echt liegt die Vorlage als Dokument im gemeinsamen Ordner des Vereins. Welcher Weg, klärt die Runde.</p></form>':'')+
   (S.form==='phl'?'<section class="panel"><h3>Alle Platzhalter</h3><form class="inline" data-form="verein"><label class="grow">Anschrift des Vereins<input id="ve-a" value="'+esc(VEREIN.anschrift)+'" placeholder="Straße, PLZ Ort"></label><label class="grow">Bankverbindung des Vereins<input id="ve-k" value="'+esc(VEREIN.konto)+'" placeholder="Bank, IBAN, BIC"></label><label class="grow">Verein vertreten durch<input id="ve-v" value="'+esc(VEREIN.vertreten)+'" placeholder="Name, Funktion im Vorstand"></label><button>Speichern</button></form><div class="scroll"><table><thead><tr><th>Platzhalter</th><th>Wert bei diesem Termin</th></tr></thead><tbody>'+Object.keys(w).map(p=>'<tr><td><code>{{'+esc(p)+'}}</code></td><td>'+(w[p]===''?'<span class="chip warn">leer</span>':esc(w[p]))+'</td></tr>').join('')+'</tbody></table></div></section>':'')+'</div>';
  h+='<div class="briefkopf" aria-hidden="true"><img src="data:image/png;base64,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" alt="SGDV"><div class="babs"><b>Verein für die solidarische Gesellschaft der Vielen e.V.</b><br>Musfeldstr. 110<br>47053 Duisburg<br>kontakt@sgdv.org<br>0163/3675139</div></div><div class="vtext">'+txtD+'</div><div class="brieffuss" aria-hidden="true">Kontoinhaber: Verein für die solidarische Gesellschaft der Vielen e.V. · IBAN: DE03 4306 0967 1202 6347 00 · BIC: GENODEM1GLS · GLS Bank · Steuernummer: 109/5846/0368 · Amtsgericht Duisburg: VR 6141</div>';
@@ -2862,19 +2897,20 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='nav')go(d.v);
  else if(act==='bar')go('bar',{bt:S.bt||'karte'});
  else if(act==='bt'){S.bt=d.t;S.form='';render()}
- else if(act==='gkzdel'){const g=gkG(d.id);g.z.splice(+d.j,1);S.gkOffen=g.id;render()}
- else if(act==='gkdel'){const i=GK.findIndex(g=>g.id===+d.id),n=GK[i].n;GK.splice(i,1);S.form='';S.gkOffen=null;toast('„'+n+'“ ist von der Karte gelöscht.');render()}
+ else if(act==='gkzdel'){const g=gkG(d.id);S.gkOffen=g.id;wegUndo(g.z,d.j)}
+ else if(act==='gkdel'){const i=GK.findIndex(g=>g.id===+d.id);if(i<0)return;S.form='';S.gkOffen=null;wegUndo(GK,i,'„'+GK[i].n+'“ von der Karte gelöscht')}
  else if(act==='bardruck')go('bardruck',{bd:d.d});
  else if(act==='barkalk')go('bar',{bt:'kalk'});
- else if(act==='lagdel'){const i=LAG.findIndex(l=>l.id===+d.id);toast(LAG[i].n+' ist aus der Lagerliste entfernt.');const k=EK.findIndex(x=>x.quelle==='Bar'&&x.lag===LAG[i].id);if(k>=0)EK.splice(k,1);LAG.splice(i,1);render()}
+ else if(act==='lagdel'){const i=LAG.findIndex(l=>l.id===+d.id);if(i<0)return;const l=LAG[i],k=EK.findIndex(x=>x.quelle==='Bar'&&x.lag===l.id),ek=k>=0?EK.splice(k,1)[0]:null;LAG.splice(i,1);
+  merke(l.n+' aus der Lagerliste entfernt',()=>{if(!LAG.includes(l))LAG.splice(Math.min(i,LAG.length),0,l);if(ek&&!EK.includes(ek))EK.splice(Math.min(k,EK.length),0,ek)},()=>LAG.includes(l)?'da':'weg');toastUndo(l.n+' ist aus der Lagerliste entfernt.');render()}
  else if(act==='ftopen')go('foodtruck',{ftv:d.ev!==undefined?+d.ev:S.ftv});
  else if(act==='ftanf'){const e=E[+d.ev],par=A.find(x=>x.id===e.anf),a=A.find(x=>x.id===e.anfA);
   e.antwVon=S.me;if(d.z==='ja'){e.st='fest';if(a){a.fs='erledigt';logA(a,'Zugesagt')}if(par)logA(par,'Foodtruck zugesagt von '+pn(S.me));S.ftv=e.i;toast('Zugesagt. Der Einsatz ist fest, jetzt Gerichte und Portionen planen.')}
   else{e.st='abgesagt';e.weg=true;if(a){a.fs='abgesagt';logA(a,'Abgesagt')}if(par)logA(par,'Foodtruck abgesagt von '+pn(S.me));if(S.ftv===e.i)S.ftv=null;toast('Abgesagt. Im Vorgang der Veranstaltung steht jetzt „Foodtruck abgesagt“.')}render()}
- else if(act==='ftxdel'){const k=ftk(vaName(E[S.ftv])),x=(k.extra||[]).splice(+d.j,1)[0];if(x)toast('„'+x.n+'“ ist von der Einkaufsliste entfernt.');render()}
- else if(act==='ftgdel'){const k=ftk(vaName(E[S.ftv]));k.gs.splice(+d.j,1);render()}
- else if(act==='ftzdel'){gg(d.g).zut.splice(+d.j,1);render()}
- else if(act==='ftidel'){gg(d.g).inv.splice(+d.j,1);render()}
+ else if(act==='ftxdel'){const k=ftk(vaName(E[S.ftv]));k.extra=k.extra||[];const x=k.extra[+d.j];if(x)wegUndo(k.extra,d.j,'„'+x.n+'“ von der Einkaufsliste entfernt')}
+ else if(act==='ftgdel'){const k=ftk(vaName(E[S.ftv]));wegUndo(k.gs,d.j,'Gericht aus dem Einsatz entfernt')}
+ else if(act==='ftzdel'){wegUndo(gg(d.g).zut,d.j)}
+ else if(act==='ftidel'){wegUndo(gg(d.g).inv,d.j)}
  else if(act==='ftek'){const e=E[S.ftv],v=vaName(e),k=ftk(v);for(let x=EK.length-1;x>=0;x--)if(EK[x].quelle==='Foodtruck'&&EK[x].va===v)EK.splice(x,1);
   const z=ftZut(k);z.forEach(t=>EK.push({id:ekId++,n:t.n,m:t.kauf?t.kauf.m:Math.round(t.q*100)/100,e:t.kauf?t.kauf.e:t.u,grund:'Foodtruck: '+v+(t.kosten!=null?' · ca. '+eur(t.kosten)+((ZP[t.n]||{}).tag?' (Tagespreis)':''):''),quelle:'Foodtruck',va:v,o:'',von:S.me,am:now().split(',')[0]}));
   (k.extra||[]).forEach(x=>EK.push({id:ekId++,n:x.n,m:x.m,e:x.e,grund:'Foodtruck: '+v+' · Extra'+(x.k!==''&&x.k!=null?' · ca. '+eur(+x.k):''),quelle:'Foodtruck',va:v,o:'',von:S.me,am:now().split(',')[0]}));
@@ -2912,6 +2948,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='einV'){S.einV=d.v;render()}
  else if(act==='ztv'){S.ztV=d.v;render()}
  else if(act==='mfweg'){S.mf={};render()}
+ else if(act==='vfass'){go('vertrag',{ev:+d.ev,vo:''});S.vfass=+d.n?{ev:+d.ev,n:+d.n}:null;render()}
  else if(act==='zeitenteam'){S.ztV='tage';go('zeiten')}
  else if(act==='ztw'){S.ztStart=+d.n?dPlus(S.ztStart||HEUTE,+d.n):HEUTE;render()}
  else if(act==='vsab'){S.vsDraft=null;render()}
@@ -2965,7 +3002,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='kkeinweg'){const v=d.vn;if(!KKEINE[v])return;(KKEINE[v].ts||[]).forEach(([id,st])=>{const t=A.find(x=>x.id===id);if(t){Object.assign(t,st);logA(t,'Doch eine Kasse')}});delete KKEINE[v];S.kasse=v;toast('Jetzt die Kasse abrechnen.');render()}
  else if(act==='kaus'){const kk=KASSE[VERANST[+d.va]][d.ks],g=id=>(document.getElementById('k-'+d.ks+'-'+id).value||'').trim(),p=g('ap'),c=Math.round((+g('ab')||0)*100);
   if(!p||c<=0){toast('Bitte eintragen, wofür und wie viel.');return}kk.aus.push({p,c,beleg:g('ag')});render()}
- else if(act==='kausdel'){KASSE[VERANST[+d.va]][d.ks].aus.splice(+d.j,1);render()}
+ else if(act==='kausdel'){const L=KASSE[VERANST[+d.va]][d.ks].aus,x=L[+d.j];if(x)wegUndo(L,d.j,'Ausgabe aus der Kasse entfernt: '+x.p)}
  else if(act==='ppok'){const v=VERANST[+d.va],geb=Math.round((+(document.getElementById('pp-'+d.va).value)||0)*100);FIN[v].forEach(x=>{if(x.pp==='offen')x.pp='da'});
   if(geb>0)FIN[v].push({art:'Ausgabe',p:'PayPal-Gebühren',b:geb/100,q:'Auszahlung laut Kontoauszug'});toast('Auszahlung abgehakt.');render()}
  else if(act==='kfertig')kFertig(+d.va);
@@ -3048,9 +3085,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='deal')go('deal',{ev:+d.ev});
  else if(act==='bericht')go('bericht',{ev:+d.ev,bt:d.bt});
  else if(act==='monat')go('bericht',{bt:'monat',bm:S.bm||'2026-11'});
- else if(act==='zxdel'){dl(E[+d.ev]).zx.splice(+d.k,1);render()}
+ else if(act==='zxdel'){wegUndo(dl(E[+d.ev]).zx,d.k)}
  else if(act==='bmail'){const x=dl(E[+d.ev]);toast('Nur im Entwurf: Es wird nichts gesendet. In echt macht Power Automate ein PDF und schickt es erst nach deiner Freigabe'+(S.bt==='info'&&x.mail?' an '+x.mail:S.bt==='technik'?' an die Tontechnik':'')+'.')}
- else if(act==='vertrag'){const x=dl(E[+d.ev]);if(!x.vnr){x.vnr=String(++vnr).padStart(5,'0');x.vdat=HEUTE}if(x.vstat==='keiner')x.vstat='entwurf';go('vertrag',{ev:+d.ev,vo:''})}
+ else if(act==='vertrag'){S.vfass=null;const x=dl(E[+d.ev]);if(!x.vnr){x.vnr=String(++vnr).padStart(5,'0');x.vdat=HEUTE}if(x.vstat==='keiner')x.vstat='entwurf';go('vertrag',{ev:+d.ev,vo:''})}
  else if(act==='hilfe'){const t=A.find(y=>y.id===+d.id),x=t&&t.hilfe[+d.i];if(!x)return;x.st=d.z;
   if(d.z==='hilft'){if(t.p!==S.me&&!t.mit.includes(S.me))t.mit.push(S.me);logA(t,pn(S.me)+' hilft');toast('Danke! '+pn(x.von)+' bekommt sofort Bescheid. Du stehst jetzt bei „Weitere Personen“.')}
   else{logA(t,pn(S.me)+' kann gerade nicht helfen');toast(pn(x.von)+' bekommt sofort Bescheid und kann jemand anderen fragen.')}render()}
@@ -3076,7 +3113,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   merke(n+' Teilaufgabe'+(n===1?'':'n')+' übernommen: „'+par.t+'“',()=>{vor.forEach(v=>{v.k.p=v.p;v.k.z=v.z;v.k.fs=v.fs;logA(v.k,'Sammel-Übernahme rückgängig')});return true});
   toastUndo(n+' Teilaufgabe'+(n===1?'':'n')+' übernommen.'+(gesp.length?' '+gesp.length+' Einsatz'+(gesp.length===1?'':'e')+' an Urlaubstagen nicht übernommen.':''));render()}
  else if(act==='webed'){S.webEd=S.webEd===+d.i?null:+d.i;render()}
- else if(act==='webfotoweg'){webWb(E[+d.i]).foto='';render()}
+ else if(act==='webfotoweg'){const w=webWb(E[+d.i]),f=w.foto;w.foto='';merke('Foto für die Webseite entfernt',()=>{if(!w.foto)w.foto=f},()=>w.foto?'da':'weg');toastUndo('Foto entfernt.');render()}
  else if(act==='webab'){const e=E[+d.i];e.web=false;toast('Von der Webseite genommen: „'+e.t+'“ steht nicht mehr im Veranstaltungskalender der Webseite.');render()}
  else if(act==='fest'){E[+d.i].st='fest';toast('Fest gebucht.');render()}
  else if(act==='einNehme'){const t=A.find(x=>x.id===+d.id);if(t&&!urlaubOk(t))return;if(t&&!t.p){t.p=S.me;t.z='zugesagt';logA(t,'Übernommen');toast('Eingetragen. Danke!')}render()}
@@ -3132,7 +3169,9 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.ms){S.mySort=el.value;render()}
  else if(d.ekf){S.ekF=el.value;render()}
  else if(d.kpf){S.kpf=S.kpf||{};S.kpf[d.kpf]=el.value;render()}
- else if(d.dl){const ev=E[+d.ev],x=dl(ev);x[d.dl]=el.type==='checkbox'?el.checked:el.value;syncVD(ev);if(d.dl==='rdat'||d.dl==='zweg')gageAufg(ev);render()}
+ else if(d.dl){const ev=E[+d.ev],x=dl(ev);vtFass(ev,x);const vor=x.vstat,fa=vor==='unterschrieben'?vtAend(ev,x).length:0;x[d.dl]=el.type==='checkbox'?el.checked:el.value;
+  if(d.dl==='vstat'&&x.vstat==='unterschrieben'&&vor!=='unterschrieben'){const f=vtSnap(ev,x);toast('Unterschrieben: Fassung '+f.nr+' ist eingefroren. Spätere Änderungen werden Fassung '+(f.nr+1)+'.')}
+  else if(d.dl!=='vstat'&&x.vstat==='unterschrieben'&&!fa&&vtAend(ev,x).length)toast('Der Vertrag ist schon unterschrieben (Fassung '+x.fass[x.fass.length-1].nr+'). Diese Änderung wird Fassung '+(x.fass[x.fass.length-1].nr+1)+': bitte neu unterschreiben lassen.');syncVD(ev);if(d.dl==='rdat'||d.dl==='zweg')gageAufg(ev);render()}
  else if(d.zl){dl(E[+d.ev]).zl[d.zl]=el.value;render()}
  else if(d.bh){dl(E[+d.ev]).hin[d.bh]=el.value;render()}
  else if(d.bm){S.bm=el.value;render()}
@@ -3140,7 +3179,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.dlf){dl(E[+d.ev]).ff[d.dlf]=el.value}
  else if(d.ksa){KSA.satz=el.value;render()}
  else if(d.vo){S.vo=el.value;S.form='';render()}
- else if(d.vd){const v=VERANST[+d.va],x=VD[v];x[d.vd]=el.type==='checkbox'?el.checked:el.value;{const dd=dealVon(v);if(dd){if(d.vd==='preis')dd.preis=el.value;if(d.vd==='kuenstler')dd.partner=el.value}}if(d.vd==='gema'&&x.gema&&x.setlist==='nicht')x.setlist='offen';
+ else if(d.vd){const v=VERANST[+d.va],x=VD[v];{const dd=dealVon(v);if(dd)vtFass(VA_E[v]||E.find(z=>z.cal==='va'&&vaName(z)===v),dd)}x[d.vd]=el.type==='checkbox'?el.checked:el.value;{const dd=dealVon(v);if(dd){if(d.vd==='preis')dd.preis=el.value;if(d.vd==='kuenstler')dd.partner=el.value}}if(d.vd==='gema'&&x.gema&&x.setlist==='nicht')x.setlist='offen';
   if((d.vd==='gage'||d.vd==='gtyp')&&(x.gtyp==='fest'||x.gtyp==='anteil')){FIN[v]=FIN[v].filter(f=>f.q!=='Gage laut GEMA und KSK');if(+x.gage)FIN[v].push({art:'Ausgabe',p:'Gage '+(x.kuenstler||''),b:+x.gage,q:'Gage laut GEMA und KSK'})}render()}
  else if(d.act==='erl'&&a){a.erl=el.value;logA(a,'Abhaken: '+ERL[a.erl]);render()}
  else if(d.act==='mitadd'&&a&&el.value){a.mit.push(el.value);logA(a,pn(el.value)+' dazugenommen');render()}
@@ -3175,10 +3214,9 @@ document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  const r=kCalc(kk);set('kz-'+d.va+'-'+s+'-sa',cent(r.a));set('kz-'+d.va+'-'+s+'-se',cent(r.e));set('kz-'+d.va+'-'+s+'-erg',ergHtml(r,s))});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.dataset,a=S.a&&A.find(x=>x.id===S.a),val=id=>(document.getElementById(id)||{}).value;
  if(d.form==='webed'){const ev=E[+d.i],w=webWb(ev),k='wb-'+ev.i,frei=!!(e.submitter&&e.submitter.dataset.frei);
-  w.bn=(val(k+'-bn')||'').trim();w.recht=!!(document.getElementById(k+'-recht')||{}).checked;w.txt=(val(k+'-txt')||'').trim();w.kat=(val(k+'-kat')||'').trim();
-  if(w.kat&&!WKAT.includes(w.kat))WKAT.push(w.kat);
-  if(frei||ev.web){if(!w.txt){toast('Bitte erst einen Infotext eintragen. Ohne Text geht die Veranstaltung nicht auf die Webseite.');render();return}
-   if(w.foto&&!w.recht){toast('Bitte erst die Bildrechte klären und das Häkchen setzen – oder das Foto entfernen.');render();return}}
+  w.bn=(val(k+'-bn')||'').trim();w.recht=!!(document.getElementById(k+'-recht')||{}).checked;w.txt=(val(k+'-txt')||'').trim();w.kat=(val(k+'-kat')||'').trim();w.ein=(val(k+'-ein')||'').trim();w.bf=(val(k+'-bf')||'').trim();
+  if(w.kat&&!WKAT.includes(w.kat))WKAT.push(w.kat);if(w.bf&&ev.o)BF_ORT[ev.o]=w.bf;
+  if(frei||ev.web){const f=webFehlt(ev);if(f.length){toast('Noch nicht auf die Webseite: Es fehlt '+f.join(', ')+'. Oben steht, was noch fehlt.');render();return}}
   if(frei){ev.web=true;S.webEd=null;toast('Freigegeben: „'+ev.t+'“ steht jetzt im Veranstaltungskalender der Webseite'+(w.foto?'':' (noch ohne Foto)')+'.')}
   else toast(ev.web?'Gespeichert. Die Webseite zeigt jetzt die neue Fassung.':'Gespeichert. Noch nicht auf der Webseite.');
   render();return}
