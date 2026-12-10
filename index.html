@@ -206,9 +206,17 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mu
 .minical button.sel::after,.minical button.sel b{background:var(--on-sel,var(--on-accent));color:var(--on-sel,var(--on-accent))}
 .minical button.sel b{background:transparent}
 .mon .nr{font-weight:700;font-size:.75rem}
+.mon button.nr{border:0;background:none;padding:0 3px;margin:0;color:inherit;cursor:pointer;min-width:0;border-radius:4px}
+.mev .mz{color:var(--muted);font-variant-numeric:tabular-nums}
+.mon-hint{display:none}
+.mon-tag{margin-top:12px}
 .mev{border-left:3px solid var(--c);padding-left:4px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mev .evlink{font-size:.75rem;text-decoration:none}
 @media (max-width:640px){.mon{gap:2px}.mon .tag{min-height:58px;padding:2px}.mev .evlink{font-size:.625rem}.mev{border-left-width:2px;padding-left:2px}}
+/* Handy: Termine im Monatsblatt nur als Farbstrich, das ganze Tagesfeld ist der Knopf (Özkan 10.12.2026, Variante A) */
+@media (max-width:640px){.mon .tag{position:relative}.mon button.nr::after{content:"";position:absolute;inset:0}
+ .mev{height:4px;margin-top:3px;padding:0;border:0;border-radius:2px;background:var(--c);font-size:0;pointer-events:none}.mev>*{display:none}
+ .mon-hint{display:block;font-size:.8125rem;margin-top:6px}}
 .zettel h2{font-size:.9375rem;margin:14px 0 4px;border-bottom:2px solid var(--accent)}
 .zettel table td,.zettel table th{border:1px solid var(--line)}
 .zettel .zl{height:24px}
@@ -2286,8 +2294,13 @@ function monatHtml(){const y=S.calM.y,m=S.calM.m,erster=new Date(y,m,1),off=(ers
  let h='<div class="mon">'+
  TAGE.map(t=>'<div class="kopf">'+t+'</div>').join('')+'<div class="leer"></div>'.repeat(off);
  for(let d=1;d<=tage;d++){const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),ev=kalE().filter(e=>eAn(e,iso)&&evFilter(e)).sort((a,b)=>(a.von||'').localeCompare(b.von||''));
-  h+='<div class="tag'+(iso===HEUTE?' heute':'')+'"><div class="nr">'+d+'</div>'+ev.map(e=>{const c=CAL.find(x=>x.id===e.cal);return '<div class="mev" style="--c:'+c.c+'" title="'+esc((e.von?e.von+' ':'')+e.t)+'">'+evTitel(e)+'</div>'}).join('')+'</div>'}
- return h+'</div>'}
+  h+='<div class="tag'+(iso===HEUTE?' heute':'')+(iso===S.monTag?' sel':'')+'"><button type="button" class="nr" data-act="montag" data-d="'+iso+'" aria-label="'+d+'. '+MONATE[m]+', '+(ev.length?ev.length+' Termin'+(ev.length>1?'e':''):'kein Termin')+'">'+d+'</button>'+ev.map(e=>{const c=CAL.find(x=>x.id===e.cal);return '<div class="mev" style="--c:'+c.c+'" title="'+esc((e.von?e.von+' ':'')+e.t)+'">'+(e.von?'<span class="mz">'+esc(e.von)+'</span> ':'')+evTitel(e)+'</div>'}).join('')+'</div>'}
+ h+='</div>';
+ // 10.12.2026 (Özkan, Variante A): Tag antippen → Termine dieses Tages lesbar unter dem Monatsblatt
+ const sel=S.monTag&&S.monTag.slice(0,7)===y+'-'+String(m+1).padStart(2,'0')?S.monTag:null;
+ if(!sel)return h+'<p class="muted mon-hint">Tag antippen, um die Termine zu sehen.</p>';
+ const evs=kalE().filter(e=>eAn(e,sel)&&evFilter(e)).sort((a,b)=>(a.von||'').localeCompare(b.von||''));
+ return h+'<div class="day mon-tag"><h3>'+fd(sel)+sel.slice(0,4)+(sel===HEUTE?' · heute':'')+'</h3>'+(evs.length?evs.map(evHtml).join(''):'<p class="muted">An diesem Tag steht nichts in den eingeblendeten Kalendern.</p>')+'</div>'}
 // Kompakter Monatskalender (Tagesbericht und Kalender): ‹ Monatsauswahl ›, Tage mit Punkt, Zahl bei mehreren an einem Tag
 const MONATE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 function miniCalHtml(y,m,sel,act,mact,msel,liste,wort){const erster=new Date(y,m,1),off=(erster.getDay()+6)%7,tage=new Date(y,m+1,0).getDate();
@@ -3172,6 +3185,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='nvaendern'){nvNeuPruefen();const x=document.getElementById('nv-von');if(x)x.focus()}
  else if(act==='nvtrotz'){const f=document.querySelector('form[data-form="neu"]'),g=((document.getElementById('nv-grund')||{}).value||'').trim();if(!g){toast('Bitte kurz begründen, warum trotzdem.');const x=document.getElementById('nv-grund');if(x)x.focus();return}if(f){f.dataset.trotz='1';f.dataset.grund=g;f.requestSubmit()}}
  else if(act==='calber'){S.calBer=d.v;if(d.v==='tag'){S.calTag=HEUTE;S.calM={y:+HEUTE.slice(0,4),m:+HEUTE.slice(5,7)-1}}render()}
+ else if(act==='montag'){S.monTag=S.monTag===d.d?null:d.d;render();const t=document.querySelector('.mon-tag');t&&t.scrollIntoView({block:'nearest'})}
  else if(act==='calsh'){const n=+d.d;if(S.calView==='woche'){const x=new Date((S.calTag||HEUTE)+'T12:00');x.setDate(x.getDate()+n*7);S.calTag=isoD(x);S.calM={y:x.getFullYear(),m:x.getMonth()}}
    else{let m=S.calM.m+n,y=S.calM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.calM={y,m}}render()}
  else if(act==='calm'){let m=S.calM.m+(+d.d),y=S.calM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.calM={y,m};render()}
