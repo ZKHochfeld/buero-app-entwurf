@@ -210,6 +210,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mu
 .mev .mz{color:var(--muted);font-variant-numeric:tabular-nums}
 .mon-hint{display:none}
 .mon-tag{margin-top:12px}
+.zchip{font:inherit;font-size:.75rem;cursor:pointer;margin:1px 0}
 .mev{border-left:3px solid var(--c);padding-left:4px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mev .evlink{font-size:.75rem;text-decoration:none}
 @media (max-width:640px){.mon{gap:2px}.mon .tag{min-height:58px;padding:2px}.mev .evlink{font-size:.625rem}.mev{border-left-width:2px;padding-left:2px}}
@@ -666,7 +667,9 @@ const TAGE=['Mo','Di','Mi','Do','Fr','Sa','So'];
 function zeitTag(pid,ds){const wt=TAGE[(new Date(ds+'T12:00').getDay()+6)%7];
  return {ur:E.some(e=>e.cal==='ur'&&e.p===pid&&e.d<=ds&&(e.ende||e.d)>=ds),ein:A.filter(a=>isEinsatz(a)&&a.datum===ds&&a.fs!=='abgesagt'&&a.z!=='abgesagt'&&(a.p===pid||(a.mit||[]).includes(pid))&&a.z!=='angefragt'),v:V.filter(x=>x.p===pid&&x.tag===wt)}}
 function zeitZelle(pid,ds,me){const z=zeitTag(pid,ds);if(z.ur)return '<span class="muted">abwesend</span>';
- if(z.ein.length)return '<span class="chip ok" title="'+esc(z.ein.map(a=>a.t).join(', '))+'">Einsatz'+(pid===me?' '+z.ein[0].von:'')+'</span>';
+ // 10.12.2026 (Özkan, Variante A): „Einsatz“ antippbar → öffnet den Einsatz (nur wenn man ihn öffnen darf; sonst Schildchen wie bisher)
+ if(z.ein.length)return z.ein.map(a=>{const t='Einsatz'+(pid===me&&a.von?' '+esc(a.von):''),zz=zg(),darf=zz==='team'?canSee(a.b):zz==='einsatz'?barTheke()&&a.b==='bg':ownTask(a);
+  return darf?'<button type="button" class="chip ok zchip" data-act="aufgabe" data-id="'+a.id+'" title="'+esc(a.t)+'" aria-label="'+esc(a.t)+' öffnen">'+t+' ›</button>':'<span class="chip ok">'+t+'</span>'}).join('<br>');
  if(!z.v.length)return '';return pid===me?z.v.map(x=>x.von.slice(0,2)+'–'+x.bis.slice(0,2)+(x.art==='freiwillig'?' (einspringen)':'')).join('<br>'):(z.v.some(x=>x.art!=='freiwillig')?'da':'<span class="muted">kann einspringen</span>')}
 function teamTageHtml(me){const st=S.ztStart||HEUTE,tage=[...Array(14)].map((_,i)=>dPlus(st,i));
  return '<div class="row" style="align-items:center;gap:8px;margin-bottom:8px"><button class="small" data-act="ztw" data-n="-14" aria-label="Zwei Wochen zurück">‹</button><strong>'+fd(tage[0])+' bis '+fd(tage[13])+'</strong><button class="small" data-act="ztw" data-n="14" aria-label="Zwei Wochen weiter">›</button>'+(st!==HEUTE?'<button class="small" data-act="ztw" data-n="0">Ab heute</button>':'')+'</div>'+
