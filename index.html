@@ -1659,6 +1659,9 @@ function vEinsaetze(){const me=S.me,fa=pp().fach||'',byD=(x,y)=>(x.datum+x.von).
 
 function vProjekt(){const me=S.me,pr=pp().proj||[],tops=A.filter(a=>!a.parent&&pr.includes(a.ks));
  let h='<div class="wrap"><h1>Mein Projekt</h1><p class="sub">'+esc(pr.join(', '))+'. Du arbeitest selbstständig: Wie, wann und wo du die vereinbarte Leistung erbringst, entscheidest du. Hier stehen nur Aufgaben, die du selbst angelegt hast.</p>';
+ // 10.12.2026 (Rückmeldung Projektkraft): Fristen und Raumtermine auf einen Blick, nach Datum (Projektkräfte haben keinen Kalender)
+ {const fr=A.filter(a=>a.p===me&&open(a)&&a.frist).map(a=>({d:a.frist,h:'<button class="go" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button>',w:'Frist',ue:a.frist<HEUTE})).concat(E.filter(e=>e.cal==='rb'&&e.wer===me&&e.d>=HEUTE).map(e=>({d:e.d,h:esc(e.t)+' <span class="muted">'+zeitE(e)+'</span>',w:'Raum',ue:false}))).sort((x,y)=>x.d.localeCompare(y.d));
+  if(fr.length)h+='<section class="panel" style="margin-bottom:12px"><h2 style="margin-top:0">Meine Fristen und Termine</h2><ul class="list">'+fr.map(x=>'<li><div class="main"><strong>'+fd(x.d)+'</strong> · '+x.h+'</div><span class="chip'+(x.ue?' crit':'')+'">'+(x.ue?'überfällig':x.w)+'</span></li>').join('')+'</ul></section>'}
  if(!tops.length)h+='<div class="box"><p>Für dein Projekt gibt es noch keinen Vorgang. Die Ansprechperson für den Auftrag legt ihn an.</p></div>';
  tops.forEach(t=>{const kids=A.filter(x=>x.parent===t.id),mine=kids.filter(x=>x.p===me),mo=mine.filter(open),mz=mine.filter(x=>!open(x)),team=kids.filter(x=>x.p!==me);
   h+='<section class="panel" style="margin-bottom:12px"><h2 style="margin-top:0">'+esc(t.t)+'</h2><p class="muted" style="font-size:13px;margin:0 0 8px">Ansprechperson für den Auftrag: '+esc(pn(t.p)||'–')+'</p>'+
@@ -1669,7 +1672,7 @@ function vProjekt(){const me=S.me,pr=pp().proj||[],tops=A.filter(a=>!a.parent&&p
  // Raum anfragen für Projekttermine: nur mit „Projektmittel“ (laut Honorarvertrag); fest bucht Vermietung
  if(pp().mittel){const rr=E.filter(e=>e.cal==='rb'&&e.wer===me).sort((x,y)=>x.d.localeCompare(y.d));
   h+='<h2>Räume für Projekttermine</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:13px">Nur wenn im Honorarvertrag vereinbart. Du fragst an, Vermietung bucht fest.</p>'+
-  (rr.length?'<ul class="list">'+rr.map(e=>'<li><div class="main"><strong>'+fd(e.d)+' '+zeitE(e)+'</strong> · '+esc(e.t)+'</div><span class="chip'+(e.st==='fest'?' ok':' warn')+'">'+ST[e.st]+'</span></li>').join('')+'</ul>':'')+
+  (rr.length?'<ul class="list">'+rr.map(e=>'<li><div class="main"><strong>'+fd(e.d)+' '+zeitE(e)+'</strong> · '+esc(e.t)+(e.pub?'<div class="muted" style="font-size:13px">Soll auf die Webseite: '+(E.some(v=>v.cal==='va'&&v.web&&v.d===e.d&&v.o===e.o)?'steht auf der Webseite':'das Team kümmert sich')+'</div>':'')+(()=>{const iv=INV.filter(i=>i.res.some(z=>z.rb===e.i));return iv.length?'<div class="muted" style="font-size:13px">Reserviert: '+iv.map(i=>esc(i.n)).join(', ')+'</div>':''})()+'</div><span class="chip'+(e.st==='fest'?' ok':' warn')+'">'+ST[e.st]+'</span></li>').join('')+'</ul>':'')+
   '<div class="row"><button class="'+(S.form==='raum'?'':'primary')+'" data-act="form" data-f="raum">'+(S.form==='raum'?'Schließen':'Raum anfragen')+'</button></div>'+(S.form==='raum'?raumFormHtml():'')+'</section>'}
  const rs=BEL.filter(b=>b.von===me&&b.hon);
  h+='<h2>Meine Rechnungen</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:13px">Du stellst deine Rechnung selbst, mit deiner Rechnungsnummer und so, wie es im Honorarvertrag vereinbart ist (z. B. Stunden oder Pauschale). Lade sie hier hoch, dann geht sie an Finanzen. Die App erstellt keine Stundenzettel.</p>'+
@@ -1872,7 +1875,9 @@ function vInventar(){const fin=isMem('fi',S.me),PR=zg()==='projekt';let h='<div 
   const mb=L.filter(x=>x.mb&&x.m<x.mb).length,rp=L.filter(x=>x.st==='reparatur').length,o=auf[g]!==undefined?auf[g]:fin||L.some(x=>S.invMeld===x.id||S.invDel===x.id);
   h+='<details class="inv-gr" data-invauf="'+esc(g)+'"'+(o?' open':'')+'><summary><strong>'+esc(g)+'</strong> <span class="muted">· '+L.length+(L.length===1?' Ding':' Dinge')+'</span>'+(mb?' <span class="chip crit">'+mb+' unter Mindestbestand</span>':'')+(rp?' <span class="chip crit">'+rp+' in Reparatur</span>':'')+'</summary>'+(schmal?lst(L):tab(L))+'</details>'});
  if(!PR)h+='<form class="inline" data-form="invneu"><label class="grow">Neuer Gegenstand<input id="in-n" required placeholder="z. B. Stehtisch"></label><label>Kategorie<select id="in-k">'+KAT.map(k=>'<option>'+k+'</option>').join('')+'</select></label><label>Anzahl<input id="in-m" type="number" min="1" value="1" required></label><label>Mindestbestand<input id="in-mb" type="number" min="0" placeholder="nur Verbrauch"></label><label>Standort<input id="in-o" placeholder="z. B. Lager Hof"></label><label>Nächste Prüfung<input id="in-pr" type="date"></label><button>Ins Inventar</button></form>';
- h+='<form class="inline" data-form="inv"><label>Gegenstand<select id="iv-x">'+INV.map(x=>'<option value="'+x.id+'">'+esc(x.n)+'</option>').join('')+'</select></label><label>Datum<input id="iv-d" type="date" value="2026-11-28" required></label><label class="grow">Wofür oder an wen<input id="iv-z" required placeholder="z. B. Verleih an Kulturverein"></label><button class="primary">Reservieren</button></form>';
+ const myRb=PR?E.filter(e=>e.cal==='rb'&&e.wer===S.me&&e.d>=HEUTE).sort((a,b)=>a.d.localeCompare(b.d)):[];
+ h+='<form class="inline" data-form="inv"><label>Gegenstand<select id="iv-x">'+INV.map(x=>'<option value="'+x.id+'">'+esc(x.n)+'</option>').join('')+'</select></label>'+
+  (myRb.length?'<label>Für meine Raumanfrage<select id="iv-rb" onchange="var o=this.selectedOptions[0];if(o.value){document.getElementById(&quot;iv-d&quot;).value=o.dataset.d;document.getElementById(&quot;iv-z&quot;).value=o.dataset.t}"><option value="">– keine –</option>'+myRb.map(e=>'<option value="'+e.i+'" data-d="'+e.d+'" data-t="'+esc(e.t)+'">'+fd(e.d)+' · '+esc(e.t)+'</option>').join('')+'</select></label>':'')+'<label>Datum<input id="iv-d" type="date" value="2026-11-28" required></label><label class="grow">Wofür oder an wen<input id="iv-z" required placeholder="z. B. Verleih an Kulturverein"></label><button class="primary">Reservieren</button></form>';
  if(S.invMsg)h+='<div class="box crit" style="margin-top:10px"><p>'+S.invMsg+'</p></div>';
  h+='<p class="muted" style="font-size:13px">Verleih nach außen läuft über die Vertragsvorlage „Nur Equipment“.</p></section>';
  if(PR)return h+fahrtHtml()+'</div>';
@@ -2238,14 +2243,16 @@ function raumFormHtml(){const x=S.rbDraft||{o:rbProj()?'Gruppenraum':'Saal',d:S.
   '<div class="row"><button class="primary" data-act="rbaendern">Zeit oder Raum ändern</button>'+(gesp?'':'<button data-act="rbok">Trotzdem eintragen</button>')+'</div></div>';
  h+='<form class="inline" data-form="raum"><label>Raum<select id="rb-o">'+RAEUME.map(r=>'<option'+(r===x.o?' selected':'')+'>'+r+'</option>').join('')+'</select></label>'+
   '<label>Datum<input id="rb-d" type="date" value="'+x.d+'" required></label><label>Von<input id="rb-von" type="time" value="'+x.von+'" required></label><label>Bis<input id="rb-bis" type="time" value="'+x.bis+'" required><span id="rb-nacht" class="muted" style="font-size:12px" aria-live="polite">'+nachtTxt(x)+'</span></label>'+
-  '<label class="grow">Wofür?<input id="rb-t" value="'+esc(x.t)+'" placeholder="z. B. Chorprobe, Vermietung Geburtstag" required>'+(rbProj()?'':'</label><label>Gehört zu Veranstaltung (freiwillig)<select id="rb-va"><option value="">– keine –</option>'+E.filter(e=>e.cal==='va'&&!e.weg&&(e.ende||e.d)>=HEUTE).sort((a,b)=>a.d.localeCompare(b.d)).map(e=>'<option value="'+e.i+'"'+(x.va!==''&&x.va!=null&&+x.va===e.i?' selected':'')+'>'+fd(e.d)+' · '+esc(e.t)+'</option>').join('')+'</select>')+'</label>'+
+  '<label class="grow">Wofür?<input id="rb-t" value="'+esc(x.t)+'" placeholder="z. B. Chorprobe, Vermietung Geburtstag" required>'+(S.view==='projekt'?'</label><label class="check" style="flex-direction:row;color:var(--fg);align-self:flex-end"><input id="rb-pub" type="checkbox"'+(x.pub?' checked':'')+'> Öffentlich: soll auf die Webseite':'')+(rbProj()?'':'</label><label>Gehört zu Veranstaltung (freiwillig)<select id="rb-va"><option value="">– keine –</option>'+E.filter(e=>e.cal==='va'&&!e.weg&&(e.ende||e.d)>=HEUTE).sort((a,b)=>a.d.localeCompare(b.d)).map(e=>'<option value="'+e.i+'"'+(x.va!==''&&x.va!=null&&+x.va===e.i?' selected':'')+'>'+fd(e.d)+' · '+esc(e.t)+'</option>').join('')+'</select>')+'</label>'+
   '<label>Status<select id="rb-st">'+sts.map(s=>'<option value="'+s+'"'+(s===x.st?' selected':'')+'>'+ST[s]+'</option>').join('')+'</select></label><button class="primary">Eintragen</button></form>'+
   '<p class="muted" style="font-size:13px;margin-bottom:0">'+(canFg('vm')?'Du darfst auch „fest gebucht“ eintragen.':'Du trägst „angefragt“ ein. Fest bucht, wer in Vermietung mitmacht.')+'</p>';
  return h+'</section>'}
 function rbSpeichern(x){const n={cal:'rb',d:x.d,von:x.von,bis:x.bis,t:x.o+': '+x.t,o:x.o,st:x.st,i:E.length,wer:S.me};
  if(S.view==='bereich'&&S.b==='kj')n.b='kj';if(S.view==='bereich'&&S.b==='vm'&&x.st!=='gesperrt')n.b='vm';if(S.view==='projekt')n.proj=(pp().proj||[])[0];if(x.ausn)n.ausn=x.ausn;if(x.va!==''&&x.va!=null&&E[+x.va]){n.va=+x.va;if(!n.b)n.b=E[+x.va].b}E.push(n);
+ // 10.12.2026 (Rückmeldung Projektkraft): Öffentliche Projekttermine landen als Aufgabe bei „Veranstaltungen“ unter „Mitmachen“; das Team legt die Veranstaltung an und gibt sie für die Webseite frei
+ let pubT=null;if(x.pub&&S.view==='projekt'){n.pub=true;const f=dPlus(x.d,-14);pubT=T({t:'Öffentlich machen: '+x.t+' ('+fd(x.d)+')',b:'va',frist:f<HEUTE?HEUTE:f,notiz:'Raumanfrage von '+pn(S.me)+' (Projekt '+(n.proj||'–')+'): '+x.o+', '+fd(x.d)+' '+x.von+'–'+x.bis+' Uhr. Soll als öffentliche Veranstaltung auf die Webseite. Bitte unter „Neue Veranstaltung“ anlegen und für die Webseite freigeben; Bild, Infotext, Eintritt und Barrierefreiheit bei der Person erfragen.'});pubT.ersteller=S.me;n.pubT=pubT.id}
  Object.assign(S,{form:'',rbDraft:null,rbWarn:false,calView:'woche',calTag:x.d,calM:{y:+x.d.slice(0,4),m:+x.d.slice(5,7)-1}});S.cals.rb=1;
- toast('Eingetragen in „Raumbelegung“: '+ST[x.st]+'.');render()}
+ toast('Eingetragen in „Raumbelegung“: '+ST[x.st]+'.'+(pubT?' Das Team bekommt die Aufgabe, daraus eine öffentliche Veranstaltung zu machen.':''));render()}
 // ---- Erinnerungen und wer abhakt ----
 const ERL={einer:'Eine Person hakt für alle ab',jeder:'Jede Person hakt für sich ab',autor:'Nur wer die Aufgabe angelegt hat'};
 const REMAN={zust:'die zuständige Person',alle:'alle Beteiligten',bereich:'alle im Bereich'};
@@ -3269,7 +3276,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
  else if(d.form==='inv'){const x=INV.find(i=>i.id===+val('iv-x')),dd=val('iv-d'),z=val('iv-z'),am=x.res.filter(r=>r.d===dd);
   if(x.st==='reparatur'){S.invMsg='<strong>In Reparatur:</strong> '+esc(x.n)+' ist gerade nicht verfügbar.';render();return}
   if(am.length>=x.m){S.invMsg='<strong>Schon belegt:</strong> '+esc(x.n)+' ist am '+fd(dd)+' reserviert für „'+esc(am[0].z)+'“. Sprich dich mit '+esc(pn(am[0].p))+' ab.';render()}
-  else{x.res.push({d:dd,z,p:S.me});S.invMsg='';toast('Reserviert: '+x.n+', '+fd(dd)+'.');render()}}
+  else{const rb=val('iv-rb');x.res.push(Object.assign({d:dd,z,p:S.me},rb&&E[+rb]&&E[+rb].d===dd?{rb:+rb}:{}));S.invMsg='';toast('Reserviert: '+x.n+', '+fd(dd));render()}}
  else if(d.form==='abgeben'&&a)gebAb([a]);
  else if(d.form==='abgebenalle'&&a)gebAb(meineHier(a));
  else if(d.form==='stzende'){const a=A.find(x=>x.id===+d.id),t=val('se-'+d.id);if(!a||a.p!==S.me||!t)return;stempeln(a,'ab',t,true)}
@@ -3352,7 +3359,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
   if(am.length){toast(x.n+' ist am '+fd(e.d)+' schon reserviert für „'+am[0].z+'“. Sprich dich mit '+pn(am[0].p)+' ab.');return}
   x.res.push({d:e.d,z:v,p:S.me});toast('Reserviert: '+x.n+', '+fd(e.d)+'. Steht auch im Inventar.');render()}
  else if(d.form==='versch'){const nd=val('vs-d'),a=A.find(x=>x.id===+d.id);if(!nd||!a||a.ev==null)return;if(nd===E[a.ev].d){S.form='';render();return}S.vsDraft={id:a.id,nd};S.form='';render()}
- else if(d.form==='raum'){const x={o:val('rb-o'),d:val('rb-d'),von:val('rb-von'),bis:val('rb-bis'),t:(val('rb-t')||'').trim(),st:val('rb-st'),va:val('rb-va')||''};
+ else if(d.form==='raum'){const x={o:val('rb-o'),d:val('rb-d'),von:val('rb-von'),bis:val('rb-bis'),t:(val('rb-t')||'').trim(),st:val('rb-st'),va:val('rb-va')||'',pub:!!(document.getElementById('rb-pub')||{}).checked};
   if(!x.t||!x.d){toast('Bitte Datum und „Wofür?“ eintragen.');return}if(x.von>=x.bis){toast('„Bis“ muss nach „Von“ liegen.');return}
   if(rbKonflikt(x).length){S.rbDraft=x;S.rbWarn=true;render()}else rbSpeichern(x)}
  else if(d.form==='zeit'){V.push({id:vid++,p:S.me,tag:val('z-tag'),von:val('z-von'),bis:val('z-bis'),art:val('z-art'),b:[...document.querySelectorAll('.z-b:checked')].map(x=>x.value)});toast('Zeit eingetragen.');render()}
