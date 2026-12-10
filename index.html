@@ -1017,8 +1017,6 @@ function webForm(e){if(S.webEd!==e.i||!canWeb())return '';const w=webWb(e),k='wb
    '<p class="muted" style="font-size:13px;margin:2px 0 0">Auch „leider nicht barrierefrei“ ist eine wichtige Angabe. Die App merkt sich die Angabe für '+(e.o?'„'+esc(e.o)+'“':'diesen Ort')+'.'+(!w.bf&&bf?' Vorschlag vom letzten Mal, bitte prüfen.':'')+'</p>'})()+
   '<label style="margin-top:8px;max-width:320px">Kategorie (freiwillig)<input id="'+k+'-kat" list="wkat-liste" value="'+esc(w.kat)+'" placeholder="z. B. Kultur – oder neue eintragen"></label>'+
   '<datalist id="wkat-liste">'+WKAT.map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist>'+
-  '<label style="margin-top:8px">Eintritt / Anmeldung · Pflicht<input id="'+k+'-eintritt" value="'+esc(w.eintritt||'')+'" required placeholder="z. B. Eintritt frei, keine Anmeldung nötig"></label>'+
-  '<label style="margin-top:8px">Barriereinfos · Pflicht<textarea id="'+k+'-barriere" rows="3" required placeholder="Zugang, WC, Sitzplätze, Reizarmut – oder „keine besonderen Angaben bekannt“">'+esc(w.barriere||'')+'</textarea></label>'+
   '<p class="muted" style="font-size:13px;margin:2px 0 0">Die Angaben erscheinen als Terminbeschreibung. Bildrechte und ein Foto sind vor der Freigabe erforderlich.</p>'+
   '<div class="row" style="margin-top:10px">'+
    (!e.web&&evKommt(e)?'<button class="primary" data-frei="1">Speichern und für Webseite freigeben</button>':'')+
