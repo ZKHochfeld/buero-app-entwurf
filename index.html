@@ -1335,7 +1335,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.
  if(!canSee(b.id))return '<div class="wrap"><div class="crumb">'+vonCrumb(S.aufVon)+'</div><h1>Kein Zugriff</h1><p>Diese Aufgabe liegt in einem geschützten Bereich, in dem du nicht mitmachst.</p></div>';
  // Brotkrumen nach Herkunft: Kalender, Deal und Vertrag, Bereiche oder Aufgaben (Menuepunkt „Start“ gibt es nicht mehr, Fund Oezkan 07.12.2026)
  let h='<div class="wrap"><div class="crumb">'+vonCrumb(S.aufVon,b.id)+(par?' › <button class="link" data-act="aufgabe" data-id="'+par.id+'">'+esc(par.t)+'</button>':'')+'</div>';
- h+='<h1>'+esc(a.t)+'</h1><div class="chips" style="margin-bottom:12px">'+chipsFor(a)+' <button class="small" data-act="journal" data-id="'+a.id+'">Journal (Drucken / als PDF)</button></div>';
+ h+='<h1>'+esc(a.t)+'</h1><div class="chips" style="margin-bottom:12px">'+chipsFor(a)+' <button class="small" data-act="journal" data-id="'+a.id+'">Journal (Drucken / als PDF)</button>'+(a.abs||[]).map(x=>' <button class="small" data-act="journal" data-id="'+a.id+'" data-abs="'+x.nr+'">Abschluss-Journal '+x.nr+'</button>').join('')+'</div>';
  h+=(!a.parent&&a.ev!=null&&(E[a.ev].cal==='va'||E[a.ev].miete)&&canDeal(E[a.ev])?'<p style="margin:-2px 0 12px"><button class="go" data-act="deal" data-ev="'+a.ev+'">Deal und Vertrag · Unterlagen</button></p>':'');
   h+=(!a.parent&&a.ev!=null&&E[a.ev]?blickHtml(a):'');
   h+=(!a.parent&&a.ev!=null&&E[a.ev]&&(isMem(a.b,me)||wz())?vschHtml(a):'');
@@ -2176,12 +2176,11 @@ function jVorgang(x){const ev=x.ev!=null?x.ev:x.kasse&&VA_E[x.kasse.va]?VA_E[x.k
  const p=x.t.indexOf(':')>0?x.t.split(':')[0]+':':null;return p?A.find(a=>!a.parent&&a!==x&&a.ev!=null&&jPre(a)===p&&A.some(k=>k.parent===a.id))||null:null}
 function jWeitere(a){if(a.parent||a.ev==null||!E[a.ev])return [];const v=vaName(E[a.ev]),p=jPre(a);
  return A.filter(y=>!y.parent&&y!==a&&canSee(y.b)&&(y.ev===a.ev||(y.kasse&&y.kasse.va===v)||(p&&y.ev==null&&y.t.startsWith(p))))}
-function vJournal(){const a=A.find(x=>x.id===S.a);if(!a||!canSee(a.b))return vStart();
+function jTeamInhalt(a){
  const kids=A.filter(x=>x.parent===a.id),auf=kids.filter(x=>!isEinsatz(x)),ein=kids.filter(isEinsatz),e=a.ev!=null?E[a.ev]:null,
   erl=x=>(x.log||[]).find(l=>/^Erledigt/.test(l.t)),dn=auf.filter(x=>x.fs==='erledigt'),op=auf.filter(open),ab=auf.filter(x=>x.fs==='abgesagt'),wt=jWeitere(a);
  const td=t=>'<td>'+t+'</td>',tab=(kopf,zeilen)=>'<div class="scroll"><table><thead><tr>'+kopf.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+zeilen.join('')+'</tbody></table></div>';
- let h='<div class="wrap zettel"><div class="row noprint" style="margin-bottom:12px"><button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="jzurueck">Zurück zur Aufgabe</button><span class="muted" style="font-size:13px">Im Druckfenster „Als PDF speichern“ wählen, dann ist es eine PDF-Datei.</span></div>'+
-  '<h1>Journal: '+esc(a.t)+'</h1><p class="muted" style="margin:0 0 10px">Stand '+esc(now())+' · erstellt von '+esc(pn(S.me))+'</p>'+
+ let h='<h1>Team-Journal: '+esc(a.t)+'</h1><p class="muted" style="margin:0 0 10px">Stand '+esc(now())+' · erstellt von '+esc(pn(S.me))+'</p>'+
   tab(['Bereich','Person','Art','Frist','Status'],['<tr>'+td(esc(bb(a.b).name))+td(wer(a))+td(esc(a.art||''))+td(a.frist?fd(a.frist)+(over(a)?' (überfällig)':''):'–')+td(esc(FS[a.fs]||a.fs))+'</tr>'])+
   (e?'<p style="margin:6px 0"><strong>Termin:</strong> '+fd(e.d)+(e.von?', '+zeitE(e):'')+(e.o?' · '+esc(e.o):'')+'</p>':'')+(a.notiz?'<p style="margin:6px 0"><strong>Notiz:</strong> '+esc(a.notiz)+'</p>':'');
  if(auf.length){h+='<h2>Teilaufgaben: '+dn.length+' von '+(auf.length-ab.length)+' erledigt</h2>';
@@ -2196,7 +2195,44 @@ function vJournal(){const a=A.find(x=>x.id===S.a);if(!a||!canSee(a.b))return vSt
  const lg=[a].concat(kids,wt).flatMap(x=>(x.log||[]).map(l=>({l,x}))).sort((p,q)=>jSort(p.l.am).localeCompare(jSort(q.l.am)));
  h+='<h2>Verlauf ('+lg.length+')</h2>'+(lg.length?tab(['Wann','Wer','Was'],lg.map(o=>'<tr>'+td(esc(o.l.am))+td(esc(pn(o.l.p)||(o.l.p==='auto'?'App':'–')))+td((o.x!==a?'<span class="muted">'+esc(o.x.t)+':</span> ':'')+esc(o.l.t))+'</tr>')):'<p class="muted">Noch keine Einträge.</p>');
  h+='<h2>Kommentare ('+a.k.length+')</h2>'+(a.k.length?tab(['Wann','Wer','Kommentar'],a.k.map(k=>'<tr>'+td(esc(k.am))+td(esc(pn(k.p)))+td(esc(k.t))+'</tr>')):'<p class="muted">Keine.</p>');
+ return h}
+// Finanz-Journal (Wunsch Özkan 10.12.2026): nur Finanzen und Sonderwerkzeuge. Nachweis-Mappe für Steuerberatung und Finanzamt, keine Buchhaltung.
+const canFinJ=()=>isMem('fi',S.me)||wz();
+function jFinRelevant(a){const e=a.ev!=null?E[a.ev]:null;return !!(e&&(e.cal==='va'||DEAL[e.i]))}
+function jFinInhalt(a){const e=a.ev!=null?E[a.ev]:null,v=e&&e.cal==='va'?vaName(e):null,kids=A.filter(x=>x.parent===a.id);
+ const td=t=>'<td>'+t+'</td>',tab=(kopf,zeilen)=>'<div class="scroll"><table><thead><tr>'+kopf.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+zeilen.join('')+'</tbody></table></div>';
+ let h='<h1>Finanz-Journal: '+esc(a.t)+'</h1><p class="muted" style="margin:0 0 10px">Stand '+esc(now())+' · erstellt von '+esc(pn(S.me))+' · nur für Finanzen. Nachweis-Mappe für Steuerberatung und Finanzamt, keine Buchhaltung.</p>'+
+  (e?'<p style="margin:6px 0"><strong>Termin:</strong> '+fd(e.d)+e.d.slice(0,4)+(e.von?', '+zeitE(e):'')+(e.o?' · '+esc(e.o):'')+'</p>':'');
+ const d=e&&DEAL[e.i];
+ if(d&&d.vstat&&d.vstat!=='keiner'){const F=vtFass(e,d),L=F[F.length-1];h+='<h2>Vertrag</h2>'+tab(['Vertrag','Partner','Gage-Art','Gage','Stand'],['<tr>'+td(d.vnr?'Nr. '+esc(d.vnr):'–')+td(esc(d.partner||'–'))+td(esc(DTYP[d.dtyp]||'–'))+td(d.gage?eur(+d.gage):'–')+td(esc(VSTAT[d.vstat]||'')+(L?', Fassung '+L.nr+' vom '+fd(L.am)+String(L.am).slice(0,4):'')+(vtAendChip(e,d)?' · <strong>geändert seit Unterschrift</strong>':''))+'</tr>'])}
+ const f=v&&FIN[v]||[];
+ if(f.length){const sm=k=>f.filter(x=>x.art===k).reduce((s2,x)=>s2+(+x.b||0),0),si=sm('Einnahme'),sa=sm('Ausgabe');
+  h+='<h2>Einnahmen und Ausgaben</h2>'+tab(['Art','Posten','Betrag','MwSt','Kategorie','Nachweis'],f.map(x=>'<tr>'+td(esc(x.art))+td(esc(x.p))+td(eur(+x.b||0))+td(esc(x.mw||''))+td(esc(x.kat||''))+td(esc(x.q||''))+'</tr>'))+
+  '<p><strong>Einnahmen '+eur(si)+' · Ausgaben '+eur(sa)+' · Ergebnis '+eur(si-sa)+'</strong>'+(f.some(x=>/Schätzung/.test(x.p))?' <span class="muted">(enthält noch Schätzungen)</span>':'')+'</p>'}
+ if(v){const k=KASSE[v];if(k&&k.fertig){const rr=kAlle(k);h+='<h2>Kasse</h2><p style="margin:4px 0">Kassenbericht Nr. '+esc(k.nr||'–')+' · gezählt von '+esc(pn(k.fertig.von))+(k.fertig.um?' um '+esc(k.fertig.um):'')+' · abgeschlossen '+esc(k.fertig.am)+'</p>'+
+   tab(['Kasse','bar','Karte','Barausgaben','gesamt'],kAktiv(k).map(s2=>'<tr>'+td(POS2[s2])+td(cent(rr[s2].ein))+td(cent(rr[s2].karte))+td(cent(rr[s2].aus))+td(cent(rr[s2].ges))+'</tr>'))}
+  else h+='<h2>Kasse</h2><p class="muted">'+(KKEINE[v]?'Keine Kasse (vermerkt von '+esc(pn(KKEINE[v].von))+', '+esc(KKEINE[v].am)+').':'Noch nicht abgerechnet.')+'</p>'}
+ const bel=v?BEL.filter(b=>b.teile.some(t=>t.va===v)):[];
+ h+='<h2>Belege ('+bel.length+')</h2>'+(bel.length?tab(['Nr.','Datum','Beleg','Betrag','Zahlung','Datei','Von','Stand'],bel.map(b=>'<tr>'+td(String(b.id))+td(esc(b.am||''))+td(esc(b.n)+(b.teile.length>1?' <span class="muted">('+b.teile.length+' Teile)</span>':''))+td(eur(b.betrag))+td(esc(b.bez||''))+td(b.datei?esc(b.datei):'<strong>fehlt</strong>')+td(esc(pn(b.von)))+td(esc(b.st||'')+(b.prVon?', geprüft von '+esc(pn(b.prVon))+' am '+esc(b.prAm):''))+'</tr>')):'<p class="muted">Keine.</p>');
+ const g=v&&VD[v];if(g)h+='<h2>GEMA und Künstlersozialabgabe</h2><p style="margin:4px 0">GEMA: '+(g.gema?'ja, Setlist '+esc(SETL[g.setlist]||g.setlist||'–'):'nein')+' · Künstlersozialabgabe: '+(g.ksk?'ja, Gage '+(g.gage?eur(+g.gage):'–')+(g.kuenstler?' an '+esc(g.kuenstler):''):'nein')+'</p>';
+ const zt=kids.concat(jWeitere(a)).filter(x=>x.b==='fi');
+ if(zt.length)h+='<h2>Aufgaben bei Finanzen</h2>'+tab(['Was','Wer','Stand','Erledigt'],zt.map(x=>{const l=(x.log||[]).find(l2=>/^Erledigt/.test(l2.t));return '<tr>'+td(esc(x.t))+td(x.p?esc(pn(x.p)):'frei')+td(esc(FS[x.fs]||''))+td(l?esc(pn(l.p))+', '+esc(l.am):'–')+'</tr>'}));
+ return h+'<p class="muted" style="font-size:12px;margin-top:10px">Was steuerlich wie zugeordnet wird (z. B. Gastronomie oder übriger Verein) und wie lange aufbewahrt wird, klärt die Steuerberatung.</p>'}
+// Abschluss-Journale: beim Erledigen eines Vorgangs eingefroren (Team und, wo es Geld betrifft, Finanzen). In echt zusätzlich als PDF in Google Drive.
+function jAbschluss(a){a.abs=a.abs||[];const n=a.abs.length+1;a.abs.push({nr:n,am:now(),von:S.me,team:jTeamInhalt(a),fin:jFinRelevant(a)?jFinInhalt(a):null,nach:[]});logA(a,'Abschluss-Journal '+n+' angelegt')}
+function vJournal(){const a=A.find(x=>x.id===S.a);if(!a||!canSee(a.b))return vStart();
+ const hatFin=canFinJ()&&(jFinRelevant(a)||(a.abs||[]).some(x=>x.fin)),fin=S.jArt==='fin'&&hatFin,fz=S.jAbs&&(a.abs||[]).find(x=>x.nr===S.jAbs),btn=(on,act,attr,t)=>'<button class="small'+(on?' primary':'')+'" data-act="'+act+'"'+attr+' aria-pressed="'+on+'">'+t+'</button>';
+ let h='<div class="wrap zettel"><div class="noprint" style="margin-bottom:12px"><div class="row" style="margin-bottom:8px"><button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="jzurueck">Zurück zur Aufgabe</button><span class="muted" style="font-size:13px">Im Druckfenster „Als PDF speichern“ wählen, dann ist es eine PDF-Datei.</span></div>'+
+  (hatFin?'<div class="row" style="gap:6px;margin-bottom:6px">'+btn(!fin,'jart',' data-v="team"','Team-Journal')+btn(fin,'jart',' data-v="fin"','Finanz-Journal')+'</div>':'')+
+  ((a.abs||[]).length?'<div class="row" style="gap:6px">'+btn(!fz,'jabs',' data-n="0"','Aktueller Stand')+a.abs.map(x=>btn(fz===x,'jabs',' data-n="'+x.nr+'"','Abschluss '+x.nr+' vom '+esc(x.am.split(',')[0]))).join('')+'</div>':'')+'</div>';
+ if(fz){h+='<div class="box" style="margin-bottom:10px"><p style="margin:0"><strong>Abschluss-Journal '+fz.nr+'</strong> · abgeschlossen am '+esc(fz.am)+' von '+esc(pn(fz.von))+' · eingefroren, wird nicht mehr verändert.</p></div>';
+  if(fin){h+=fz.fin||'<p class="muted">Bei diesem Abschluss gab es nichts für Finanzen.</p>';
+   h+='<h2>Nachträge ('+fz.nach.length+')</h2>'+(fz.nach.length?tab2(fz.nach):'<p class="muted">Keine. Korrekturen kommen hier dazu, das Eingefrorene bleibt unverändert.</p>')+
+   '<form class="inline noprint" data-form="jnach" data-n="'+fz.nr+'"><label class="grow">Nachtrag (z. B. Korrektur, späte Rechnung)<input id="jn-t" required></label><button>Nachtrag speichern</button></form>'}
+  else h+=fz.team}
+ else h+=fin?jFinInhalt(a):jTeamInhalt(a);
  return h+'</div>'}
+function tab2(n){return '<div class="scroll"><table><thead><tr><th>Wann</th><th>Wer</th><th>Nachtrag</th></tr></thead><tbody>'+n.map(x=>'<tr><td>'+esc(x.am)+'</td><td>'+esc(pn(x.von))+'</td><td>'+esc(x.t)+'</td></tr>').join('')+'</tbody></table></div>'}
 function abendzettel(v){S.zettel=v;S.zurueck=S.view;go('zettel')}
 function vZettel(){const v=S.zettel,e=VA_E[v]||{},x=VD[v]||{};if(!v)return vStart();
  const leer='<td class="zl"></td>',rows=STUECK.map(c=>'<tr><td>'+stLbl(c)+'</td>'+leer+leer+leer+leer+'</tr>').join('');
@@ -2968,7 +3004,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   const st=aStand(x);let msg='';
   if(x.erl==='jeder'){x.done[S.me]=true;logA(x,pn(S.me)+' hat abgehakt');const alle=[x.p].concat(x.mit).filter(Boolean);if(alle.every(p=>x.done[p])){x.fs='erledigt';logA(x,'Alle haben abgehakt');msg='Abgehakt. Alle sind fertig, die Aufgabe ist erledigt.'}else msg='Dein Teil ist abgehakt. Die anderen haken selbst ab.'}
   else{if(offen&&!frag(offen+(offen===1?' Teilaufgabe ist':' Teilaufgaben sind')+' noch offen. Trotzdem abschließen?'))return;x.fs='erledigt';logA(x,'Erledigt');msg='Erledigt: '+x.t+'.'+(x.dauer?' Die Daueraufgabe kommt beim nächsten Mal von selbst wieder.':'')}
-  merke((x.erl==='jeder'?'Abgehakt: ':'Erledigt: ')+'„'+x.t+'“',()=>aZurueck(x,st,'wieder offen'),aZust(x));toastUndo(msg);
+  let neuAbs=null;if(x.fs==='erledigt'&&!x.parent&&(x.ev!=null||A.some(k=>k.parent===x.id))){jAbschluss(x);neuAbs=x.abs[x.abs.length-1];msg+=' Abschluss-Journal '+neuAbs.nr+' ist angelegt'+(neuAbs.fin?' (Team und Finanzen)':'')+'.'}
+  merke((x.erl==='jeder'?'Abgehakt: ':'Erledigt: ')+'„'+x.t+'“',()=>{if(neuAbs)x.abs=x.abs.filter(y=>y!==neuAbs);return aZurueck(x,st,'wieder offen')},aZust(x));toastUndo(msg);
   if(!liste)S._fokus='h1';render();
   // In der Liste: Fokus auf den nächsten Erledigt-Knopf (oder die Überschrift, wenn die Liste leer ist)
   if(liste){const ks=lsel?[...document.querySelectorAll(lsel+' .erl-knopf')]:[];const z=ks[Math.min(nr,ks.length-1)];if(z)z.focus({preventScroll:true});else{const h=document.querySelector('#inhalt h1');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}}}
@@ -2990,7 +3027,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   let x=A.find(y=>y.id===+d.id);const darf=y=>y&&canSee(y.b)&&(zg()==='team'||(zg()==='einsatz'?y.b==='bg':ownTask(y)));
   while(x&&x.parent){const p=A.find(y=>y.id===x.parent);if(!darf(p))break;x=p}
   // Hängt die Aufgabe nur über den Termin am Vorgang (z. B. „Gage überweisen“), zeigt das Journal den Vorgang
-  if(x){const v=jVorgang(x);if(v&&darf(v))x=v}S.jVon=+d.id;S.a=x?x.id:+d.id;S.view='journal';render();window.scrollTo(0,0)}
+  if(x){const v=jVorgang(x);if(v&&darf(v))x=v}S.jVon=+d.id;S.a=x?x.id:+d.id;S.jAbs=d.abs?+d.abs:null;S.jArt='team';S.view='journal';render();window.scrollTo(0,0)}
+ else if(act==='jart'){S.jArt=d.v;render()}
+ else if(act==='jabs'){S.jAbs=+d.n||null;render()}
  else if(act==='jzurueck'){if(S.jVon)S.a=S.jVon;S.view='aufgabe';render();window.scrollTo(0,0)}
  else if(act==='vfass'){go('vertrag',{ev:+d.ev,vo:''});S.vfass=+d.n?{ev:+d.ev,n:+d.n}:null;render()}
  else if(act==='zeitenteam'){S.ztV='tage';go('zeiten')}
@@ -3114,7 +3153,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   b.teile.forEach(t=>{if(t.kat==='Gagen')FIN[t.va]=FIN[t.va].filter(f=>f.q!=='Gage laut GEMA und KSK'&&f.q!=='Gage laut Deal')});
   b.teile.forEach((t,j)=>FIN[t.va].push({art:'Ausgabe',p:t.kat+': '+b.n+(n>1?' (Teil '+(j+1)+' von '+n+')':''),b:+t.b,bel:b.id,q:'Beleg Nr. '+b.id+(b.datei?' ('+b.datei+')':' (Quittung fehlt)')+(n>1?', Teil '+(j+1)+' von '+n:'')+', von '+pn(b.von)+', '+t.zweck+(b.bez.startsWith('Auslage')?', Auslagenerstattung an '+pn(b.von)+' offen':'')}));
   if(b.vertrag)A.filter(t=>open(t)&&/Gage.*überweisen/.test(t.t)&&t.ev!=null&&E[t.ev]&&b.teile.some(x=>x.va===vaName(E[t.ev]))).forEach(t=>{const pa=dl(E[t.ev]).partner;t.notiz='Rechnung ist geprüft und übernommen. Jetzt überweisen: '+zahl(b.betrag)+' €'+(pa?' an '+pa:'')+'. Die Bankverbindung steht auf der Rechnung.'});
-  b.st='geprüft';b.kat=[...new Set(b.teile.map(t=>t.kat))].join(' + ');toast('Übernommen in Einnahmen und Ausgaben'+(n>1?' ('+n+' Teile, alle mit derselben Quittung)':'')+'.'+(b.vertrag?' Nächster Schritt: Aufgabe „Gage überweisen“ bei Finanzen.':b.bez.startsWith('Auslage')?' Nächster Schritt: an '+pn(b.von)+' überweisen und unter „Auslagenerstattung“ abhaken.':''));render()}
+  b.st='geprüft';b.prVon=S.me;b.prAm=now();b.kat=[...new Set(b.teile.map(t=>t.kat))].join(' + ');toast('Übernommen in Einnahmen und Ausgaben'+(n>1?' ('+n+' Teile, alle mit derselben Quittung)':'')+'.'+(b.vertrag?' Nächster Schritt: Aufgabe „Gage überweisen“ bei Finanzen.':b.bez.startsWith('Auslage')?' Nächster Schritt: an '+pn(b.von)+' überweisen und unter „Auslagenerstattung“ abhaken.':''));render()}
  else if(act==='auslaus'){const b=BEL.find(x=>x.id===+d.id);if(!b||b.erst||b.st!=='geprüft'||!isMem('fi',S.me))return;b.erst={von:S.me,am:now().slice(0,10)};const alt=[];
   Object.keys(FIN).forEach(v=>FIN[v].forEach(f=>{if(f.bel===b.id){alt.push([f,f.q]);f.q=f.q.replace(/Auslagenerstattung an .* offen$/,'Auslagenerstattung an '+pn(b.von)+' überwiesen am '+b.erst.am+' von '+pn(S.me))}}));
   merke('Erstattet: '+pn(b.von)+', '+zahl(b.betrag)+' €',()=>{delete b.erst;alt.forEach(([f,q])=>f.q=q);return true});toast('Als erstattet vermerkt. '+pn(b.von)+' bekommt einen Hinweis.');render()}
@@ -3395,6 +3434,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
   if(x.st==='reparatur'){toast(x.n+' ist gerade in Reparatur.');return}const am=x.res.filter(z=>z.d===e.d&&z.z!==v);
   if(am.length){toast(x.n+' ist am '+fd(e.d)+' schon reserviert für „'+am[0].z+'“. Sprich dich mit '+pn(am[0].p)+' ab.');return}
   x.res.push({d:e.d,z:v,p:S.me});toast('Reserviert: '+x.n+', '+fd(e.d)+'. Steht auch im Inventar.');render()}
+ else if(d.form==='jnach'){const a2=A.find(x=>x.id===S.a),z=a2&&(a2.abs||[]).find(x=>x.nr===+d.n),t=(document.getElementById('jn-t').value||'').trim();if(!z||!t||!canFinJ())return;z.nach.push({am:now(),von:S.me,t});logA(a2,'Nachtrag zum Finanz-Journal '+z.nr);toast('Nachtrag gespeichert. Das Eingefrorene bleibt unverändert.');render()}
  else if(d.form==='versch'){const nd=val('vs-d'),a=A.find(x=>x.id===+d.id);if(!nd||!a||a.ev==null)return;if(nd===E[a.ev].d){S.form='';render();return}S.vsDraft={id:a.id,nd};S.form='';render()}
  else if(d.form==='raum'){const x={o:val('rb-o'),d:val('rb-d'),von:val('rb-von'),bis:val('rb-bis'),t:(val('rb-t')||'').trim(),st:val('rb-st'),va:val('rb-va')||'',pub:!!(document.getElementById('rb-pub')||{}).checked};
   if(!x.t||!x.d){toast('Bitte Datum und „Wofür?“ eintragen.');return}if(x.von>=x.bis){toast('„Bis“ muss nach „Von“ liegen.');return}
