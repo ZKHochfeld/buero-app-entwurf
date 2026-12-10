@@ -2977,8 +2977,10 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='einV'){S.einV=d.v;render()}
  else if(act==='ztv'){S.ztV=d.v;render()}
  else if(act==='mfweg'){S.mf={};render()}
- else if(act==='journal'){S.a=+d.id;S.view='journal';render();window.scrollTo(0,0)}
- else if(act==='jzurueck'){S.view='aufgabe';render();window.scrollTo(0,0)}
+ else if(act==='journal'){// Aus einer Teilaufgabe zeigt das Journal die ganze Aufgabe (Özkan 10.12.2026), wenn man sie sehen darf
+  let x=A.find(y=>y.id===+d.id);const darf=y=>y&&canSee(y.b)&&(zg()==='team'||(zg()==='einsatz'?y.b==='bg':ownTask(y)));
+  while(x&&x.parent){const p=A.find(y=>y.id===x.parent);if(!darf(p))break;x=p}S.jVon=+d.id;S.a=x?x.id:+d.id;S.view='journal';render();window.scrollTo(0,0)}
+ else if(act==='jzurueck'){if(S.jVon)S.a=S.jVon;S.view='aufgabe';render();window.scrollTo(0,0)}
  else if(act==='vfass'){go('vertrag',{ev:+d.ev,vo:''});S.vfass=+d.n?{ev:+d.ev,n:+d.n}:null;render()}
  else if(act==='zeitenteam'){S.ztV='tage';go('zeiten')}
  else if(act==='ztw'){S.ztStart=+d.n?dPlus(S.ztStart||HEUTE,+d.n):HEUTE;render()}
