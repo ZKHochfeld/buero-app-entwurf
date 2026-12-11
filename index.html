@@ -429,7 +429,7 @@ function kiDone(m,st){const x=KIPL().find(k=>k.stand==='zu prüfen'&&Object.keys
 const WZ=['alex'],wz=()=>!!S.me&&(WZ.includes(S.me)||M.some(m=>m.b==='fi'&&m.p===S.me&&m.status==='aktiv'));
 const B=[
  {id:'vm',name:'Vermietung',k:'VM'},{id:'va',name:'Veranstaltungen',k:'VA'},{id:'bg',name:'Bar und Gastronomie',k:'BG'},
- {id:'fi',name:'Finanzen',k:'FI',s:1},{id:'fm',name:'Fördermittel',k:'FM'},{id:'pe',name:'Personal',k:'PE',s:1},
+ {id:'fi',name:'Finanzen',k:'FI',s:1},{id:'fm',name:'Förderprojekte',k:'FM'},{id:'pe',name:'Personal',k:'PE',s:1},
  {id:'mi',name:'Mitglieder',k:'MI',s:1},{id:'oe',name:'Öffentlichkeitsarbeit',k:'ÖA'},{id:'ep',name:'E-Mail und Post',k:'EP'},
  {id:'ht',name:'Haus und Technik',k:'HT'},{id:'vb',name:'Verein und Behörden',k:'VB'},{id:'ft',name:'Foodtruck',k:'FT'},
  {id:'kj',name:'Kinder und Jugend',k:'KJ'}];
@@ -2120,7 +2120,7 @@ function fpPosV(b,t){const f=FP[ksVorschlag(t)];if(!f||!f.pos.length)return '';i
 function fpPosSel(b,t,j){const f=FP[ksVorschlag(t)];if(!f||!f.pos.length)return '';const v=fpPosV(b,t);return '<div style="margin-top:6px"><select id="bp-'+b.id+'-'+j+'" data-act="belpos" data-id="'+b.id+'" data-j="'+j+'" aria-label="Position im Finanzplan"><option value="">– Position im Finanzplan –</option>'+f.pos.map(p=>'<option'+(p.n===v?' selected':'')+'>'+esc(p.n)+'</option>').join('')+'</select>'+(!t.fpos&&v?' <span class="chip">Vorschlag</span>':'')+'</div>'}
 function fpTeile(k){const r=[];BEL.forEach(b=>{if(b.st==='ersetzt')return;b.teile.forEach((t,j)=>{if(t.zweck===k)r.push({b,t,j,c:Math.round(teilB(b,t)*100)})})});return r}
 function fpBelZeile(x){const b=x.b,bz=belBez(b);return '<li><div class="main">'+esc(b.n)+(b.teile.length>1?' (Teil '+(x.j+1)+' von '+b.teile.length+')':'')+'<div class="muted" style="font-size:.8125rem">Beleg Nr. '+b.id+' · '+esc(b.am)+' · '+esc(pn(b.von))+' · '+esc(b.bez)+'</div></div><div class="row"><strong>'+cent(x.c)+'</strong>'+(bz?'<span class="chip ok">bezahlt '+esc(bz)+'</span>':'<span class="chip warn">noch nicht bezahlt</span>')+(b.datei?'<button class="small" data-act="belzeig" data-id="'+b.id+'">'+(S.belZeig===b.id?'Beleg schließen':'Beleg ansehen')+'</button>':'<span class="chip crit">Beleg fehlt</span>')+'</div></li>'+(S.belZeig===b.id?'<li>'+quittungHtml(b)+'</li>':'')}
-function fpHtml(){if(!fpDarf())return '<p class="muted">Diese Liste sehen nur Fördermittel und Finanzen.</p>';
+function fpHtml(){if(!fpDarf())return '<p class="muted">Diese Liste sehen nur Förderprojekte und Finanzen.</p>';
  let h='<p class="muted" style="font-size:.8125rem">Budget je Projekt laut Finanzplan im Förderbescheid. <strong>Gebucht</strong> = von Finanzen geprüfte Belege und Rechnungen, <strong>bezahlt</strong> = davon schon überwiesen, erstattet oder bar bezahlt. Die Position wählt Finanzen bei der Belegprüfung. Aus der Frist für den Verwendungsnachweis wird eine Aufgabe hier im Bereich; Finanzen bekommt vier Wochen vorher einen Hinweis.</p>';
  fpListe().forEach((k,i)=>{const f=FP[k],L0=fpTeile(k),gepr=L0.filter(x=>x.b.st==='geprüft'),offen=L0.filter(x=>x.b.st==='zu prüfen'),su=a=>a.reduce((s,x)=>s+x.c,0);
   const Z=f.pos.map((p,j)=>{const L=gepr.filter(x=>x.t.fpos===p.n),bud=Math.round((+p.b||0)*100),g=su(L);return {p,j,L,bud,g,bz:su(L.filter(x=>belBez(x.b))),r:bud-g}}),ohne=gepr.filter(x=>!f.pos.some(p=>p.n===x.t.fpos));
@@ -2139,7 +2139,7 @@ function fpHtml(){if(!fpDarf())return '<p class="muted">Diese Liste sehen nur F�
 function fpFrist(k,d){const f=FP[k];f.vnw=d;let t=A.find(a=>a.fproj===k&&open(a));if(!d){if(t)toast('Frist entfernt. Die Aufgabe bleibt bestehen, bitte dort die Frist anpassen.');return}
  if(t){t.frist=d;logA(t,'Frist aus „Projekte & Budget“: '+fd(d));toast('Frist der Aufgabe „'+t.t+'“ ist jetzt '+fd(d)+'.');return}
  const z=M.find(m=>m.b==='fm'&&m.status==='aktiv'&&m.r==='zuständig');
- t=T({t:'Verwendungsnachweis '+fpKurz(k),b:'fm',frist:d,fproj:k,ks:k,p:z?z.p:'',von:S.me,notiz:'Budget, gebucht, bezahlt und Rest je Position stehen im Bereich Fördermittel unter „Projekte & Budget“.',log:[{p:S.me,t:'Angelegt aus „Projekte & Budget“',am:now()}]});
+ t=T({t:'Verwendungsnachweis '+fpKurz(k),b:'fm',frist:d,fproj:k,ks:k,p:z?z.p:'',von:S.me,notiz:'Budget, gebucht, bezahlt und Rest je Position stehen im Bereich Förderprojekte unter „Projekte & Budget“.',log:[{p:S.me,t:'Angelegt aus „Projekte & Budget“',am:now()}]});
  toast('Aufgabe „'+t.t+'“ angelegt'+(z?' für '+pn(z.p):'')+', Frist '+fd(d)+'.')}
 const fpKnopf=a=>a.fproj&&fpDarf()?'<button data-act="bereich" data-b="fm" data-t="fp">Budget und Belege ansehen</button>':'';
 // Rechnungen per Ueberweisung: nach der Pruefung „Ueberwiesen am“ festhalten; Gagen laufen ueber die Aufgabe „Gage ueberweisen“
@@ -3397,7 +3397,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='belminus'){const x=belLesen();x.teile.splice(+d.j,1);if(x.teile.length===1)x.teile[0].b='';render()}
  else if(act==='belok'){const b=BEL.find(x=>x.id===+d.id);if(!b)return;const n=b.teile.length;
   b.teile.forEach((t,j)=>{const s=document.getElementById('bz-'+b.id+'-'+j);t.zweck=s?s.value:ksVorschlag(t);const k=document.getElementById('bk-'+b.id+'-'+j);t.kat=k?k.value:belKatV(b,t,j);const fp=document.getElementById('bp-'+b.id+'-'+j);if(FP[t.zweck]&&FP[t.zweck].pos.length)t.fpos=fp?fp.value:(t.fpos||fpPosV(b,t));const bb=document.getElementById('bb-'+b.id+'-'+j);if(bb)t.b=bb.value===''?'':+bb.value});
-  if(b.teile.some(t=>FP[t.zweck]&&FP[t.zweck].pos.length&&!t.fpos)){toast('Fördermittel: Bitte die Position im Finanzplan wählen.');render();return}
+  if(b.teile.some(t=>FP[t.zweck]&&FP[t.zweck].pos.length&&!t.fpos)){toast('Förderprojekt: Bitte die Position im Finanzplan wählen.');render();return}
   if(b.teile.some(t=>!t.kat)){toast(n>1?'Bitte für jeden Teil eine Kategorie wählen.':'Bitte zuerst die Kategorie wählen.');render();return}
   if(n>1){if(b.teile.some(t=>!(+t.b>0))){toast('Bitte bei jedem Teil einen Betrag eintragen.');render();return}const su=Math.round(b.teile.reduce((x,t)=>x+(+t.b),0)*100)/100;if(Math.abs(su-b.betrag)>=0.005){toast('Die Teile ergeben '+zahl(su)+' €, der Beleg hat '+zahl(b.betrag)+' €. Bitte die Beträge prüfen.');render();return}}
   b.teile.forEach(t=>{if(t.kat==='Gagen')FIN[t.va]=FIN[t.va].filter(f=>f.q!=='Gage laut GEMA und KSK'&&f.q!=='Gage laut Deal')});
