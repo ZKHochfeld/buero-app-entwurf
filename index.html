@@ -686,7 +686,13 @@ zeit('jona',['Mi','Do','Fr'],'14:00','20:00','fest');zeit('jona',['Sa'],'10:00',
 const CAL=[
  {id:'va',name:'Veranstaltungen',c:'#e63323',pub:true},{id:'te',name:'Allgemein',c:'#3b7dd8'},
  {id:'ur',name:'Urlaub',c:'#8a7a6a'},{id:'rb',name:'Raumbelegung (neu)',c:'#d99a12'},{id:'th',name:'Thekenschichten',c:'#2f9e5b'},{id:'fr',name:'Fristen meiner Aufgaben',c:'#7a5cc4'}];
-const E=[
+/* ===== DATENANSCHLUSS – die einzige Stelle, an der echte Daten in die Seite kommen =====
+   Echte App (Google): Der Server ersetzt null durch {termine:[…]} aus den Google-Kalendern (src/Code.js, datenEinsetzen_).
+   Ohne Server (Klick-Entwurf, Ordner ohne Google): Es bleibt null, die Seite zeigt ihre Beispieldaten.
+   Umzug auf einen eigenen Server: nur den Server-Teil neu schreiben, er setzt hier dieselben Daten ein. */
+const ANSCHLUSS=/*ANSCHLUSS*/null/*/ANSCHLUSS*/;
+if(ANSCHLUSS&&ANSCHLUSS.fehler)setTimeout(()=>toast('Termine konnten nicht geladen werden: '+ANSCHLUSS.fehler),800);
+const E=ANSCHLUSS?ANSCHLUSS.termine:[
  {cal:'va',d:'2026-11-15',von:'14:00',bis:'18:00',t:'Soli-Café mit Foodtruck',o:'Hof',web:true,b:'ft'},
  {cal:'va',d:'2026-11-15',von:'19:00',bis:'21:00',t:'Vortrag: Wohnen in Hochfeld',o:'Saal',web:true},
  {cal:'va',d:'2026-11-22',von:'18:00',bis:'22:00',t:'Kiezabend',o:'Saal',web:true},
@@ -726,8 +732,8 @@ const E=[
  {cal:'te',d:'2026-12-02',von:'08:00',bis:'12:00',t:'Handwerker: Wartung der Heizung',o:'Keller'}];
 E.forEach((e,i)=>e.i=i);
 // Jede Aufgabe ist ein Vorgang (mit oder ohne Teilaufgaben). Kiezabend, Lesung und Chorprobe: Hauptaufgabe am Termin, die Einzelaufgaben hängen darunter.
-(function(){const ev=(c,d,re)=>E.find(e=>e.cal===c&&e.d===d&&re.test(e.t));
- function vg(o,e,re){const h=T(Object.assign({fs:'arbeit'},o,{ev:e.i}));A.filter(x=>x!==h&&!x.parent&&re.test(x.t)).forEach(x=>x.parent=h.id);return h}
+(function(){if(ANSCHLUSS)return;/* echte Daten: keine Beispiel-Verknüpfungen */const ev=(c,d,re)=>E.find(e=>e.cal===c&&e.d===d&&re.test(e.t));
+ function vg(o,e,re){if(!e)return;const h=T(Object.assign({fs:'arbeit'},o,{ev:e.i}));A.filter(x=>x!==h&&!x.parent&&re.test(x.t)).forEach(x=>x.parent=h.id);return h}
  vg({t:'Kiezabend 22.11. (mit Band)',b:'va',p:'mira',frist:'2026-11-22',ks:'Eigenveranstaltung',notiz:'Hauptaufgabe für den ganzen Abend. Alle Aufgaben zum Kiezabend stehen darunter.'},ev('va','2026-11-22',/Kiezabend/),/Kiezabend/);
  vg({t:'Lesung am 27.11.: Geschichten aus Hochfeld',b:'va',p:'mira',frist:'2026-11-27',ks:'Eigenveranstaltung',notiz:'Hauptaufgabe für den ganzen Abend. Alle Aufgaben zur Lesung stehen darunter.'},ev('va','2026-11-27',/Lesung/),/Lesung/);
  vg({t:'Vermietung: Chorprobe',b:'vm',p:'deniz',frist:'2026-11-27',ks:'Vermietung',notiz:'Hauptaufgabe für die Vermietung an den Chor. Mietvertrag und Schlüssel stehen darunter.'},ev('rb','2026-11-27',/Chorprobe/),/Chor/);
@@ -1263,7 +1269,7 @@ const BAUST=[
   ['H','Den Platz vorher fotografieren lassen.',0]]},
  {k:'FT',n:'Foodtruck',h:'Foodtruck dazubuchen: Anfrage an das Foodtruck-Team',i:[]}];
 const tPlus=(t,m)=>{const p=(t||'18:00').split(':').map(Number);let x=((p[0]*60+p[1]+m)%1440+1440)%1440;return String(x/60|0).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
-const dPlus=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+function dPlus(d,n){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)} // Funktion statt const: wird schon beim Start gebraucht (Termine über Mitternacht)
 // Veranstaltungen über Mitternacht (Özkan 06.12.2026): Liegt das Ende vor dem Beginn (z. B. 20:00–05:00), endet der Termin am nächsten Tag.
 // Er gilt nicht um 0 Uhr als vorbei, sondern erst am Morgen danach zur Endzeit; die Raumprüfung rechnet über Mitternacht.
 function uebernacht(x){return !!(x&&x.von&&x.bis&&x.bis<=x.von)}
@@ -2534,7 +2540,7 @@ const isDealEv=e=>e.cal==='va'||(e.cal==='rb'&&e.miete);
 function canDeal(e){return isMem('va',S.me)||isMem('fi',S.me)||(e.cal==='rb'&&isMem('vm',S.me))}
 function dealVon(v){const e=E.find(x=>x.cal==='va'&&vaName(x)===v);return e?dl(e):null}
 function dl(e){if(!DEAL[e.i])DEAL[e.i]=dealNeu(e);return DEAL[e.i]}
-function dealSeed(){const by=t=>E.find(e=>e.t.indexOf(t)===0);
+function dealSeed(){if(ANSCHLUSS)return;/* echte Daten: keine Beispiel-Deals */const by=t=>E.find(e=>e.t.indexOf(t)===0);
  Object.assign(dl(by('Kiezabend')),{partner:'Die Hochfelder',vtyp:'Konzert',genre:'Folk',einlass:'17:30',preis:'5',dtyp:'tuer',pBand:'100',gtext:'Eintritt gegen Quittung',cat:'wir',vstat:'entwurf',vnr:'00129',vdat:'2026-11-10',ff:{Zuschauererwartung:'80'}});
  Object.assign(dl(by('Lesung')),{partner:'Autorin',vtyp:'Lesung',einlass:'17:30',preis:'0',dtyp:'fest',gage:'150',gtext:'gegen Rechnung',reise:'40',cat:'wir',erw:'40',zl:{aufbau:'17:00',soundcheck:'',abbau:'21:00'}});
  Object.assign(dl(by('Konzert: Latin Night')),{partner:'Banda Ejemplo',firma:'Banda Ejemplo GbR',ansprech:'Ana Beispiel',str:'Musterstraße 1',ort:'47000 Musterstadt',mail:'booking@beispiel.invalid',
@@ -3716,7 +3722,7 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
  else if(d.form==='zeit'){V.push({id:vid++,p:S.me,tag:val('z-tag'),von:val('z-von'),bis:val('z-bis'),art:val('z-art'),b:[...document.querySelectorAll('.z-b:checked')].map(x=>x.value)});toast('Zeit eingetragen.');render()}
 });
 // ---- Musterabend für die Runde: ein Konzert mit Band, einmal vorbei (14.11.) und einmal in Planung (12.12.). Alles erfunden. ----
-function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E.find(e=>e.cal==='va'&&e.d==='2026-12-12'),v1=vaName(e1),v2=vaName(e2),lb=VERANST.find(v=>/laufender/.test(v)),band='Los Ejemplos';
+function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E.find(e=>e.cal==='va'&&e.d==='2026-12-12');if(ANSCHLUSS||!e1||!e2)return;/* Musterabend nur mit Beispielterminen */const v1=vaName(e1),v2=vaName(e2),lb=VERANST.find(v=>/laufender/.test(v)),band='Los Ejemplos';
  if(!VERANST.includes(v2)){VERANST.splice(VERANST.indexOf(lb),0,v2);FIN[v2]=[]}VA_E[v1]=e1;VA_E[v2]=e2;
  const basis=()=>({partner:band,firma:'Los Ejemplos GbR',ansprech:'Pat Beispiel',str:'Beispielweg 5',ort:'47000 Musterstadt',mail:'band@beispiel.invalid',vtyp:'Konzert',genre:'Cumbia und Folk',einlass:'19:30',preis:'10',erm:'6',cat:'wir',
   vereinb:'Merch-Verkauf durch die Band ist erlaubt. Fotos vom Abend dürfen auf Webseite und Instagram.',zl:{aufbau:'16:00',soundcheck:'18:00',abbau:'23:30'},zx:[{u:'18:45',t:'Essen für die Band'},{u:'21:15',t:'Pause'}],abend:'Mira',erw:'90',ff:{Zuschauererwartung:'90'}});
