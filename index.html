@@ -2180,6 +2180,9 @@ function vdInit(){E.filter(e=>e.cal==='va').forEach(e=>VA_E[vaName(e)]=e);
   'Soli-Café':{gema:false,setlist:'nicht',preis:'0',ksk:false,gtyp:'ohne',kuenstler:''}};
  VERANST.filter(v=>!/laufender/.test(v)).forEach(v=>{if(VD[v])return;const k=Object.keys(seed).find(s=>v.indexOf(s)===0);VD[v]=Object.assign({gema:false,setlist:'offen',gaeste:'',preis:'',ksk:false,gtyp:'ohne',gage:'',kuenstler:''},k?seed[k]:{})})}
 function vaDatum(v){const e=VA_E[v];return e?e.d:''}
+// GEMA-Monatsliste: gewaehlter Monat (JJJJ-MM) und die Veranstaltungen genau dieses Monats, fuer Anzeige und CSV
+const gemaMon=()=>S.gm||HEUTE.slice(0,7),gemaMonName=m=>MONATE[+m.slice(5,7)-1]+' '+m.slice(0,4);
+function gemaListe(m){return VERANST.filter(v=>VD[v]&&VD[v].gema&&vaDatum(v).slice(0,7)===m).sort((p,q)=>vaDatum(p).localeCompare(vaDatum(q)))}
 function csvDl(name,rows){const s='﻿'+rows.map(r=>r.map(c=>{c=c==null?'':String(c);return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n');
  const u=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Excel-Datei (CSV) wird gespeichert.')}
 const zahl=x=>(Math.round((+x||0)*100)/100).toFixed(2).replace('.',',');
@@ -2200,9 +2203,9 @@ function gemaHtml(){const fin=isMem('fi',S.me);if(!(isMem('va',S.me)||fin))retur
   (fin?'<label>Gage (€)'+inp('gage','type="number" min="0" step="0.01" style="width:110px"')+'</label>':'')+'</div>'+
   (x.gema&&x.setlist!=='eingereicht'?'<p class="muted" style="font-size:.8125rem">Setlist spätestens 6 Wochen nach der Veranstaltung einreichen'+(vaDatum(v)?': bis '+fd(new Date(Date.parse(vaDatum(v))+42*864e5).toISOString().slice(0,10)):'')+'.</p>':'')+
   '<div class="row" style="margin-top:8px"><button class="small" data-act="zettel" data-va="'+i+'">Abendzettel drucken</button>'+(VA_E[v]?'<button class="small" data-act="deal" data-ev="'+VA_E[v].i+'">Deal und Vertrag</button>':'')+'</div></details>'});
- const gl=vs.filter(v=>VD[v].gema);
- h+='<h2>GEMA-Liste November 2026</h2><section class="panel"><div class="scroll"><table><thead><tr><th>Datum</th><th>Veranstaltung</th><th>Ort</th><th>Eintritt</th><th>Zahlende Gäste</th><th>Setlist</th></tr></thead><tbody>'+
-  gl.map(v=>{const x=VD[v],e=VA_E[v]||{};return '<tr><td>'+fd(vaDatum(v))+'</td><td>'+esc(v.replace(/ \(.*\)$/,''))+'</td><td>'+esc(e.o||'')+'</td><td>'+(x.preis&&+x.preis?eur(+x.preis):'frei')+'</td><td>'+(x.gaeste||'<span class="chip warn">fehlt</span>')+'</td><td>'+SETL[x.setlist]+'</td></tr>'}).join('')+'</tbody></table></div>'+
+ const gm=gemaMon(),gl=gemaListe(gm);
+ h+='<h2>GEMA-Liste '+gemaMonName(gm)+'</h2><div class="row" style="margin:-4px 0 8px"><button class="small" data-act="gemaM" data-n="-1" aria-label="Monat davor">‹ Monat davor</button><button class="small" data-act="gemaM" data-n="1" aria-label="Monat danach">Monat danach ›</button></div><section class="panel"><div class="scroll"><table><thead><tr><th>Datum</th><th>Veranstaltung</th><th>Ort</th><th>Eintritt</th><th>Zahlende Gäste</th><th>Setlist</th></tr></thead><tbody>'+
+  gl.map(v=>{const x=VD[v],e=VA_E[v]||{};return '<tr><td>'+fd(vaDatum(v))+'</td><td>'+esc(v.replace(/ \(.*\)$/,''))+'</td><td>'+esc(e.o||'')+'</td><td>'+(x.preis&&+x.preis?eur(+x.preis):'frei')+'</td><td>'+(x.gaeste||'<span class="chip warn">fehlt</span>')+'</td><td>'+SETL[x.setlist]+'</td></tr>'}).join('')+(gl.length?'':'<tr><td colspan="6" class="muted">Keine GEMA-pflichtige Veranstaltung im '+gemaMonName(gm)+'.</td></tr>')+'</tbody></table></div>'+
   '<div class="row" style="margin-top:8px"><button data-act="monat">Monatsübersicht</button><button data-act="gemacsv">Als Excel (CSV) herunterladen</button></div><p class="muted" style="font-size:.8125rem">Für die Monatsmeldung mit der Excel-Tabelle aus dem GEMA-Portal (bis 80 Konzerte je Tabelle). Auch GEMA-freie Livemusik wird angemeldet.</p></section>';
  if(fin){const kl=vs.filter(v=>VD[v].ksk),sum=kl.reduce((s,v)=>s+(+VD[v].gage||0),0);
   h+='<h2>KSK-Liste 2026 (nur Finanzen)</h2><section class="panel"><div class="scroll"><table><thead><tr><th>Datum</th><th>Veranstaltung</th><th>Künstler*in</th><th>Gage-Art</th><th>Gage</th></tr></thead><tbody>'+
@@ -3229,7 +3232,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='azoffen')abendzettel(d.v);
  else if(act==='zettel')abendzettel(d.ev!=null?vaName(E[+d.ev]):VERANST[+d.va]);
  else if(act==='fincsv')finCsv();
- else if(act==='gemacsv'){const rows=[['Datum','Veranstaltung','Ort','Eintritt (EUR)','Zahlende Gäste','Setlist']];VERANST.filter(v=>VD[v]&&VD[v].gema).forEach(v=>{const x=VD[v],e=VA_E[v]||{};rows.push([fd(vaDatum(v)),v.replace(/ \(.*\)$/,''),e.o||'',zahl(x.preis),x.gaeste,SETL[x.setlist]])});csvDl('GEMA-Liste_November_2026.csv',rows)}
+ else if(act==='gemacsv'){const rows=[['Datum','Veranstaltung','Ort','Eintritt (EUR)','Zahlende Gäste','Setlist']];const gm=gemaMon();gemaListe(gm).forEach(v=>{const x=VD[v],e=VA_E[v]||{};rows.push([fd(vaDatum(v)),v.replace(/ \(.*\)$/,''),e.o||'',zahl(x.preis),x.gaeste,SETL[x.setlist]])});csvDl('GEMA-Liste_'+gemaMonName(gm).replace(' ','_')+'.csv',rows)}
+ else if(act==='gemaM'){const m=gemaMon(),x=new Date(+m.slice(0,4),+m.slice(5,7)-1+(+d.n),1);S.gm=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');render()}
  else if(act==='kskcsv'){const rows=[['Datum','Veranstaltung','Künstler*in','Gage-Art','Gage (EUR)']];VERANST.filter(v=>VD[v]&&VD[v].ksk).forEach(v=>{const x=VD[v];rows.push([fd(vaDatum(v)),v.replace(/ \(.*\)$/,''),x.kuenstler,GTYP[x.gtyp],zahl(x.gage)])});csvDl('KSK-Liste_2026.csv',rows)}
  else if(act==='rep'){const x=INV.find(i=>i.id===+d.x);x.st=x.st==='reparatur'?'':'reparatur';S.invMeld=null;toast(x.st?x.n+' ist in Reparatur und kann nicht reserviert werden.':x.n+' ist wieder verfügbar.');render()}
  else if(act==='spwahl'){spInit(+d.i);render()}
@@ -3290,7 +3294,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='rweg'){a.rider.ki=false;logA(a,'KI-Entwurf verworfen');kiDone({art:'rider',a:a.id},'verworfen');render()}
  else if(act==='deal')go('deal',{ev:+d.ev});
  else if(act==='bericht')go('bericht',{ev:+d.ev,bt:d.bt});
- else if(act==='monat')go('bericht',{bt:'monat',bm:S.bm||'2026-11'});
+ else if(act==='monat')go('bericht',{bt:'monat',bm:S.gm||S.bm||'2026-11'});
  else if(act==='zxdel'){wegUndo(dl(E[+d.ev]).zx,d.k)}
  else if(act==='bmail'){const x=dl(E[+d.ev]);toast('Nur im Entwurf: Es wird nichts gesendet. In echt macht Power Automate ein PDF und schickt es erst nach deiner Freigabe'+(S.bt==='info'&&x.mail?' an '+x.mail:S.bt==='technik'?' an die Tontechnik':'')+'.')}
  else if(act==='vertrag'){S.vfass=null;const x=dl(E[+d.ev]);if(!x.vnr){x.vnr=String(++vnr).padStart(5,'0');x.vdat=HEUTE}if(x.vstat==='keiner')x.vstat='entwurf';go('vertrag',{ev:+d.ev,vo:''})}
