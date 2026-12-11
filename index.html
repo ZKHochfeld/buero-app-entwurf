@@ -1071,15 +1071,25 @@ function webForm(e){if(S.webEd!==e.i||!canWeb())return '';const w=webWb(e),k='wb
   '<p class="muted" style="font-size:.8125rem;margin:8px 0 0">'+(e.web?'Änderungen erscheinen nach dem Speichern sofort auf der Webseite.':'Freigegeben erscheint die Veranstaltung sofort im Veranstaltungskalender der Webseite und verschwindet dort nach ihrem Ende von selbst.')+'</p></form>'}
 
 // Veranstaltungen, Reiter „Termine“: die Veranstaltungen aus dem Kalender mit kurzem Stand und Weg zu Deal und Vertrag
-function vaTermineHtml(){const c=CAL.find(x=>x.id==='va'),alle=E.filter(e=>e.cal==='va').sort((p,q)=>(p.d+(p.von||'')).localeCompare(q.d+(q.von||''))),
+// Veranstaltungsliste: Filter Alle / Oeffentlich / Privat (Oezkan 11.12.2026, Weg A: privat = eigene private Termine UND Vermietungen).
+// Privat = Raumbelegung ohne die Raumreservierung einer oeffentlichen Veranstaltung (gleicher Tag, gleicher Raum) und ohne Sperrungen, dazu private Termine ohne Raum mit Vorgang.
+const vaPriv=e=>!!e&&!!e.t&&((e.cal==='rb'&&e.st!=='gesperrt'&&!(!e.miete&&E.some(v=>v&&v.cal==='va'&&v.d===e.d&&(!v.o||!e.o||v.o===e.o))))||(e.cal==='te'&&!!vorgangEv(e)));
+const vaFilt=e=>{const f=S.vaF||'pub';return !!e&&!!e.t&&((f!=='priv'&&e.cal==='va')||(f!=='pub'&&vaPriv(e)))};
+function vaFiltHtml(){const f=S.vaF||'pub',b=(k,t)=>'<button type="button" class="small'+(f===k?' primary':'')+'" data-act="vafilt" data-v="'+k+'" aria-pressed="'+(f===k)+'">'+t+'</button>';
+ return '<div class="row" style="gap:6px;margin:4px 0 6px" role="group" aria-label="Welche Veranstaltungen zeigen">'+b('alle','Alle')+b('pub','Öffentlich')+b('priv','Privat')+'</div><p class="muted" style="font-size:.8125rem;margin:0 0 8px">Gezeigt: '+{pub:'öffentliche Veranstaltungen (Kalender „Veranstaltungen“, mit Webseite).',priv:'private Termine und Vermietungen (Kalender „Raumbelegung“ und private Termine ohne Raum). Raumreservierungen der öffentlichen Veranstaltungen und Sperrungen stehen nicht doppelt drin.',alle:'alle Veranstaltungen, öffentliche und private, mit Vermietungen.'}[f]+'</p>'}
+function vaPrivZeile(e){const c=CAL.find(x=>x.id===e.cal)||{c:'var(--line)'},vo=vorgangEv(e),dl=canDeal(e),n='<strong>'+esc(e.t)+'</strong>';
+ const x='<span class="chip">privat</span>'+(e.miete?'<span class="chip">Vermietung</span>':e.b&&e.b!=='va'?'<span class="chip">'+esc(bb(e.b).name)+'</span>':'')+(e.st&&e.st!=='fest'&&ST[e.st]?'<span class="chip warn">'+ST[e.st]+'</span>':'');
+ return '<div class="ev" style="--c:'+c.c+'"><time>'+fd(e.d)+(e.von?' '+e.von:'')+'</time><span class="main" style="min-width:0;flex:1">'+(vo?'<button class="go" data-act="aufgabe" data-id="'+vo.id+'">'+n+'</button>':dl?'<button class="go" data-act="deal" data-ev="'+e.i+'">'+n+'</button>':n)+(e.cal==='te'&&e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span>'+x+'</div>'}
+function vaTermineHtml(){const c=CAL.find(x=>x.id==='va'),alle=E.filter(vaFilt).sort((p,q)=>(p.d+(p.von||'')).localeCompare(q.d+(q.von||''))),
  kommt=alle.filter(evKommt),vorbei=alle.filter(evVorbei).reverse();
- const zeile=e=>{let x='';const dl=canDeal(e),d=DEAL[e.i],g=VD[vaName(e)],vo=vorgangEv(e);
+ const zeile=e=>{if(e.cal!=='va')return vaPrivZeile(e);let x='';const dl=canDeal(e),d=DEAL[e.i],g=VD[vaName(e)],vo=vorgangEv(e);
   x+=webChip(e);
   if(dl)x+=!d?'<span class="chip warn">Deal fehlt</span>':'<span class="chip'+(d.vstat==='unterschrieben'?' ok':' warn')+'">Vertrag: '+VSTAT[d.vstat]+'</span>'+vtAendChip(e,d);
   if(g&&g.gema)x+='<span class="chip'+(g.setlist==='eingereicht'?' ok':' warn')+'">Setlist: '+SETL[g.setlist]+'</span>';
   return '<div class="ev" style="--c:'+c.c+'"><time>'+fd(e.d)+(e.von?' '+e.von:'')+'</time><span class="main" style="min-width:0;flex:1">'+(vo?'<button class="go" data-act="aufgabe" data-id="'+vo.id+'"><strong>'+esc(e.t)+'</strong></button>':dl?'<button class="go" data-act="deal" data-ev="'+e.i+'"><strong>'+esc(e.t)+'</strong></button>':'<button class="go" data-act="vgneu" data-ev="'+e.i+'">'+'<strong>'+esc(e.t)+'</strong></button>')+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span>'+x+'</div>'+webForm(e)};
  let h='<div class="row" style="margin-bottom:6px"><span class="muted" style="flex:1">Die Veranstaltungen aus dem Kalender. Eine neue legst du mit „+ Neue Veranstaltung“ an, die App trägt sie in den Kalender ein.</span>'+(S.me?'<button class="small primary" data-act="neu" data-b="va">+ Neue Veranstaltung</button>':'')+'<button class="small" data-act="nav" data-v="kalender">Zum Kalender</button></div>';
- h+=kommt.length?kommt.map(zeile).join(''):'<p class="muted">Gerade ist keine Veranstaltung geplant.</p>';
+ h+=vaFiltHtml();
+ h+=kommt.length?kommt.map(zeile).join(''):'<p class="muted">'+((S.vaF||'pub')==='priv'?'Gerade ist kein privater Termin geplant.':'Gerade ist keine Veranstaltung geplant.')+'</p>';
  if(vorbei.length)h+='<details style="margin-top:14px"><summary style="cursor:pointer"><strong>Vorbei ('+vorbei.length+')</strong> <span class="muted">– zum Nacharbeiten, z. B. Setlist oder Abrechnung</span></summary>'+vorbei.map(zeile).join('')+'</details>';
  return h}
 
@@ -3350,6 +3360,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   b.bezahlt={von:S.me,am:fdJ(iso)};merke('Überwiesen: '+b.n,()=>{delete b.bezahlt;return true});toast('Als überwiesen vermerkt'+(b.hon?'. '+pn(b.von)+' bekommt einen Hinweis.':'.'));render()}
  else if(act==='fpdel'){const f=FP[fpListe()[+d.k]],p=f.pos[+d.j];if(!p)return;f.pos.splice(+d.j,1);merke('Position entfernt: '+p.n,()=>{f.pos.splice(+d.j,0,p);return true});toast('Position „'+p.n+'“ entfernt.');render()}
  else if(act==='cockk'){const k=d.k;if(k==='dok'||k==='ki'){const z=document.getElementById('cock-'+k);if(z){z.scrollIntoView({block:'start'});z.focus({preventScroll:true})}return}S.cock={bereich:'',event:'',status:'',person:'',risiko:'',sonder:k==='alle'?'':k};render()}
+ else if(act==='vafilt'){S.vaF=d.v;render()}
  else if(act==='belteil'){const b=BEL.find(x=>x.id===+d.id);if(!b)return;const l=b.teile[b.teile.length-1];b.teile.push({zweck:l.zweck,va:l.va,b:''});render()}
  else if(act==='belteilweg'){const b=BEL.find(x=>x.id===+d.id);if(!b||+d.j<1)return;b.teile.splice(+d.j,1);if(b.teile.length===1)b.teile[0].b=b.betrag;render()}
  else if(act==='finq'){S.finQ=S.finQ===+d.id?null:+d.id;render()}
