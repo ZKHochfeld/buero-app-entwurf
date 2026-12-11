@@ -864,8 +864,9 @@ function hinweise(){const me=S.me,h=[];
   if(a.p===me&&a.z==='angefragt')h.push({a,t:'Neue Einsatzanfrage: '+a.t+' ('+fd(a.datum)+', '+a.von+'–'+a.bis+')'});
   else if(a.p===me&&open(a)&&a.frist&&a.frist>=HEUTE&&a.frist<=dPlus(HEUTE,2))h.push({a,t:'Frist naht: '+a.t+' ('+fd(a.frist)+')'});
   if(a.p===me&&open(a)&&isEinsatz(a)&&a.datum>=HEUTE&&abwesend(me,a.datum))h.push({a,t:'Einsatz in deinem Urlaub: '+a.t+' ('+fd(a.datum)+') – bitte abgeben'});
-  else if(a.p===me&&open(a)&&!isEinsatz(a)&&a.frist&&a.frist>=HEUTE&&abwesend(me,a.frist))h.push({a,t:'Frist fällt in deinen Urlaub: '+a.t+' ('+fd(a.frist)+') – abgeben?'});
+  else if(a.p===me&&open(a)&&!isEinsatz(a)&&a.frist&&a.frist>=HEUTE&&abwesend(me,a.frist)&&!(a.uebg&&a.uebg.von===me))h.push({a,t:'Frist fällt in deinen Urlaub: '+a.t+' ('+fd(a.frist)+') – abgeben?'});
   if(a.ueb&&a.ueb.von===me&&!a.ueb.gesehen)h.push({a,t:pn(a.ueb.an)+' hat deine Aufgabe übernommen: '+a.t});
+  if(a.uebg&&a.uebg.an===me&&a.p!==me&&open(a)&&dPlus(a.uebg.ende,3)>=HEUTE)h.push({a,t:'Übergabe von '+pn(a.uebg.von)+' (Urlaub '+uebZr(a.uebg.d,a.uebg.ende)+'): '+a.t});
   a.hilfe.forEach(x=>{if(x.an===me&&x.st==='offen'&&open(a))h.push({a,t:pn(x.von)+' braucht Hilfe: '+a.t,z:x.am});else if(x.von===me&&x.st!=='offen')h.push({a,t:pn(x.an)+(x.st==='hilft'?' hilft dir: ':' kann gerade nicht helfen: ')+a.t,z:x.am})});
   if(a.wv&&a.wv<=HEUTE&&open(a)&&a.p===me)h.push({a,t:'Wiedervorlage: '+a.wvText});
   if(a.rechnung&&open(a)&&isMem('fi',me))h.push({a,t:'Neue Verbrauchsrechnung: '+a.rechnung.va});
@@ -899,7 +900,7 @@ function hinweise(){const me=S.me,h=[];
  if(isMem('fi',me))A.forEach(t=>{if(t.fproj&&open(t)&&t.frist&&tageZw(HEUTE,t.frist)<=28)h.push({a:{id:'fpf'+t.id},t:'Verwendungsnachweis „'+fpKurz(t.fproj)+'“ fällig am '+fd(t.frist)+': bitte die Belege des Projekts prüfen',ziel:{v:'bereich',b:'fm',tab:'fp'}})});
  // Foodtruck-Anfrage beantwortet: Hinweis an die Person, die angefragt hat
  E.forEach(e=>{if(e.b!=='ft'||e.anf==null||e.wer!==me||!e.antwVon||e.antwVon===me)return;const a=A.find(y=>y.id===e.anf);if(a&&(e.st==='fest'||e.st==='abgesagt'))h.push({a,t:pn(e.antwVon)+(e.st==='fest'?' hat den Foodtruck zugesagt: ':' hat den Foodtruck abgesagt: ')+a.t})});
- h.forEach(x=>x.k=x.a.id+'|'+x.t+'|'+(x.z||''));return h}
+ uebHinweise(me,h);h.forEach(x=>x.k=x.a.id+'|'+x.t+'|'+(x.z||''));return h}
 // Hinweise als gelesen (Punkt 5d): je Person; Schlüssel = Aufgabe + Text, also wird etwas Neues zur selben Aufgabe wieder ungelesen
 const GEL={};const hGel=x=>!!(GEL[S.me]||{})[x.k],hMark=k=>{(GEL[S.me]=GEL[S.me]||{})[k]=1};
 
@@ -1397,6 +1398,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.
  // Brotkrumen nach Herkunft: Kalender, Deal und Vertrag, Bereiche oder Aufgaben (Menuepunkt „Start“ gibt es nicht mehr, Fund Oezkan 07.12.2026)
  let h='<div class="wrap"><div class="crumb">'+vonCrumb(S.aufVon,b.id)+(par?' › <button class="link" data-act="aufgabe" data-id="'+par.id+'">'+esc(par.t)+'</button>':'')+'</div>';
  h+='<h1>'+esc(a.t)+'</h1><div class="chips" style="margin-bottom:12px">'+chipsFor(a)+' <button class="small" data-act="journal" data-id="'+a.id+'">Journal (Drucken / als PDF)</button>'+(a.abs||[]).map(x=>' <button class="small" data-act="journal" data-id="'+a.id+'" data-abs="'+x.nr+'">Abschluss-Journal '+x.nr+'</button>').join('')+'</div>';
+ h+=uebBox(a);
  h+=(!a.parent&&a.ev!=null&&(E[a.ev].cal==='va'||E[a.ev].miete)&&canDeal(E[a.ev])?'<p style="margin:-2px 0 12px"><button class="go" data-act="deal" data-ev="'+a.ev+'">Deal und Vertrag · Unterlagen</button></p>':'');
   h+=(!a.parent&&a.ev!=null&&E[a.ev]?blickHtml(a):'');
   h+=(!a.parent&&a.ev!=null&&E[a.ev]&&(isMem(a.b,me)||wz())?vschHtml(a):'');
@@ -1485,7 +1487,7 @@ function vNeu(){const vs=VL.filter(v=>!S.b||v.b===S.b);const sel=S.vorlage||(vs.
 
 function evZiel(e){return e.b||({va:'va',rb:'vm'})[e.cal]||null}
 // Brotkrumen: erster Teil = woher man kam (eine Regel fuer alle Seiten, Fund Oezkan 07.12.2026: „Weg muss zum Klick passen“)
-const VON_N={nachrichten:'Nachrichten',start:'Aufgaben',kalender:'Kalender',bereiche:'Bereiche',cockpit:'Arbeitslage',einkauf:'Einkauf',runde:'Büro-Runde',kiprot:'KI-Protokoll',foodtruck:'Foodtruck',inventar:'Inventar',externe:'Externe',einsaetze:'Meine Einsätze',zeiten:'Meine Zeiten',projekt:'Mein Projekt',suche:'Suche',hilfe:'So geht’s'};
+const VON_N={nachrichten:'Nachrichten',start:'Aufgaben',kalender:'Kalender',bereiche:'Bereiche',cockpit:'Arbeitslage',einkauf:'Einkauf',runde:'Büro-Runde',kiprot:'KI-Protokoll',foodtruck:'Foodtruck',inventar:'Inventar',externe:'Externe',einsaetze:'Meine Einsätze',zeiten:'Meine Zeiten',uebergabe:'Übergabe',projekt:'Mein Projekt',suche:'Suche',hilfe:'So geht’s'};
 // Nachrichten: lesen, schreiben, wer hat gelesen (Entscheidung Oezkan 08.12.2026). Privat: nur Empfangende und wer geschrieben hat, auch Finanzen sieht fremde Nachrichten nicht.
 function naFormHtml(){const pers=P.filter(x=>x.id!==S.me);
  return '<section class="panel" style="margin:10px 0"><form data-form="naschreiben"><h2 style="margin-top:0">Nachricht schreiben</h2>'+
@@ -1561,7 +1563,7 @@ function vKalender(){const k=konflikte();let h='<div class="wrap"><h1>Kalender</
  return h+'<p class="muted" style="font-size:.8125rem;margin-top:16px">Im Urlaubskalender steht nur „abwesend“, nie ein Grund.</p></div>'}
 
 function urlaubHtml(p){const u=E.filter(e=>e.cal==='ur'&&e.p===p&&(e.ende||e.d)>=HEUTE).sort((a,b)=>a.d.localeCompare(b.d));
- return '<section class="panel" style="margin-bottom:12px"><h2 style="margin-top:0">Abwesend (Urlaub)</h2>'+(u.length?'<ul class="list">'+u.map(e=>'<li>'+(e.ende&&e.ende!==e.d?fd(e.d)+' bis '+fd(e.ende):fd(e.d))+'</li>').join('')+'</ul>':'<p class="muted">Kein Urlaub eingetragen.</p>')+
+ return '<section class="panel" style="margin-bottom:12px"><h2 style="margin-top:0">Abwesend (Urlaub)</h2>'+(u.length?'<ul class="list">'+u.map(e=>'<li><span class="main">'+(e.ende&&e.ende!==e.d?fd(e.d)+' bis '+fd(e.ende):fd(e.d))+'</span>'+(p===S.me&&zg()==='team'?(A.some(a=>a.uebg&&a.uebg.von===p&&a.uebg.d===e.d)?'<span class="chip ok">Übergabe geschickt</span>':'')+'<button class="small" data-act="uebauf" data-ev="'+E.indexOf(e)+'">'+(A.some(a=>a.uebg&&a.uebg.von===p&&a.uebg.d===e.d)?'Übergabe ansehen':'Übergabe vorbereiten')+'</button>':'')+'</li>').join('')+'</ul>':'<p class="muted">Kein Urlaub eingetragen.</p>')+
  (p===S.me?'<p style="margin:8px 0"><button data-act="form" data-f="urlaub">'+(S.form==='urlaub'?'Schließen':'Urlaub eintragen')+'</button></p>'+(S.form==='urlaub'&&S.view!=='kalender'?urlaubFormHtml():''):'')+
  '<p class="muted" style="font-size:.8125rem;margin-bottom:0">Das steht im Google-Kalender „SGDV Urlaub“. Eintragen hier oder im Kalender mit „Urlaub eintragen“ (oder direkt in Google: ganztägig, Titel „Name – abwesend“, ohne Grund). Urlaub muss niemand genehmigen. An diesen Tagen kannst du keine Einsätze übernehmen, und niemand kann dich dafür einplanen. <span class="nurentw">Nur im Entwurf</span> Die Einträge sind erfunden.</p></section>'}
 // Urlaub direkt in der App eintragen: schreibt in den Google-Kalender „SGDV Urlaub“, ganztaegig, „Name – abwesend“, nie ein Grund (Wunsch Oezkan 07.12.2026)
@@ -1644,6 +1646,45 @@ function zFensterHtml(){return '<dialog class="zfenster" aria-label="Meine Zeite
 document.addEventListener('cancel',e=>{if(e.target.classList&&e.target.classList.contains('zfenster'))e.preventDefault()},true);
 document.addEventListener('click',e=>{if(e.target.matches&&e.target.matches('dialog.zfenster'))zfSchliessen()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.zFenster&&S.view==='kalender')zfSchliessen()});
+// Uebergabe bei Urlaub (Oezkan 11.12.2026, Weg A): eigene Seite „Übergabe“. Zeigt die eigenen offenen Aufgaben mit Frist bis 3 Tage nach dem Urlaub
+// (auch ueberfaellige), je mit Vertretung, Frist, letztem Stand, Unterlagen und Feld „Nächster Schritt“. „Übergabe schicken“ speichert a.uebg und gibt jeder Vertretung einen Hinweis.
+function uebUrlaube(p){return E.filter(e=>e&&e.cal==='ur'&&e.p===p&&(e.ende||e.d)>=HEUTE).sort((x,y)=>x.d.localeCompare(y.d))}
+function uebU(){const u=uebUrlaube(S.me);return u.find(e=>E.indexOf(e)===S.uebEv)||u[0]||null}
+const uebZr=(d,e)=>e&&e!==d?fd(d)+' bis '+fd(e):fd(d);
+const uebAbw=(p,d,e)=>E.some(x=>x&&x.cal==='ur'&&x.p===p&&x.d<=e&&(x.ende||x.d)>=d);
+function uebAufg(u,me){const e=u.ende||u.d,g=dPlus(e,3);return A.filter(a=>a.p===me&&open(a)&&!isEinsatz(a)&&a.frist&&a.frist<=g).sort((x,y)=>x.frist.localeCompare(y.frist))}
+function uebEins(u,me){const e=u.ende||u.d;return A.filter(a=>isEinsatz(a)&&a.p===me&&open(a)&&a.z!=='abgesagt'&&a.datum>=u.d&&a.datum<=e).sort((x,y)=>x.datum.localeCompare(y.datum))}
+const uebVok=(a,u,me)=>!!a.vert&&a.vert!==me&&!uebAbw(a.vert,u.d,u.ende||u.d);
+const uebTxt=(a,me)=>{const t=(S.uebT||{})[a.id];return t!=null?t:a.uebg&&a.uebg.von===me?a.uebg.txt:''};
+function uebStand(a){const k=(a.k||[])[a.k.length-1],l=(a.log||[])[0];
+ if(k)return 'Letzter Kommentar ('+esc(pn(k.p))+', '+esc(k.am)+'): '+esc(k.t);if(l)return 'Zuletzt ('+esc(pn(l.p))+', '+esc(l.am)+'): '+esc(l.t);return '<span class="muted">Noch nichts eingetragen.</span>'}
+function uebUnterl(a){const x=[],ev=a.ev!=null?a.ev:(()=>{const p=a.parent&&A.find(y=>y.id===a.parent);return p&&p.ev!=null?p.ev:null})();
+ if(ev!=null&&E[ev]&&(E[ev].cal==='va'||E[ev].miete)&&canDeal(E[ev]))x.push('<button type="button" class="small" data-act="deal" data-ev="'+ev+'">Deal und Vertrag</button>');
+ if(a.pack&&a.pack.length)x.push('<span class="chip">Packliste ('+a.pack.length+')</span>');if(a.rider)x.push('<span class="chip">Tech-Rider</span>');if(a.rechnung)x.push('<span class="chip">Rechnung</span>');if(a.fproj)x.push('<span class="chip">Projekt-Budget</span>');if(a.notiz)x.push('<span class="chip">Notiz: '+esc(a.notiz)+'</span>');
+ return x.length?x.join(' '):'<span class="muted">keine</span>'}
+function vUebergabe(){const me=S.me,u=uebU();let h='<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="zeiten">Meine Zeiten</button> › Übergabe</div><h1>Übergabe für deinen Urlaub</h1>';
+ if(!u)return h+'<p>Du hast keinen Urlaub eingetragen. Trag ihn unter „Meine Zeiten“ ein, dann kannst du hier die Übergabe vorbereiten.</p></div>';
+ const e=u.ende||u.d,auf=uebAufg(u,me),ein=uebEins(u,me),ohne=A.filter(a=>a.p===me&&open(a)&&!isEinsatz(a)&&!a.frist).length,pr=!!S.uebPr,
+  ges=auf.filter(a=>a.uebg&&a.uebg.von===me&&a.uebg.d===u.d),an=[...new Set(ges.map(a=>a.uebg.an))];
+ h+='<p class="sub">Urlaub '+uebZr(u.d,e)+': Hier stehen deine offenen Aufgaben mit Frist bis '+fd(dPlus(e,3))+' (drei Tage nach dem Urlaub), auch überfällige. Schreib je Aufgabe den nächsten Schritt auf. Mit „Übergabe schicken“ bekommt jede Vertretung einen Hinweis und sieht den Text oben in der Aufgabe. Die Aufgaben bleiben bei dir.</p>';
+ if(ges.length)h+='<div class="box ok" style="margin-bottom:12px"><p style="margin:0">Übergabe geschickt am '+esc(fdJ(ges[0].uebg.am))+' an '+an.map(p=>esc(pn(p))).join(', ')+' ('+ges.length+(ges.length===1?' Aufgabe':' Aufgaben')+'). Du kannst Texte ändern und noch einmal schicken.</p></div>';
+ const team=P.filter(p=>p.id!==me&&zg(p.id)==='team');
+ h+='<form data-form="uebsend"><section class="panel"><h2 style="margin-top:0">Aufgaben ('+auf.length+')</h2>'+(auf.length?'<ul class="list">'+auf.map(a=>{const vok=uebVok(a,u,me),t=uebTxt(a,me),par=a.parent&&A.find(y=>y.id===a.parent);
+  return '<li style="display:block;padding:12px 0"><p style="margin:0 0 4px"><button type="button" class="go" data-act="aufgabe" data-id="'+a.id+'"><strong>'+esc(a.t)+'</strong></button>'+(par?' <span class="muted">· gehört zu '+esc(par.t)+'</span>':'')+'</p>'+
+   '<p style="margin:0 0 4px;font-size:.875rem"><strong>Frist:</strong> '+fd(a.frist)+(a.frist<HEUTE?' <span class="chip crit">überfällig</span>':'')+' · <strong>Bereich:</strong> '+esc(bb(a.b).name)+'</p>'+
+   '<p style="margin:0 0 4px;font-size:.875rem"><strong>Stand:</strong> '+uebStand(a)+'</p><p style="margin:0 0 8px;font-size:.875rem"><strong>Unterlagen:</strong> '+uebUnterl(a)+'</p>'+
+   '<div class="row" style="gap:10px;align-items:flex-end"><label style="flex:0 1 220px">Vertretung<select data-act="uebvert" data-id="'+a.id+'"><option value="">– fehlt –</option>'+team.map(p=>'<option value="'+p.id+'"'+(a.vert===p.id?' selected':'')+'>'+esc(p.name)+(uebAbw(p.id,u.d,e)?' (auch abwesend)':'')+'</option>').join('')+'</select></label>'+
+   (vok?'':'<span class="chip crit">'+(!a.vert||a.vert===me?'Vertretung fehlt':esc(pn(a.vert))+' ist auch abwesend')+'</span>')+
+   '<label style="flex:1 1 320px">Nächster Schritt<textarea data-uebt="'+a.id+'" rows="2" placeholder="z. B. Band hat zugesagt, Vertrag liegt bei Finanzen, nur noch Unterschrift abholen">'+esc(t)+'</textarea></label>'+(pr&&!t.trim()?'<span class="chip crit">Nächster Schritt fehlt</span>':'')+'</div></li>'}).join('')+'</ul>':'<p class="muted">Keine offenen Aufgaben mit Frist bis '+fd(dPlus(e,3))+'. Hier gibt es nichts zu übergeben.</p>')+
+  (ohne?'<p class="muted" style="font-size:.8125rem">Dazu hast du '+ohne+(ohne===1?' offene Aufgabe':' offene Aufgaben')+' ohne Frist. Die bleiben bei dir.</p>':'')+'</section>';
+ if(ein.length)h+='<section class="panel" style="margin-top:12px"><h2 style="margin-top:0">Einsätze in deinem Urlaub ('+ein.length+')</h2><p class="muted" style="margin-top:0;font-size:.875rem">Einsätze kann man nicht vertreten lassen. Bitte gib sie ab, dann sucht die App Ersatz.</p><ul class="list">'+ein.map(a=>'<li><span class="main"><button type="button" class="go" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button> <span class="muted">· '+fd(a.datum)+', '+a.von+'–'+a.bis+'</span></span><span class="chip warn">bitte abgeben</span></li>').join('')+'</ul></section>';
+ if(auf.length)h+='<p style="margin-top:12px"><button class="primary">'+(ges.length?'Übergabe noch einmal schicken':'Übergabe an Vertretungen schicken')+'</button></p>';
+ return h+'</form></div>'}
+function uebHinweise(me,h){
+ uebUrlaube(me).forEach(u=>{if(u.d>dPlus(HEUTE,14))return;const auf=uebAufg(u,me);if(!auf.length||auf.some(a=>a.uebg&&a.uebg.von===me&&a.uebg.d===u.d))return;const i=E.indexOf(u);
+  h.push({a:{id:'ueb'+i},t:'Urlaub '+uebZr(u.d,u.ende)+': Übergabe vorbereiten ('+auf.length+(auf.length===1?' Aufgabe':' Aufgaben')+')',ziel:{v:'uebergabe',uebEv:i}})})}
+function uebBox(a){const g=a.uebg;if(!g||!open(a))return '';
+ return '<div class="box warn" style="margin:0 0 12px"><p style="margin:0 0 4px"><strong>Übergabe von '+esc(pn(g.von))+'</strong> <span class="muted">(Urlaub '+uebZr(g.d,g.ende)+', geschickt am '+esc(fdJ(g.am))+' an '+esc(pn(g.an))+')</span></p><p style="margin:0"><strong>Nächster Schritt:</strong> '+esc(g.txt)+'</p></div>'}
 function vZeiten(){const me=S.me,mine=V.filter(v=>v.p===me).sort((a,b)=>TAGE.indexOf(a.tag)-TAGE.indexOf(b.tag)||a.von.localeCompare(b.von));
  const ez=zg()==='einsatz',fa=pp().fach||'';let h='<div class="wrap"><h1>Meine Zeiten</h1><p class="sub">Trag ein, wann du regelmäßig da bist und wann du einspringen kannst. Eingeplant wirst du nur in diesen Zeiten, und nur mit deiner Zusage. Selbst eintragen kannst du dich jederzeit, auch außerhalb deiner Zeiten.</p>'+urlaubHtml(me);
  h+='<section class="panel scroll"><table><thead><tr><th>Tag</th><th>Von</th><th>Bis</th><th>Art</th><th>'+(ez?'Einsatzbereich':'Bereiche')+'</th><td></td></tr></thead><tbody>'+(mine.length?mine.map(v=>'<tr><td>'+v.tag+'</td><td>'+v.von+'</td><td>'+v.bis+'</td><td><span class="chip'+(v.art==='fest'?'':' warn')+'">'+(v.art==='fest'?'Feste Zeit':'Kann einspringen')+'</span></td><td style="font-size:.8125rem">'+(ez?esc(fa||'–'):(v.b||[]).length?v.b.map(k=>esc(bb(k).name)).join(', '):'<span class="muted">alle Bereiche</span>')+'</td><td><button class="small" data-act="zdel" data-id="'+v.id+'">Entfernen</button></td></tr>').join(''):'<tr><td colspan="6" class="muted">Noch keine Zeiten eingetragen.</td></tr>')+'</tbody></table>'+
@@ -3093,7 +3134,7 @@ function render(){let v;pflichtAufgaben();
   // Thekenkräfte: nur der Bereich Bar und Gastronomie und dessen Aufgaben
   if(!ok.includes(S.view)||((S.view==='aufgabe'||S.view==='journal')&&!(z==='einsatz'?!!aa&&aa.b==='bg':ownTask(aa)))||(z==='einsatz'&&S.view==='bereich'&&S.b!=='bg'))S.view=ok[0]}
  // Kopf (mit Leiste, Mehr, Nachrichten) vor dem Inhalt; Inhalt in <main>, davor ein Sprunglink für die Tastatur
- v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,zettel:vZettel,journal:vJournal,deal:vDeal,vertrag:vVertrag,bericht:vBericht,externe:vExterne,zeiten:vZeiten,runde:vRunde,kiprot:vKiProt,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bereichverwaltung:vBereichVerwaltung,dokumente:vDokumente,cockpit:vCockpit,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche,nachrichten:vNachrichten,nachricht:vNachricht}[S.view]||vStart)().replace(['einsaetze','projekt'].includes(S.view)?'</h1>':'\u0000','</h1>'+naBox())+'</main>'+(S.view==='kalender'&&S.zFenster?zFensterHtml():'')}
+ v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,zettel:vZettel,journal:vJournal,deal:vDeal,vertrag:vVertrag,bericht:vBericht,externe:vExterne,zeiten:vZeiten,uebergabe:vUebergabe,runde:vRunde,kiprot:vKiProt,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bereichverwaltung:vBereichVerwaltung,dokumente:vDokumente,cockpit:vCockpit,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche,nachrichten:vNachrichten,nachricht:vNachricht}[S.view]||vStart)().replace(['einsaetze','projekt'].includes(S.view)?'</h1>':'\u0000','</h1>'+naBox())+'</main>'+(S.view==='kalender'&&S.zFenster?zFensterHtml():'')}
  const zfTop=($('.zfenster')||{}).scrollTop||0;$('#app').innerHTML=v;const zfd=$('dialog.zfenster');if(zfd){try{zfd.showModal()}catch(e){}zfd.scrollTop=zfTop}
  // 10.12.2026: Seitentitel im Browser-Tab nennt die Seite (Screenreader sagen ihn an)
  {const h=(zfd&&zfd.querySelector('h1'))||$('#inhalt h1');document.title=(h&&S.me?h.textContent.trim()+' – ':'')+'Büro-App Kulturzentrum'}
@@ -3364,6 +3405,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='fpdel'){const f=FP[fpListe()[+d.k]],p=f.pos[+d.j];if(!p)return;f.pos.splice(+d.j,1);merke('Position entfernt: '+p.n,()=>{f.pos.splice(+d.j,0,p);return true});toast('Position „'+p.n+'“ entfernt.');render()}
  else if(act==='cockk'){const k=d.k;if(k==='dok'||k==='ki'){const z=document.getElementById('cock-'+k);if(z){z.scrollIntoView({block:'start'});z.focus({preventScroll:true})}return}S.cock={bereich:'',event:'',status:'',person:'',risiko:'',sonder:k==='alle'?'':k};render()}
  else if(act==='vafilt'){S.vaF=d.v;render()}
+ else if(act==='uebauf'){S.uebT={};S.uebPr=false;go('uebergabe',{uebEv:+d.ev})}
  else if(act==='belteil'){const b=BEL.find(x=>x.id===+d.id);if(!b)return;const l=b.teile[b.teile.length-1];b.teile.push({zweck:l.zweck,va:l.va,b:''});render()}
  else if(act==='belteilweg'){const b=BEL.find(x=>x.id===+d.id);if(!b||+d.j<1)return;b.teile.splice(+d.j,1);if(b.teile.length===1)b.teile[0].b=b.betrag;render()}
  else if(act==='finq'){S.finQ=S.finQ===+d.id?null:+d.id;render()}
@@ -3457,6 +3499,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.act==='belpos'){BEL.find(x=>x.id===+d.id).teile[+d.j].fpos=el.value;render()}
  else if(d.act==='fpbud'){const p=FP[fpListe()[+d.k]].pos[+d.j];p.b=el.value===''?'':Math.max(0,+el.value||0);render()}
  else if(d.act==='fpvnw'){fpFrist(fpListe()[+d.k],el.value);render()}
+ else if(d.act==='uebvert'){const a=A.find(x=>x.id===+d.id);if(!a)return;const alt=a.vert;a.vert=el.value;logA(a,'Vertretung: '+(el.value?pn(el.value):'keine')+' (für die Übergabe)');merke('Vertretung geändert: '+a.t,()=>{a.vert=alt;a.log.shift()});render()}
  else if(d.act==='kvon'){KASSE[VERANST[+d.va]].von=el.value}
  else if(d.act==='kum'){KASSE[VERANST[+d.va]].um=el.value}
  else if(d.act==='kmw'){KASSE[VERANST[+d.va]].mw[d.ks]=el.value}
@@ -3496,6 +3539,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.act==='kmodus'){KASSE[VERANST[+d.va]].modus=el.value;render()}
 });
 document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
+ if(d.uebt){(S.uebT||(S.uebT={}))[d.uebt]=el.value;return}
  if(d.such){S.q=el.value;const r=document.getElementById('such-erg');if(r)r.innerHTML=suchErgHtml();return}
  if(d.kg){const v=VERANST[+d.va],k=KASSE[v];k.gaeste=el.value;const x=document.getElementById('kz-'+d.va+'-abend-erg');if(x&&k.abend)x.innerHTML=ergHtml(kCalc(k.abend),'abend',kSoll(v,'abend'));return}
  if(d.sp&&S.sp){S.sp[d.sp]=el.value;spDraw();return}
@@ -3650,6 +3694,11 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
   if(!an.alle&&!an.b.length&&!an.p.length){toast('Bitte wähle, an wen die Nachricht geht.');return}if(!t||!text){toast('Bitte Betreff und Text schreiben.');return}if(best&&!fr){toast('Bitte eine Frist zum Lesen wählen.');return}
   const n={id:++naNr,von:S.me,an,t,text,am:HEUTE,best,frist:best?fr:'',datei:fi&&fi.files&&fi.files[0]?fi.files[0].name:'',ges:{},gel:{}};NA.unshift(n);const z=naEmpf(n).length;
   toast('Nachricht an '+naAnTxt(n)+' geschickt ('+z+(z===1?' Person':' Personen')+').');S.naVon={v:'nachrichten'};go('nachricht',{na:n.id})}
+ else if(d.form==='uebsend'){const me=S.me,u=uebU();if(!u)return;const auf=uebAufg(u,me),ohneV=auf.filter(a=>!uebVok(a,u,me)),ohneT=auf.filter(a=>!uebTxt(a,me).trim());
+  if(ohneV.length||ohneT.length){S.uebPr=true;toast('Noch offen: '+[ohneT.length?'bei '+ohneT.length+(ohneT.length===1?' Aufgabe':' Aufgaben')+' fehlt der nächste Schritt':'',ohneV.length?'bei '+ohneV.length+' die Vertretung':''].filter(Boolean).join(', ')+'.');render();return}
+  const alt=auf.map(a=>({a,g:a.uebg}));auf.forEach(a=>{const txt=uebTxt(a,me).trim();a.uebg={von:me,an:a.vert,txt,am:HEUTE,d:u.d,ende:u.ende||u.d};logA(a,'Übergabe an '+pn(a.vert)+': '+txt)});
+  const an=[...new Set(auf.map(a=>pn(a.vert)))];merke('Übergabe geschickt ('+auf.length+' Aufgaben)',()=>alt.forEach(x=>{x.a.uebg=x.g;x.a.log.shift()}));S.uebT={};S.uebPr=false;
+  toast('Übergabe geschickt an '+an.join(', ')+' ('+auf.length+(auf.length===1?' Aufgabe':' Aufgaben')+'). Die Aufgaben bleiben bei dir.');render()}
  else if(d.form==='urlaub'){const von=val('ur-von'),bis=val('ur-bis');if(!von||!bis)return;if(bis<von){toast('„Bis“ darf nicht vor „Von“ liegen.');return}
   const x={cal:'ur',d:von,t:pn(S.me)+' – abwesend',p:S.me,i:E.length};if(bis!==von)x.ende=bis;E.push(x);S.form='';
   const ein=A.filter(a=>isEinsatz(a)&&a.p===S.me&&a.z==='zugesagt'&&a.fs!=='abgesagt'&&a.datum>=von&&a.datum<=bis).length;
