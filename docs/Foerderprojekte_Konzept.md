@@ -197,7 +197,7 @@ Ist ein Häkchen gesetzt, zählt die App das von selbst mit und führt es im Nac
 - Vergütung: **Pauschale** oder **Satz × geplante Einheiten** (Stunden, Termine, Workshops)
 - Finanzplan-Position (z. B. „Honorare“), damit die Rechnung später **automatisch** richtig gebucht wird
 - Rechnungsrhythmus (einmal, monatlich, je Termin)
-- Projektmittel/Inventar/Fahrzeug erlaubt ja/nein (gibt es heute schon als Schalter)
+- ~~Projektmittel/Inventar/Fahrzeug erlaubt ja/nein~~ **entfällt** (Entscheidung Özkan 11.12.2026: Schalter ganz weg; Raum anfragen, Inventar und Fahrzeug für alle Honorarkräfte)
 - Vertrag als Datei → Ablagefach „Verträge“ (nur Projektleitung und Abrechnung sehen es)
 - Status: Entwurf → unterschrieben → erfüllt (vorhandenen Vertragsweg der App nutzen)
 
