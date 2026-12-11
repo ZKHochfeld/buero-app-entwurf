@@ -13,7 +13,7 @@ var KALENDER = [
   { key: 'rb', name: 'Raumbelegung', farbe: CalendarApp.Color.ORANGE }
 ];
 
-/** Seite ausliefern. Mit ?einrichten=1 legt der Verwalter einmalig die Kalender an. */
+/** Seite ausliefern. Mit ?einrichten=1 legt der Verwalter einmalig Kalender, Inventar-Tabelle und Foto-Ordner an. */
 function doGet(e) {
   if (e && e.parameter && e.parameter.einrichten === '1') {
     return einrichtenSeite_();
@@ -59,10 +59,11 @@ function einrichtenSeite_() {
   if (wer !== VERWALTER) {
     text = '<p>Die Einrichtung darf nur das Verwalter-Konto ausführen.</p>';
   } else {
-    var zeilen = kalenderEinrichten().map(function (r) {
+    // Inventar (11.12.2026): Tabelle „Büro-App Inventar“ und Foto-Ordner kommen dazu, siehe Inventar.gs
+    var zeilen = kalenderEinrichten().concat(inventarEinrichten()).map(function (r) {
       return '<li>' + r.name + ': ' + (r.neu ? 'neu angelegt' : 'war schon da') + '</li>';
     });
-    text = '<p>Kalender sind eingerichtet:</p><ul>' + zeilen.join('') + '</ul>';
+    text = '<p>Kalender, Inventar-Tabelle und Foto-Ordner sind eingerichtet:</p><ul>' + zeilen.join('') + '</ul>';
   }
   return HtmlService.createHtmlOutput(
     '<div style="font:16px/1.5 system-ui,sans-serif;padding:24px"><h1 style="font-size:22px">Büro-App: Einrichtung</h1>' + text + '</div>'
