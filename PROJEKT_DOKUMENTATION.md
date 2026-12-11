@@ -51,59 +51,78 @@ flowchart TB
 
 ---
 
-## 2. Navigation & UI-Pfade
+## 2. Navigation & UI-Pfade nach User-Typ
 
-### 2.1 Haupt-Navigation (Menü)
+### 2.1 User-Typen (Zugangslevel)
 
-```mermaid
-flowchart LR
-    START[Start] --> KAL[ Kalender ]
-    START --> BERE[ Bereiche ]
-    START --> EINK[ Einkauf ]
-    START --> MEHR[ Mehr ⋮ ]
+| Typ | Beschreibung | Beispiele |
+|-----|--------------|-----------|
+| **Team** | Vollzugriff auf alle Bereiche | alex, sam, mira, jona |
+| **Einsatz** | Nur eigene Einsätze + Bar/Theke | nele (Theke), bora (Sicherheit) |
+| **Projekt** | Nur eigene Projekt-Aufgaben | kim (Honorarkraft) |
 
-    MEHR --> INV[ Inventar ]
-    MEHR --> EXT[ Externe ]
-    MEHR --> RUNDE[ Büro-Runde ]
-    MEHR --> FT[ Foodtruck ]
-    MEHR --> ZEIT[ Meine Zeiten ]
-
-    style START fill:#e63323,color:#fff
-    style KAL fill:#1976d2,color:#fff
-    style BERE fill:#388e3c,color:#fff
-    style EINK fill:#f57c00,color:#fff
-```
-
-### 2.2 Bereichs-Navigation
+### 2.2 Haupt-Navigation nach User-Typ
 
 ```mermaid
 flowchart TB
-    subgraph Bereiche
-        VA[Veranstaltungen<br/>va]
-        BG[Bargeld & Theke<br/>bg]
-        FI[Finanzen<br/>fi]
-        VM[Vermietung<br/>vm]
-        KJ[Kinder & Jugend<br/>kj]
-        PE[Personal<br/>pe]
-        TECH[Technik<br/>tech]
-        BU[Bühne & Musik<br/>bu]
+    subgraph Team["Team-Zugang (Vollzugriff)"]
+        T1[Start · Aufgaben]
+        T2[Kalender]
+        T3[Bereiche]
+        T4[Cockpit · Arbeitslage]
+        T5[Einkauf]
+        T6[Büro-Runde]
+        T7[KI-Protokoll]
+        T8[Foodtruck]
+        T9[Inventar]
+        T10[Externe]
     end
 
-    VA --> VA_TABS[Aufgaben · Deal ·<br/>GEMA · Presse · Web]
-    BG --> BG_TABS[Aufgaben · Kasse ·<br/>Bar · Inventar]
-    FI --> FI_TABS[Geld · Belege ·<br/>Mitglieder · Kasse]
-    VM --> VM_TABS[Anfragen · Räume]
-    KJ --> KJ_TABS[Aufgaben · Termine]
-    PE --> PE_TABS[Mitglieder · Zugang]
-    TECH --> TECH_TABS[Aufgaben · Inventar]
-    BU --> BU_TABS[Aufgaben · Inventar]
+    subgraph Einsatz["Einsatz-Zugang (eingeschränkt)"]
+        E1[Meine Einsätze]
+        E2[Meine Zeiten]
+        E3[Bar und Gastronomie*]
+        E4[So geht's]
+    end
 
-    style VA fill:#1976d2,color:#fff
-    style BG fill:#e63323,color:#fff
-    style FI fill:#388e3c,color:#fff
+    subgraph Projekt["Projekt-Zugang (eingeschränkt)"]
+        P1[Mein Projekt]
+        P2[Inventar*]
+        P3[Einkauf]
+    end
+
+    E3 -.->|nur Theke-Fachkraft| E1
+    P2 -.->|nur mit Projektmitteln| P1
+
+    style Team fill:#e3f2fd
+    style Einsatz fill:#fff3e0
+    style Projekt fill:#e8f5e9
 ```
 
-### 2.3 Kompletter User Flow
+### 2.3 Mobile Navigation (unten)
+
+| User-Typ | Leiste unten | Mehr-Menü |
+|----------|--------------|-----------|
+| **Team** | Aufgaben · Kalender · Bereiche · Nachrichten · Mehr | Cockpit, Einkauf, Runde, KI-Protokoll, Foodtruck, Inventar, Externe, So geht's, Rückgängig |
+| **Einsatz** | Einsätze · Zeiten · Bar* · Nachrichten · Mehr | So geht's, Rückgängig |
+| **Projekt** | Projekt · Einkauf · Inventar · Nachrichten · Mehr | Rückgängig |
+
+*Bar nur mit Fach="Theke"
+
+### 2.4 Bereichs-Tabs nach Bereich
+
+| Bereich | Tabs (Reiter) | Nur für |
+|---------|---------------|---------|
+| **va** (Veranstaltungen) | Termine · Aufgaben · Abläufe · GEMA & KSK · Presse · Team | GEMA: va/Fi · Presse: Finanzen |
+| **bg** (Bargeld/Theke) | Cockpit · Geld · Aufgaben · Abläufe · GEMA & KSK · Team | GEMA: Fi |
+| **fi** (Finanzen) | Cockpit · Geld · Aufgaben · Abläufe · GEMA & KSK · Team | alle Tabs |
+| **vm** (Vermietung) | Belegungen · Aufgaben · Abläufe · Team | alle Tabs |
+| **kj** (Kinder & Jugend) | Aufgaben · Termine · Anwesenheit | Anwesenheit: Finanzen |
+| **pe** (Personal) | Mitglieder · Stundenzettel · Führungszeugnisse · Zugang | FZ/Finanzen, Zugang: Admin |
+| **fm** (Fördermittel) | Projekte & Budget | nur Budget-Verantwortliche |
+| **mi** (Mitglieder) | Vereinsmitglieder · Fördermitglieder | Förder: Finanzen |
+
+### 2.5 Kompletter User Flow
 
 ```mermaid
 stateDiagram-v2
@@ -152,7 +171,137 @@ stateDiagram-v2
 
 ---
 
-## 3. Datenmodell
+## 3. Funktionen-Übersicht & Zugriffswege
+
+### 3.1 Alle Funktionen mit Zugangswegen
+
+| Funktion | Hauptweg | Alternative Wege | Nur für |
+|----------|----------|------------------|---------|
+| **Neue Veranstaltung** | Kalender → + Neue Veranstaltung | Start → + (wenn va-Mitglied)<br>Bereiche → va → + Neue Veranstaltung | Team |
+| **Raum belegen** | Kalender → Raum belegen | Bereiche → vm → Belegungen → Raum anfragen | Team, vm |
+| **Aufgabe übernehmen** | Start → Meine Aufgaben → Zusagen<br>Einsätze → Einsatz → Zusagen | Aufgabe → Ich mach das<br>Start → Mitmachen → Zusagen | alle |
+| **Aufgabe erstellen** | Bereich → Aufgaben → + Aufgabe | Start → Meine Aufgaben → Aufgabe für mich<br>Aufgabe (Parent) → Teilaufgabe hinzufügen | Bereichs-Mitglieder |
+| **Deal öffnen** | Veranstaltung → Deal fehlt → Klicken<br>Kalender → Event → Deal | Aufgabe (mit Künstler) → Deal und Vertrag<br>Deal-Seite direkt (mit ID) | va, fi, vm |
+| **Vertrag erstellen** | Deal → Vertrag | Planung → Vertrag<br>Vertrag direkt (mit ID) | va, fi |
+| **Abendzettel drucken** | Planung → Abendzettel → Drucken | Aufgabe (Abendzettel) → Öffnen<br>Bereich → va → Termine → Event | alle |
+| **Kasse abrechnen** | Planung → Kasse → Abrechnen | Bereich → bg → Kasse<br>Aufgabe (Kasse) → Bearbeiten | fi, va |
+| **Beleg hochladen** | Bereich → fi → Geld → Beleg | Aufgabe → Beleg nachreichen<br>Einkauf → Beleg zuordnen | alle, fi prüft |
+| **Einkauf erstellen** | Aufgabe → Einkaufen<br>Bereich → Einkauf → + | Start → Einkauf → +<br>Einkaufsliste → + Position | alle |
+| **Für Webseite freigeben** | Kalender → Event → Für Webseite | Bereich → va → Termine → Web-Formular | va, fi |
+| **Sharepic erstellen** | Bereich → va → Presse | Veranstaltung → Sharepic<br>Start → Mehr → Sharepics | fi |
+| **GEMA-Setlist** | Bereich → va → GEMA & KSK | Veranstaltung → GEMA<br>Bereich → bg → GEMA | va, fi, bg |
+| **Stundenzettel** | Bereich → pe → Stundenzettel | Meine Zeiten → Stundenzettel<br>Personal → Stz | pe, fi |
+| **Urlaub eintragen** | Kalender → Urlaub eintragen<br>Meine Zeiten → Urlaub | Event (Urlaub) → Bearbeiten | alle |
+| **Inventar melden** | Bereich → Inventar → Melden<br>Inventar → Defekt | Aufgabe → Inventar defekt<br>Start → Mehr → Inventar | alle |
+| **Externe anfragen** | Bereich → Externe → + | Aufgabe → Extern anfragen<br>Start → Mehr → Externe | alle |
+| **Nachricht senden** | Glocke → Nachricht schreiben<br>Start → Mehr → Nachrichten | Aufgabe → Hilfe anfordern | alle |
+| **Büro-Runde** | Start → Mehr → Büro-Runde | Cockpit → Runde<br>Start → Runde | Team |
+| **KI-Protokoll** | Start → Mehr → KI-Protokoll | Bereich → KI-Protokoll<br>Start → Cockpit | Team |
+| **Foodtruck** | Start → Mehr → Foodtruck<br>Bereich → ft | Event (Foodtruck) → Klicken | alle |
+| **Meine Einsätze** | Start → Einsätze (Einsatz)<br>Kalender → Meine Einsätze | Aufgabe (Einsatz) → Öffnen<br>Zeiten → Einsätze | Einsatz, Team |
+| **Meine Zeiten** | Start → Mehr → Meine Zeiten<br>Kalender → Zeiten | Einsatz → Zeiten<br>Stundenzettel → Zeiten | alle |
+| **Bar/Karte** | Bereich → bg → Bar<br>Aufgabe (Theke) → Bar | Einsatz → Bar (Theke-Fach)<br>Start → Mehr → Bar | Theke-Fach |
+| **Mitglieder verwalten** | Bereich → pe → Mitglieder | Bereich → mi → Vereinsmitglieder<br>Admin → Zugang | pe, Admin |
+| **Zugang verwalten** | Bereich → pe → Zugang | Admin → Einstellungen<br>Bereichsverwaltung | Admin |
+| **Bereiche verwalten** | Bereiche → Admin → Verwalten | Admin → Bereiche<br>Einstellungen | Admin |
+| **Suche** | Header → Suchen<br>Start → Suchen | Alle Seiten → Such-Icon | Team |
+| **Hilfe** | Header → So geht's<br>Start → Mehr → So geht's | Login → Hilfe<br>Einsatz → Hilfe | alle |
+| **Rückgängig** | Ich-Menü → Rückgängig<br>Mehr → Rückgängig | Header → Rückgängig | alle |
+
+### 3.2 Mehrfach-Zugriffe (Beispiele)
+
+#### Deal & Vertrag – 5 Wege
+```mermaid
+flowchart LR
+    D1[Kalender<br/>Event klicken] --> D[Deal]
+    D2[Start<br/>Veranstaltung] --> D
+    D3[Bereich va<br/>Termine Tab] --> D
+    D4[Aufgabe<br/>Deal-Button] --> D
+    D5[Direkt-Link<br/>Deal-ID] --> D
+
+    D --> V[Vertrag]
+    V --> V1[Drucken]
+    V --> V2[Unterschreiben]
+    V --> V3[Bericht]
+```
+
+#### Aufgabe erstellen – 4 Wege
+```mermaid
+flowchart LR
+    A1[Bereich<br/>+ Aufgabe] --> A[Aufgabe]
+    A2[Start<br/>Aufgabe für mich] --> A
+    A3[Parent-Aufgabe<br/>+ Teilaufgabe] --> A
+    A4[Einkauf<br/>+ Position] --> A
+
+    A --> T1[Person zuweisen]
+    A --> T2[Frist setzen]
+    A --> T3[Bausteine]
+```
+
+#### Webseite freigeben – 3 Wege
+```mermaid
+flowchart TB
+    W1[Kalender<br/>Event → Web-Chip] --> W[Web-Formular]
+    W2[Bereich va<br/>Termine → Web] --> W
+    W3[Veranstaltung<br/>Freigabe-Button] --> W
+
+    W --> F1[Foto hochladen]
+    W --> F2[Infotext]
+    W --> F3[Eintritt/Barrierefreiheit]
+    W --> F4[Kategorie]
+    W --> F5[Freigeben]
+```
+
+### 3.3 Berechtigungs-Checks im Code
+
+| Check-Funktion | Was wird geprüft | Ergebnis |
+|----------------|------------------|----------|
+| `zg(id)` | Zugangstyp (team/einsatz/projekt) | String |
+| `isMem(b, p)` | Ist Person im Bereich Mitglied? | boolean |
+| `canSee(b)` | Bereich sichtbar für User? | boolean |
+| `canFg(b)` | Darf Bereich leiten (für Web-Freigabe)? | boolean |
+| `wz()` | Ist Finanz-Berechtigt? | boolean |
+| `isAdm(p)` | Ist Admin? | boolean |
+| `open(a)` | Aufgabe offen (nicht erledigt/abgesagt)? | boolean |
+| `ownTask(a)` | Ist es meine Projekt-Aufgabe? | boolean |
+| `isEinsatz(a)` | Ist Aufgabe ein Einsatz (mit Datum)? | boolean |
+| `evVorbei(x)` | Event vorbei (für Kasse/Web)? | boolean |
+| `uebernacht(x)` | Geht über Mitternacht? | boolean |
+| `canDeal(e)` | Darf Deal bearbeiten? | boolean |
+| `canWeb()` | Darf Webseite bearbeiten? | boolean |
+| `hOk(a)` | Hinweis anzeigen (nach Zugang)? | boolean |
+| `kpDarf(k)` | Darf KI-Protokoll-Eintrag sehen? | boolean |
+| `fpDarf()` | Darf Förderprojekte sehen? | boolean |
+| `barTheke()` | Hat Fach=Theke? | boolean |
+| `canFt()` | Darf Foodtruck bearbeiten? | boolean |
+
+### 3.4 Navigation im Code
+
+```javascript
+// Haupt-Navigation (go-Funktion)
+go(view, options)
+  view: 'start' | 'kalender' | 'bereich' | 'aufgabe' | 'deal' | 
+        'vertrag' | 'bericht' | 'einkauf' | 'inventar' | 
+        'einsaetze' | 'zeiten' | 'projekt' | 'hilfe' | ...
+  options: {b: 'va', a: 123, ev: 5, tab: 'aufgaben', ...}
+
+// Header-Menü (dynamisch nach Zugang)
+zg() === 'einsatz' → ['einsaetze', 'zeiten', 'theke', 'hilfe']
+zg() === 'projekt' → ['projekt', 'einkauf', 'inventar']
+zg() === 'team'    → ['start', 'kalender', 'bereiche', 'cockpit', 
+                       'einkauf', 'runde', 'kiprot', 'foodtruck', 
+                       'inventar', 'externe']
+
+// Bereichs-Tabs (dynamisch nach Bereich & Rechten)
+va: ['termine', 'aufgaben', 'ablaeufe', 'gema', 'presse', 'leute']
+fi: ['cockpit', 'geld', 'aufgaben', 'ablaeufe', 'gema', 'leute']
+vm: ['belegung', 'aufgaben', 'ablaeufe', 'leute']
+...
+```
+
+---
+
+## 4. Datenmodell
 
 ```mermaid
 erDiagram
@@ -262,7 +411,7 @@ erDiagram
 
 ---
 
-## 4. Berechtigungssystem
+## 5. Berechtigungssystem
 
 ```mermaid
 flowchart TB
@@ -320,7 +469,7 @@ flowchart TB
 
 ---
 
-## 5. Veranstaltungs-Workflow
+## 6. Veranstaltungs-Workflow
 
 ```mermaid
 sequenceDiagram
@@ -374,7 +523,7 @@ sequenceDiagram
 
 ---
 
-## 6. Bausteine & Pakete
+## 7. Bausteine & Pakete
 
 ### 6.1 Baustein-System
 
@@ -424,7 +573,7 @@ flowchart LR
 
 ---
 
-## 7. Datei-Struktur
+## 8. Datei-Struktur
 
 ```
 buero-app-entwurf/
@@ -446,7 +595,7 @@ PROJEKT_DOKUMENTATION.md    # Diese Datei
 
 ---
 
-## 8. Wichtige Konstanten (aus Code)
+## 9. Wichtige Konstanten (aus Code)
 
 ### 8.1 State-Struktur
 ```javascript
@@ -488,7 +637,7 @@ const S = {
 
 ---
 
-## 9. Wichtige Funktionen
+## 10. Wichtige Funktionen
 
 | Funktion | Zweck |
 |----------|-------|
@@ -507,7 +656,7 @@ const S = {
 
 ---
 
-## 10. Open Issues & TODOs
+## 11. Open Issues & TODOs
 
 ### 10.1 Aus PLAN_Ueberarbeitung.md
 
@@ -531,7 +680,7 @@ const S = {
 
 ---
 
-## 11. Glossar
+## 12. Glossar
 
 | Begriff | Bedeutung |
 |---------|-----------|
@@ -548,7 +697,7 @@ const S = {
 
 ---
 
-## 12. Nächste Schritte für Entwicklung
+## 13. Nächste Schritte für Entwicklung
 
 1. **Google Workspace einrichten**
    - Nonprofit-Antrag abwarten
