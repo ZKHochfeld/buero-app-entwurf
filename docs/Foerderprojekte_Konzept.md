@@ -295,6 +295,7 @@ Andere Geldgeber haben andere Regeln. Deshalb die Pflichten nicht fest einbauen,
 |---|---|---|
 | 1 | Umbenennen + „Neues Förderprojekt“ als **Blankovorlage** (Abschnitt 3.0): Stammdaten, Finanzierung mit Verlauf, Auszahlung, Finanzplan, Fristen-Liste, Pflichten-Liste, Kennzahlen, Belegregeln. Im Entwurf mit einem erfundenen Beispielprojekt | 4–5 h, in 2–3 Teilschritten |
 | 1b | Recht „Förderprojekte anlegen“, Honorarkräfte mit/ohne Fördermittel, Honorarvertrag, Rechnungsweg, Budget in fünf Stufen, Erlaubt-Schalter je Art | 3–4 h |
+| 1c | Status laufend/abgeschlossen: laufende Projekte je ein Reiter; abgeschlossene (Nachweis eingereicht) **nicht als Reiter, sondern als Liste** im Reiter „Abgeschlossene“, lesbar bis Ende der Aufbewahrung (Entscheidung Özkan 11.12.2026) | 1–2 h |
 | 2 | Ablage mit festen Fächern | 2 h |
 | 3 | Fristen & Pflichten automatisch als Aufgaben | 2–3 h |
 | 4 | Veranstaltung ↔ Projekt, Media-Kit-Checkliste, Förderhinweis | 3 h |
