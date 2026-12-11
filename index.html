@@ -2161,8 +2161,8 @@ function fpHtml(){if(!fpDarf())return '<p class="muted">Diese Liste sehen nur F�
   if(!ro&&S.fpEdit===k&&fpAnlDarf()){h+=fpNeuHtml(i);return}
   const fdA=d=>d?d.split('-').reverse().join('.'):'';
    h+=(ro?'<p><button class="small" data-act="fpabk">← zurück zur Liste</button></p>':'')+'<h2>'+esc(fpKurz(k))+(ro?' <span class="chip">abgeschlossen</span>':'')+'</h2><section class="panel">'+
-  (ro?'<p class="muted" style="margin:0 0 8px">Nachweis eingereicht am '+fdA(f.ab.am)+' · aufbewahren bis '+fdA(f.ab.bis)+' · nur lesen <button class="small" data-act="fpdruck" data-k="'+i+'">Abschlussbericht drucken / als PDF</button>'+(fpAnlDarf()?' <button class="small" data-act="fpauf" data-k="'+i+'">Wieder öffnen</button>':'')+'</p>':'')+
-  fpStammHtml(f)+(!ro&&fpAnlDarf()?'<p style="margin:0 0 8px"><button class="small" data-act="fpedit" data-k="'+i+'">'+(f.st?'Stammdaten ändern':'Stammdaten eintragen')+'</button> <button class="small" data-act="fpabs" data-k="'+i+'">Projekt abschließen</button></p>':'')+(ro?'':'<p style="margin:0 0 8px"><button class="small" data-act="fpdruck" data-k="'+i+'">Drucken / als PDF</button></p>')+
+  (ro?'<p class="muted" style="margin:0 0 8px">Nachweis eingereicht am '+fdA(f.ab.am)+' · aufbewahren bis '+fdA(f.ab.bis)+' · nur lesen <button class="small" data-act="fpdruck" data-k="'+i+'">Abschlussbericht drucken / als PDF</button> <button class="small" data-act="fpbel" data-k="'+i+'">Belegliste</button>'+(fpAnlDarf()?' <button class="small" data-act="fpauf" data-k="'+i+'">Wieder öffnen</button>':'')+'</p>':'')+
+  fpStammHtml(f)+(!ro&&fpAnlDarf()?'<p style="margin:0 0 8px"><button class="small" data-act="fpedit" data-k="'+i+'">'+(f.st?'Stammdaten ändern':'Stammdaten eintragen')+'</button> <button class="small" data-act="fpabs" data-k="'+i+'">Projekt abschließen</button></p>':'')+(ro?'':'<p style="margin:0 0 8px"><button class="small" data-act="fpdruck" data-k="'+i+'">Drucken / als PDF</button> <button class="small" data-act="fpbel" data-k="'+i+'">Belegliste</button></p>')+
   (!ro&&S.fpAbs===k&&fpAnlDarf()?'<form class="inline" data-form="fpabs" data-k="'+i+'" style="margin:0 0 10px"><label>Verwendungsnachweis eingereicht am<input id="fa-am" type="date" required value="'+HEUTE+'"></label><label>aufbewahren (Jahre)<input id="fa-j" type="number" min="1" max="30" required value="5" style="width:80px"></label><button class="primary">Abschließen</button><button type="button" data-act="fpabs">Abbrechen</button><p class="muted" style="width:100%;margin:4px 0 0;font-size:.8125rem">Danach steht das Projekt unter „Abgeschlossene“. Dort gibt es den Abschlussbericht zum Drucken oder als PDF für die Ablage.</p></form>':'')+
   fpVerlaufHtml(f)+(ro?'':'<div class="row" style="align-items:flex-end;flex-wrap:wrap"><label>Verwendungsnachweis fällig am<input type="date" data-act="fpvnw" data-k="'+i+'" value="'+esc(f.vnw||'')+'"></label>'+
   (tN?'<span class="chip'+(tN.frist&&tageZw(HEUTE,tN.frist)<=28?' warn':'')+'">Aufgabe „'+esc(tN.t)+'“'+(tN.p?' · '+esc(pn(tN.p)):' · noch niemand')+'</span><button class="small" data-act="aufgabe" data-id="'+tN.id+'">Aufgabe öffnen</button>':'')+'</div>')+
@@ -2215,6 +2215,31 @@ function vFpDruck(){const k=S.fpDr,f=k&&FP[k];if(!f||!fpDarf())return '<div clas
   '<h2>Verlauf</h2>'+((f.verlauf||[]).length?'<table><thead><tr><th>Wann</th><th>Wer</th><th>Was</th></tr></thead><tbody>'+f.verlauf.map(e=>'<tr><td>'+esc(e.am)+'</td><td>'+esc(pn(e.p))+'</td><td>'+esc(e.t)+(e.grund?' · Grund: '+esc(e.grund):'')+'</td></tr>').join('')+'</tbody></table>':'<p class="muted">Kein Eintrag.</p>')+
   '<p class="muted" style="margin-top:16px;font-size:.75rem">Ausdruck aus der Büro-App. Belege und Originale liegen in der Ablage.</p></div>';
  return h}
+// Belegliste nach Muster „Belegliste Ausgaben – Anlage zum Verwendungsnachweis“ (Entscheidung Özkan 12.12.2026: Druck/PDF und Excel)
+const belZd=b=>{const i=x=>x&&/^\d\d\.\d\d\.\d{4}/.test(x)?x.slice(6,10)+'-'+x.slice(3,5)+'-'+x.slice(0,2):'';if(b.bezahlt)return i(b.bezahlt.am);if(b.erst)return i(b.erst.am);if(b.bez==='Barkasse'||b.bez==='Karte des Vereins')return belRd(b);return ''};
+function fpBelDaten(k){const f=FP[k],L0=fpTeile(k),gepr=L0.filter(x=>x.b.st==='geprüft'),drin=gepr.filter(x=>belZd(x.b)),nb=gepr.filter(x=>!belZd(x.b)),zp=L0.filter(x=>x.b.st==='zu prüfen'),
+  pn2=x=>f.pos.some(p=>p.n===x.t.fpos)?x.t.fpos:'ohne Position',srt=(a,c)=>belZd(a.b).localeCompare(belZd(c.b))||a.b.id-c.b.id,gl=S.fpBelG!=='durch';
+ let rows=drin.slice().sort(srt),gr=[];
+ if(gl){const ns=f.pos.map(p=>p.n).concat(['ohne Position']);gr=ns.map(n=>({n,L:rows.filter(x=>pn2(x)===n)})).filter(g=>g.L.length);rows=gr.reduce((a,g)=>a.concat(g.L),[])}
+ rows.forEach((x,i)=>{x.nr=i+1;x.pos=pn2(x)});return {f,rows,gr,gl,nb,zp,sum:rows.reduce((s,x)=>s+x.c,0)}}
+const belGrund=x=>x.b.n+(x.b.teile.length>1?' (Teil '+(x.j+1)+' von '+x.b.teile.length+')':'');
+function vFpBel(){const k=S.fpDr,f=k&&FP[k];if(!f||!fpDarf())return '<div class="wrap"><p class="muted">Kein Förderprojekt gewählt.</p></div>';
+ const D=fpBelDaten(k),st=f.st||{},su=a=>a.reduce((s,x)=>s+x.c,0),
+  zur='data-act="bereich" data-b="'+esc(S.fpDrB||'fi')+'" data-t="fp" data-fp="'+esc(k)+'"',
+  kopf='<thead><tr><th>Lfd. Nr.</th><th>Rechnungs­datum</th><th>Datum der Zahlung</th><th>Empfänger</th><th>Zahlungsgrund / Verwendungszweck</th><th style="text-align:right">Betrag</th></tr></thead>',
+  zeile=x=>'<tr><td>'+x.nr+'</td><td>'+(belRd(x.b)?hvFd(belRd(x.b)):'–')+'</td><td>'+hvFd(belZd(x.b))+'</td><td>'+esc(belEm(x.b)||'–')+'</td><td>'+esc(belGrund(x))+' <span class="muted" style="font-size:.75rem">(App-Beleg '+x.b.id+')</span></td><td style="text-align:right">'+cent(x.c)+'</td></tr>',
+  zs=(t,c)=>'<tr><td colspan="5"><strong>'+t+'</strong></td><td style="text-align:right"><strong>'+cent(c)+'</strong></td></tr>';
+ let h='<div class="wrap zettel"><div class="row noprint" style="margin-bottom:12px;flex-wrap:wrap"><button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="fpbelxl">Als Excel herunterladen</button><button data-act="fpbelg">'+(D.gl?'Durchgehend ohne Gliederung':'Nach Positionen gliedern')+'</button><button '+zur+'>Zurück</button>'+
+  '<span class="muted" style="font-size:.8125rem">Als PDF: im Druckfenster als Drucker „Als PDF speichern“ wählen.</span></div>'+
+  '<h1>Belegliste Ausgaben</h1><p class="k">Anlage zum Verwendungsnachweis · '+esc(fpKurz(k))+'</p>'+
+  '<p>'+[st.geber,st.prog,st.az?'Az. '+st.az:'',st.von||st.bis?'Zeitraum '+hvFd(st.von)+' bis '+hvFd(st.bis):''].filter(Boolean).map(esc).join(' · ')+(st.geber||st.az?'':'<span class="muted">Stammdaten noch nicht eingetragen.</span>')+'</p>'+
+  '<p class="muted" style="font-size:.8125rem">Enthalten sind alle von Finanzen geprüften und bezahlten Belege, sortiert nach Datum der Zahlung. Stand '+hvFd(HEUTE)+'.</p>';
+ if(!D.rows.length)h+='<p class="muted">Noch keine geprüften und bezahlten Belege.</p>';
+ else h+='<table>'+kopf+'<tbody>'+(D.gl?D.gr.map(g=>'<tr><td colspan="6" style="padding-top:10px"><strong>'+esc(g.n)+'</strong></td></tr>'+g.L.map(zeile).join('')+zs('Zwischensumme '+esc(g.n),su(g.L))).join(''):D.rows.map(zeile).join(''))+zs('Gesamt',D.sum)+'</tbody></table>';
+ if(D.nb.length||D.zp.length)h+='<div class="box noprint" style="margin-top:14px"><p style="margin-top:0"><strong>Nicht in der Liste</strong></p><ul style="margin:0">'+
+  (D.nb.length?'<li>Geprüft, aber noch nicht bezahlt: '+D.nb.length+(D.nb.length===1?' Beleg':' Belege')+', '+cent(su(D.nb))+' ('+D.nb.map(x=>esc(belGrund(x))).join(', ')+')</li>':'')+
+  (D.zp.length?'<li>Noch bei Finanzen zu prüfen: '+D.zp.length+(D.zp.length===1?' Beleg':' Belege')+', '+cent(su(D.zp))+'</li>':'')+'</ul></div>';
+ return h+'<p class="muted" style="margin-top:16px;font-size:.75rem">Ausdruck aus der Büro-App. Die Originalbelege liegen in der Ablage.</p></div>'}
 // Frist fuer den Verwendungsnachweis: Aufgabe im Bereich Foerdermittel an die zustaendige Person (Vertretung sieht sie mit)
 function fpFrist(k,d){const f=FP[k];f.vnw=d;let t=A.find(a=>a.fproj===k&&open(a));if(!d){if(t)toast('Frist entfernt. Die Aufgabe bleibt bestehen, bitte dort die Frist anpassen.');return}
  if(t){t.frist=d;logA(t,'Frist aus „Projekte & Budget“: '+fd(d));toast('Frist der Aufgabe „'+t.t+'“ ist jetzt '+fd(d)+'.');return}
@@ -3220,7 +3245,7 @@ function render(){let v;pflichtAufgaben();
   // Thekenkräfte: nur der Bereich Bar und Gastronomie und dessen Aufgaben
   if(!ok.includes(S.view)||((S.view==='aufgabe'||S.view==='journal')&&!(z==='einsatz'?!!aa&&aa.b==='bg':ownTask(aa)))||(z==='einsatz'&&S.view==='bereich'&&S.b!=='bg'))S.view=ok[0]}
  // Kopf (mit Leiste, Mehr, Nachrichten) vor dem Inhalt; Inhalt in <main>, davor ein Sprunglink für die Tastatur
- v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,zettel:vZettel,journal:vJournal,deal:vDeal,vertrag:vVertrag,bericht:vBericht,externe:vExterne,zeiten:vZeiten,uebergabe:vUebergabe,runde:vRunde,kiprot:vKiProt,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bereichverwaltung:vBereichVerwaltung,dokumente:vDokumente,cockpit:vCockpit,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,fpdruck:vFpDruck,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche,nachrichten:vNachrichten,nachricht:vNachricht}[S.view]||vStart)().replace(['einsaetze','projekt'].includes(S.view)?'</h1>':'\u0000','</h1>'+naBox())+'</main>'+(S.view==='kalender'&&S.zFenster?zFensterHtml():'')}
+ v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,zettel:vZettel,journal:vJournal,deal:vDeal,vertrag:vVertrag,bericht:vBericht,externe:vExterne,zeiten:vZeiten,uebergabe:vUebergabe,runde:vRunde,kiprot:vKiProt,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bereichverwaltung:vBereichVerwaltung,dokumente:vDokumente,cockpit:vCockpit,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,fpdruck:vFpDruck,fpbel:vFpBel,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche,nachrichten:vNachrichten,nachricht:vNachricht}[S.view]||vStart)().replace(['einsaetze','projekt'].includes(S.view)?'</h1>':'\u0000','</h1>'+naBox())+'</main>'+(S.view==='kalender'&&S.zFenster?zFensterHtml():'')}
  const zfTop=($('.zfenster')||{}).scrollTop||0;$('#app').innerHTML=v;const zfd=$('dialog.zfenster');if(zfd){try{zfd.showModal()}catch(e){}zfd.scrollTop=zfTop}
  // 10.12.2026: Seitentitel im Browser-Tab nennt die Seite (Screenreader sagen ihn an)
  {const h=(zfd&&zfd.querySelector('h1'))||$('#inhalt h1');document.title=(h&&S.me?h.textContent.trim()+' – ':'')+'Büro-App Kulturzentrum'}
@@ -3332,7 +3357,13 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   // In der Liste: Fokus auf den nächsten Erledigt-Knopf (oder die Überschrift, wenn die Liste leer ist)
   if(liste){const ks=lsel?[...document.querySelectorAll(lsel+' .erl-knopf')]:[];const z=ks[Math.min(nr,ks.length-1)];if(z)z.focus({preventScroll:true});else{const h=document.querySelector('#inhalt h1');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}}}
  else if(act==='ichmenu'){S.ichMenu=!S.ichMenu;S.bell=false;S.mehr=false;render();if(S.ichMenu)fokusIn('.pop-ich')}
- else if(act==='fpdruck'){const k=fpListe()[+d.k];if(!k)return;S.fpDr=k;S.fpDrB=S.view==='bereich'?S.b:'fi';go('fpdruck')}
+ else if(act==='fpdruck'||act==='fpbel'){const k=fpListe()[+d.k];if(!k)return;S.fpDr=k;S.fpDrB=S.view==='bereich'?S.b:'fi';go(act)}
+else if(act==='fpbelg'){S.fpBelG=S.fpBelG==='durch'?'':'durch';render()}
+else if(act==='fpbelxl'){const k=S.fpDr,D=k&&FP[k]&&fpBelDaten(k);if(!D)return;const st=D.f.st||{};
+ const rows=[['Belegliste Ausgaben – Anlage zum Verwendungsnachweis'],['Projekt',fpKurz(k)],['Geldgeber',st.geber||''],['Aktenzeichen',st.az||''],['Stand',fdJ(HEUTE)],[],
+  ['1. Lfd. Nr. Beleg','2. Rechnungsdatum','3. Datum der Zahlung','4. Empfänger','5. Zahlungsgrund / Verwendungszweck','6. Betrag','7. davon Umsatzsteuer (sofern vorsteuerabzugsberechtigt)','Position im Finanzplan','Beleg-Nr. in der App']];
+ D.rows.forEach(x=>rows.push([x.nr,fdJ(belRd(x.b)),fdJ(belZd(x.b)),belEm(x.b),belGrund(x),zahl(x.c/100),'',x.pos,x.b.id]));
+ rows.push([],['','','','','Gesamt',zahl(D.sum/100)]);csvDl('Belegliste_'+fpKurz(k).replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g,'_')+'_'+HEUTE+'.csv',rows)}
 else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK=d.fp}else S.fpK=d.fp;S.fpNeu=false}go('bereich',{b:d.b,tab:d.t||(d.b==='fi'?'geld':d.b==='va'?'termine':d.b==='vm'?'belegung':'aufgaben')})}
  else if(act==='aufgabe')go('aufgabe',{a:+d.id});
  else if(act==='suche'){go('suche');const f=$('#such-q');if(f)f.focus()}
