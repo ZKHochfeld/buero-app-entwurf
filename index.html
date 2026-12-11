@@ -1449,7 +1449,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.
  }
  if(!a.parent&&a.ev!=null&&E[a.ev]&&E[a.ev].cal==='va')h+=abendExtraHtml(a);
  if(a.pack){h+='<h2>Packliste</h2><section class="panel">'+a.pack.map((x,i)=>'<label class="check" style="color:var(--fg);font-size:.9375rem;flex-direction:row"><input type="checkbox" data-act="pack" data-i="'+i+'"'+(x.ok?' checked':'')+'><span class="'+(x.ok?'done':'')+'">'+esc(x.t)+'</span></label>').join('')+
-  (()=>{const v=a.vl&&VL.find(y=>y.id===a.vl);return '<form class="inline" data-form="packneu"><label style="flex:1 1 220px">Fehlt etwas?<input id="pk-t" required placeholder="z. B. Verlängerungskabel" autocomplete="off"></label>'+
+  (()=>{const v=a.vl&&VL.find(y=>y.id===a.vl);return '<form class="inline" data-form="packneu"><label style="flex:1 1 220px">Fehlt etwas?<input id="pk-t" required placeholder="z. B. Verlängerungskabel; Gaffa-Tape; 2 Tischdecken" autocomplete="off" aria-describedby="pk-hilfe"><span id="pk-hilfe" class="muted" style="font-size:.8125rem">Mehrere Sachen mit ; trennen</span></label>'+
   (v?'<label class="check" style="flex-direction:row;color:var(--fg);font-size:.875rem"><input type="checkbox" id="pk-v" checked> Auch in den Ablauf „'+esc(v.name)+'“ (für die nächsten Male)</label>':'')+
   '<button class="primary">Hinzufügen</button></form>'})()+'</section>'}
  h+='<h2>Kommentare ('+a.k.length+')</h2><section class="panel">'+(a.k.length?'<ul class="list">'+a.k.map(k=>'<li><div class="main"><strong>'+esc(pn(k.p))+'</strong> <span class="muted" style="font-size:.8125rem">'+esc(k.am)+'</span><div>'+esc(k.t)+'</div></div></li>').join('')+'</ul>':'<p class="muted">Noch keine Kommentare.</p>')+
@@ -3605,9 +3605,9 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.d
   if(va)e.web=false;else{e.st='angefragt';e.miete=true}
   E.push(e);if(va)VA_E[vaName(e)]=e;a.ev=e.i;logA(a,'Termin angelegt und verknüpft: '+fd(e.d)+' '+e.t);
   toast('Termin im Kalender angelegt ('+(va?'Veranstaltungen':'Raumbelegung, angefragt')+') und mit der Aufgabe verknüpft.');go('deal',{ev:e.i})}
- else if(d.form==='packneu'&&a){const t=(val('pk-t')||'').trim();if(!t)return;a.pack.push({t,ok:false});logA(a,'Packliste ergänzt: '+t);
-  const cb=document.getElementById('pk-v'),v=a.vl&&VL.find(y=>y.id===a.vl);let m='Zur Packliste hinzugefügt.';
-  if(cb&&cb.checked&&v&&!v.items.some(i=>i.typ==='Packliste'&&i.t===t)){v.items.push({typ:'Packliste',t,von:S.me});m='Hinzugefügt, auch im Ablauf „'+v.name+'“.'}
+ else if(d.form==='packneu'&&a){const neu=(val('pk-t')||'').split(';').map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean).filter((t,i,l)=>l.findIndex(y=>y.toLowerCase()===t.toLowerCase())===i).filter(t=>!a.pack.some(p=>p.t.toLowerCase()===t.toLowerCase()));if(!neu.length){toast('Steht schon auf der Packliste.');return}neu.forEach(t=>a.pack.push({t,ok:false}));logA(a,'Packliste ergänzt: '+neu.join(', '));
+  const cb=document.getElementById('pk-v'),v=a.vl&&VL.find(y=>y.id===a.vl);let m=neu.length>1?neu.length+' Sachen zur Packliste hinzugefügt.':'Zur Packliste hinzugefügt.';
+  if(cb&&cb.checked&&v){const vn=neu.filter(t=>!v.items.some(i=>i.typ==='Packliste'&&i.t===t));vn.forEach(t=>v.items.push({typ:'Packliste',t,von:S.me}));if(vn.length)m=(neu.length>1?neu.length+' Sachen hinzugefügt':'Hinzugefügt')+', auch im Ablauf „'+v.name+'“.'}
   toast(m);render()}
  else if(d.form==='mg'){let m=MG.find(x=>x.id===S.mgEdit);const neu=!m;if(neu){m={id:Math.max(0,...MG.map(x=>x.id))+1,g:d.g};MG.push(m)}
   const aus=document.getElementById('mg-aus')?val('mg-aus'):(m.aus||'');if(aus&&aus<val('mg-seit')){if(neu)MG.pop();toast('Der Austritt liegt vor dem Beitritt. Bitte das Datum prüfen.');return}
