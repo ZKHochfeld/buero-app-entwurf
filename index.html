@@ -26,18 +26,18 @@
 :root{
   --bg:#fbf4e2; --surface:#fffdf7; --surface-2:#f4e8cb; --fg:#3a1c0c; --muted:#6b4a35; --line:#e3d2ab; --klick:#a84a00;
   --accent:#c4271a; --accent-fill:#e63323; --on-accent:#140700; --hi:#f4b740;
-  --ok:#2c6e45; --ok-bg:#e3f1e6; --warn-bg:#fdf0c9; --crit:#b3261e; --crit-bg:#fbe1dc;
+  --ok:#2c6e45; --ok-bg:#e3f1e6; --warn-bg:#fdf0c9; --ora:#8a4a00; --ora-bg:#fde0c4; --crit:#b3261e; --crit-bg:#fbe1dc;
   --font:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --r:10px;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#1b0d05; --surface:#26140a; --surface-2:#33200f; --fg:#f4e8cb; --muted:#cdb58f; --line:#4a2e18; --klick:#ffad5c;
   --accent:#ff7a66; --accent-fill:#e63323; --on-accent:#140700; --hi:#f4b740;
-  --ok:#8fd6a6; --ok-bg:#16301f; --warn-bg:#3a2d0c; --crit:#ff8f80; --crit-bg:#3d1712; color-scheme:dark }}
+  --ok:#8fd6a6; --ok-bg:#16301f; --warn-bg:#3a2d0c; --ora:#ffb36b; --ora-bg:#3d2410; --crit:#ff8f80; --crit-bg:#3d1712; color-scheme:dark }}
 :root[data-theme="dark"]{
   --bg:#1b0d05; --surface:#26140a; --surface-2:#33200f; --fg:#f4e8cb; --muted:#cdb58f; --line:#4a2e18; --klick:#ffad5c;
   --accent:#ff7a66; --accent-fill:#e63323; --on-accent:#140700; --hi:#f4b740;
-  --ok:#8fd6a6; --ok-bg:#16301f; --warn-bg:#3a2d0c; --crit:#ff8f80; --crit-bg:#3d1712; color-scheme:dark }
+  --ok:#8fd6a6; --ok-bg:#16301f; --warn-bg:#3a2d0c; --ora:#ffb36b; --ora-bg:#3d2410; --crit:#ff8f80; --crit-bg:#3d1712; color-scheme:dark }
 /* Farbschema B (entschieden 02.12.2026): Rot nur für Warnungen, Knöpfe und Reiter dunkelbraun (im Dunkelmodus creme). */
 :root[data-farbe="b"]{--accent:#3a1c0c;--btn-bg:#3a1c0c;--btn-fg:#fbf4e2;--sel:#3a1c0c;--on-sel:#fbf4e2;--tab-bg:#3a1c0c;--tab-fg:#fbf4e2}
 @media (prefers-color-scheme: dark){
@@ -123,6 +123,7 @@ h3{font-size:.9375rem;margin:0 0 8px;font-weight:600}
 .chip.crit{background:var(--crit-bg);color:var(--crit);border-color:transparent;font-weight:600}
 .chip.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
 .chip.warn{background:var(--warn-bg);border-color:transparent}
+.chip.ora{background:var(--ora-bg);color:var(--ora);border-color:transparent}
 .chip.pub{background:transparent;border-style:dashed}
 .chip.bk{color:var(--fg);font-weight:600;font-size:.75rem;padding:1px 8px}
 .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
@@ -2238,18 +2239,19 @@ function fpZahl(k){const f=FP[k],st=f.st||{},gepr=fpTeile(k).filter(x=>x.b.st===
   zeit=st.von&&st.bis&&st.bis>st.von?Math.min(100,Math.max(0,Math.round((new Date(HEUTE)-new Date(st.von))/(new Date(st.bis)-new Date(st.von))*1000)/10)):null;
  let a='grau',w='Zeitraum oder Budget fehlt';
  if(ueb.length){a='rot';w='überzogen: '+ueb.join(', ')}
- else if(f.vnw&&f.vnw<=dPlus(HEUTE,14)){a='rot';w=f.vnw<HEUTE?'Verwendungsnachweis überfällig':'Verwendungsnachweis in weniger als 2 Wochen fällig'}
  else if(pct!=null&&zeit!=null){const zt=zeit.toLocaleString('de-DE'),pt=pct.toLocaleString('de-DE');if(zeit-pct>25){a='gelb';w=zt+' % der Zeit um, erst '+pt+' % ausgegeben'}else{a='grün';w='im Plan: '+zt+' % der Zeit, '+pt+' % ausgegeben'}}
- return {f,st,bud,hb,sb:bud-hb,hi,si:gi-hi,gi,pct,zeit,mit,foerd,a,w}}
-const FP_AMPEL={'grün':'ok','gelb':'warn','rot':'crit','grau':''};
+ // Frist-Farbe wie in der Förder-Master-Tabelle (Entscheidung Özkan 12.12.2026): rot bis 14 Tage, orange 15–60, grün über 60, grau überfällig
+ const ft=f.vnw?Math.round((new Date(f.vnw)-new Date(HEUTE))/864e5):null,fa=ft==null?'':ft<0?'grau':ft<=14?'rot':ft<=60?'orange':'grün',fw=ft==null?'keine Frist eingetragen':ft<0?'überfällig seit '+(-ft)+(ft===-1?' Tag':' Tagen'):ft===0?'heute fällig':'noch '+ft+(ft===1?' Tag':' Tage');
+ return {f,st,bud,hb,sb:bud-hb,hi,si:gi-hi,gi,pct,zeit,mit,foerd,a,w,ft,fa,fw}}
+const FP_AMPEL={'grün':'ok','gelb':'warn','orange':'ora','rot':'crit','grau':''};
 function fpUeHtml(){const FL=fpListe().filter(k=>!FP[k].ab);if(!FL.length)return '<p class="muted">Kein laufendes Förderprojekt.</p>';
  const R=FL.map(k=>({k,z:fpZahl(k)})),T=R.reduce((s,{z})=>({foerd:s.foerd+(z.foerd||0),bud:s.bud+z.bud,hb:s.hb+z.hb,sb:s.sb+z.sb,hi:s.hi+z.hi,si:s.si+z.si,gi:s.gi+z.gi,mit:s.mit+z.mit}),{foerd:0,bud:0,hb:0,sb:0,hi:0,si:0,gi:0,mit:0}),
   r=x=>'<td style="text-align:right">'+x+'</td>',pz=(g,b)=>b?(Math.round(g/b*1000)/10).toLocaleString('de-DE')+' %':'–';
- return '<div class="scroll"><table><thead><tr><th>Projekt</th><th>Geldgeber</th><th style="text-align:right">Förder­betrag</th><th style="text-align:right">Gesamt­budget</th><th style="text-align:right">Honorar-Budget</th><th style="text-align:right">Sach-Budget</th><th style="text-align:right">Honorar-Ist</th><th style="text-align:right">Sach-Ist</th><th style="text-align:right">Gesamt verausgabt</th><th style="text-align:right">verausgabt</th><th>Ampel</th><th>Mittel erhalten</th></tr></thead><tbody>'+
+ return '<div class="scroll"><table><thead><tr><th>Projekt</th><th>Geldgeber</th><th style="text-align:right">Förder­betrag</th><th style="text-align:right">Gesamt­budget</th><th style="text-align:right">Honorar-Budget</th><th style="text-align:right">Sach-Budget</th><th style="text-align:right">Honorar-Ist</th><th style="text-align:right">Sach-Ist</th><th style="text-align:right">Gesamt verausgabt</th><th style="text-align:right">verausgabt</th><th>Ampel Geld</th><th>Frist Verwendungs­nachweis</th><th>Mittel erhalten</th></tr></thead><tbody>'+
   R.map(({k,z})=>'<tr><td><strong>'+esc(fpKurz(k))+'</strong></td><td>'+esc(z.st.geber||'–')+'</td>'+r(z.foerd!=null?cent(z.foerd):'–')+r(cent(z.bud))+r(cent(z.hb))+r(cent(z.sb))+r(cent(z.hi))+r(cent(z.si))+r(cent(z.gi))+r(pz(z.gi,z.bud))+
-   '<td><span class="chip '+FP_AMPEL[z.a]+'">● '+z.a+'</span><div class="muted" style="font-size:.75rem">'+esc(z.w)+'</div></td><td>'+(z.mit?cent(z.mit)+(z.foerd?' von '+cent(z.foerd):''):'<span class="muted">noch nichts</span>')+'</td></tr>').join('')+
-  '<tr><td colspan="2"><strong>Summe</strong></td>'+[T.foerd,T.bud,T.hb,T.sb,T.hi,T.si,T.gi].map(x=>r('<strong>'+cent(x)+'</strong>')).join('')+r('<strong>'+pz(T.gi,T.bud)+'</strong>')+'<td></td><td><strong>'+cent(T.mit)+'</strong></td></tr></tbody></table></div>'+
-  '<p class="muted" style="font-size:.75rem;margin-top:8px"><strong>So rechnet die Ampel:</strong> rot = eine Position ist überzogen oder der Verwendungsnachweis ist in weniger als zwei Wochen fällig. gelb = mehr als 25 Prozentpunkte weniger ausgegeben, als vom Zeitraum schon vergangen ist. grün = im Plan. grau = Zeitraum oder Budget fehlt. Ist = von Finanzen geprüfte Belege. Honorar = Positionen mit „Honorar“ im Namen, alles andere zählt als Sachkosten.</p>'}
+   '<td><span class="chip '+FP_AMPEL[z.a]+'">● '+z.a+'</span><div class="muted" style="font-size:.75rem">'+esc(z.w)+'</div></td><td>'+(z.fa?'<span class="chip '+FP_AMPEL[z.fa]+'">● '+z.fa+'</span><div class="muted" style="font-size:.75rem">'+hvFd(z.f.vnw)+', '+esc(z.fw)+'</div>':'<span class="muted">'+esc(z.fw)+'</span>')+'</td><td>'+(z.mit?cent(z.mit)+(z.foerd?' von '+cent(z.foerd):''):'<span class="muted">noch nichts</span>')+'</td></tr>').join('')+
+  '<tr><td colspan="2"><strong>Summe</strong></td>'+[T.foerd,T.bud,T.hb,T.sb,T.hi,T.si,T.gi].map(x=>r('<strong>'+cent(x)+'</strong>')).join('')+r('<strong>'+pz(T.gi,T.bud)+'</strong>')+'<td></td><td></td><td><strong>'+cent(T.mit)+'</strong></td></tr></tbody></table></div>'+
+  '<p class="muted" style="font-size:.75rem;margin-top:8px"><strong>Ampel Geld:</strong> rot = eine Position ist überzogen. gelb = mehr als 25 Prozentpunkte weniger ausgegeben, als vom Zeitraum schon vergangen ist. grün = im Plan. grau = Zeitraum oder Budget fehlt. <strong>Frist Verwendungsnachweis</strong> wie in der Förder-Master-Tabelle: rot = höchstens 2 Wochen, orange = 15 bis 60 Tage, grün = mehr als 60 Tage, grau = überfällig. Ist = von Finanzen geprüfte Belege. Honorar = Positionen mit „Honorar“ im Namen, alles andere zählt als Sachkosten.</p>'}
 function vFpUe(){if(!fpDarf())return '<div class="wrap"><p class="muted">Keine Berechtigung.</p></div>';
  return '<div class="wrap zettel" style="max-width:none"><style>@media print{@page{size:A4 landscape}}</style><div class="row noprint" style="margin-bottom:12px;flex-wrap:wrap"><button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="fpuexl">Als Excel herunterladen</button><button data-act="bereich" data-b="'+esc(S.fpDrB||'fi')+'" data-t="fp">Zurück</button><span class="muted" style="font-size:.8125rem">Als PDF: im Druckfenster als Drucker „Als PDF speichern“ wählen. Quer gedruckt.</span></div>'+
   '<h1>Projektmonitoring laufende Förderungen</h1><p class="k">Stand '+hvFd(HEUTE)+'</p>'+fpUeHtml()+'<p class="muted" style="margin-top:16px;font-size:.75rem">Ausdruck aus der Büro-App.</p></div>'}
@@ -3397,8 +3399,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='ichmenu'){S.ichMenu=!S.ichMenu;S.bell=false;S.mehr=false;render();if(S.ichMenu)fokusIn('.pop-ich')}
  else if(act==='fpdruck'||act==='fpbel'){const k=fpListe()[+d.k];if(!k)return;S.fpDr=k;S.fpDrB=S.view==='bereich'?S.b:'fi';go(act)}
 else if(act==='fpue'){S.fpDrB=S.view==='bereich'?S.b:'fi';go('fpue')}
-else if(act==='fpuexl'){const FL=fpListe().filter(k=>!FP[k].ab),z2=c=>zahl(c/100);const rows=[['Projektmonitoring laufende Förderungen'],['Stand',fdJ(HEUTE)],[],['Projekt','Geldgeber','Förderbetrag (€)','Gesamtbudget (€)','Honorar-Budget (€)','Sach-Budget (€)','Honorar-Ist (€)','Sach-Ist (€)','Gesamt verausgabt (€)','verausgabt %','Ampel','Grund','Mittel erhalten (€)']];
- FL.forEach(k=>{const z=fpZahl(k);rows.push([fpKurz(k),z.st.geber||'',z.foerd!=null?z2(z.foerd):'',z2(z.bud),z2(z.hb),z2(z.sb),z2(z.hi),z2(z.si),z2(z.gi),z.pct!=null?String(z.pct).replace('.',','):'',z.a,z.w,z2(z.mit)])});csvDl('Projektmonitoring_'+HEUTE+'.csv',rows)}
+else if(act==='fpuexl'){const FL=fpListe().filter(k=>!FP[k].ab),z2=c=>zahl(c/100);const rows=[['Projektmonitoring laufende Förderungen'],['Stand',fdJ(HEUTE)],[],['Projekt','Geldgeber','Förderbetrag (€)','Gesamtbudget (€)','Honorar-Budget (€)','Sach-Budget (€)','Honorar-Ist (€)','Sach-Ist (€)','Gesamt verausgabt (€)','verausgabt %','Ampel Geld','Grund','Frist Verwendungsnachweis','Frist-Farbe','Mittel erhalten (€)']];
+ FL.forEach(k=>{const z=fpZahl(k);rows.push([fpKurz(k),z.st.geber||'',z.foerd!=null?z2(z.foerd):'',z2(z.bud),z2(z.hb),z2(z.sb),z2(z.hi),z2(z.si),z2(z.gi),z.pct!=null?String(z.pct).replace('.',','):'',z.a,z.w,z.f.vnw?fdJ(z.f.vnw)+' ('+z.fw+')':z.fw,z.fa,z2(z.mit)])});csvDl('Projektmonitoring_'+HEUTE+'.csv',rows)}
 else if(act==='fpmit'){const k=d.k!=null?fpListe()[+d.k]:null;S.fpMit=!k||S.fpMit===k?null:k;render()}
 else if(act==='fpmitdel'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k],m=f&&(f.mittel||[])[+d.j];if(!m)return;if(!frag('Zahlung vom Geldgeber ('+m.art+', '+cent(Math.round(m.b*100))+' am '+hvFd(m.am)+') entfernen?'))return;f.mittel.splice(+d.j,1);(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Zahlung vom Geldgeber entfernt: '+m.art+', '+cent(Math.round(m.b*100))});toast('Entfernt.');render()}
 else if(act==='fpbelg'){S.fpBelG=S.fpBelG==='durch'?'':'durch';render()}
