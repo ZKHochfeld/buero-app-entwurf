@@ -2043,7 +2043,11 @@ const MWST=['','19 %','7 %','steuerfrei'];
 const MODUS={kein:'Kein Eintritt (keine Abendkasse)',verein:'Eintritt bleibt beim Verein',band_aus:'Wir kassieren, die Band bekommt den Eintritt (Quittung)',band_selbst:'Die Band kassiert selbst (keine Abendkasse)'};
 function kAktiv(k){if(k.ft)return ['ft'];return k.modus==='band_selbst'||k.modus==='kein'?['theke']:['abend','theke']}
 function kAlle(k){const r={};let ges=0;kAktiv(k).forEach(s=>{r[s]=kCalc(k[s]);ges+=r[s].ges});r.ges=ges;return r}
-function ergHtml(r,s){return '<p>Kasse nachher '+cent(r.e)+' − Wechselgeld vorher '+cent(r.a)+' + Barausgaben '+cent(r.aus)+(r.rein?' − nachgelegt '+cent(r.rein):'')+(r.raus?' + herausgenommen '+cent(r.raus):'')+' = <strong>bar '+cent(r.ein)+'</strong></p><p>+ Karte (PayPal POS) '+cent(r.karte)+' = <strong>'+POS2[s]+' gesamt '+cent(r.ges)+'</strong></p>'+(s==='ft'?(r.getr!=null?'<p>davon Getränke (19 %) '+cent(r.getr)+' · Essen (7 %) = Rest '+cent(r.ges-r.getr)+'</p>':'<p class="muted">Getränke-Anteil fehlt noch (Tagesbericht PayPal POS).</p>'):'')+(r.ein<0?'<p>Achtung: Nachher ist weniger Geld in der Kasse als vorher. Bitte noch einmal zählen und Barausgaben prüfen.</p>':'')}
+// Bar-Soll je Kasse: eingetragen (kk.soll) oder bei der Abendkasse vorgeschlagen aus zahlende Gaeste x Eintritt - Karte
+function kSoll(v,s){const k=KASSE[v],kk=k&&k[s];if(!kk)return null;if(kk.soll!=null)return {c:kk.soll,vor:false,t:kk.diffTxt};
+ if(s==='abend'&&k.modus!=='kein'){const p=Math.round((+(VD[v]&&VD[v].preis)||0)*100),g=+k.gaeste||0;if(p>0&&g>0)return {c:g*p-(kk.karte||0),vor:true,txt:g+' zahlende Gäste × '+cent(p)+' − Karte '+cent(kk.karte||0),t:kk.diffTxt}}return null}
+function sollHtml(r,so){if(!so)return '';const d=r.ein-so.c;return '<p>Bar-Soll '+(so.vor?'(Vorschlag: '+so.txt+') ':'')+cent(so.c)+' · bar gezählt '+cent(r.ein)+' · <strong>'+(d===0?'stimmt':d<0?'Fehlbetrag −'+cent(-d):'Überschuss +'+cent(d))+'</strong></p>'+(d!==0&&so.t?'<p>Erklärung: '+esc(so.t)+'</p>':'')}
+function ergHtml(r,s,so){return sollHtml(r,so)+'<p>Kasse nachher '+cent(r.e)+' − Wechselgeld vorher '+cent(r.a)+' + Barausgaben '+cent(r.aus)+(r.rein?' − nachgelegt '+cent(r.rein):'')+(r.raus?' + herausgenommen '+cent(r.raus):'')+' = <strong>bar '+cent(r.ein)+'</strong></p><p>+ Karte (PayPal POS) '+cent(r.karte)+' = <strong>'+POS2[s]+' gesamt '+cent(r.ges)+'</strong></p>'+(s==='ft'?(r.getr!=null?'<p>davon Getränke (19 %) '+cent(r.getr)+' · Essen (7 %) = Rest '+cent(r.ges-r.getr)+'</p>':'<p class="muted">Getränke-Anteil fehlt noch (Tagesbericht PayPal POS).</p>'):'')+(r.ein<0?'<p>Achtung: Nachher ist weniger Geld in der Kasse als vorher. Bitte noch einmal zählen und Barausgaben prüfen.</p>':'')}
 function kProtokoll(kk,edit,i,s){const r=kCalc(kk),inp=(w,c)=>'<input type="number" min="0" step="1" inputmode="numeric" style="width:70px;text-align:right" data-kz="'+w+'" data-ks="'+s+'" data-c="'+c+'" data-va="'+i+'" value="'+(kk[w][c]||'')+'" aria-label="'+KS2[s]+', '+stLbl(c)+(w==='a'?' vorher':' nachher')+', Stückzahl">';
  return '<div class="scroll"><table class="kprot"><thead><tr><th>Schein / Münze</th><th>Vorher (Stück)</th><th>Vorher (€)</th><th>Nachher (Stück)</th><th>Nachher (€)</th></tr></thead><tbody>'+
  STUECK.filter(c=>edit||kk.a[c]||kk.e[c]).map(c=>'<tr><td>'+stLbl(c)+'</td><td data-l="Vorher">'+(edit?inp('a',c):(kk.a[c]||0))+'</td><td id="kz-'+i+'-'+s+'-a-'+c+'">'+cent(c*(+kk.a[c]||0))+'</td><td data-l="Nachher">'+(edit?inp('e',c):(kk.e[c]||0))+'</td><td id="kz-'+i+'-'+s+'-e-'+c+'">'+cent(c*(+kk.e[c]||0))+'</td></tr>').join('')+
@@ -2057,9 +2061,10 @@ function kTeil(k,s,i){const kk=k[s],r=kCalc(kk);
  '<div class="row" style="align-items:flex-end"><label class="grow">Wofür<input id="k-'+s+'-ap" placeholder="z. B. Eis an der Tankstelle"></label><label>Betrag (€)<input id="k-'+s+'-ab" type="number" step="0.01" min="0" style="width:110px"></label><label>Beleg-Nr.<input id="k-'+s+'-ag" style="width:100px" placeholder="z. B. 1"></label><button type="button" data-act="kaus" data-ks="'+s+'" data-va="'+i+'">Barausgabe dazu</button></div>'+
  '<p style="margin:10px 0 2px"><strong>Geld rein oder raus während des Abends</strong> <span class="muted" style="font-size:.8125rem">(keine Einnahme und keine Ausgabe, wird nur verrechnet)</span></p><div class="row" style="align-items:flex-end"><label>Nachgelegt, z. B. Wechselgeld (€)<input type="number" step="0.01" min="0" style="width:120px" data-kk="rein" data-ks="'+s+'" data-va="'+i+'" value="'+(kk.rein?kk.rein/100:'')+'"></label><label>Herausgenommen, z. B. in den Tresor (€)<input type="number" step="0.01" min="0" style="width:120px" data-kk="raus" data-ks="'+s+'" data-va="'+i+'" value="'+(kk.raus?kk.raus/100:'')+'"></label></div>'+
  '<label style="margin-top:10px;max-width:320px">Kartenzahlungen laut PayPal POS (€)<input type="number" step="0.01" min="0" data-kk="karte" data-ks="'+s+'" data-va="'+i+'" value="'+(kk.karte?kk.karte/100:'')+'" placeholder="aus dem Tagesbericht"></label>'+
+ (()=>{const so=kSoll(VERANST[i],s);return '<div class="row" style="align-items:flex-end;margin-top:10px"><label style="max-width:320px">Bar-Soll laut '+(s==='abend'?'Strichliste':'Tagesbericht PayPal POS oder Strichliste')+' (€)<input type="number" step="0.01" data-kk="soll" data-ks="'+s+'" data-va="'+i+'" value="'+(kk.soll!=null?kk.soll/100:'')+'" placeholder="'+(so&&so.vor?'Vorschlag '+(so.c/100).toFixed(2).replace('.',','):'leer = kein Vergleich')+'"></label><label class="grow">Erklärung, falls Soll und Zählung abweichen<input data-kk="diffTxt" data-ks="'+s+'" data-va="'+i+'" value="'+esc(kk.diffTxt||'')+'" placeholder="z. B. Wechselgeld falsch herausgegeben"></label></div>'})()+
  (s==='ft'?'<label style="margin-top:10px;max-width:320px">Davon Getränke (19 %), bar und Karte zusammen (€)<input type="number" step="0.01" min="0" data-kk="getr" data-ks="'+s+'" data-va="'+i+'" value="'+(kk.getr!=null?kk.getr/100:'')+'" placeholder="aus dem Tagesbericht"></label>':'')+
  '<p class="muted" style="font-size:.8125rem;margin:4px 0 0">Den Tagesbericht aus PayPal POS als PDF in die Aufgabe hängen. Nur den Kartenanteil eintragen, damit Bargeld nicht doppelt zählt.</p>'+
- '<div class="box ok" id="kz-'+i+'-'+s+'-erg" style="margin-top:10px">'+ergHtml(r,s)+'</div></div>'}
+ '<div class="box ok" id="kz-'+i+'-'+s+'-erg" style="margin-top:10px">'+ergHtml(r,s,kSoll(VERANST[i],s))+'</div></div>'}
 function ftVa(v){return /Foodtruck/.test(v)||(VA_E[v]&&VA_E[v].b==='ft')}
 function kasseHtml(v){const h=kasseHtml0(v);return (isMem('fi',S.me)||(ftVa(v)&&isMem('ft',S.me))?azFotoHtml(v):'')+h}
 function kasseHtml0(v){if(!(isMem('fi',S.me)||(ftVa(v)&&isMem('ft',S.me))))return '<div class="box"><p>Die Kassenabrechnung sehen nur die Personen, die Finanzen machen.</p></div>';
@@ -2067,7 +2072,7 @@ function kasseHtml0(v){if(!(isMem('fi',S.me)||(ftVa(v)&&isMem('ft',S.me))))retur
  const i=VERANST.indexOf(v),neu=()=>({a:{},e:{},aus:[],karte:0}),k=KASSE[v]||(KASSE[v]={abend:neu(),theke:neu(),ft:ftVa(v)?neu():null,modus:ftVa(v)?'kein':'verein',mw:{abend:'',theke:'19 %',ft:''},von:S.me,fertig:null});
  // Lohn bar am Abend (Stundenzettel): kommt von selbst als Barausgabe in die passende Kasse
  if(!k.fertig)A.forEach(a=>{const b=a.barAus;if(b&&!b.drin&&b.va===v){const s=k[b.kasse]?b.kasse:'abend';k[s].aus.push({p:'Lohn bar: '+pn(a.p)+' ('+a.t+')',c:b.c,beleg:'Quittung '+pn(a.p)});b.drin=true}});
- if(k.fertig){const r=kAlle(k);return '<section class="panel"><h3>Kasse abgerechnet: '+esc(v)+(k.nr?' · Kassenbericht Nr. '+esc(k.nr):'')+'</h3><p>'+esc(MODUS[k.modus])+'.</p>'+kAktiv(k).map(s=>'<div class="box ok" style="margin-top:8px"><p><strong>'+KS2[s]+'</strong> (Mehrwertsteuer '+esc(s==='ft'?'Essen 7 %, Getränke 19 %':k.mw[s]||'nicht gewählt')+')</p>'+ergHtml(r[s],s)+'</div>').join('')+
+ if(k.fertig){const r=kAlle(k);return '<section class="panel"><h3>Kasse abgerechnet: '+esc(v)+(k.nr?' · Kassenbericht Nr. '+esc(k.nr):'')+'</h3><p>'+esc(MODUS[k.modus])+'.</p>'+kAktiv(k).map(s=>'<div class="box ok" style="margin-top:8px"><p><strong>'+KS2[s]+'</strong> (Mehrwertsteuer '+esc(s==='ft'?'Essen 7 %, Getränke 19 %':k.mw[s]||'nicht gewählt')+')</p>'+ergHtml(r[s],s,kSoll(v,s))+'</div>').join('')+
   '<p class="muted" style="font-size:.8125rem">Gezählt von '+esc(pn(k.fertig.von))+(k.fertig.um?' um '+esc(k.fertig.um)+' Uhr':'')+', abgeschlossen am '+esc(k.fertig.am)+'. Papierzettel und Belege 10 Jahre aufbewahren.</p>'+
   kAktiv(k).map(s=>'<details open><summary>Zählprotokoll '+KS2[s]+'</summary>'+kProtokoll(k[s],false,i,s)+(k[s].aus.length?'<ul>'+k[s].aus.map(x=>'<li>'+esc(x.p)+': '+cent(x.c)+' (Beleg '+esc(x.beleg||'fehlt')+')</li>').join('')+'</ul>':'')+'</details>').join('')+'</section>'}
  const opt=(sel,leer)=>(leer?'<option value="">niemand</option>':'')+P.filter(p=>planbar(p.id)).map(p=>'<option value="'+p.id+'"'+(p.id===sel?' selected':'')+'>'+esc(p.name)+'</option>').join('');
@@ -2082,6 +2087,7 @@ function kFertig(i){const v=VERANST[i],k=KASSE[v],r=kAlle(k),akt=kAktiv(k);
  if(akt.includes('ft')&&r.ft.ges!==0){if(r.ft.getr==null){toast('Bitte eintragen, wie viel davon Getränke waren (Tagesbericht PayPal POS). Keine Getränke verkauft? Dann 0.');return}if(r.ft.getr>r.ft.ges){toast('Die Getränke sind mehr als der ganze Verkauf. Bitte den Tagesbericht prüfen.');return}}
  const ohneSatz=akt.filter(s=>s!=='ft'&&r[s].ges!==0&&!k.mw[s]);if(ohneSatz.length){toast('Bitte den Mehrwertsteuersatz wählen: '+ohneSatz.map(s=>POS2[s]).join(', ')+'.');return}
  
+ const ohneErkl=akt.filter(s=>{const so=kSoll(v,s);return so&&r[s].ein!==so.c&&!(k[s].diffTxt||'').trim()});if(ohneErkl.length){toast('Bar-Soll und Zählung weichen ab ('+ohneErkl.map(s=>KS2[s]).join(', ')+'). Bitte die Differenz kurz erklären.');return}
  if(!k.um){toast('Bitte eintragen, um wie viel Uhr gezählt wurde.');return}
  // Fortlaufende Nummer je Jahr; bleibt erhalten, wenn die Abrechnung wieder geoeffnet wird
  if(!k.nr){const j=HEUTE.slice(0,4),n=Object.values(KASSE).filter(x=>x&&x.nr&&x.nr.startsWith(j+'-')).length+1;k.nr=j+'-'+String(n).padStart(3,'0')}
@@ -3418,7 +3424,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
 });
 document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  if(d.such){S.q=el.value;const r=document.getElementById('such-erg');if(r)r.innerHTML=suchErgHtml();return}
- if(d.kg){KASSE[VERANST[+d.va]].gaeste=el.value;return}
+ if(d.kg){const v=VERANST[+d.va],k=KASSE[v];k.gaeste=el.value;const x=document.getElementById('kz-'+d.va+'-abend-erg');if(x&&k.abend)x.innerHTML=ergHtml(kCalc(k.abend),'abend',kSoll(v,'abend'));return}
  if(d.sp&&S.sp){S.sp[d.sp]=el.value;spDraw();return}
  if(d.sptext&&S.sp){S.sp.text=el.value;if(S.sp.ok){S.sp.ok=null;PM[S.sp.i].status='';const st=document.getElementById('sp-st');if(st)st.innerHTML='<span class="chip warn">Geändert, bitte neu freigeben</span>';const b=document.querySelector('[data-act="spok"]');if(b)b.disabled=false}return}
  if(d.act==='belbetr'){const b=BEL.find(x=>x.id===+d.id);if(!b)return;b.teile[+d.j].b=el.value===''?'':+el.value;const su=document.getElementById('bsum-'+b.id);if(su)su.outerHTML=belSumHtml(b);return}
@@ -3426,9 +3432,11 @@ document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  const kk=KASSE[VERANST[+d.va]][d.ks],s=d.ks,set=(id,t)=>{const x=document.getElementById(id);if(x)x.innerHTML=t};
  if(d.kk==='getr')kk.getr=el.value===''?null:Math.max(0,Math.round((+el.value||0)*100));
  else if(d.kk==='rein'||d.kk==='raus')kk[d.kk]=Math.max(0,Math.round((+el.value||0)*100));
+ else if(d.kk==='soll')kk.soll=el.value===''?null:Math.round((+el.value||0)*100);
+ else if(d.kk==='diffTxt')kk.diffTxt=el.value;
  else if(d.kk)kk.karte=Math.max(0,Math.round((+el.value||0)*100));
  else{kk[d.kz][d.c]=Math.max(0,Math.floor(+el.value||0));set('kz-'+d.va+'-'+s+'-'+d.kz+'-'+d.c,cent(d.c*kk[d.kz][d.c]))}
- const r=kCalc(kk);set('kz-'+d.va+'-'+s+'-sa',cent(r.a));set('kz-'+d.va+'-'+s+'-se',cent(r.e));set('kz-'+d.va+'-'+s+'-erg',ergHtml(r,s))});
+ const r=kCalc(kk);set('kz-'+d.va+'-'+s+'-sa',cent(r.a));set('kz-'+d.va+'-'+s+'-se',cent(r.e));set('kz-'+d.va+'-'+s+'-erg',ergHtml(r,s,kSoll(VERANST[+d.va],s)))});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.dataset,a=S.a&&A.find(x=>x.id===S.a),val=id=>(document.getElementById(id)||{}).value;
  if(d.form==='webed'){const ev=E[+d.i],w=webWb(ev),k='wb-'+ev.i,frei=!!(e.submitter&&e.submitter.dataset.frei);
   w.bn=(val(k+'-bn')||'').trim();w.recht=!!(document.getElementById(k+'-recht')||{}).checked;w.txt=(val(k+'-txt')||'').trim();w.kat=(val(k+'-kat')||'').trim();w.ein=(val(k+'-ein')||'').trim();w.bf=(val(k+'-bf')||'').trim();
@@ -3595,7 +3603,7 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
  syncVD(e1);syncVD(e2);
  // Kasse 14.11.: je 100 € Wechselgeld
  const W=()=>({1000:5,500:4,200:10,100:10});
- KASSE[v1]={abend:{a:W(),e:{5000:6,2000:15,1000:16,500:16,200:10,100:20},aus:[],karte:10000},theke:{a:W(),e:{5000:4,2000:12,1000:15,500:14,200:20,100:30,50:20},aus:[{p:'Eiswürfel von der Tankstelle',c:1200,beleg:'Bon liegt in der Kasse'}],karte:9800},
+ KASSE[v1]={abend:{a:W(),e:{5000:6,2000:15,1000:16,500:16,200:10,100:20},aus:[],karte:10000,diffTxt:'8 Gäste ermäßigt (5 € statt 10 €), siehe Strichliste'},theke:{a:W(),e:{5000:4,2000:12,1000:15,500:14,200:20,100:30,50:20},aus:[{p:'Eiswürfel von der Tankstelle',c:1200,beleg:'Bon liegt in der Kasse'}],karte:9800},
   ft:null,modus:'verein',mw:{abend:'7 %',theke:'19 %',ft:''},von:'mira',um:'23:30',fertig:null,gaeste:'92'};
  kFertig(VERANST.indexOf(v1));KASSE[v1].fertig.am='14.11.2026, 23:40';
  A.filter(t=>t.kasse&&t.kasse.va===v1).forEach(t=>{t.p='mira';if(t.log[0]){t.log[0].p='mira';t.log[0].am='14.11., 23:40'}});
