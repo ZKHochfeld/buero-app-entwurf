@@ -3171,11 +3171,12 @@ document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.datase
 document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.invauf;if(g!==undefined)(S.invAuf=S.invAuf||{})[g]=e.target.open},true);
 // Rückfrage im eigenen Fenster statt Browser-„confirm“ (das hält die ganze Seite an und sieht je Browser anders aus).
 // Ablauf: frag() zeigt die Frage und bricht die Aktion erst einmal ab. Bei „Ja“ läuft derselbe Klick noch einmal, jetzt ist die Frage beantwortet.
-const JA=new Set();let fragOffen=null,fragNochmal=false,fragQuelle=null;
-function frag(msg){if(JA.has(msg))return true;if(!fragQuelle)return confirm(msg);if(fragOffen)return false;
- fragOffen={msg,ds:fragQuelle};const dlg=document.getElementById('frag');document.getElementById('frag-t').textContent=msg;
+const JA=new Set();let fragOffen=null,fragNochmal=false,fragQuelle=null,fragForm=null;
+function frag(msg){if(JA.has(msg))return true;if(fragOffen)return false;
+ fragOffen={msg,ds:fragQuelle,form:fragQuelle?null:fragForm};const dlg=document.getElementById('frag');document.getElementById('frag-t').textContent=msg;
  dlg.showModal();dlg.querySelector('[data-act="fragnein"]').focus();return false}
 function fragZu(ok){const f=fragOffen,dlg=document.getElementById('frag');fragOffen=null;if(dlg.open)dlg.close();if(!ok||!f)return;JA.add(f.msg);
+ if(f.form){if(f.form.isConnected)f.form.requestSubmit();return}if(!f.ds){toast('Bitte noch einmal klicken.');return}
  const b=document.createElement('button');b.type='button';b.hidden=true;Object.assign(b.dataset,f.ds);document.body.appendChild(b);
  fragNochmal=true;try{b.click()}finally{fragNochmal=false;b.remove()}}
 document.getElementById('frag').addEventListener('cancel',e=>{e.preventDefault();fragZu(false)});
@@ -3352,7 +3353,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='kskJ'){S.ky=String(+kskJahr()+(+d.n));render()}
  else if(act==='rep'){const x=INV.find(i=>i.id===+d.x);x.st=x.st==='reparatur'?'':'reparatur';S.invMeld=null;toast(x.st?x.n+' ist in Reparatur und kann nicht reserviert werden.':x.n+' ist wieder verfügbar.');render()}
  else if(act==='spwahl'){spInit(+d.i);render()}
- else if(act==='spki'){const sp=S.sp;if(sp.text&&!sp.ki&&!confirm('Deinen eigenen Text durch einen Vorschlag der KI ersetzen?'))return;if(!KIPL().some(k=>k.art==='sp'&&k.sp===sp.i&&k.stand==='zu prüfen'))kiLog({art:'sp',sp:sp.i,t:'Text für Sharepic vorgeschlagen',b:'oe',was:'Textvorschlag aus Titel, Termin und dem Text der Band geschrieben',quelle:'Angaben zu „'+((PM[sp.i]||{}).titel||'Veranstaltung')+'“',erg:'Vorschlag für den Sharepic-Text',verl:'Annahme'});if(sp.text&&sp.ki)sp.var++;sp.text=spTexte(PM[sp.i],sp.var);sp.ki=true;sp.ok=null;render()}
+ else if(act==='spki'){const sp=S.sp;if(sp.text&&!sp.ki&&!frag('Deinen eigenen Text durch einen Vorschlag der KI ersetzen?'))return;if(!KIPL().some(k=>k.art==='sp'&&k.sp===sp.i&&k.stand==='zu prüfen'))kiLog({art:'sp',sp:sp.i,t:'Text für Sharepic vorgeschlagen',b:'oe',was:'Textvorschlag aus Titel, Termin und dem Text der Band geschrieben',quelle:'Angaben zu „'+((PM[sp.i]||{}).titel||'Veranstaltung')+'“',erg:'Vorschlag für den Sharepic-Text',verl:'Annahme'});if(sp.text&&sp.ki)sp.var++;sp.text=spTexte(PM[sp.i],sp.var);sp.ki=true;sp.ok=null;render()}
  else if(act==='spok'){const sp=S.sp,t=document.getElementById('sp-text');sp.text=t?t.value:sp.text;if(!sp.text.trim()){toast('Bitte erst einen Text schreiben.');return}sp.ok={von:S.me,am:now()};kiDone({art:'sp',sp:sp.i},'übernommen');PM[sp.i].status='Text freigegeben';toast('Text freigegeben.');render()}
  else if(act==='spcopy'){const t=document.getElementById('sp-text');if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>toast('Kopiert.'),()=>toast('Kopieren ging nicht. Bitte markieren und kopieren.'));}
  else if(act==='spdl'){const cv=document.getElementById('spc');cv.toBlob(b=>{const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='Sharepic_'+PM[S.sp.i].titel.replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g,'_')+'_'+S.sp.fmt+'.png';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)},'image/png');toast('PNG wird gespeichert.')}
@@ -3554,7 +3555,7 @@ document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  else if(d.kk)kk.karte=Math.max(0,Math.round((+el.value||0)*100));
  else{kk[d.kz][d.c]=Math.max(0,Math.floor(+el.value||0));set('kz-'+d.va+'-'+s+'-'+d.kz+'-'+d.c,cent(d.c*kk[d.kz][d.c]))}
  const r=kCalc(kk);set('kz-'+d.va+'-'+s+'-sa',cent(r.a));set('kz-'+d.va+'-'+s+'-se',cent(r.e));set('kz-'+d.va+'-'+s+'-erg',ergHtml(r,s,kSoll(VERANST[+d.va],s)))});
-document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=f.dataset,a=S.a&&A.find(x=>x.id===S.a),val=id=>(document.getElementById(id)||{}).value;
+document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setTimeout(()=>{fragForm=null});const f=e.target,d=f.dataset,a=S.a&&A.find(x=>x.id===S.a),val=id=>(document.getElementById(id)||{}).value;
  if(d.form==='webed'){const ev=E[+d.i],w=webWb(ev),k='wb-'+ev.i,frei=!!(e.submitter&&e.submitter.dataset.frei);
   w.bn=(val(k+'-bn')||'').trim();w.recht=!!(document.getElementById(k+'-recht')||{}).checked;w.txt=(val(k+'-txt')||'').trim();w.kat=(val(k+'-kat')||'').trim();w.ein=(val(k+'-ein')||'').trim();w.bf=(val(k+'-bf')||'').trim();
   if(w.kat&&!WKAT.includes(w.kat))WKAT.push(w.kat);if(w.bf&&ev.o)BF_ORT[ev.o]=w.bf;
