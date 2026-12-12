@@ -2120,6 +2120,8 @@ const FP={'Projekt Nachbarschaft (Fördermittel)':{pos:[{n:'Honorare',b:3000},{n
 const fpListe=()=>KS.filter(k=>FP[k]||/Fördermittel/.test(k)).map(k=>(FP[k]=FP[k]||{pos:[],vnw:''},k)),fpDarf=()=>isMem('fm',S.me)||isMem('fi',S.me)||!!pp().fpAnl,fpKurz=k=>k.replace(/ \(Fördermittel\)$/,'');
 // Förderprojekt anlegen: eigenes Recht (fpAnl an der Person), Finanzen hat es immer (Entscheidung Oezkan 11.12.2026)
 const fpAnlDarf=()=>isMem('fi',S.me)||!!pp().fpAnl;
+// Ausgabenarten fuer den Erlaubt-Schalter: nur Ausnahmen werden angekreuzt, alles andere ist erlaubt
+const FP_NICHT=['Honorare','Personal / Lohn','Miete / Raumkosten','Bewirtung / Essen','Ehrenamtspauschale','Sachkosten','Anschaffungen','Öffentlichkeitsarbeit','Reise / Fahrt','Verwaltung / Sonstiges'];
 const FP_ART=['Anteilfinanzierung','Fehlbedarfsfinanzierung','Festbetragsfinanzierung','Vollfinanzierung','sonstige'];
 // Formular für neue Projekte und zum Ändern der Stammdaten (k = Index in fpListe); Änderungen brauchen einen Grund und landen im Verlauf
 function fpNeuHtml(k){const ed=k!=null,key=ed?fpListe()[k]:'',s=ed?(FP[key].st||{}):{},v=x=>s[x]==null||s[x]===''?'':' value="'+esc(String(s[x]))+'"',
@@ -2128,16 +2130,18 @@ function fpNeuHtml(k){const ed=k!=null,key=ed?fpListe()[k]:'',s=ed?(FP[key].st||
   (ed?'':I('Name des Projekts','fn-n','text',' required placeholder="z. B. Sommerwerkstatt"'))+I('Geldgeber','fn-g','text',' placeholder="z. B. Land, Stadt, Stiftung"','geber')+I('Programm','fn-pr','text','','prog')+I('Aktenzeichen / Projektnummer','fn-az','text','','az')+'</div><div class="row" style="flex-wrap:wrap;align-items:flex-end;margin-top:8px">'+
   I('Bescheid vom','fn-bd','date','','bescheid')+I('Zeitraum von','fn-von','date','','von')+I('bis','fn-bis','date','','bis')+'</div><div class="row" style="flex-wrap:wrap;align-items:flex-end;margin-top:8px"><label>Finanzierungsart<select id="fn-art"><option value="">– bitte wählen –</option>'+FP_ART.map(a=>'<option'+(s.art===a?' selected':'')+'>'+a+'</option>').join('')+'</select></label>'+
   I('Förderbetrag (€)','fn-f','number',' step="0.01" min="0"','foerd')+I('zuwendungsfähige Gesamtausgaben (€)','fn-z','number',' step="0.01" min="0"','zwf')+'</div>'+
+  '<fieldset style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:10px 0 0"><legend><strong>Was zahlt der Geldgeber NICHT?</strong> <span class="muted">(alles andere ist erlaubt)</span></legend><div class="row" style="flex-wrap:wrap;gap:4px 14px">'+FP_NICHT.map(a=>'<label style="flex-direction:row;align-items:center;gap:6px;color:var(--fg);font-size:.875rem"><input type="checkbox" name="fn-nicht" value="'+esc(a)+'"'+((s.nicht||[]).includes(a)?' checked':'')+'> '+esc(a)+'</label>').join('')+'</div>'+
+  '<div class="row" style="margin-top:6px">'+I('Hinweis vom Geldgeber','fn-nh','text',' placeholder="z. B. Bewirtung nur bis 5 € pro Person"','nichtH')+'</div></fieldset>'+
   (ed?'<div class="row" style="margin-top:8px"><label class="grow">Grund der Änderung<input id="fn-grund" required placeholder="z. B. Änderungsbescheid vom 15.03."></label></div>':'')+
   '<div class="row" style="margin-top:10px"><button class="primary">'+(ed?'Speichern':'Anlegen')+'</button><button type="button" data-act="'+(ed?'fpedit':'fpneu')+'">Abbrechen</button></div></form></section>'}
-const FP_FELD={geber:'Geldgeber',prog:'Programm',az:'Aktenzeichen',bescheid:'Bescheid vom',von:'Zeitraum von',bis:'Zeitraum bis',art:'Finanzierungsart',foerd:'Förderbetrag',zwf:'zuwendungsfähige Ausgaben'};
-const fpWert=(f,x)=>x===''||x==null?'leer':f==='foerd'||f==='zwf'?eur(x):/^\d{4}-\d\d-\d\d$/.test(x)?x.split('-').reverse().join('.'):x;
+const FP_FELD={geber:'Geldgeber',prog:'Programm',az:'Aktenzeichen',bescheid:'Bescheid vom',von:'Zeitraum von',bis:'Zeitraum bis',art:'Finanzierungsart',foerd:'Förderbetrag',zwf:'zuwendungsfähige Ausgaben',nicht:'Zahlt der Geldgeber nicht',nichtH:'Hinweis vom Geldgeber'};
+const fpWert=(f,x)=>Array.isArray(x)?(x.length?x.join(', '):'nichts angekreuzt'):x===''||x==null?'leer':f==='foerd'||f==='zwf'?eur(x):/^\d{4}-\d\d-\d\d$/.test(x)?x.split('-').reverse().join('.'):x;
 function fpVerlaufHtml(f){const V=f.verlauf||[];if(!V.length)return '';return '<details style="margin-top:8px"><summary class="muted" style="font-size:.8125rem;cursor:pointer">Verlauf der Stammdaten ('+V.length+')</summary><ul class="list" style="margin:4px 0 0">'+V.slice().reverse().map(e=>'<li><div class="main">'+esc(e.t)+(e.grund?'<div class="muted" style="font-size:.8125rem">Grund: '+esc(e.grund)+'</div>':'')+'<div class="muted" style="font-size:.8125rem">'+esc(e.am)+' · '+esc(pn(e.p))+'</div></div></li>').join('')+'</ul></details>'}
 // Stammdaten-Zeile je Projekt; Quote und Eigenanteil rechnet die App aus
 function fpStammHtml(f){const s=f.st;if(!s)return '';const fd=d=>d.split('-').reverse().join('.');const hatF=s.foerd!=='',hatZ=s.zwf!=='',q=hatF&&hatZ&&s.zwf>0?Math.round(s.foerd/s.zwf*10000)/100:null,ea=hatF&&hatZ?s.zwf-s.foerd:null;
  const a=[s.geber,s.prog,s.az?'Az. '+s.az:'',s.bescheid?'Bescheid vom '+fd(s.bescheid):'',s.von||s.bis?'Zeitraum '+(s.von?fd(s.von):'?')+' bis '+(s.bis?fd(s.bis):'?'):''].filter(Boolean),
   b=[s.art,hatF?'Förderung '+eur(s.foerd):'',hatZ?'zuwendungsfähig '+eur(s.zwf):'',q!=null?'Quote '+q.toLocaleString('de-DE')+' %':'',ea!=null&&ea>0?'Eigenanteil/Dritte '+eur(ea):''].filter(Boolean);
- return (a.length?'<p class="muted" style="margin:0 0 4px">'+esc(a.join(' · '))+'</p>':'')+(b.length?'<p style="margin:0 0 8px">'+esc(b.join(' · '))+'</p>':'')}
+ return (a.length?'<p class="muted" style="margin:0 0 4px">'+esc(a.join(' · '))+'</p>':'')+(b.length?'<p style="margin:0 0 8px">'+esc(b.join(' · '))+'</p>':'')+((s.nicht||[]).length||s.nichtH?'<p style="margin:0 0 8px"><strong>Zahlt der Geldgeber nicht:</strong> '+esc((s.nicht||[]).length?s.nicht.join(', '):'–')+(s.nichtH?'<br><span class="muted">Hinweis vom Geldgeber: '+esc(s.nichtH)+'</span>':'')+'</p>':'')}
 const teilB=(b,t)=>b.teile.length>1?(+t.b||0):b.betrag;
 // bezahlt: Barkasse/Vereinskarte beim Kauf, Auslage mit Erstattung, Rechnung mit „Ueberwiesen am“
 function belBez(b){if(b.bezahlt)return 'am '+b.bezahlt.am;if(b.erst)return 'am '+b.erst.am;if(b.bez==='Barkasse'||b.bez==='Karte des Vereins')return 'beim Kauf';return ''}
@@ -3781,12 +3785,12 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
  else if(d.form==='fpneu'){if(!fpAnlDarf())return;const n=(val('fn-n')||'').trim(),lc=n.toLowerCase();if(!n)return;
   if(KS.some(k=>k.toLowerCase()===lc||fpKurz(k).toLowerCase()===lc)){toast('Ein Projekt oder Topf „'+n+'“ gibt es schon.');return}
   const von=val('fn-von')||'',bis=val('fn-bis')||'',num=id=>val(id)===''||val(id)==null?'':+val(id);if(von&&bis&&bis<von){toast('Das Ende des Zeitraums liegt vor dem Beginn.');return}
-  const st={geber:(val('fn-g')||'').trim(),prog:(val('fn-pr')||'').trim(),az:(val('fn-az')||'').trim(),bescheid:val('fn-bd')||'',von,bis,art:val('fn-art')||'',foerd:num('fn-f'),zwf:num('fn-z')};
+  const st={geber:(val('fn-g')||'').trim(),prog:(val('fn-pr')||'').trim(),az:(val('fn-az')||'').trim(),bescheid:val('fn-bd')||'',von,bis,art:val('fn-art')||'',foerd:num('fn-f'),zwf:num('fn-z'),nicht:[...e.target.querySelectorAll('input[name=fn-nicht]:checked')].map(x=>x.value),nichtH:(val('fn-nh')||'').trim()};
   if(st.foerd!==''&&st.zwf!==''&&st.foerd>st.zwf&&!frag('Der Förderbetrag ist höher als die zuwendungsfähigen Ausgaben. Trotzdem anlegen?'))return;
   KS.push(n);FP[n]={pos:[],vnw:'',st,verlauf:[{am:now(),p:S.me,t:'Angelegt'}]};S.fpNeu=false;S.fpK=n;toast('Förderprojekt „'+n+'“ angelegt. Jetzt die Positionen laut Finanzplan eintragen.');render()}
  else if(d.form==='fpedit'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k];if(!f)return;const grund=(val('fn-grund')||'').trim();if(!grund)return;
   const von=val('fn-von')||'',bis=val('fn-bis')||'',num=id=>val(id)===''||val(id)==null?'':+val(id);if(von&&bis&&bis<von){toast('Das Ende des Zeitraums liegt vor dem Beginn.');return}
-  const alt=f.st||{},neu={geber:(val('fn-g')||'').trim(),prog:(val('fn-pr')||'').trim(),az:(val('fn-az')||'').trim(),bescheid:val('fn-bd')||'',von,bis,art:val('fn-art')||'',foerd:num('fn-f'),zwf:num('fn-z')};
+  const alt=f.st||{},neu={geber:(val('fn-g')||'').trim(),prog:(val('fn-pr')||'').trim(),az:(val('fn-az')||'').trim(),bescheid:val('fn-bd')||'',von,bis,art:val('fn-art')||'',foerd:num('fn-f'),zwf:num('fn-z'),nicht:[...e.target.querySelectorAll('input[name=fn-nicht]:checked')].map(x=>x.value),nichtH:(val('fn-nh')||'').trim()};
   if(neu.foerd!==''&&neu.zwf!==''&&neu.foerd>neu.zwf&&!frag('Der Förderbetrag ist höher als die zuwendungsfähigen Ausgaben. Trotzdem speichern?'))return;
   const dif=Object.keys(FP_FELD).filter(x=>String(alt[x]==null?'':alt[x])!==String(neu[x])).map(x=>FP_FELD[x]+': '+fpWert(x,alt[x])+' → '+fpWert(x,neu[x]));
   if(!dif.length){toast('Nichts geändert.');return}
