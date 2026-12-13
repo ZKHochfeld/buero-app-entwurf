@@ -452,7 +452,7 @@ T({t:'Raumanfrage Geburtstagsfeier am 12.12. beantworten',b:'vm',p:'deniz',hilfe
 T({t:'Mietvertrag Chorprobe (Januar) vorbereiten',b:'vm',p:'deniz',frist:'2026-11-17',fs:'arbeit',blk:{grund:'Warte auf Rückmeldung vom Chor, welche Probentage gelten',von:'deniz',am:'18.11.2026, 09:15'}});
 T({t:'Schlüsselübergabe für den Chor klären',b:'vm',frist:'2026-11-25'});
 T({t:'Anfrage Firmenfeier am 05.12.',b:'vm',p:'deniz',fs:'abgesagt',grund:'Saal an dem Tag schon belegt',frist:'2026-11-17'});
-const lesung=T({t:'Lesung am 27.11.: Plakat fertigstellen',b:'va',p:'mira',frist:'2026-11-20',fs:'arbeit'});
+const lesung=T({t:'Lesung am 27.11.: Plakat fertigstellen',b:'va',p:'mira',frist:'2026-11-20',fs:'arbeit',wv:'Lesung: Geschichten aus Hochfeld (Fr 27.11.)'});
 T({t:'Lesung am 27.11.: Stühle stellen',b:'va',art:'Einsatz',p:'jona',z:'angefragt',datum:'2026-11-27',von:'17:00',bis:'18:00',frist:'2026-11-27'});
 T({t:'Lesung am 27.11.: Tontechnik',b:'va',art:'Einsatz',datum:'2026-11-27',von:'17:30',bis:'20:30',frist:'2026-11-27',fach:'Ton',notiz:'Im Team kann niemand die Tontechnik übernehmen. Bitte extern anfragen.'});
 const rid=T({t:'Lesung am 27.11.: Tech-Rider prüfen',b:'va',frist:'2026-11-23',ks:'Eigenveranstaltung',notiz:'Von selbst angelegt: Mail an kontakt@ mit Anhang „TechRider_Lesung.pdf“ am 18.11. um 21:14. Die Datei liegt im Ordner Tech-Rider › 2026-11-27 Lesung.',rider:{datei:'TechRider_Lesung.pdf',von:'booking@example.org',ki:false,ok:false}});
@@ -468,19 +468,19 @@ T({t:'Theke beim Erntefest',b:'bg',art:'Theke',p:'nele',z:'zugesagt',datum:'2026
 T({t:'Theke beim Filmabend',b:'bg',art:'Theke',p:'nele',z:'zugesagt',datum:'2026-10-24',von:'19:00',bis:'23:00',frist:'2026-10-24',fs:'erledigt'});
 T({t:'Theke beim Spieleabend',b:'bg',art:'Theke',p:'nele',z:'zugesagt',datum:'2026-11-19',von:'18:00',bis:'22:00',frist:'2026-11-19'});
 T({t:'Theke beim Kiezabend',b:'bg',art:'Theke',p:'nele',z:'angefragt',datum:'2026-11-22',von:'18:00',bis:'22:00',frist:'2026-11-22'});
-T({t:'Barkasse November abrechnen',b:'fi',p:'alex',frist:'2026-11-30'});
+T({t:'Barkasse November abrechnen',b:'fi',p:'alex',frist:'2026-11-30',bk:'2026-11'});
 T({t:'Einsätze im Dezember abstimmen',b:'pe',p:'alex',frist:'2026-11-26',notiz:'Im Kalender nachsehen, welche Einsätze im Dezember anstehen und ob alle Schichten besetzt sind. Offene Schichten in der Runde ansprechen.'});
 T({t:'Neue Beitrittsformulare ablegen',b:'mi',p:'alex',frist:'2026-11-18'});
 T({t:'Verwendungsnachweis Projekt Nachbarschaft',b:'fm',frist:'2026-11-28',fproj:'Projekt Nachbarschaft (Fördermittel)',ks:'Projekt Nachbarschaft (Fördermittel)'});
 T({t:'Sharepic: Kiezabend 22.11.',b:'oe',p:'jona',frist:'2026-11-20',notiz:'Bild und Text der Band liegen unter „Sharepics“. Text schlägt die KI vor, du entscheidest.'});
-T({t:'Lesung auf Instagram ankündigen',b:'oe',p:'jona',frist:'2026-11-20'});
-T({t:'Post der Woche sortieren und verteilen',b:'ep',p:'deniz',frist:'2026-11-20',fs:'arbeit'});
+T({t:'Lesung auf Instagram ankündigen',b:'oe',p:'jona',frist:'2026-11-20',wv:'Lesung: Geschichten aus Hochfeld (Fr 27.11.)'});
+
 T({t:'Küche: Grundreinigung',b:'ht',art:'Putzen',p:'sam',frist:'2026-11-21'});
-T({t:'Licht im Saal prüfen lassen (Elektrofachkraft beauftragen)',b:'ht',p:'jona',frist:'2026-11-14'});
+T({t:'Licht im Saal prüfen lassen (Elektrofachkraft beauftragen)',b:'ht',p:'jona',frist:'2026-11-14',prf:'h1'});
 T({t:'Ordnungsamt: Straßenfest im Frühjahr anmelden',b:'vb',p:'alex',frist:'2026-12-05'});
 T({t:'Bastelnachmittag am 26.11. vorbereiten',b:'kj',p:'sam',frist:'2026-11-25',fs:'arbeit'});
 T({t:'Bastelmaterial einkaufen',b:'kj',art:'Einkauf',p:'mira',frist:'2026-11-24'});
-const ft=T({t:'Foodtruck beim Nachbarschaftsfest am 28.11.',b:'ft',p:'deniz',frist:'2026-11-28',fs:'arbeit',
+const ft=T({t:'Foodtruck beim Nachbarschaftsfest am 28.11.',b:'ft',p:'deniz',frist:'2026-11-28',fs:'arbeit',ev:4,
  notiz:'Beispielvorgang aus dem Ablauf „Foodtruck-Einsatz“.',vl:1,
  pack:[{t:'Kochlöffel und Kellen',ok:true},{t:'Kabeltrommel',ok:false},{t:'Wasserkanister',ok:false},{t:'Müllbeutel',ok:true},{t:'Kasse und Wechselgeld',ok:false},{t:'Handschuhe und Desinfektion',ok:false}]});
 T({t:'Anfrage aufnehmen: wer, wann, wo, wie viele Gäste',b:'ft',parent:ft.id,p:'deniz',fs:'erledigt',frist:'2026-11-18'});
@@ -536,6 +536,8 @@ let lagId=77,lagGez='19.11., 22:40 (Sam)';
 const PREIS={2:1200,5:45,7:110,8:900,9:150,10:350,11:0.12,12:0.08,13:0.05};
 const eur=v=>v.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
 const VB=[];
+// Pruefungen fest im Haus (Oezkan 13.12.2026): wie die Kabeltrommel, aber ohne Inventareintrag; gehoert zur Haustechnik (Reiter „Pruefungen“)
+const PRFH=[{id:'h1',n:'Licht im Saal',o:'Saal',pr:'2026-11-14',prLog:[]}];let prfhNr=2;
 pruefAufgaben();
 const FIN={
  'Kiezabend (So 22.11.)':[{art:'Einnahme',p:'Theke (Schätzung)',b:600,q:'eingetragen'},{art:'Ausgabe',p:'Getränkeeinkauf',b:280,q:'eingetragen'}],
@@ -557,6 +559,7 @@ LAG.forEach(l=>lagSync(l,'sam','19.11.'));
 // Belege (Vorschlag 2 und 3): Wer einkauft, sagt die Veranstaltung; Finanzen legt Topf und Kategorie fest und übernimmt. Keine KI.
 let belId=1;
 const BEL=[{id:belId++,n:'Getränke (Großmarkt)',betrag:80,teile:[{zweck:'Café',va:'Ohne Veranstaltung (laufender Betrieb)',b:60},{zweck:'Kinder und Jugend (Fördermittel)',va:'Ohne Veranstaltung (laufender Betrieb)',b:20}],bez:'Auslage (eigenes Geld)',rdat:'2026-11-18',empf:'Großmarkt',datei:'bon_getraenke.jpg',von:'mira',am:'18.11.',st:'zu prüfen',pos:[['Cola 24 x 0,33 l',22.8],['Apfelschorle 24 x 0,5 l',25.2],['Mineralwasser 12 x 1 l',12],['Apfelsaft 10 x 1 l',20]]}];
+BEL.push({id:belId++,n:'Putzmittel (Drogerie)',betrag:14.9,teile:[{zweck:'Café',va:'Ohne Veranstaltung (laufender Betrieb)',b:14.9}],bez:'Barkasse',rdat:'2026-11-12',empf:'Drogerie',datei:'bon_putzmittel.jpg',von:'mira',am:'12.11.',st:'zu prüfen'});
 const BEZ=['Barkasse','Auslage (eigenes Geld)','Karte des Vereins','Überweisung (Rechnung)'];
 const RIDER=[
  ['2 Gesangsmikrofone','2 im Inventar','ok',''],
@@ -573,7 +576,7 @@ const EX=[
  {id:1,n:'Kai Brandt',f:'Ton',k:'kai@example.org',kond:'Honorar, ca. 4 Stunden pro Abend',notiz:'Kennt unsere Anlage, bringt eigene Mikrofone mit.'},
  {id:2,n:'Ömer Aydın',f:'Ton',k:'0157 0000000',kond:'Honorar, Pauschale pro Abend',notiz:'Auch für draußen, hat eigene Boxen.'},
  {id:3,n:'Sven Hoffmann',f:'Licht',k:'sven@example.org',kond:'Honorar',notiz:''},
- {id:4,n:'Nadja K.',f:'Theke',k:'0160 0000000',kond:'ehrenamtlich',notiz:'Am liebsten samstags.'},
+ {id:4,n:'Nadja K.',f:'Theke',k:'0160 0000000',kond:'ehrenamtlich',notiz:'Am liebsten samstags.',eap:true,eapErk:'2026'},
  {id:5,n:'Lea M.',f:'Fotografie',k:'lea@example.org',kond:'ehrenamtlich, Nennung im Bildnachweis',notiz:''}];
 const exN=id=>{const e=EX.find(x=>x.id===id);return e?e.n:''};
 
@@ -937,7 +940,7 @@ function aItem(a,showB,knopf){const kids=A.filter(x=>x.parent===a.id);
  (knopf?erlKnopf(a,true):'')+'</li>'}
 
 function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)),ha=h.filter(hGel),ng=naGlocke(),nz=hn.length+ng.length;
- const nav=zg()==='einsatz'?[['einsaetze','Meine Einsätze'],['zeiten','Meine Zeiten']].concat(barTheke()?[['theke','Bar und Gastronomie']]:[]).concat([['hilfe','So geht’s']]):zg()==='projekt'?[['projekt','Mein Projekt']].concat([['inventar','Inventar']]).concat([['einkauf','Einkauf']]):[['start','Aufgaben'],['kalender','Kalender'],['bereiche','Bereiche'],['cockpit','Arbeitslage'],['einkauf','Einkauf'],['runde','Büro-Runde'],['kiprot','KI-Protokoll'],['foodtruck','Foodtruck'],['inventar','Inventar']].concat([['externe','Externe']]);
+ const nav=zg()==='einsatz'?[['einsaetze','Meine Einsätze'],['zeiten','Meine Zeiten']].concat(barTheke()?[['theke','Bar und Gastronomie']]:[]).concat([['hilfe','So geht’s']]):zg()==='projekt'?[['projekt','Mein Projekt']].concat([['inventar','Inventar']]).concat([['einkauf','Einkauf']]):[['start','Aufgaben'],['kalender','Kalender'],['bereiche','Bereiche'],['cockpit','Arbeitslage'],['einkauf','Einkauf'],['runde','Büro-Runde'],['kiprot','KI-Protokoll'],['foodtruck','Foodtruck'],['inventar','Inventar']].concat([['externe','Externe und Ehrenamtliche']]);
  // Handy (unter 700 px): Leiste unten mit wenigen Hauptpunkten, Rest unter „Mehr“. PC: Menü oben, Abmelden im Namensmenü.
  const haupt=zg()==='einsatz'?['einsaetze','zeiten','theke','hilfe']:zg()==='projekt'?['projekt','einkauf','inventar']:['start','kalender','bereiche'],
   kurz={einsaetze:'Einsätze',zeiten:'Zeiten',hilfe:'So geht’s',projekt:'Projekt',theke:'Bar'},
@@ -1142,7 +1145,7 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
  const vaB=b.id==='va',vmB=b.id==='vm',az=fin||vaB||vmB;
  if(fin)h+='<div class="box '+(z.some(m=>m.r==='Vertretung')?'':'crit')+'" style="margin:10px 0"><strong>Finanzen: Admin und Mitglied sind getrennt.</strong><br><span class="muted">Aktive Finanzmitglieder erhalten automatisch Adminrechte. Alex ist unabhängig davon Admin.</span>'+(!z.some(m=>m.r==='Vertretung')?'<br><strong>Risiko: Für Finanzen fehlt eine Vertretung.</strong>':'')+'</div>';
  if(!az)h+=k;
- h+='<div class="tabs" role="tablist">'+(fin?[['cockpit','Cockpit'],['geld','Geld'],['fp','Förderprojekte'],['aufgaben','Aufgaben im Bereich'],['ablaeufe','Abläufe'],['gema','GEMA & KSK'],['leute','Team']]:vaB?[['termine','Termine'],['aufgaben','Aufgaben im Bereich'],['ablaeufe','Abläufe']].concat(isMem('va',S.me)||isMem('fi',S.me)?[['gema','GEMA & KSK']]:[]).concat(wz()?[['presse','Sharepics']]:[]).concat([['leute','Team']]):vmB?[['belegung','Belegungen'],['aufgaben','Aufgaben im Bereich'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben im Bereich']].concat(b.id==='fm'&&fpDarf()?[['fp','Projekte & Budget']]:[]).concat(b.id==='mi'?[['verein','Vereinsmitglieder']].concat(wz()?[['foerder','Fördermitglieder']]:[]):b.id==='pe'?(wz()?[['fz','Führungszeugnisse']]:[]).concat([['stz','Stundenzettel']]).concat(isAdm(S.me)?[['zugang','Zugänge']]:[]):b.id==='kj'&&wz()?[['anw','Anwesenheit']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map((t,_,TL)=>'<button role="tab" aria-selected="'+(t[0]===(TL.some(x=>x[0]===S.tab)?S.tab:TL[TL.length-1][0]))+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+ h+='<div class="tabs" role="tablist">'+(fin?[['cockpit','Cockpit'],['geld','Geld'],['fp','Förderprojekte'],['aufgaben','Aufgaben im Bereich'],['ablaeufe','Abläufe'],['gema','GEMA & KSK'],['leute','Team']]:vaB?[['termine','Termine'],['aufgaben','Aufgaben im Bereich'],['ablaeufe','Abläufe']].concat(isMem('va',S.me)||isMem('fi',S.me)?[['gema','GEMA & KSK']]:[]).concat(wz()?[['presse','Sharepics']]:[]).concat([['leute','Team']]):vmB?[['belegung','Belegungen'],['aufgaben','Aufgaben im Bereich'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben im Bereich']].concat(b.id==='fm'&&fpDarf()?[['fp','Projekte & Budget']]:[]).concat(b.id==='mi'?[['verein','Vereinsmitglieder']].concat(wz()?[['foerder','Fördermitglieder']]:[]):b.id==='pe'?(wz()?[['fz','Führungszeugnisse']]:[]).concat([['stz','Stundenzettel']]).concat(isAdm(S.me)?[['zugang','Zugänge']]:[]):b.id==='kj'&&wz()?[['anw','Anwesenheit']]:b.id==='ht'?[['prf','Prüfungen']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map((t,_,TL)=>'<button role="tab" aria-selected="'+(t[0]===(TL.some(x=>x[0]===S.tab)?S.tab:TL[TL.length-1][0]))+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
  if(fin&&S.tab==='cockpit'){h+=vFinanzCockpit();
  }else if(fin&&S.tab==='geld'){h+=finHtml();
  }else if(vaB&&S.tab==='termine'){h+=vaTermineHtml();
@@ -1151,10 +1154,12 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
  }else if(b.id==='pe'&&S.tab==='zugang'&&isAdm(S.me)){h+=zugangHtml();
  }else if(vaB&&S.tab==='presse'&&wz()){h+=presseHtml();
  }else if((b.id==='fm'||fin)&&S.tab==='fp'&&fpDarf()){h+=fpHtml();
+ }else if(b.id==='ht'&&S.tab==='prf'){h+=prfListeHtml();
  }else if(S.tab==='aufgaben'){
   const top=A.filter(a=>a.b===b.id&&!a.parent),op=top.filter(open).sort((x,y)=>(x.frist||'9').localeCompare(y.frist||'9')),zu=top.filter(a=>!open(a));
   h+='<div class="row" style="margin-bottom:10px"><button class="primary" data-act="neu" data-b="'+b.id+'">'+(NV_VA(b.id)?'+ Neue Veranstaltung':'Neuer Vorgang aus Ablauf')+'</button><button data-act="form" data-f="neueAufgabe">Einzelne Aufgabe anlegen</button></div>';
   if(S.form==='neueAufgabe')h+=formNeueAufgabe(b.id,null);
+  if(b.id==='ht')h+=htMeldHtml();
   h+='<section class="panel"><h3>Offen ('+op.length+')</h3>'+(op.length?'<ul class="list">'+op.map(a=>aItem(a)).join('')+'</ul>':'<p class="muted">Nichts offen.</p>')+'</section>';
   if(zu.length)h+='<section class="panel" style="margin-top:12px"><h3>Erledigt und abgesagt ('+zu.length+')</h3><ul class="list">'+zu.map(a=>aItem(a)).join('')+'</ul></section>';
  }else if(S.tab==='ablaeufe'){
@@ -1298,6 +1303,20 @@ function bstAdd(par,keys,weg){weg=weg||(()=>false);const e=par.ev!=null?E[par.ev
 // Baustein „Foodtruck“: Anfrage an das Foodtruck-Team – Einsatz „angefragt“ + Aufgabe ohne Person im Bereich Foodtruck
 function ftAnfrage(par,e,dd){const ev={cal:'te',d:dd,von:(e&&e.von)||'18:00',bis:(e&&e.bis)||'22:00',t:'Foodtruck: '+par.t,o:(e&&e.o)||'',b:'ft',st:'angefragt',i:E.length,wer:S.me,anf:par.id,pub:!!(e&&e.cal==='va')};E.push(ev);
  const fr=dPlus(dd,-14),a=T({ersteller:S.me,t:'Foodtruck-Anfrage: '+par.t+' ('+fd(dd)+')',b:'ft',frist:fr<HEUTE?HEUTE:fr,notiz:'Angefragt von '+pn(S.me)+'. Bitte im Reiter „Foodtruck“ zusagen oder absagen.'});ev.anfA=a.id;logA(par,'Foodtruck angefragt')}
+// Foodtruck-Anfrage: Kundschaft, Stellplatz, Strom und Wasser (Felder mit Oezkan abgestimmt 13.12.2026). Gespeichert einmal je Einsatz in FTK[v].anf,
+// gezeigt auf der Foodtruck-Seite und in den Teilaufgaben. Alle sehen das Feld (eintragen erst nach „Ich mach das“), den Kontakt der Kundschaft nur Foodtruck und Finanzen (canFt).
+const FTA_ZAHL={'':'– bitte wählen –',vor:'wir verkaufen vor Ort',pausch:'Pauschale vom Veranstalter',beides:'beides'},FTA_GRUND={'':'– bitte wählen –',fest:'fest (Asphalt, Pflaster)',wiese:'Wiese',schotter:'Schotter'},
+ FTA_DA={'':'unklar',ja:'vorhanden',nein:'nicht vorhanden'},FTA_DOSE={'':'– bitte wählen –','230':'normale Steckdose (230 V)','400':'Starkstrom (400 V)'};
+function ftAnfFeld(e,teil){if(!e)return '';const kt=canFt();const k=ftk(vaName(e)),x=k.anf||(k.anf={}),i=e.i,
+  inp=(f,l,t,w)=>'<label'+(w?'':' class="grow"')+'>'+l+'<input data-fta="'+f+'" data-ftv="'+i+'" value="'+esc(x[f]||'')+'" '+(t||'')+(w?' style="width:'+w+'px"':'')+'></label>',
+  sel=(f,l,o)=>'<label>'+l+'<select data-fta="'+f+'" data-ftv="'+i+'">'+Object.keys(o).map(v=>'<option value="'+v+'"'+((x[f]||'')===v?' selected':'')+'>'+o[v]+'</option>').join('')+'</select></label>',
+  zahl='type="number" min="0" step="0.5"',row=c=>'<div class="row" style="align-items:flex-end;flex-wrap:wrap">'+c+'</div>',T={};
+ T.anfrage='<section class="panel"><h3>Anfrage</h3><p class="muted" style="margin:0 0 6px;font-size:.875rem">'+fd(e.d)+(e.von?', '+zeitE(e)+' Uhr':'')+(e.o?' · '+esc(e.o):'')+' (aus dem Kalender)</p>'+
+  row(inp('wer','Wer fragt an? (Name, Firma oder Verein)')+(kt?inp('kontakt','Kontakt (Telefon oder E-Mail)'):''))+row(inp('anlass','Anlass','placeholder="z. B. Firmenfeier, Straßenfest"')+inp('gaeste','Wie viele Gäste?','type="number" min="0"',110)+sel('zahl','Wie wird bezahlt?',FTA_ZAHL))+
+  '<label class="grow">Wünsche der Kundschaft<textarea data-fta="wunsch" data-ftv="'+i+'" rows="2" placeholder="z. B. vegetarisch, gern etwas Warmes">'+esc(k.wunsch||'')+'</textarea></label></section>';
+ T.stellplatz='<section class="panel"><h3>Stellplatz</h3>'+row(inp('breite','Breite (m)',zahl,100)+inp('laenge','Länge (m)',zahl,100)+sel('grund','Untergrund',FTA_GRUND))+row(inp('zufahrt','Zufahrt','placeholder="z. B. über den Hof, Tor 3 m breit"'))+'</section>';
+ T.strom='<section class="panel"><h3>Strom und Wasser vor Ort</h3>'+row(sel('strom','Strom',FTA_DA)+sel('dose','Steckdose',FTA_DOSE)+inp('stromM','Wie weit entfernt? (m)',zahl,110))+row(sel('wasser','Wasser',FTA_DA)+inp('wasserM','Wie weit entfernt? (m)',zahl,110))+'</section>';
+ return teil?T[teil]:T.anfrage+T.stellplatz+T.strom}
 function ftAnfHtml(){const an=E.filter(e=>e.b==='ft'&&e.anf!=null&&e.st==='angefragt'&&!e.weg);if(!an.length)return '';
  return '<div class="box" style="margin:10px 0"><p style="margin-top:0"><strong>Offene Anfragen</strong></p>'+an.map(e=>{const par=A.find(x=>x.id===e.anf);return '<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><span>'+esc(par?par.t:e.t)+' · '+fd(e.d)+(e.von?', '+zeitE(e)+' Uhr':'')+(e.o?' · '+esc(e.o):'')+' <span class="muted">· angefragt von '+esc(pn(e.wer))+'</span></span><span class="row"><button class="small primary" data-act="ftanf" data-ev="'+e.i+'" data-z="ja">Zusagen</button><button class="small" data-act="ftanf" data-ev="'+e.i+'" data-z="nein">Absagen</button></span></div>'}).join('')+'</div>'}
 // Saal = immer mit Theke
@@ -1421,7 +1440,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.
  '</div>'+(a.notiz?'<p>'+esc(a.notiz)+'</p>':'')+(a.erl==='jeder'?'<div class="box" style="margin-top:10px"><p><strong>Jede Person hakt für sich ab:</strong></p>'+[a.p].concat(a.mit).filter(Boolean).map(x=>'<label class="check" style="flex-direction:row;color:var(--fg)"><input type="checkbox" data-act="done" data-p="'+x+'"'+(a.done[x]?' checked':'')+(x!==me?' disabled':'')+'> '+esc(pn(x))+(a.done[x]?' <span class="chip ok">erledigt</span>':'')+'</label>').join('')+'</div>':'')+(a.fs==='abgesagt'?'<div class="box crit"><p><strong>Abgesagt.</strong>'+(a.grund?' Grund: '+esc(a.grund):'')+'</p><p class="muted" style="font-size:.8125rem">Die Absage erscheint in der Übersicht für die Runde.</p></div>':'')+(a.blk&&open(a)?'<div class="box crit" style="margin-top:10px"><p><strong>Blockiert:</strong> '+esc(a.blk.grund)+'</p><p class="muted" style="font-size:.8125rem;margin-bottom:0">Eingetragen von '+esc(pn(a.blk.von))+', '+esc(a.blk.am)+'. Steht in der Büro-Runde unter „Was hängt gerade?“. Ist das Hindernis weg: „Geht wieder weiter“.</p></div>':'')+
  '<div class="row" style="margin-top:12px">'+erlKnopf(a)+(a.p!==me&&open(a)&&!a.ext?(urlaubSperre(a)?URL_CHIP:'<button class="primary" data-act="nehme">Ich mach das</button>'):'')+(a.p===me&&a.z==='angefragt'?(urlaubSperre(a)?URL_CHIP:'<button class="primary" data-act="zusage" data-id="'+a.id+'" data-z="zugesagt">Zusagen</button>')+'<button data-act="zusage" data-id="'+a.id+'" data-z="abgesagt">Absagen</button>':'')+
  (a.p===me&&open(a)&&a.z!=='angefragt'?'<button data-act="form" data-f="abgeben">Abgeben</button>'+(a.blk?'<button class="primary" data-act="blkweg">Geht wieder weiter</button>':'<button data-act="form" data-f="blk">Blockiert</button>'):'')+
- (open(a)&&!a.parent&&isMem(b.id,me)?'<button data-act="form" data-f="absage">'+(/anfrage/i.test(a.t)||a.ks==='Vermietung'?'Anfrage absagen':'Aufgabe absagen')+'</button>':'')+(open(a)?'<button data-act="form" data-f="hilfe">Hilfe</button><button data-act="form" data-f="ekauf">Einkaufen</button>':'')+(a.art==='Theke'?'<button data-act="bar">Getränkekarte und Rezepte</button>':'')+vtKnopf(a)+gageKnopf(a)+fpKnopf(a)+(open(a)&&a.b==='pe'&&/^Einsätze im .* abstimmen/.test(a.t)?'<button data-act="nav" data-v="kalender">Zum Kalender</button>':'')+'</div>';
+ (open(a)&&!a.parent&&isMem(b.id,me)?'<button data-act="form" data-f="absage">'+(/anfrage/i.test(a.t)||a.ks==='Vermietung'?'Anfrage absagen':'Aufgabe absagen')+'</button>':'')+(open(a)?'<button data-act="form" data-f="hilfe">Hilfe</button><button data-act="form" data-f="ekauf">Einkaufen</button>':'')+(a.art==='Theke'?'<button data-act="bar">Getränkekarte und Rezepte</button>':'')+vtKnopf(a)+gageKnopf(a)+fpKnopf(a)+(open(a)&&a.b==='pe'&&/^Einsätze im .* abstimmen/.test(a.t)?'<button data-act="nav" data-v="kalender">Zum Kalender</button>':'')+'</div>'+afHtml(a);
  if(a.hilfe.length)h+='<div class="box" style="margin-top:10px"><p><strong>Hilfe angefordert</strong></p><ul class="list">'+a.hilfe.map(x=>'<li><div class="main">'+esc(pn(x.von))+' fragt '+esc(pn(x.an))+': „'+esc(x.t)+'“<div class="muted" style="font-size:.8125rem">'+esc(x.am)+'</div></div><span class="chip'+(x.st==='hilft'?' ok':x.st==='nein'?' warn':'')+'">'+({offen:'wartet auf Antwort',hilft:'hilft',nein:'kann gerade nicht'})[x.st]+'</span></li>').join('')+'</ul></div>';
  if(a.kriterien&&a.kriterien.length)h+='<section class="panel" style="margin-top:12px"><p><strong>Checkliste</strong></p>'+a.kriterien.map((k,i)=>'<label class="check" style="flex-direction:row;color:var(--fg)"><input type="checkbox" data-act="kriterium" data-i="'+i+'"'+(k.ok?' checked':'')+'> '+esc(k.t)+'</label>').join('')+'</section>';
  if(S.form==='vertrag')h+=vtForm(a);
@@ -1494,7 +1513,7 @@ function vNeu(){const vs=VL.filter(v=>!S.b||v.b===S.b);const sel=S.vorlage||(vs.
 
 function evZiel(e){return e.b||({va:'va',rb:'vm'})[e.cal]||null}
 // Brotkrumen: erster Teil = woher man kam (eine Regel fuer alle Seiten, Fund Oezkan 07.12.2026: „Weg muss zum Klick passen“)
-const VON_N={nachrichten:'Nachrichten',start:'Aufgaben',kalender:'Kalender',bereiche:'Bereiche',cockpit:'Arbeitslage',einkauf:'Einkauf',runde:'Büro-Runde',kiprot:'KI-Protokoll',foodtruck:'Foodtruck',inventar:'Inventar',externe:'Externe',einsaetze:'Meine Einsätze',zeiten:'Meine Zeiten',uebergabe:'Übergabe',projekt:'Mein Projekt',suche:'Suche',hilfe:'So geht’s'};
+const VON_N={nachrichten:'Nachrichten',start:'Aufgaben',kalender:'Kalender',bereiche:'Bereiche',cockpit:'Arbeitslage',einkauf:'Einkauf',runde:'Büro-Runde',kiprot:'KI-Protokoll',foodtruck:'Foodtruck',inventar:'Inventar',externe:'Externe und Ehrenamtliche',eapq:'Quittung Ehrenamtspauschale',einsaetze:'Meine Einsätze',zeiten:'Meine Zeiten',uebergabe:'Übergabe',projekt:'Mein Projekt',suche:'Suche',hilfe:'So geht’s'};
 // Nachrichten: lesen, schreiben, wer hat gelesen (Entscheidung Oezkan 08.12.2026). Privat: nur Empfangende und wer geschrieben hat, auch Finanzen sieht fremde Nachrichten nicht.
 function naFormHtml(){const pers=P.filter(x=>x.id!==S.me);
  return '<section class="panel" style="margin:10px 0"><form data-form="naschreiben"><h2 style="margin-top:0">Nachricht schreiben</h2>'+
@@ -1707,7 +1726,7 @@ function vZeiten(){const me=S.me,mine=V.filter(v=>v.p===me).sort((a,b)=>TAGE.ind
  return h}
 
 // Zugänge: eigene Seite nur für Admins (vorher in der Büro-Runde), erreichbar über das Namensmenü
-function zugangItem(q){const z=zg(q.id);return '<li><div class="main"><strong>'+esc(q.name)+'</strong><div class="muted" style="font-size:.8125rem">'+(z==='einsatz'?'nur eigene Einsätze · Einsatzbereich: '+esc(q.fach||'–'):z==='projekt'?'selbstständig, nur eigene Aufgaben · '+((q.proj||[]).length?'Förderprojekte: '+esc(q.proj.map(fpKurz).join(', ')):'ohne Förderprojekt')+' · keine Zuteilung, keine Dienste · Raum anfragen, Inventar und Fahrzeug wie alle Honorarkräfte':'alles außer geschützten Bereichen')+'</div></div><div class="row">'+(q.id===S.me?'<span class="muted" style="font-size:.8125rem">du selbst</span>':['team','einsatz','projekt'].map(x=>'<button class="small'+(z===x?' primary':'')+'" data-act="zugang" data-p="'+q.id+'" data-z="'+x+'" aria-pressed="'+(z===x)+'">'+ZUG[x]+'</button>').join('')+(z==='projekt'?fpListe().map((k,i)=>({k,i})).filter(x=>!FP[x.k]||!FP[x.k].ab||(q.proj||[]).includes(x.k)).map(x=>{const an=(q.proj||[]).includes(x.k);return '<button class="small" data-act="hkproj" data-p="'+q.id+'" data-k="'+x.i+'" aria-pressed="'+an+'">'+esc(fpKurz(x.k))+': '+(an?'ja':'nein')+'</button>'}).join(''):''))+
+function zugangItem(q){const z=zg(q.id);return '<li><div class="main"><strong>'+esc(q.name)+'</strong><div class="muted" style="font-size:.8125rem">'+(z==='einsatz'?'nur eigene Einsätze · Einsatzbereich: '+esc(q.fach||'–'):z==='projekt'?'selbstständig, nur eigene Aufgaben · '+((q.proj||[]).length?'Förderprojekte: '+esc(q.proj.map(fpKurz).join(', ')):'ohne Förderprojekt')+' · keine Zuteilung, keine Dienste · Raum anfragen, Inventar und Fahrzeug wie alle Honorarkräfte':'alles außer geschützten Bereichen')+'</div>'+(isMem('fi',S.me)?'<div class="row" style="margin-top:4px;flex-wrap:wrap;align-items:center"><span class="muted" style="font-size:.8125rem">Ehrenamtspauschale:</span>'+eapBoxen('p',q.id,q)+'</div>':'')+'</div><div class="row">'+(q.id===S.me?'<span class="muted" style="font-size:.8125rem">du selbst</span>':['team','einsatz','projekt'].map(x=>'<button class="small'+(z===x?' primary':'')+'" data-act="zugang" data-p="'+q.id+'" data-z="'+x+'" aria-pressed="'+(z===x)+'">'+ZUG[x]+'</button>').join('')+(z==='projekt'?fpListe().map((k,i)=>({k,i})).filter(x=>!FP[x.k]||!FP[x.k].ab||(q.proj||[]).includes(x.k)).map(x=>{const an=(q.proj||[]).includes(x.k);return '<button class="small" data-act="hkproj" data-p="'+q.id+'" data-k="'+x.i+'" aria-pressed="'+an+'">'+esc(fpKurz(x.k))+': '+(an?'ja':'nein')+'</button>'}).join(''):''))+
  (z!=='team'?'':isMem('fi',q.id)?'<span class="chip ok" title="Finanzen darf immer Förderprojekte anlegen">Förderprojekte anlegen: immer (Finanzen)</span>':q.id===S.me?(q.fpAnl?'<span class="chip ok">Förderprojekte anlegen: ja</span>':''):'<button class="small" data-act="fpanl" data-p="'+q.id+'" aria-pressed="'+!!q.fpAnl+'">Förderprojekte anlegen: '+(q.fpAnl?'ja':'nein')+'</button>')+'</div></li>'}
 // Reiter „Zugänge“ im Bereich Personal, nur für Admins (kein eigener Menüpunkt mehr)
 function zugangHtml(){if(!isAdm(S.me))return '';
@@ -1745,6 +1764,12 @@ function stempelBtn(a){const z=a.stz||{},ab='<button class="small" data-act="zus
  if(!z.ab&&gestern&&+now().slice(-5,-3)>=6)return wahl+'<span class="chip warn">Ausstempeln vergessen? Angefangen '+z.an+' Uhr</span><form class="inline" data-form="stzende" data-id="'+a.id+'" style="display:flex;gap:6px;align-items:flex-end"><label style="flex-direction:row;align-items:center;gap:6px;font-size:.8125rem">Wann warst du fertig?<input type="time" id="se-'+a.id+'" value="'+a.bis+'" required></label><button class="small primary">Ich bin fertig</button></form>';
  if(!z.ab)return wahl+(gestern?'<span class="chip warn">Ausstempeln vergessen? Angefangen '+z.an+' Uhr</span>':'<span class="chip">Angefangen '+z.an+' Uhr</span>')+'<button class="small primary" data-act="stempel" data-id="'+a.id+'" data-w="ab">Ich bin fertig</button>';
  return '<span class="chip ok">Gestempelt '+z.an+'–'+z.ab+' Uhr</span>'+(a.barAus?'<span class="chip warn">Bar: '+eur(a.barAus.c/100)+' aus der '+KS2[a.barAus.kasse]+', bitte quittieren</span>':'')}
+// An die Haustechnik melden (Oezkan 13.12.2026): alle mit Zugang (Team, Einsatz, Projekt) schreiben formlos, was kaputt ist oder fehlt.
+// Daraus wird eine Aufgabe ohne feste Person bei Haus und Technik; wer gemeldet hat, sieht den Stand seiner Meldungen (ohne Link, Einsatz/Projekt sehen keine Aufgaben).
+function htMeldHtml(){const me=S.me,L=A.filter(a=>a.htm&&a.ersteller===me).sort((x,y)=>y.id-x.id).slice(0,5),
+  st=a=>!open(a)?'<span class="chip'+(a.fs==='erledigt'?' ok">erledigt':'">abgesagt')+'</span>':a.p?'<span class="chip">übernommen</span>':'<span class="chip warn">offen</span>';
+ return '<section class="panel" style="margin:12px 0"><h3 style="margin-top:0">Etwas kaputt oder fehlt? An die Haustechnik melden</h3><form class="inline" data-form="htmeld" style="flex-wrap:wrap;align-items:flex-end"><label class="grow">Was ist los?<input id="htm-t" required maxlength="200" placeholder="z. B. Licht auf der Toilette geht nicht"></label><button class="primary">Melden</button></form>'+
+  (L.length?'<p class="muted" style="font-size:.8125rem;margin:8px 0 2px">Deine Meldungen:</p><ul class="list">'+L.map(a=>'<li><div class="main">'+esc(a.htm)+' <span class="muted" style="font-size:.8125rem">· '+fd(a.seit)+'</span></div>'+st(a)+'</li>').join('')+'</ul>':'')+'</section>'}
 function vEinsaetze(){const me=S.me,fa=pp().fach||'',byD=(x,y)=>(x.datum+x.von).localeCompare(y.datum+y.von);
  const ein=A.filter(a=>isEinsatz(a)&&open(a)),passt=a=>!!fa&&(a.fach===fa||(fa==='Theke'&&a.art==='Theke'));
  const anfr=ein.filter(a=>a.p===me&&a.z==='angefragt').sort(byD).concat(ein.filter(a=>(a.p===me&&a.z==='abgesagt'||meineAbs(a,me))&&a.datum>=HEUTE).sort(byD)),zu=ein.filter(a=>a.p===me&&a.z==='zugesagt'&&a.datum>=dPlus(HEUTE,-1)).sort(byD),frei=ein.filter(a=>!a.p&&!a.ext&&a.datum>=HEUTE&&passt(a)&&!meineAbs(a,me)).sort(byD);
@@ -1769,11 +1794,12 @@ function vEinsaetze(){const me=S.me,fa=pp().fach||'',byD=(x,y)=>(x.datum+x.von).
   h+=g;const td=S.einTag;
   if(td){const l=anfr.filter(a=>a.datum===td).map(kA).concat(zu.filter(a=>a.datum===td).map(kZ),frei.filter(a=>a.datum===td).map(kF));
    h+='<section class="panel" style="margin-top:12px"><h3 style="margin-top:0">'+fd(td)+'</h3>'+(l.length?'<ul class="list">'+l.join('')+'</ul>':'<p class="muted">An diesem Tag ist für dich nichts geplant und keine Schicht offen.</p>')+'</section>'}
-  return h+'</div>'}
+  return h+htMeldHtml()+'</div>'}
  h+=sec('Anfragen an dich',anfr,kA,'Keine offenen Anfragen.','q');
  h+=sec('Zugesagt',zu,kZ,'Noch keine Einsätze.','z');
  h+='<p class="muted" style="font-size:.8125rem;margin-top:-4px">Am Tag des Einsatzes kannst du mit „Ich fange an“ und „Ich bin fertig“ deine Zeit stempeln. Das ist freiwillig.</p>';
  h+=sec('Offen'+(fa?' für '+esc(fa):''),frei,kF,'Gerade fehlt niemand.','f');
+ h+=htMeldHtml();
  return h+'<p class="muted" style="font-size:.8125rem">Aufgaben, Finanzen und Kontaktdaten bleiben beim Team. Telefonnummern stehen hier nicht.</p></div>'}
 
 function vProjekt(){const me=S.me,pr=pp().proj||[],tops=A.filter(a=>!a.parent&&pr.includes(a.ks));
@@ -1793,6 +1819,7 @@ function vProjekt(){const me=S.me,pr=pp().proj||[],tops=A.filter(a=>!a.parent&&p
   h+='<h2>Räume für Projekttermine</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:.8125rem">Du fragst an, Vermietung bestätigt und bucht fest.</p>'+
   (rr.length?'<ul class="list">'+rr.map(e=>'<li><div class="main"><strong>'+fd(e.d)+' '+zeitE(e)+'</strong> · '+esc(e.t)+(e.pub?'<div class="muted" style="font-size:.8125rem">Soll auf die Webseite: '+(E.some(v=>v.cal==='va'&&v.web&&v.d===e.d&&v.o===e.o)?'steht auf der Webseite':'das Team kümmert sich')+'</div>':'')+(()=>{const iv=INV.filter(i=>i.res.some(z=>z.rb===e.i));return iv.length?'<div class="muted" style="font-size:.8125rem">Reserviert: '+iv.map(i=>esc(i.n)).join(', ')+'</div>':''})()+'</div><span class="chip'+(e.st==='fest'?' ok':' warn')+'">'+ST[e.st]+'</span></li>').join('')+'</ul>':'')+
   '<div class="row"><button class="'+(S.form==='raum'?'':'primary')+'" data-act="form" data-f="raum">'+(S.form==='raum'?'Schließen':'Raum anfragen')+'</button></div>'+(S.form==='raum'?raumFormHtml():'')+'</section>'}
+ h+=htMeldHtml();
  h+=hvMeineHtml(me);
  const rs=BEL.filter(b=>b.von===me&&b.hon);
  h+='<h2>Meine Rechnungen</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:.8125rem">Du stellst deine Rechnung selbst, mit deiner Rechnungsnummer und so, wie es im Honorarvertrag vereinbart ist (z. B. Stunden oder Pauschale). Lade sie hier hoch, dann geht sie an Finanzen. Die App erstellt keine Stundenzettel.</p>'+
@@ -1898,10 +1925,18 @@ function vSuche(){const team=zg()==='team';
  '<div id="such-erg">'+suchErgHtml()+'</div></div>'}
 // Nach dem Sprung (Externe, Inventar): Zeile mit dem Namen sichtbar machen und kurz hervorheben
 function suchZeige(k){const z=[...document.querySelectorAll('#inhalt [data-sk="'+k+'"]')].find(e=>e.getClientRects().length);if(!z)return;z.classList.add('such-hl');z.scrollIntoView({block:'center'})}
+// Ehrenamtspauschale (Oezkan 13.12.2026): nur Finanzen sieht und setzt das Haekchen und die jaehrliche Erklaerung
+const EAP_MAX=960,eapJahr=()=>HEUTE.slice(0,4),eapKb='flex-direction:row;align-items:center;gap:6px;color:var(--fg);font-size:.875rem;white-space:nowrap';
+// q = 'ex' (Externe und Ehrenamtliche, ohne Zugang) oder 'p' (Person mit Zugang, Personal › Zugaenge)
+const eapBoxen=(q,id,x)=>'<label style="'+eapKb+'"><input type="checkbox" data-act="exeap" data-q="'+q+'" data-id="'+id+'"'+(x.eap?' checked':'')+' aria-label="Ehrenamtspauschale für '+esc(eapName(x))+'"></label>'+(x.eap?'<label style="'+eapKb+'"><input type="checkbox" data-act="exerk" data-q="'+q+'" data-id="'+id+'"'+(x.eapErk===eapJahr()?' checked':'')+'> Erklärung '+eapJahr()+' liegt vor</label>'+
+  '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">'+[['kinh','Kontoinhaber*in','',160],['iban','IBAN (für Überweisung)','DE..',220]].map(([f,l,ph,wd])=>'<label style="font-size:.8125rem">'+l+'<input data-act="eapkto" data-f="'+f+'" data-q="'+q+'" data-id="'+id+'" value="'+esc(x[f]||'')+'" placeholder="'+ph+'" style="width:'+wd+'px"></label>').join('')+'</div>':''),
+ eapZelle=x=>'<td data-l="Ehrenamtspauschale">'+eapBoxen('ex',x.id,x)+'</td>',
+ eapObj=(q,id)=>q==='p'?P.find(p=>p.id===id):EX.find(y=>y.id===+id),eapName=x=>x.n||x.name,
+ eapLeute=()=>P.filter(p=>p.eap).map(p=>({k:'p:'+p.id,x:p})).concat(EX.filter(x=>x.eap).map(x=>({k:'ex:'+x.id,x})));
 function vExterne(){const fin=isMem('fi',S.me);
- let h='<div class="wrap"><h1>Externe</h1><p class="sub">Leute außerhalb des Teams, die wir anfragen können: Ton, Licht, Theke, Fotografie … Die Liste sieht nur das Team.</p>';
- h+='<section class="panel"><div class="scroll"><table><thead><tr><th>Name</th><th>Fachgebiet</th><th>Kontakt</th><th>Konditionen</th><th>Notiz</th><th>Eingesetzt bei</th></tr></thead><tbody>'+
- EX.map(x=>'<tr data-sk="ex'+x.id+'"><td>'+esc(x.n)+'</td><td><span class="chip">'+esc(x.f)+'</span></td><td>'+esc(x.k)+'</td><td>'+(fin||/ehrenamt/i.test(x.kond)?esc(x.kond):'<span class="muted">nur für Finanzen</span>')+'</td><td>'+esc(x.notiz)+'</td><td>'+exEins(x.id)+'</td></tr>').join('')+'</tbody></table></div>';
+ let h='<div class="wrap"><h1>Externe und Ehrenamtliche</h1><p class="sub">Ehrenamtliche ohne eigenen Zugang zur App und Leute außerhalb des Teams, die wir anfragen können: Ton, Licht, Theke, Fotografie … Die Liste sieht nur das Team.</p>';
+ h+='<section class="panel"><div class="scroll"><table><thead><tr><th>Name</th><th>Fachgebiet</th><th>Kontakt</th><th>Konditionen</th><th>Notiz</th><th>Eingesetzt bei</th>'+(fin?'<th>Ehrenamtspauschale</th>':'')+'</tr></thead><tbody>'+
+ EX.map(x=>'<tr data-sk="ex'+x.id+'"><td>'+esc(x.n)+'</td><td><span class="chip">'+esc(x.f)+'</span></td><td>'+esc(x.k)+'</td><td>'+(fin||/ehrenamt/i.test(x.kond)?esc(x.kond):'<span class="muted">nur für Finanzen</span>')+'</td><td>'+esc(x.notiz)+'</td><td>'+exEins(x.id)+'</td>'+(fin?eapZelle(x):'')+'</tr>').join('')+'</tbody></table></div>'+(fin?'<p class="muted" style="font-size:.8125rem">Nur Finanzen sieht die Spalte „Ehrenamtspauschale“. Bis '+EAP_MAX+' € im Jahr sind steuerfrei, für alle Vereine zusammen. Einmal im Jahr unterschreibt die Person, dass sie die Pauschale nicht schon woanders bekommt.</p>':'');
  h+='<form class="inline" data-form="ext"><label>Name<input id="ex-n" required></label><label>Fachgebiet<select id="ex-f">'+FACH.map(f=>'<option>'+f+'</option>').join('')+'</select></label><label>Kontakt<input id="ex-k" required placeholder="E-Mail oder Telefon"></label><label>Konditionen<input id="ex-c" placeholder="z. B. ehrenamtlich oder Honorar"></label><label class="grow">Notiz<input id="ex-o"></label><button class="primary">Hinzufügen</button></form></section>';
  return h+'<div class="box" style="margin-top:12px"><p><strong>Datenschutz:</strong> Nur aufnehmen, wer einverstanden ist. Honorare sehen nur die Leute aus Finanzen. Kontaktdaten nicht in den Chat mit der KI kopieren.</p><p><strong>Geld:</strong> Wer ein Honorar bekommt, braucht einen Vertrag.</p></div></div>'}
 
@@ -1976,12 +2011,12 @@ function vaVon(a){return a&&a.ev!=null?VERANST.find(v=>VA_E[v]&&VA_E[v].i===a.ev
 function vInventar(){const fin=isMem('fi',S.me),PR=zg()==='projekt';let h='<div class="wrap"><h1>Inventar und Verleih</h1>'+(PR?'<p class="sub">Wie alle Honorarkräfte: ansehen, reservieren, ausleihen, Kaputtes melden.</p>':'')+'<p class="sub">Was wir haben, wo es steht und wann es gebraucht wird. Wer etwas reserviert, sieht sofort, ob es an dem Tag schon weg ist.</p>';
  // Inventar kompakt: PC-Tabelle mit wenigen Spalten, Handy (unter 700 px) als Liste; ein Knopf „Melden“ statt zwei
  const schmal=matchMedia('(max-width:699.98px)').matches,liste=INV.slice().sort((p,q)=>(p.k||'').localeCompare(q.k||'')||p.n.localeCompare(q.n));
- const zust=x=>(x.mb&&x.m<x.mb?'<span class="chip crit">unter Mindestbestand</span> ':'')+(x.st==='reparatur'?'<span class="chip crit">in Reparatur</span> ':'')+(x.pr&&wz()?'<span class="chip'+(x.pr<='2026-12-03'?' warn':'')+'">Prüfung '+fd(x.pr)+'</span>':''),
+ const zust=x=>(x.mb&&x.m<x.mb?'<span class="chip crit">unter Mindestbestand</span> ':'')+(x.st==='reparatur'?'<span class="chip crit">in Reparatur</span> ':'')+(x.pr?'<span class="chip'+(x.pr<='2026-12-03'?' warn':'')+'">Prüfung '+fdJ(x.pr)+'</span>'+(prfDarf()?' <button class="small" data-act="prfauf" data-x="'+x.id+'">Prüfung eintragen</button>':''):''),
   menge=x=>'<strong>'+x.m+'</strong>'+(x.o?' · '+esc(x.o):'')+(x.mb?' <span class="muted" style="font-size:.75rem">(min. '+x.mb+')</span>':'')+'<br><span class="muted" style="font-size:.75rem">'+esc(x.assetId||'')+' · '+esc(x.klasse||'')+' · Zustand: '+esc(x.zustand||'offen')+(x.serie?' · S/N '+esc(x.serie):'')+'</span>',
   resL=x=>x.res.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(r=>'<div><strong>'+fd(r.d)+'</strong> '+esc(r.z)+' <span class="muted">('+esc(pn(r.p))+')</span></div>').join(''),
   meld=x=>'<button class="small inv-meld" data-act="melden" data-x="'+x.id+'" aria-expanded="'+(S.invMeld===x.id||S.invDel===x.id)+'">Melden</button>',
   wahl=x=>S.invMeld===x.id&&S.invDel!==x.id?'<div class="row inv-wahl"><span class="muted">Was ist los?</span><button class="small" data-act="invdel" data-x="'+x.id+'">'+(x.mb?'Verbraucht, kaputt oder weg':'Kaputt oder weg')+'</button>'+(PR?'':'<button class="small" data-act="rep" data-x="'+x.id+'">'+(x.st==='reparatur'?'Wieder da':'In Reparatur')+'</button>')+'<button class="small" data-act="melden" data-x="'+x.id+'">Abbrechen</button></div>':'',
-  form=x=>S.invDel===x.id?'<form class="inline" data-form="invdel" data-x="'+x.id+'" style="margin:6px 0 0"><label>Wie viele?<input id="id-m" type="number" min="1" max="'+x.m+'" value="1" required></label><label>Was ist passiert?<select id="id-g">'+(x.mb?'<option>verbraucht</option>':'')+'<option>kaputt</option><option>verloren</option><option>gestohlen</option><option>ausgemustert</option></select></label>'+(x.mb?'<label>Für welche Veranstaltung?<select id="id-va">'+VERANST.map(v=>'<option>'+esc(v)+'</option>').join('')+'</select></label><span class="muted" style="font-size:.8125rem;flex-basis:100%">Bei „verbraucht“ geht der Verbrauch als Rechnung dieser Veranstaltung an Finanzen. Fällt der Bestand unter '+x.mb+', kommt es von selbst auf die Einkaufsliste.</span>':'<label style="flex-direction:row;gap:6px;align-items:center;color:var(--fg)"><input id="id-ek" type="checkbox" checked> Auf die Einkaufsliste</label>')+'<button class="primary">Austragen</button><button type="button" data-act="invdel" data-x="'+x.id+'">Abbrechen</button></form>':'',
+  form=x=>(S.invPrf===x.id?prfForm(x):'')+(S.invDel===x.id?'<form class="inline" data-form="invdel" data-x="'+x.id+'" style="margin:6px 0 0"><label>Wie viele?<input id="id-m" type="number" min="1" max="'+x.m+'" value="1" required></label><label>Was ist passiert?<select id="id-g">'+(x.mb?'<option>verbraucht</option>':'')+'<option>kaputt</option><option>verloren</option><option>gestohlen</option><option>ausgemustert</option></select></label>'+(x.mb?'<label>Für welche Veranstaltung?<select id="id-va">'+VERANST.map(v=>'<option>'+esc(v)+'</option>').join('')+'</select></label><span class="muted" style="font-size:.8125rem;flex-basis:100%">Bei „verbraucht“ geht der Verbrauch als Rechnung dieser Veranstaltung an Finanzen. Fällt der Bestand unter '+x.mb+', kommt es von selbst auf die Einkaufsliste.</span>':'<label style="flex-direction:row;gap:6px;align-items:center;color:var(--fg)"><input id="id-ek" type="checkbox" checked> Auf die Einkaufsliste</label>')+'<button class="primary">Austragen</button><button type="button" data-act="invdel" data-x="'+x.id+'">Abbrechen</button></form>':''),
   mitZ=liste.some(x=>zust(x));
  h+='<section class="panel">';
  const lst=L=>'<ul class="inv-list">'+L.map(x=>'<li class="inv-item" data-sk="inv'+x.id+'"><div class="inv-name"><strong>'+esc(x.n)+'</strong> <span class="chip mini">'+esc(x.k||'–')+'</span></div>'+meld(x)+
@@ -2013,7 +2048,7 @@ function finHtml(){
   kst=v=>/laufender/.test(v)?'':KKEINE[v]?'<span class="chip ok">keine Kasse</span>':KASSE[v]&&KASSE[v].fertig?'<span class="chip ok">Kasse abgerechnet</span>':vaDatum(v)&&vaDatum(v)<HEUTE?'<span class="chip warn">Kasse offen</span>':'<span class="chip">kommt noch</span>';
  let h=hilfe('fin','<p class="sub">Je Veranstaltung, auch Foodtruck. Nur für Finanzen sichtbar. Ist eine Veranstaltung vorbei, legt die App ihre Übersicht und die Aufgabe „Kasse abrechnen“ von selbst an. Verbrauchsrechnungen und die Kassenabrechnung kommen von selbst dazu. <span class="nurentw">Nur im Entwurf</span> Beispiel dafür ist das Soli-Café am 15.11. Alle Zahlen sind erfunden.</p>');
  h+=belPruefHtml();
- h+=auslHtml();h+=rechUebHtml();
+ h+=auslHtml();h+=rechUebHtml();h+=eapHtml();
  h+=lohnHtml();
  h+=tagesberichtHtml();
  h+='<h2>Alle Veranstaltungen</h2><section class="panel scroll"><table><thead><tr><th>Veranstaltung</th><th>Einnahmen</th><th>Ausgaben</th><th>Ergebnis</th><th>Kasse</th></tr></thead><tbody>'+VERANST.map((v,i)=>{const e=sum(v,'Einnahme'),a=sum(v,'Ausgabe'),r=e-a;return '<tr><td><button class="go" data-act="finsprung" data-va="'+i+'">'+esc(v)+'</button></td><td>'+eur(e)+'</td><td>'+eur(a)+'</td><td><span class="chip'+(r>=0?' ok':' crit')+'">'+eur(r)+'</span></td><td>'+kst(v)+'</td></tr>'}).join('')+'</tbody></table></section><p class="muted" style="font-size:.8125rem;margin:4px 0 0">Namen antippen springt unten zu den Einzelheiten.</p>';
@@ -2304,8 +2339,33 @@ const fpKnopf=a=>a.fproj&&fpDarf()?'<button data-act="bereich" data-b="fm" data-
 // Rechnungen per Ueberweisung: nach der Pruefung „Ueberwiesen am“ festhalten; Gagen laufen ueber die Aufgabe „Gage ueberweisen“
 function rechUebHtml(){const L=BEL.filter(b=>b.st==='geprüft'&&b.bez==='Überweisung (Rechnung)'&&!b.vertrag),off=L.filter(b=>!b.bezahlt),fertig=L.filter(b=>b.bezahlt);
  return '<h2>Rechnungen überweisen'+(off.length?' <span class="chip warn">'+off.length+'</span>':'')+'</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:.8125rem">Geprüfte Rechnungen, die per Überweisung bezahlt werden, zum Beispiel Honorarrechnungen. Nach der Überweisung das Datum eintragen und abhaken. Wer die Rechnung eingereicht hat, bekommt einen Hinweis. Bei Fördermitteln zählt der Betrag dann als bezahlt. Gagen laufen über die Aufgabe „Gage überweisen“.</p>'+
- (off.length?'<ul class="list">'+off.map(b=>'<li><div class="main"><strong>'+esc(b.n)+' · '+eur(b.betrag)+'</strong><div class="muted" style="font-size:.8125rem">eingereicht '+esc(b.am)+' von '+esc(pn(b.von))+' · '+esc([...new Set(b.teile.map(t=>t.zweck))].join(', '))+'</div></div><div class="row" style="align-items:flex-end"><label style="font-size:.8125rem">Überwiesen am<input type="date" id="bbz-'+b.id+'" value="'+HEUTE+'"></label><button class="small primary" data-act="belbez" data-id="'+b.id+'">Überwiesen</button></div></li>').join('')+'</ul>':'<p class="muted">Nichts zu überweisen.</p>')+
+ (off.length?'<ul class="list">'+off.map(b=>'<li><div class="main"><strong>'+esc(b.n)+' · '+eur(b.betrag)+'</strong><div class="muted" style="font-size:.8125rem">eingereicht '+esc(b.am)+' von '+esc(pn(b.von))+' · '+esc([...new Set(b.teile.map(t=>t.zweck))].join(', '))+'</div>'+(b.konto?'<div style="font-size:.8125rem">An: '+esc(b.konto.inh)+' · IBAN '+esc(b.konto.iban)+'</div>':'')+'</div><div class="row" style="align-items:flex-end"><label style="font-size:.8125rem">Überwiesen am<input type="date" id="bbz-'+b.id+'" value="'+HEUTE+'"></label><button class="small primary" data-act="belbez" data-id="'+b.id+'">Überwiesen</button></div></li>').join('')+'</ul>':'<p class="muted">Nichts zu überweisen.</p>')+
  (fertig.length?'<details><summary>Schon überwiesen ('+fertig.length+')</summary><ul class="list">'+fertig.map(b=>'<li><div class="main">'+esc(b.n)+' · '+eur(b.betrag)+'</div><span class="chip ok">überwiesen am '+esc(b.bezahlt.am)+' von '+esc(pn(b.bezahlt.von))+'</span></li>').join('')+'</ul></details>':'')+'</section>'}
+// Ehrenamtspauschale auszahlen (Oezkan 13.12.2026): keine Rechnung. Wird als gepruefter Beleg mit Kategorie „Ehrenamtspauschale“ gebucht,
+// damit Einnahmen/Ausgaben und das Foerderprojekt-Budget sie wie jeden Beleg sehen. Ueberweisung landet so unter „Rechnungen ueberweisen“.
+function eapHtml(){const L=eapLeute(),fps=Object.keys(FP);
+ let h='<h2>Ehrenamtspauschale auszahlen</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:.8125rem">Ehrenamtliche schreiben keine Rechnung. Bar: Die Person unterschreibt eine Quittung. Überweisung: Der Betrag steht danach unter „Rechnungen überweisen“. Gebucht wird als Ausgabe „Ehrenamtspauschale“. Wer die Pauschale bekommt, legst du unter Mehr › Externe und Ehrenamtliche fest, bei Leuten mit Zugang unter Personal › Zugänge.</p>';
+ if(!L.length)return h+'<p class="muted">Noch niemand. Unter Mehr › Externe und Ehrenamtliche oder Personal › Zugänge bei der Person das Kästchen „Ehrenamtspauschale“ ankreuzen.</p></section>';
+ return h+'<form data-form="eap"><div class="row" style="flex-wrap:wrap;align-items:flex-end">'+
+  '<label>Person<select id="eap-p">'+L.map(({k,x})=>'<option value="'+esc(k)+'">'+esc(eapName(x))+(x.eapErk===eapJahr()?'':' (Erklärung '+eapJahr()+' fehlt)')+'</option>').join('')+'</select></label>'+
+  '<label>Betrag in €<input id="eap-b" type="number" step="0.01" min="0.01" required style="width:110px"></label>'+
+  '<label>Veranstaltung<select id="eap-va">'+Object.keys(FIN).map(v=>'<option'+(/laufender/.test(v)?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>'+
+  '<label>Topf<select id="eap-zw" data-act="eapzw">'+KS.filter(k=>k!=='–').map(k=>'<option'+(k==='Verein allgemein'?' selected':'')+'>'+esc(k)+'</option>').join('')+'</select></label>'+
+  fps.map((k,i)=>'<label data-eapfp="'+i+'" style="display:none">Position im Finanzplan<select id="eap-pos-'+i+'"><option value="">ohne Position (Eigenanteil des Vereins)</option>'+FP[k].pos.map(p=>'<option'+(/ehrenamt/i.test(p.n)?' selected':'')+'>'+esc(p.n)+'</option>').join('')+'</select></label>').join('')+
+  '<label>Wie?<select id="eap-w"><option value="bar">bar</option><option value="ueb">Überweisung</option></select></label>'+
+  '<button class="primary">Auszahlen und buchen</button></div></form></section>'}
+// Quittung Ehrenamtspauschale bei Barzahlung: ausdrucken, Person unterschreibt, Papier ist der Beleg (Oezkan 13.12.2026)
+function vEapQ(){const b=BEL.find(x=>x.id===S.eapQ);if(!b||!b.eap||!isMem('fi',S.me))return '<div class="wrap"><p class="muted">Keine Quittung gewählt.</p></div>';
+ const t=b.teile[0],li='<span style="display:inline-block;min-width:220px;border-bottom:1px solid currentColor">&nbsp;</span>';
+ return '<div class="wrap zettel"><div class="row noprint" style="margin-bottom:12px;flex-wrap:wrap"><button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="bereich" data-b="fi">Zurück zu Finanzen</button><span class="muted" style="font-size:.8125rem">Zweimal drucken: eine für die Person, eine unterschrieben in die Kasse bzw. zu den Belegen.</span></div>'+
+ '<h1>Quittung Ehrenamtspauschale</h1><p class="k">Beleg Nr. '+b.id+' · '+fd(b.rdat)+'</p>'+
+ '<p><strong>'+esc(VEREIN.name)+'</strong><br>'+esc(VEREIN.anschrift)+'</p>'+
+ '<p>Ich, <strong>'+esc(b.empf)+'</strong>, habe vom Verein eine Aufwandsentschädigung für meine ehrenamtliche Tätigkeit (Ehrenamtspauschale nach § 3 Nr. 26a EStG) in Höhe von</p>'+
+ '<p style="font-size:1.25rem"><strong>'+eur(b.betrag)+'</strong> bar erhalten.</p>'+
+ '<p>Wofür: '+esc(/laufender/.test(t.va)?'laufender Betrieb':t.va)+' · '+esc(t.zweck)+'</p>'+
+ '<p style="margin-top:18px">Anschrift: '+li+'</p>'+
+ '<p style="margin-top:28px">Ort, Datum: '+li+' &nbsp; Unterschrift: '+li+'</p>'+
+ '<p style="margin-top:28px">Ausgezahlt von '+esc(pn(b.von))+': '+li+'</p></div>'}
 // PayPal-Auszahlungen je Veranstaltung: Kartenumsatz, Gebuehr, erwartet, angekommen (Kritik 11.12.2026)
 const PPA={};
 function ppaHtml(p){const d=p.ist-p.erw;return '<div class="box'+(d===0?' ok':' crit')+'" style="margin-top:10px"><p style="margin:0"><strong>PayPal-Auszahlung:</strong> Karte '+cent(p.ka)+' − Gebühr '+cent(p.geb)+' = erwartet '+cent(p.erw)+' · angekommen '+cent(p.ist)+' am '+fd(p.am)+' · <strong>'+(d===0?'stimmt':'Abweichung '+(d<0?'−':'+')+cent(Math.abs(d)))+'</strong></p></div>'}
@@ -2659,8 +2719,99 @@ const REMAN={zust:'die zuständige Person',alle:'alle Beteiligten',bereich:'alle
 // ---- Inventar: Prüftermine, Reparatur, Zumieten ----
 const VERL=['Technikverleih','Zeltverleih','Getränkehandel'];
 const ZM=[];
-function pruefAufgaben(){INV.filter(x=>x.pr&&x.pr<='2026-12-03').forEach(x=>{if(A.some(a=>a.inv===x.id))return;
- const t=T({t:'Prüfung fällig: '+x.n,b:'ht',p:WZ[0],frist:x.pr,inv:x.id,notiz:'Von selbst angelegt, weil im Inventar der Prüftermin naht. Elektrische Geräte prüft eine Elektrofachkraft. Danach im Inventar den nächsten Prüftermin eintragen.'});
+// Hygiene-Protokolle (Oezkan 13.12.2026): Kuehlschrank pruefen und Kueche Grundreinigung schreiben in HYGIENE (Bar › Betrieb & Hygiene).
+// Eintragen kann, wer die Aufgabe uebernommen hat; die Aufgabe hakt sich ab. Ab 7,1 °C Warnung (Hygieneregeln Theke: hoechstens 7 °C).
+const HY_P={kuehl:['Offenes ist abgedeckt und mit Datum beschriftet','Abgelaufenes ist entsorgt','Innen sauber'],rein:['Arbeitsflächen','Herd und Ofen','Kühlschrank innen','Spüle und Spülmaschine','Boden','Müll']};
+function hyFeld(a,typ){const alt=a.hy!=null?HYGIENE.find(x=>x.id===a.hy):null;let h='<section class="panel"><h3>'+(typ==='kuehl'?'Kühlschrank an der Theke prüfen':'Küche: Grundreinigung')+'</h3>';
+ if(typ==='kuehl'){const abg=LAG.filter(x=>x.mhd&&x.mhd<HEUTE),bald=LAG.filter(x=>x.mhd&&x.mhd>=HEUTE&&x.mhd<=dPlus(HEUTE,14));
+  h+=abg.length||bald.length?'<div class="box" style="margin:0 0 8px">'+(abg.length?'<p style="margin:0"><strong>Abgelaufen:</strong> '+abg.map(x=>esc(x.n)+' ('+fdJ(x.mhd)+')').join(', ')+'</p>':'')+(bald.length?'<p style="margin:'+(abg.length?'4px':'0')+' 0 0"><strong>Läuft in 14 Tagen ab:</strong> '+bald.map(x=>esc(x.n)+' ('+fdJ(x.mhd)+')').join(', ')+'</p>':'')+'</div>':'<p class="muted" style="margin:0 0 6px;font-size:.875rem">Im Lager läuft in den nächsten 14 Tagen nichts ab.</p>'}
+ if(alt)return h+'<p style="margin:0">Eingetragen am '+fdJ(alt.datum)+' von '+esc(alt.person)+': <strong>'+esc(alt.ergebnis)+'</strong></p><p class="muted" style="margin:4px 0 0;font-size:.875rem">'+esc(alt.punkte)+'</p></section>';
+ return h+'<form data-form="hy" data-typ="'+typ+'">'+(typ==='kuehl'?'<label>Temperatur (°C)<input name="hy-t" inputmode="decimal" style="width:110px" placeholder="z. B. 5,2" required></label>':'')+
+  '<fieldset style="border:0;padding:0;margin:8px 0"><legend class="muted" style="font-size:.875rem">'+(typ==='kuehl'?'Abhaken, was stimmt':'Was ist sauber?')+'</legend>'+HY_P[typ].map((t,i)=>'<label class="check" style="flex-direction:row;align-items:center;gap:8px;padding:3px 0"><input type="checkbox" name="hy-c" value="'+i+'"> '+esc(t)+'</label>').join('')+'</fieldset>'+
+  '<label class="grow">Bemerkung (freiwillig)<input name="hy-b" placeholder="'+(typ==='kuehl'?'z. B. Dichtung locker':'z. B. Putzmittel fast leer')+'"></label><p class="row"><button class="primary">Protokoll speichern</button></p></form></section>'}
+// Werbung je Veranstaltung (Oezkan 13.12.2026): Plakat, Druck, Instagram. Einmal gespeichert in WB[key], jede Aufgabe zeigt ihren Teil.
+// Alle sehen es; eintragen kann, wer eine passende Aufgabe uebernommen hat (oder wz). Der Sharepic-Generator bleibt Sonderwerkzeug.
+const WB={};
+function wbKey(a){if(a.wv)return a.wv;const e=afEv(a);if(e&&e.cal==='va')return vaName(e);return afVa(a,null)||('a'+(a.parent||a.id))}
+function wbObj(k){return WB[k]||(WB[k]={plakat:{},druck:{},insta:{}})}
+function wbDarf(k){return wz()||A.some(t=>open(t)&&t.p===S.me&&wbKey(t)===k)}
+function wbBild(o,alt){return o&&o.url?(/^data:image\//.test(o.url)?'<img src="'+o.url+'" alt="'+esc(alt)+'" style="max-width:220px;max-height:300px;border:1px solid var(--line);border-radius:6px;display:block;margin:6px 0">':'<p style="margin:6px 0">📄 '+esc(o.name||'Datei')+'</p>'):''}
+function wbFeld(a,teil){const k=wbKey(a),w=wbObj(k),q=s=>' data-wb="'+teil+'" data-wk="'+esc(k)+'"',
+  inp=(f,l,t,ph,wd)=>'<label'+(wd?'':' class="grow"')+'>'+l+'<input'+q()+' data-wf="'+f+'" value="'+esc(w[teil][f]||'')+'"'+(t?' type="'+t+'"':'')+(ph?' placeholder="'+esc(ph)+'"':'')+(wd?' style="width:'+wd+'px"':'')+'></label>',
+  row=c=>'<div class="row" style="align-items:flex-end;flex-wrap:wrap">'+c+'</div>',datei=(l,acc)=>'<label>'+l+'<input type="file" accept="'+acc+'"'+q()+' data-wbfile="1"></label>',ti='<p class="muted" style="margin:0 0 6px;font-size:.875rem">Werbung für: '+esc(k.charAt(0)==='a'&&/^a\d+$/.test(k)?a.t:k)+'</p>';
+ if(teil==='plakat'){const x=w.plakat;return '<section class="panel"><h3>Plakat</h3>'+ti+wbBild(x,'Plakat')+row(datei(x.url?'Plakat ersetzen (PDF oder Bild)':'Plakat hochladen (PDF oder Bild)','application/pdf,image/*'))+
+  row(inp('gegen','Text gegengelesen von (freiwillig)','','z. B. Deniz')+'<label>Stand<select'+q()+' data-wf="st"><option value="">Entwurf</option><option value="fertig"'+(x.st==='fertig'?' selected':'')+'>fertig</option></select></label>')+'</section>'}
+ if(teil==='druck'){const x=w.druck,pl=w.plakat;return '<section class="panel"><h3>Druck</h3>'+ti+(pl.url?'<p class="muted" style="margin:0">Plakat'+(pl.st==='fertig'?' (fertig)':' (Entwurf)')+':</p>'+wbBild(pl,'Plakat'):'<p class="muted">Noch kein Plakat hochgeladen.</p>')+
+  row(inp('plakate','Wie viele Plakate?','number','',110)+inp('flyer','Wie viele Flyer?','number','',110)+inp('druckerei','Druckerei')+inp('am','Bestellt am','date','',150))+
+  '<p class="muted" style="font-size:.8125rem">Die Rechnung der Druckerei bitte als Beleg einreichen. <button class="link" data-act="nav" data-v="einkauf">Zu „Beleg einreichen“</button></p></section>'}
+ const x=w.insta,pl=w.plakat,e=afEv(a),web=e&&e.wb&&e.wb.txt?e.wb.txt:'';if(x.text==null&&web)x.text=web;
+ return '<section class="panel"><h3>Instagram</h3>'+ti+'<label class="grow">Text für den Beitrag<textarea'+q()+' data-wf="text" rows="4" placeholder="'+(web?'':'Noch kein Ankündigungstext auf der Webseite. Hier schreiben.')+'">'+esc(x.text||'')+'</textarea></label>'+
+  '<label>Bild<select'+q()+' data-wf="bild"><option value="">das Plakat</option><option value="eigen"'+(x.bild==='eigen'?' selected':'')+'>ein eigenes Bild</option></select></label>'+
+  (x.bild==='eigen'?wbBild(x,'Bild für Instagram')+row(datei(x.url?'Bild ersetzen':'Bild hochladen','image/*')):pl.url?wbBild(pl,'Plakat'):'<p class="muted">Noch kein Plakat hochgeladen.</p>')+
+  row(inp('am','Gepostet am','date','',150)+inp('link','Link zum Beitrag','url','https://www.instagram.com/p/…'))+'</section>'}
+// Barkasse des Monats abrechnen (Oezkan 13.12.2026): nur die Buero-Kasse. Theken- und Eintrittskasse sind eigene Kassen und zaehlen hier NICHT mit
+// (Oezkan: „Alle Kassen werden separat behandelt. Das Buero hat eine eigene Kasse, die Theke, die Eintrittskasse.“). Anfangsbestand + bar eingenommen (von Hand)
+// - Barausgaben (Belege „Barkasse“, auch Ehrenamtspauschale bar) - Einzahlung aufs Konto = Soll; gezaehlt = Ist; Differenz braucht Grund. Nur Finanzen (wz), alles offen.
+// Kassenbuch (Oezkan 13.12.2026 „so wie eine saubere Buchhaltung es verlangt“): jede Barbewegung eine Zeile mit fortlaufender Nr., Datum, Text, Beleg, Betrag, laufendem Bestand.
+// Nichts wird geaendert oder geloescht: Fehler werden storniert (Gegenbuchung). Bar-Belege „Barkasse“ kommen von selbst hinein. Monatlich Kassensturz: Differenz wird eigene Zeile. Abgeschlossene Monate gesperrt.
+const KB=[{nr:1,d:'2026-10-31',art:'anf',t:'Anfangsbestand (gezählt beim Kassensturz Oktober)',c:25000,von:'alex'}];
+const KB_ART={ein:['Einnahme (z. B. Beitrag, Spende)',1],ab:['Vom Konto abgehoben',1],aus:['Ausgabe ohne eingereichten Beleg',-1],einz:['Aufs Konto eingezahlt',-1]};
+const BK={'2026-10':{ist:25000,von:'alex',am:'31.10.2026'}};
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],monN=m=>MON[+m.slice(5,7)-1]+' '+m.slice(0,4),
+ monVor=m=>{const y=+m.slice(0,4),n=+m.slice(5,7)-1;return n?y+'-'+String(n).padStart(2,'0'):(y-1)+'-12'},eurC=t=>{t=String(t||'').trim();t=/,/.test(t)?t.replace(/\./g,'').replace(',','.'):/^\d{1,3}(\.\d{3})+$/.test(t)?t.replace(/\./g,''):t;return /^-?\d+(\.\d+)?$/.test(t)?Math.round(parseFloat(t)*100):NaN};
+const kbNr=()=>Math.max(0,...KB.map(k=>k.nr))+1,kbZu=m=>Object.keys(BK).some(k=>k>=m&&BK[k].ist!=null),kbSort=()=>KB.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.nr-b.nr),
+ kbStand=(bis)=>KB.filter(k=>k.d<=bis).reduce((s,k)=>s+k.c,0);
+function kbSync(){BEL.filter(b=>b.bez==='Barkasse'&&b.st!=='ersetzt'&&b.rdat&&!KB.some(k=>k.bel===b.id)).forEach(b=>KB.push({nr:kbNr(),d:b.rdat,art:'beleg',t:b.n+(b.empf?' ('+b.empf+')':''),c:-Math.round(b.betrag*100),bel:b.id,beleg:'Beleg Nr. '+b.id,von:b.von||''}))}
+function bkDaten(m){kbSync();const ende=m+'-31',x=BK[m]||{},alle=kbSort(),vorher=alle.filter(k=>k.d<m+'-01'),zeilen=alle.filter(k=>k.d.slice(0,7)===m);
+ const anf=vorher.reduce((s,k)=>s+k.c,0),soll=kbStand(ende);return {x,anf,zeilen,soll,zu:x.ist!=null}}
+function bkHtml(m){if(!wz()||!m)return '';const D=bkDaten(m),x=D.x;let b=D.anf;const td='<td style="text-align:right;white-space:nowrap">';
+ let h='<section class="panel"><h3>Kassenbuch Büro-Kasse · '+monN(m)+'</h3><p class="muted" style="margin:0 0 6px;font-size:.875rem">Nur die Büro-Kasse. Theken- und Eintrittskasse werden getrennt abgerechnet (Aufgabe „Kasse abrechnen“). Jede Barbewegung ist eine Zeile. Falsches wird nicht gelöscht, sondern storniert.</p>'+
+  '<div class="scroll"><table class="inv-tab" style="width:100%"><thead><tr><th>Nr.</th><th>Datum</th><th>Text</th><th>Beleg</th><th style="text-align:right">Einnahme</th><th style="text-align:right">Ausgabe</th><th style="text-align:right">Bestand</th><th></th></tr></thead><tbody>'+
+  '<tr><td></td><td></td><td><strong>Übertrag</strong></td><td></td><td></td><td></td>'+td+'<strong>'+cent(D.anf)+'</strong></td><td></td></tr>'+
+  (D.zeilen.length?D.zeilen.map(k=>{b+=k.c;const st=k.storniert?' style="text-decoration:line-through;color:var(--muted)"':'';
+   return '<tr><td>'+k.nr+'</td><td>'+fdJ(k.d)+'</td><td'+st+'>'+esc(k.t)+(k.storniert?' <span class="chip">storniert durch Nr. '+k.storniert+'</span>':'')+'</td><td>'+esc(k.beleg||'')+'</td>'+td+(k.c>0?cent(k.c):'')+'</td>'+td+(k.c<0?cent(-k.c):'')+'</td>'+td+cent(b)+'</td><td>'+
+    (!D.zu&&['ein','ab','aus','einz'].includes(k.art)&&!k.storniert?'<button class="small" data-act="kbstorno" data-n="'+k.nr+'">Stornieren</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="8" class="muted">In diesem Monat noch keine Buchung.</td></tr>')+
+  '<tr><td></td><td></td><td><strong>So viel müsste in der Kasse sein</strong></td><td></td><td></td><td></td>'+td+'<strong>'+cent(D.soll)+'</strong></td><td></td></tr></tbody></table></div>';
+ if(D.zu)return h+'<p style="margin:8px 0 0">Kassensturz am '+esc(x.am)+' von '+esc(pn(x.von))+': gezählt <strong>'+cent(x.ist)+'</strong>'+(x.grund?', Differenz: '+esc(x.grund):', stimmt')+'. Der Monat ist abgeschlossen.</p></section>';
+ h+='<h4 style="margin:14px 0 4px">Buchung eintragen</h4><form data-form="kb" data-m="'+m+'"><div class="row" style="flex-wrap:wrap;align-items:flex-end">'+
+  '<label>Datum<input name="kb-d" type="date" value="'+(HEUTE.slice(0,7)===m?HEUTE:m+'-01')+'" min="'+m+'-01" max="'+m+'-31" required></label>'+
+  '<label>Art<select name="kb-a">'+Object.entries(KB_ART).map(([k,v])=>'<option value="'+k+'">'+(v[1]>0?'+ ':'− ')+esc(v[0])+'</option>').join('')+'</select></label>'+
+  '<label class="grow">Text<input name="kb-t" required placeholder="z. B. Mitgliedsbeitrag bar, Spendendose"></label>'+
+  '<label>Beleg<input name="kb-b" style="width:150px" placeholder="Nr. oder Quittung"></label>'+
+  '<label>Betrag (€)<input name="kb-c" inputmode="decimal" style="width:110px" placeholder="0,00" required></label><button class="primary">Buchen</button></div>'+
+  '<p class="muted" style="margin:4px 0 0;font-size:.875rem">Ausgaben mit Kassenbon bitte über „Beleg einreichen“ mit „Barkasse“, dann kommen sie von selbst hier hinein. Bei Ausgaben ohne eingereichten Beleg ist das Feld Beleg Pflicht.</p></form>';
+ h+='<h4 style="margin:14px 0 4px">Kassensturz zum Monatsende</h4><form data-form="bk" data-m="'+m+'"><div class="row" style="flex-wrap:wrap;align-items:flex-end">'+
+  '<label>Gezählt (€)<input name="bk-ist" inputmode="decimal" style="width:120px" placeholder="0,00" required></label>'+
+  '<label class="grow">Grund, wenn gezählt und Soll nicht gleich sind<input name="bk-grund" placeholder="z. B. Wechselgeld falsch herausgegeben"></label>'+
+  '<button class="primary">Kassensturz speichern und Monat abschließen</button></div></form></section>';
+ return h}
+// Pruefung eintragen (Oezkan 13.12.2026): vorher liess sich der Prueftermin nur beim Anlegen setzen. Eintragen darf nur die Haustechnik (Oezkan: „Haustechnik ist gut“), das Schild sehen alle.
+// Speichern: naechster Termin ins Inventar, bei Mangel „in Reparatur“, Aufgabe „Pruefung faellig“ hakt sich ab, Verlauf in x.prLog.
+const prfDarf=()=>isMem('ht',S.me),PRF_ERG={ok:'in Ordnung',mangel:'Mangel gefunden'};
+function prfLetzte(x){const l=(x.prLog||[])[0];return l?'Letzte Prüfung: '+fdJ(l.am)+(l.wer?' von '+esc(l.wer):'')+' · '+PRF_ERG[l.erg]:''}
+function prfForm(x){if(!prfDarf())return '';return '<form class="inline" data-form="prf" data-x="'+x.id+'" style="margin:6px 0 0;flex-wrap:wrap;align-items:flex-end">'+
+ '<label>Geprüft am<input name="prf-d" type="date" value="'+HEUTE+'" required></label><label class="grow">Wer hat geprüft?<input name="prf-w" placeholder="z. B. Elektro Müller" required></label>'+
+ '<label>Ergebnis<select name="prf-e">'+Object.keys(PRF_ERG).map(k=>'<option value="'+k+'">'+PRF_ERG[k]+'</option>').join('')+'</select></label>'+
+ '<label>Nächster Prüftermin<input name="prf-n" type="date" value="'+dPlus(HEUTE,365)+'" required></label><button class="primary">Prüfung speichern</button>'+
+ (S.invPrf===x.id&&S.view!=='aufgabe'?'<button type="button" data-act="prfauf" data-x="'+x.id+'">Abbrechen</button>':'')+'</form>'}
+// Reiter „Pruefungen“ (Haus und Technik): alle Prueftermine an einem Ort, Inventar-Geraete und feste Dinge im Haus. Sehen alle, eintragen nur Haustechnik.
+function prfListeHtml(){const D=prfDarf(),L=INV.filter(x=>x.pr).map(x=>({x,fest:false})).concat(PRFH.map(x=>({x,fest:true}))).sort((p,q)=>p.x.pr.localeCompare(q.x.pr));
+ const chip=pr=>pr<HEUTE?'<span class="chip crit">überfällig</span>':pr<=dPlus(HEUTE,30)?'<span class="chip warn">bald fällig</span>':'<span class="chip ok">in Ordnung</span>';
+ let h='<section class="panel"><p class="muted" style="margin-top:0;font-size:.8125rem">Alle Prüftermine an einem Ort: Geräte aus dem Inventar (z. B. Kabeltrommel) und feste Dinge im Haus ohne Inventareintrag (z. B. Licht im Saal). Ist ein Termin fällig, entsteht die Aufgabe von selbst. '+(D?'Du kannst Prüfungen eintragen.':'Eintragen kann die Haustechnik.')+'</p>'+
+  (L.length?'<ul class="list">'+L.map(({x,fest})=>{const l=prfLetzte(x);return '<li style="flex-wrap:wrap"><div class="main"><strong>'+esc(x.n)+'</strong> <span class="muted" style="font-size:.8125rem">· '+(fest?'fest im Haus':'Inventar')+(x.o?' · '+esc(x.o):'')+'</span>'+
+   '<div class="muted" style="font-size:.8125rem">Nächster Prüftermin: <strong>'+fdJ(x.pr)+'</strong>'+(l?' · '+l:'')+'</div></div><div class="row">'+chip(x.pr)+(D?'<button class="small" data-act="prfauf" data-x="'+x.id+'" aria-expanded="'+(S.invPrf===x.id)+'">'+(S.invPrf===x.id?'Schließen':'Prüfung eintragen')+'</button>':'')+'</div>'+
+   (S.invPrf===x.id?'<div style="flex-basis:100%">'+prfForm(x)+'</div>':'')+'</li>'}).join('')+'</ul>':'<p class="muted">Noch keine Prüftermine.</p>')+'</section>';
+ if(D)h+='<section class="panel" style="margin-top:12px"><h3 style="margin-top:0">Etwas fest im Haus hinzufügen</h3><p class="muted" style="margin:0 0 6px;font-size:.8125rem">Für Dinge ohne Inventareintrag, z. B. Notbeleuchtung oder Elektroanlage. Geräte aus dem Inventar bekommen ihren Prüftermin im Inventar.</p>'+
+  '<form class="inline" data-form="prfh" style="flex-wrap:wrap;align-items:flex-end"><label class="grow">Was wird geprüft?<input name="prfh-n" required placeholder="z. B. Notbeleuchtung"></label><label>Wo?<input name="prfh-o" placeholder="z. B. Flur"></label><label>Nächster Prüftermin<input name="prfh-d" type="date" required></label><button class="primary">Hinzufügen</button></form></section>';
+ return h}
+function prfFeld(a){const x=a.prf?PRFH.find(i=>i.id===a.prf):INV.find(i=>i.id===a.inv);if(!x||!prfDarf())return '';const l=prfLetzte(x);
+ return '<section class="panel"><h3>Prüfung eintragen</h3><p class="muted" style="margin:0 0 6px;font-size:.875rem">'+esc(x.n)+(x.o?' · '+esc(x.o):'')+' · Prüftermin '+fdJ(x.pr)+'</p>'+(l?'<p style="margin:0 0 6px">'+l+'</p>':'')+(open(a)?prfForm(x):'')+'</section>'}
+// spaet: Aufruf nach dem Start (beim Laden sind open/now/fdJ noch nicht bereit)
+function pruefAufgaben(spaet){PRFH.filter(x=>x.pr<=dPlus(HEUTE,14)).forEach(x=>{if(A.some(a=>a.prf===x.id&&a.fs!=='erledigt'&&a.fs!=='abgesagt'))return;
+  T({t:'Prüfung fällig: '+x.n,b:'ht',frist:x.pr,prf:x.id,notiz:'Von selbst angelegt, weil der Prüftermin naht (Haus und Technik › Prüfungen). Fest eingebaute Elektrik prüft eine Elektrofachkraft.',log:[{p:'auto',t:'Aus den Prüfungen angelegt (Prüftermin '+x.pr.split('-').reverse().join('.')+')',am:spaet?now():'19.11., 06:00'}]})});
+  if(spaet)return;
+ INV.filter(x=>x.pr&&x.pr<='2026-12-03').forEach(x=>{if(A.some(a=>a.inv===x.id))return;
+ const t=T({t:'Prüfung fällig: '+x.n,b:'ht',frist:x.pr,inv:x.id,notiz:'Von selbst angelegt, weil im Inventar der Prüftermin naht. Elektrische Geräte prüft eine Elektrofachkraft. Danach im Inventar den nächsten Prüftermin eintragen.'});
  t.log=[{p:'auto',t:'Aus dem Inventar angelegt (Prüftermin '+x.pr.split('-').reverse().join('.')+')',am:'19.11., 06:00'}]})}
 function fahrtHtml(){if(!wz())return '';const alle=isMem('fi',S.me)||isMem('ht',S.me),fz=INV.filter(x=>x.k==='Fahrzeug'),L=FB.filter(f=>alle||f.von===S.me);
  return '<h2>Fahrtenbuch</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:.8125rem">Jede Fahrt mit einem Fahrzeug des Vereins eintragen, das Fahrzeug vorher oben reservieren. '+(alle?'Du siehst alle Fahrten.':'Du siehst nur deine eigenen Fahrten. Alle sehen Finanzen und Haus und Technik.')+'</p>'+
@@ -2963,8 +3114,7 @@ function vMonat(){if(!(isMem('va',S.me)||isMem('fi',S.me)))return '<div class="w
 const RHY={werktag:'jeden Werktag',woche:'jede Woche',monat:'jeden Monat'};
 const DA=[];let daid=1;
 function dauer(t,b,r,x){DA.push(Object.assign({id:daid++,t,b,r,wt:'Mo',md:1},x||{}))}
-dauer('Post holen und verteilen','ep','werktag');
-dauer('Postfach info@ durchsehen und weiterleiten','ep','werktag');
+// Post und Postfach info@: keine Aufgaben in der App (Oezkan 13.12.2026: „Das macht eh die Lena und Leute, die Zugang zum E-Mail-Fach haben. Die legen dann Aufgaben an.“)
 dauer('Kühlschrank an der Theke prüfen (Datum, Sauberkeit)','bg','woche',{wt:'Do'});
 dauer('Verbrauchsmaterial zählen und Einkaufsliste prüfen','ht','monat',{md:1});
 function daFaellig(x,d){const w=wt(d);if(x.r==='werktag')return !['Sa','So'].includes(w);if(x.r==='woche')return w===x.wt;return +d.slice(8)===+x.md}
@@ -3059,7 +3209,7 @@ function vFoodtruck(){if(!canFt())return vFtAlle();
   '<label style="max-width:460px">Einsatz<select data-act="ftwahl">'+evs.map(x=>'<option value="'+x.i+'"'+(x.i===e.i?' selected':'')+'>'+esc(vaName(x))+(evVorbei(x)?' · vorbei':'')+(x.st==='angefragt'?' · angefragt':'')+'</option>').join('')+'</select></label>';
  // Speisekarte
  const frei=GER.filter(g=>!k.gs.some(x=>+x.g===g.id));
- h+='<h2>Speisekarte</h2><section class="panel">'+(k.wunsch?'<div class="box" style="margin:0 0 10px"><strong>Wunsch der Kundschaft:</strong> '+esc(k.wunsch)+'</div>':'')+'<p class="muted" style="font-size:.8125rem;margin-top:0">Die Preise gelten nur für diesen Einsatz. Der übliche Preis steht unter „Unsere Gerichte“. „Verkauft“ nach dem Einsatz laut Strichliste eintragen, dann lässt sich die Menge beim nächsten Mal besser planen.</p>'+
+ h+='<h2>Anfrage, Stellplatz, Strom und Wasser</h2>'+ftAnfFeld(e);h+='<h2>Speisekarte</h2><section class="panel">'+(k.wunsch?'<div class="box" style="margin:0 0 10px"><strong>Wunsch der Kundschaft:</strong> '+esc(k.wunsch)+'</div>':'')+'<p class="muted" style="font-size:.8125rem;margin-top:0">Die Preise gelten nur für diesen Einsatz. Der übliche Preis steht unter „Unsere Gerichte“. „Verkauft“ nach dem Einsatz laut Strichliste eintragen, dann lässt sich die Menge beim nächsten Mal besser planen.</p>'+
   (k.gs.length?'<div class="scroll"><table><thead><tr><th>Gericht</th><th>Preis (€)</th><th>Portionen geplant</th><th>Verkauft</th><th>Umsatz geplant</th><td></td></tr></thead><tbody>'+k.gs.map((x,j)=>{const g=gg(x.g);return '<tr><td>'+esc(g?g.n:'?')+'</td><td><input type="number" step="0.1" min="0" style="width:80px" data-ftk="preis" data-j="'+j+'" value="'+esc(x.preis)+'" aria-label="Preis '+esc(g?g.n:'')+'"></td><td><input type="number" min="0" style="width:80px" data-ftk="port" data-j="'+j+'" value="'+esc(x.port)+'" aria-label="Portionen geplant '+esc(g?g.n:'')+'"></td><td><input type="number" min="0" style="width:80px" data-ftk="verk" data-j="'+j+'" value="'+esc(x.verk)+'" aria-label="Verkauft '+esc(g?g.n:'')+'"></td><td>'+eur((+x.preis||0)*(+x.port||0))+'</td><td><button class="small" data-act="ftgdel" data-j="'+j+'">Entfernen</button></td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted">Noch keine Gerichte auf der Speisekarte.</p>')+
   (frei.length?'<form class="inline" data-form="ftadd"><label>Gericht<select id="ft-add">'+frei.map(g=>'<option value="'+g.id+'">'+esc(g.n)+' ('+eur(g.preis)+')</option>').join('')+'</select></label><label>Portionen<input id="ft-port" type="number" min="0" style="width:90px" placeholder="z. B. 50"></label><button>Auf die Speisekarte</button></form>':'')+'</section>';
  // Einkaufsliste
@@ -3216,6 +3366,58 @@ function aItemHub(k){const es=isEinsatz(k),frei=open(k)&&!k.p&&!k.ext;let act=''
 function gageBezahlt(e){const t=A.find(a=>a.ev===e.i&&/Gage.*überweisen/.test(a.t));if(!t)return '';if(open(t))return ' · <span class="chip warn">noch nicht überwiesen</span>';const l=t.log.filter(x=>/^Erledigt/.test(x.t)).pop();return ' · <span class="chip ok">bezahlt'+(l?' am '+esc(l.am.slice(0,10))+' von '+esc(pn(l.p)):'')+'</span>'}
 function gageKnopf(a){if(!open(a)||a.b!=='fi'||!/Gage.*überweisen/.test(a.t)||!canSee('fi'))return '';return '<button class="primary" data-act="bereich" data-b="fi">Rechnung prüfen</button>'}
 // Knopf „Deal und Vertrag öffnen“ an Teilaufgaben: eigener Termin wie bisher; sonst bei „Vertrag“/„Deal“ im Namen der Termin des Vorgangs
+// Arbeitsfeld direkt in der Teilaufgabe (Oezkan 13.12.2026: „Wenn ich die Teilaufgabe anklicke, soll direkt das Arbeitsfeld zeigen“, kein extra Knopf;
+// bearbeiten erst nach „Ich mach das“). Die Felder kommen aus der Deal-Seite, gleiche Daten, kein zweiter Speicherort.
+// Quelle je Aufgabe: Liste = Abschnitte der Deal-Seite; Funktion (a,e,par) = vorhandenes Arbeitsfeld aus einem Bereich. Reihenfolge zaehlt (erster Treffer).
+// Anmeldung bei der Behoerde (Oezkan 13.12.2026): Ordnungsamt (z. B. Strassenfest) und Versammlungsanzeige. Daten an der Aufgabe (a.bh).
+// ANNAHME: In Duisburg ist die Versammlungsbehoerde (Kreispolizeibehoerde) das Polizeipraesidium Duisburg.
+const BH_ERG={'':'noch offen',ok:'genehmigt',auflagen:'genehmigt mit Auflagen',nein:'abgelehnt'},BH_WEG=['','online','E-Mail','Post','persönlich'];
+function bhFeld(a){const e=afEv(a),vs=/Versammlung/.test(a.t),o=a.bh||{},w=(f,d)=>o[f]!=null?o[f]:d||'',q=f=>' data-bh="'+a.id+'" data-bf="'+f+'"',
+  inp=(f,l,t,d,ph,wd)=>'<label'+(wd?'':' class="grow"')+'>'+l+'<input'+q(f)+' value="'+esc(w(f,d))+'"'+(t?' type="'+t+'"':'')+(ph?' placeholder="'+esc(ph)+'"':'')+(wd?' style="width:'+wd+'px"':'')+'></label>',
+  sel=(f,l,opts)=>'<label>'+l+'<select'+q(f)+'>'+opts.map(([v,t])=>'<option value="'+esc(v)+'"'+(w(f)===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label>',
+  row=c=>'<div class="row" style="align-items:flex-end;flex-wrap:wrap">'+c+'</div>';
+ let h='<section class="panel"><h3>Anmeldung bei der Behörde</h3>';
+ if(vs)h+='<p class="muted" style="margin:0 0 6px;font-size:.875rem">Eine Versammlung (z. B. Kundgebung oder Gedenken im Freien) muss <strong>spätestens 48 Stunden vor der ersten Ankündigung</strong> angezeigt werden – also bevor sie auf der Webseite, auf Plakaten oder auf Instagram steht.</p>'+
+  (!o.am&&a.frist&&a.frist<HEUTE?'<p class="chip crit" style="display:inline-block;margin:0 0 6px">Frist überschritten: Ist schon etwas angekündigt? Dann sofort anzeigen.</p>':'');
+ h+=row(inp('stelle','Bei welcher Stelle?','',vs?'Polizeipräsidium Duisburg (Versammlungsbehörde)':'Ordnungsamt Duisburg'))+
+  row(inp('was','Was wird angemeldet?','',e?e.t:'',vs?'z. B. Gedenken am Hochfelder Markt':'z. B. Straßenfest im Frühjahr')+inp('d','Datum','date',e?e.d:'','',150)+inp('ort','Ort','',e?e.o:'','z. B. Hochfelder Markt')+inp('leute','Erwartete Personen','number','','',120))+
+  row(inp('am','Angemeldet am','date','','',150)+sel('weg','Wie?',BH_WEG.map(x=>[x,x||'– bitte wählen –']))+inp('az','Aktenzeichen','','','steht auf der Eingangsbestätigung'))+
+  row(sel('erg','Antwort der Behörde',Object.keys(BH_ERG).map(k=>[k,BH_ERG[k]])));
+ if(o.erg==='auflagen')h+='<label style="display:block;margin-top:6px">Welche Auflagen?<textarea'+q('auflagen')+' rows="3" placeholder="z. B. Ordner*innen stellen, Ende 22 Uhr">'+esc(w('auflagen'))+'</textarea></label>';
+ h+=(o.bescheid?'<p style="margin:8px 0 0">📄 Bescheid: '+esc(o.bescheid.name)+'</p>':'')+row('<label>'+(o.bescheid?'Bescheid ersetzen':'Bescheid hochladen')+' (PDF oder Bild)<input type="file" accept="application/pdf,image/*"'+q('bescheid')+' data-bhfile="1"></label>');
+ return h+'</section>'}
+const afPar=a=>a.parent?A.find(x=>x.id===a.parent):null;
+const afVa=(a,e)=>e&&e.cal==='va'?vaName(e):(VERANST.find(v=>a.t.indexOf(v.replace(/ \(.*\)$/,''))===0)||'');
+const afPack=(a,p)=>{const z=a.pack?a:p&&p.pack?p:null;if(!z)return '';return '<section class="panel">'+z.pack.map((x,i)=>'<label class="check" style="color:var(--fg);font-size:.9375rem;flex-direction:row"><input type="checkbox" data-act="pack" data-pa="'+z.id+'" data-i="'+i+'"'+(x.ok?' checked':'')+'><span class="'+(x.ok?'done':'')+'">'+esc(x.t)+'</span></label>').join('')+'</section>'};
+const AF=[[/^Absprache mit den Künstler/,['Band / Veranstalter','Deal','Betreuung']],[/Tech-Rider anfordern|^Technik klären/,['Technik']],[/^Eintritt klären/,['Eintritt']],[/^Bekommt die Künstler\*in den Eintritt/,['Eintritt','Deal']],
+ [/^Essen und Getränke für Künstler/,['Betreuung']],[/^Ankündigungstext/,['Webseite']],[/^Zeitleiste des Tages/,['Zeitleiste']],[/Infoblatt|Technik-Blatt|Nachbericht/,['Berichte']],[/^Ort festlegen/,['Termin']],
+ [/GEMA|Setlist/,(a,e)=>{if(!(isMem('va',S.me)||isMem('fi',S.me)))return '';const v=afVa(a,e),t=document.createElement('div');t.innerHTML=gemaHtml();const d=[...t.querySelectorAll('details[data-gemaauf]')].filter(x=>!v||((x.querySelector('summary strong')||{}).textContent||'')===v);d.forEach(x=>x.open=true);return d.map(x=>x.outerHTML).join('')}],
+ [/Plakat (gestalten|fertigstellen)/,a=>wbFeld(a,'plakat')],[/(Plakat|Flyer).*drucken/,a=>wbFeld(a,'druck')],[/Instagram|Sharepic posten/,a=>wbFeld(a,'insta')],
+ [/Sharepic/,()=>wz()?presseHtml():''],
+ [/Packliste/,(a,e,p)=>afPack(a,p)],
+ [/Einkauf|einkaufen|bestellen/,()=>vEinkauf()],
+ [/^Abendzettel drucken|kasse mit Wechselgeld/,(a,e,p)=>{if(!p||!e||e.cal!=='va')return '';const t=document.createElement('div');t.innerHTML=abendExtraHtml(p);const d=[...t.querySelectorAll('details')].find(x=>/Abendzettel und Kasse/.test((x.querySelector('summary')||{}).textContent||''));if(!d)return '';d.open=true;return '<section class="panel">'+d.outerHTML+'</section>'}],
+ [/^Helfer\*innen ansprechen|^Offene Einsätze/,(a,e,p)=>{const es=p?A.filter(x=>x.parent===p.id&&isEinsatz(x)):[];return es.length?'<section class="panel"><ul class="list">'+es.map(aItemHub).join('')+'</ul></section>':''}],
+ [/Beitrittsformular/,()=>isMem('mi',S.me)||isAdm(S.me)?mgHtml('verein'):''],
+ [/^Verwendungsnachweis/,()=>fpHtml()],
+ [/^Anfrage aufnehmen: wer/,(a,e)=>e&&e.b==='ft'?ftAnfFeld(e,'anfrage'):''],[/^Stellplatz klären/,(a,e)=>e&&e.b==='ft'?ftAnfFeld(e,'stellplatz'):''],[/^Strom- und Wasseranschluss/,(a,e)=>e&&e.b==='ft'?ftAnfFeld(e,'strom'):''],
+ [/^Kühlschrank .*prüfen/,a=>hyFeld(a,'kuehl')],[/^Küche: Grundreinigung/,a=>hyFeld(a,'rein')],
+ [/^Barkasse .*abrechnen/,a=>bkHtml(a.bk)],
+ [/^Prüfung fällig: |^Licht im Saal prüfen/,a=>prfFeld(a)],
+ [/^Ordnungsamt|^Versammlung bei der Kreispolizeibehörde anzeigen/,a=>bhFeld(a)],
+ [/^Kasse abrechnen: /,a=>a.kasse&&a.kasse.va?kasseHtml(a.kasse.va):''],
+ [/^Raumanfrage|^Anfrage .*am \d/,()=>isMem('vm',S.me)||isAdm(S.me)?vmBelegHtml():'']];
+function afEv(a){if(a.ev!=null)return E[a.ev];const par=afPar(a);return par&&par.ev!=null?E[par.ev]:null}
+// Von selbst angelegte Aufgaben mit Ziel-Reiter (z. B. Stundenzettel pruefen): den Reiter selbst zeigen, mit den Rechten des Reiters
+const AF_TAB={stz:()=>isMem('pe',S.me)||isAdm(S.me)?stzHtml():'',fz:()=>wz()?fzHtml():'',anw:()=>wz()?anwHtml():'',zugang:()=>zugangHtml(),gema:()=>isMem('va',S.me)||isMem('fi',S.me)?gemaHtml():'',fp:()=>fpDarf()?fpHtml():'',verein:()=>isMem('mi',S.me)||isAdm(S.me)?mgHtml('verein'):'',foerder:()=>wz()?mgHtml('foerder'):'',belegung:()=>isMem('vm',S.me)||isAdm(S.me)?vmBelegHtml():'',termine:()=>vaTermineHtml()};
+function afHtml(a){const zl=a.ziel||(a.pflicht&&a.pflicht.ziel),z=zl&&zl.v==='bereich'&&AF_TAB[zl.tab],m=z?[null,()=>z()]:AF.find(x=>x[0].test(a.t));if(!m)return '';const e=afEv(a),p=afPar(a);let html='',sel;
+ if(Array.isArray(m[1])){if(!e||!canDeal(e))return '';const alt={ev:S.ev,dv:S.dealVon};S.ev=e.i;try{html=vDeal()}finally{S.ev=alt.ev;S.dealVon=alt.dv}
+  sel=t=>[...t.querySelectorAll('section.panel,details[data-dealauf]')].filter(s=>{const n0=s.dataset.dealauf?s.dataset.dealauf.split('|')[1]:((s.querySelector('h3')||{}).textContent||'');return m[1].some(n=>n0.trim().startsWith(n))})}
+ else{html=m[1](a,e,p)||'';sel=t=>{t.querySelectorAll('.crumb,h1').forEach(x=>x.remove());return [t]}}
+ if(!html)return '';const t=document.createElement('div');t.innerHTML=html;const sec=sel(t);if(!sec.length||!sec.some(s=>s.textContent.trim()))return '';sec.forEach(s=>{if(s.tagName==='DETAILS')s.open=true});
+ const darf=open(a)&&a.p===S.me;if(!darf)sec.forEach(s=>s.querySelectorAll('input,select,textarea,button').forEach(x=>x.disabled=true));
+ const hin=!open(a)?'Erledigt. Hier siehst du, was eingetragen wurde.':a.p===S.me?(Array.isArray(m[1])?'Was du hier einträgst, steht auch auf der Seite „Deal und Vertrag“.':'Was du hier einträgst, steht auch an der gewohnten Stelle im Bereich.'):a.p?esc(pn(a.p))+' macht das. Du siehst den Stand, eintragen kann nur '+esc(pn(a.p))+'.':'Erst „Ich mach das“ drücken, dann kannst du hier eintragen.';
+ return '<h2 style="margin:18px 0 4px">Arbeitsfeld</h2><p class="muted" style="margin:0 0 6px;font-size:.875rem">'+hin+'</p><div class="af">'+sec.map(s=>s===t?s.innerHTML:s.outerHTML).join('')+'</div>'}
 function vtKnopf(a){if(!a.parent||!open(a))return '';const btn=e=>'<button class="primary" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag öffnen</button>';if(a.ev!=null){const e=E[a.ev];return e&&canDeal(e)?btn(e):''}if(!/Vertrag|Deal/i.test(a.t))return '';const par=A.find(x=>x.id===a.parent),e=par&&par.ev!=null?E[par.ev]:null;if(e&&isDealEv(e))return canDeal(e)?btn(e):'';return '<p class="muted" style="margin:0;font-size:.8125rem;flex-basis:100%">Für einen Vertrag braucht der Vorgang einen Termin mit Raum (Saal, Gruppenraum oder Hof). Dieser Vorgang wurde ohne Raum angelegt.</p>'}
 function vtAufg(e){const ts=A.filter(t=>t.ev===e.i&&canSee(t.b));return ts.length?'<p class="row" style="margin:0 0 6px">'+ts.map(t=>'<button class="small" data-act="aufgabe" data-id="'+t.id+'">Zur Aufgabe: '+esc(t.t)+'</button>').join('')+'</p>':''}
 function vtForm(a){const va=a.b==='va',evs=E.filter(e=>isDealEv(e)&&canDeal(e)&&(va?e.cal==='va':e.cal==='rb')).sort((x,y)=>x.d<y.d?-1:1),
@@ -3302,7 +3504,7 @@ function render(){let v;pflichtAufgaben();
   // Thekenkräfte: nur der Bereich Bar und Gastronomie und dessen Aufgaben
   if(!ok.includes(S.view)||((S.view==='aufgabe'||S.view==='journal')&&!(z==='einsatz'?!!aa&&aa.b==='bg':ownTask(aa)))||(z==='einsatz'&&S.view==='bereich'&&S.b!=='bg'))S.view=ok[0]}
  // Kopf (mit Leiste, Mehr, Nachrichten) vor dem Inhalt; Inhalt in <main>, davor ein Sprunglink für die Tastatur
- v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,zettel:vZettel,journal:vJournal,deal:vDeal,vertrag:vVertrag,bericht:vBericht,externe:vExterne,zeiten:vZeiten,uebergabe:vUebergabe,runde:vRunde,kiprot:vKiProt,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bereichverwaltung:vBereichVerwaltung,dokumente:vDokumente,cockpit:vCockpit,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,fpdruck:vFpDruck,fpbel:vFpBel,fpue:vFpUe,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche,nachrichten:vNachrichten,nachricht:vNachricht}[S.view]||vStart)().replace(['einsaetze','projekt'].includes(S.view)?'</h1>':'\u0000','</h1>'+naBox())+'</main>'+(S.view==='kalender'&&S.zFenster?zFensterHtml():'')}
+ v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,einkauf:vEinkauf,zettel:vZettel,journal:vJournal,deal:vDeal,vertrag:vVertrag,bericht:vBericht,externe:vExterne,zeiten:vZeiten,uebergabe:vUebergabe,runde:vRunde,kiprot:vKiProt,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bereichverwaltung:vBereichVerwaltung,dokumente:vDokumente,cockpit:vCockpit,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,eapq:vEapQ,fpdruck:vFpDruck,fpbel:vFpBel,fpue:vFpUe,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche,nachrichten:vNachrichten,nachricht:vNachricht}[S.view]||vStart)().replace(['einsaetze','projekt'].includes(S.view)?'</h1>':'\u0000','</h1>'+naBox())+'</main>'+(S.view==='kalender'&&S.zFenster?zFensterHtml():'')}
  const zfTop=($('.zfenster')||{}).scrollTop||0;$('#app').innerHTML=v;const zfd=$('dialog.zfenster');if(zfd){try{zfd.showModal()}catch(e){}zfd.scrollTop=zfTop}
  // 10.12.2026: Seitentitel im Browser-Tab nennt die Seite (Screenreader sagen ihn an)
  {const h=(zfd&&zfd.querySelector('h1'))||$('#inhalt h1');document.title=(h&&S.me?h.textContent.trim()+' – ':'')+'Büro-App Kulturzentrum'}
@@ -3492,6 +3694,8 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   const betrag=pos.reduce((s,b)=>s+(PREIS[b.inv]!=null?PREIS[b.inv]*b.m:0),0);FIN[v].push({art:'Ausgabe',p:'Verbrauchsmaterial ('+pos.map(b=>b.m+' × '+b.n).join(', ')+')',b:Math.round(betrag*100)/100,q:'Verbrauchsrechnung, von selbst'});
   logA(t,'Verbrauch gemeldet von '+pn(S.me));toast('An Finanzen gemeldet: '+pos.length+' Posten.');render()}
  else if(act==='invdel'){S.invDel=S.invDel===+d.x?null:+d.x;if(S.invDel===null)S.invMeld=null;render()}
+ else if(act==='kbstorno'){if(!wz())return;const k=KB.find(x=>x.nr===+d.n);if(!k||k.storniert||kbZu(k.d.slice(0,7)))return;const nr=kbNr();KB.push({nr,d:HEUTE.slice(0,7)===k.d.slice(0,7)?HEUTE:k.d,art:'storno',t:'Storno von Nr. '+k.nr+': '+k.t,c:-k.c,beleg:k.beleg,von:S.me,ref:k.nr});k.storniert=nr;toast('Nr. '+k.nr+' storniert (Gegenbuchung Nr. '+nr+').');render()}
+ else if(act==='prfauf'){const id=/^h/.test(d.x)?d.x:+d.x;S.invPrf=S.invPrf===id?null:id;render()}
  else if(act==='melden'){const id=+d.x;if(S.invMeld===id||S.invDel===id){S.invMeld=null;S.invDel=null}else{S.invMeld=id;S.invDel=zg()==='projekt'?id:null}render()}
  else if(act==='finm'){let m=S.finM.m+(+d.d),y=S.finM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.finM={y,m};render()}
  else if(act==='fintag'){S.finTag=d.d;render()}
@@ -3675,6 +3879,19 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  if(d.lohn){if(!isMem('pe',S.me))return;const q=P.find(x=>x.id===d.lohn);if(!q)return;q.lohn=el.value===''?null:Math.max(0,+el.value);render();const n=document.querySelector('input[data-lohn="'+d.lohn+'"]');if(n)n.focus();return}
  if(d.stk){const t=A.find(x=>x.id===+d.id);if(!t||t.p!==S.me)return;t.stk=t.stk||{};t.stk[d.stk]=el.value;render();const n=document.querySelector('input[data-stk="'+d.stk+'"][data-id="'+d.id+'"]');if(n)n.focus();return}
  if(d.act==='zpe'){const sp=document.getElementById('zp-pk-'+d.k);if(sp)sp.style.display=el.value==='Packung'?'':'none';return}
+ if(d.act==='eapzw'){const i=Object.keys(FP).indexOf(el.value);document.querySelectorAll('[data-eapfp]').forEach(l=>l.style.display=+l.dataset.eapfp===i?'':'none');return}
+ if(d.bh){const a=A.find(x=>x.id===+d.bh);if(!a||!open(a)||a.p!==S.me)return;const o=a.bh||(a.bh={});
+  if(d.bhfile){const fl=el.files&&el.files[0];if(!fl)return;if(fl.size>15e6){toast('Die Datei ist zu groß (höchstens 15 MB).');el.value='';return}if(!/^image\/|^application\/pdf$/.test(fl.type)){toast('Bitte ein Bild oder eine PDF-Datei wählen.');el.value='';return}
+   const r=new FileReader();r.onerror=()=>toast('Die Datei konnte nicht gelesen werden.');r.onload=()=>{o.bescheid={url:r.result,name:fl.name};logA(a,'Bescheid hochgeladen: '+fl.name);toast('Hochgeladen: '+fl.name);render()};r.readAsDataURL(fl);return}
+  o[d.bf]=el.value.trim();if(d.bf==='am'&&o.am)logA(a,'Angemeldet am '+fdJ(o.am));if(d.bf==='erg')logA(a,'Antwort der Behörde: '+BH_ERG[o.erg]);toast('Gespeichert.');if(d.bf==='erg'||d.bf==='am')render();return}
+ if(d.wb&&d.wk!=null){const k=d.wk;if(!wbDarf(k))return;const o=wbObj(k)[d.wb];
+  if(d.wbfile){const fl=el.files&&el.files[0];if(!fl)return;if(fl.size>15e6){toast('Die Datei ist zu groß (höchstens 15 MB).');el.value='';return}if(!/^image\/|^application\/pdf$/.test(fl.type)){toast('Bitte ein Bild oder eine PDF-Datei wählen.');el.value='';return}
+   const r=new FileReader();r.onerror=()=>toast('Die Datei konnte nicht gelesen werden.');r.onload=()=>{o.url=r.result;o.name=fl.name;toast('Hochgeladen: '+fl.name);render()};r.readAsDataURL(fl);return}
+  if(d.wf==='link'&&el.value.trim()&&!/^https?:\/\//.test(el.value.trim())){toast('Der Link muss mit https:// beginnen.');return}
+  o[d.wf]=el.value.trim();toast('Gespeichert.');if(d.wf==='bild'||d.wf==='st')render();return}
+ if(d.fta){const e=E[+d.ftv];if(!e||!(canFt()||A.some(t=>open(t)&&t.p===S.me&&afEv(t)===e))||(d.fta==='kontakt'&&!canFt()))return;const k=ftk(vaName(e));if(d.fta==='wunsch')k.wunsch=el.value.trim();else (k.anf||(k.anf={}))[d.fta]=el.value.trim();toast('Gespeichert.');return}
+ if(d.act==='eapkto'){const x=eapObj(d.q,d.id);if(!x||!isMem('fi',S.me))return;let v=el.value.trim();if(d.f==='iban'){v=v.toUpperCase().replace(/\s+/g,'');if(v&&!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(v)){toast('Die IBAN sieht nicht richtig aus. Bitte prüfen.');return}el.value=v}x[d.f]=v;toast(eapName(x)+': '+(d.f==='iban'?'IBAN':'Kontoinhaber*in')+' gespeichert.');return}
+ if(d.act==='exeap'||d.act==='exerk'){const x=eapObj(d.q,d.id);if(!x||!isMem('fi',S.me))return;if(d.act==='exeap')x.eap=el.checked;else x.eapErk=el.checked?eapJahr():'';toast(eapName(x)+': '+(d.act==='exeap'?(el.checked?'bekommt die Ehrenamtspauschale.':'bekommt keine Ehrenamtspauschale mehr.'):(el.checked?'Erklärung '+eapJahr()+' liegt vor.':'Erklärung '+eapJahr()+' fehlt.')));render();return}
  if(d.act==='ftwahl'){S.ftv=+el.value;S.kasse=null;render();return}
  if(d.act==='eksel'){const id=+d.e,s=S.ekSel=(S.ekSel||[]).filter(x=>EK.some(y=>y.id===x)),i=s.indexOf(id);if(el.checked){if(i<0)s.push(id)}else if(i>=0)s.splice(i,1);render();const n=document.querySelector('input[data-act="eksel"][data-e="'+id+'"]');if(n)n.focus();return}
  if(d.gklag){const g=gkG(d.id),v=el.value===''?null:+el.value;if(d.j==='')g.lag=v;else g.z[+d.j].lag=v;S.form='';S.gkOffen=g.id;toast(v?'Verbunden mit „'+LAG.find(x=>x.id===v).n+'“.':v===0?'Gemerkt: kommt nicht aus dem Lager.':'Zuordnung entfernt.');render();return}
@@ -3684,7 +3901,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  if(d.act==='kriterium'&&a){a.kriterien=a.kriterien||[];if(a.kriterien[+d.i])a.kriterien[+d.i].ok=el.checked;logA(a,(el.checked?'Checkliste abgehakt: ':'Checkliste wieder offen: ')+(a.kriterien[+d.i]||{}).t);render()}
  else if(d.act==='fs'&&a){if(el.value==='erledigt'&&a.erl==='autor'&&S.me!==(a.ersteller||a.p)){toast('Abhaken darf nur '+pn(a.ersteller||a.p)+'.');render();return}if(el.value==='erledigt'&&a.erl==='jeder'){toast('Hier hakt jede Person für sich ab, siehe unten.');render();return}a.fs=el.value;logA(a,'Fortschritt: '+FS[el.value]);toast('Fortschritt: '+FS[el.value]);render()}
  else if(d.act==='ks'&&a){a.ks=el.value==='–'?'':el.value;logA(a,'Kostenstelle: '+el.value);toast('Kostenstelle gespeichert.');render()}
- else if(d.act==='pack'&&a){a.pack[+d.i].ok=el.checked;render()}
+ else if(d.act==='pack'&&a){const z=d.pa?A.find(x=>x.id==d.pa):a;if(z&&z.pack){z.pack[+d.i].ok=el.checked;render()}}
  else if(d.act==='cal'){S.cals[d.c]=el.checked?1:0;render()}
  else if(d.act==='belzw'){BEL.find(x=>x.id===+d.id).teile[+d.j].zweck=el.value;render()}
  else if(d.act==='belkat'){BEL.find(x=>x.id===+d.id).teile[+d.j].kat=el.value;render()}
@@ -3770,6 +3987,32 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
  else if(d.form==='fzneu'){const pp=val('fz-p');if(!pp)return;const alt=FZ.find(x=>x.p===pp&&x.ende);if(alt){delete alt.ende;toast(pn(pp)+' ist wieder auf der Liste. Das Datum „eingesehen am“ ist geblieben.');render();return}FZ.push({p:pp,am:'',von:''});toast(pn(pp)+' steht auf der Liste. Zeugnis ansehen, dann „Heute eingesehen“ drücken.');render()}
  else if(d.form==='vfrag'){const pp=val('vf-p');if(!pp)return;M.push({b:d.b,p:pp,r:'Vertretung',seit:HEUTE,status:'gefragt',von:S.me});S.form='';toast(pn(pp)+' wurde gefragt und sieht die Anfrage unter „Aufgaben“.');render()}
  else if(d.form==='kommentar'){const t=val('km').trim();if(!t)return;a.k.push({p:S.me,t,am:now()});render()}
+ else if(d.form==='hy'){if(!a||!open(a)||a.p!==S.me){toast('Erst „Ich mach das“ drücken.');return}const typ=d.typ,P=HY_P[typ],c=[...f.querySelectorAll('[name="hy-c"]:checked')].map(x=>+x.value),bem=((f.querySelector('[name="hy-b"]')||{}).value||'').trim(),fehlt=P.filter((t,i)=>!c.includes(i));
+  let erg,warm=false;if(typ==='kuehl'){const tv=((f.querySelector('[name="hy-t"]')||{}).value||'').trim().replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(tv)){toast('Bitte die Temperatur als Zahl eintragen, z. B. 5,2.');return}const t=+tv;warm=t>7;erg=String(tv).replace('.',',')+' °C'+(warm?' – zu warm':'')}
+  else erg=fehlt.length?'nicht alles':'ok';if((warm||fehlt.length)&&!bem){toast((warm?'Über 7 °C ist zu warm. ':'Nicht alles abgehakt. ')+'Bitte in der Bemerkung schreiben, was los ist.');return}
+  const x={id:Math.max(0,...HYGIENE.map(h=>h.id))+1,typ:typ==='kuehl'?'Temperaturprotokoll':'Reinigungsprotokoll',event:typ==='kuehl'?'Wöchentliche Prüfung':'Grundreinigung Küche',datum:HEUTE,person:pn(S.me),ergebnis:erg,
+   punkte:(typ==='kuehl'?'Kühlschrank Theke. ':'')+(c.length?'Erledigt: '+c.map(i=>P[i]).join(', ')+'.':'')+(fehlt.length?' Offen: '+fehlt.join(', ')+'.':'')+(bem?' Bemerkung: '+bem:'')};
+  HYGIENE.unshift(x);a.hy=x.id;a.fs='erledigt';logA(a,x.typ+' eingetragen: '+erg);toast(warm?'Gespeichert. Achtung: zu warm! Bitte Bescheid geben und die Ware prüfen.':'Protokoll gespeichert. Es steht unter Bar › Betrieb & Hygiene.');render()}
+ else if(d.form==='kb'){if(!wz())return;const m=d.m,g=n=>((f.querySelector('[name="'+n+'"]')||{}).value||'').trim(),dt=g('kb-d'),art=g('kb-a'),t=g('kb-t'),bl=g('kb-b'),c=eurC(g('kb-c'));
+  if(!dt||dt.slice(0,7)!==m){toast('Das Datum muss im '+monN(m)+' liegen.');return}if(dt>HEUTE){toast('Buchungen nur für heute oder früher.');return}if(kbZu(m)){toast('Dieser Monat ist abgeschlossen.');return}
+  if(!KB_ART[art]||!t){toast('Bitte Art und Text eintragen.');return}if(isNaN(c)||c<=0){toast('Bitte einen Betrag größer als 0 eintragen, z. B. 12,50.');return}if(art==='aus'&&!bl){toast('Bei einer Ausgabe ohne eingereichten Beleg bitte im Feld Beleg schreiben, wo die Quittung ist.');return}
+  const cs=c*KB_ART[art][1];kbSync();if(cs<0&&kbStand(dt)+cs<0){toast('Danach wäre weniger als 0 € in der Kasse. Bitte Betrag oder Datum prüfen.');return}
+  const nr=kbNr();KB.push({nr,d:dt,art,t,c:cs,beleg:bl,von:S.me});toast('Gebucht als Nr. '+nr+'.');render()}
+ else if(d.form==='bk'){if(!wz())return;const m=d.m,g=n=>(f.querySelector('[name="'+n+'"]')||{}).value||'',x=BK[m]||(BK[m]={});if(x.ist!=null)return;
+  const ist=eurC(g('bk-ist'));if(isNaN(ist)||ist<0){toast('Bitte eintragen, wie viel gezählt wurde.');return}const D=bkDaten(m),diff=ist-D.soll,gr=g('bk-grund').trim();
+  if(diff&&!gr){toast('Gezählt und Soll sind nicht gleich ('+cent(diff)+'). Bitte einen Grund angeben.');return}
+  if(diff)KB.push({nr:kbNr(),d:m+'-'+String(new Date(+m.slice(0,4),+m.slice(5,7),0).getDate()).padStart(2,'0'),art:'diff',t:'Kassendifferenz beim Kassensturz: '+gr,c:diff,beleg:'Kassensturz',von:S.me});
+  Object.assign(x,{ist,grund:gr,von:S.me,am:fdJ(HEUTE)});const txt='Kassensturz Büro-Kasse '+monN(m)+': gezählt '+cent(ist)+(diff?', Differenz '+cent(diff)+' ('+gr+') als eigene Zeile gebucht':', stimmt mit dem Kassenbuch überein');
+  A.filter(t=>t.bk===m&&open(t)).forEach(t=>{t.fs='erledigt';logA(t,txt)});toast(txt+'.');render()}
+ else if(d.form==='prfh'){if(!prfDarf())return;const g=n=>((f.querySelector('[name="'+n+'"]')||{}).value||'').trim(),n=g('prfh-n'),pr=g('prfh-d');if(!n||!pr)return;
+  PRFH.push({id:'h'+prfhNr++,n,o:g('prfh-o'),pr,prLog:[]});pruefAufgaben(true);toast(n+' steht jetzt bei den Prüfungen.');render()}
+ else if(d.form==='prf'){if(!prfDarf())return;const fest=/^h/.test(d.x),x=fest?PRFH.find(i=>i.id===d.x):INV.find(i=>i.id===+d.x);if(!x)return;const g=n=>(f.querySelector('[name="'+n+'"]')||{}).value||'',am=g('prf-d'),wer=g('prf-w').trim(),erg=g('prf-e'),nx=g('prf-n');
+  if(!am||!wer||!nx){toast('Bitte Datum, Prüfer*in und nächsten Prüftermin eintragen.');return}if(nx<=am){toast('Der nächste Prüftermin muss nach dem Prüfdatum liegen.');return}
+  x.prLog=[{am,wer,erg,nx,p:S.me}].concat(x.prLog||[]);x.pr=nx;if(erg==='mangel'&&!fest)x.st='reparatur';S.invPrf=null;
+  // Mangel an festen Dingen: eigene Aufgabe bei der Haustechnik (es gibt keinen Status „in Reparatur“ ohne Inventar)
+  if(erg==='mangel'&&fest)T({t:'Mangel beheben: '+x.n,b:'ht',art:'Sonstiges',notiz:'Bei der Prüfung am '+fdJ(am)+' gefunden (geprüft von '+wer+').',log:[{p:S.me,t:'Aus der Prüfung angelegt',am:now()}]});
+  const txt='Geprüft am '+fdJ(am)+' von '+wer+': '+PRF_ERG[erg]+'. Nächster Prüftermin '+fdJ(nx)+(erg==='mangel'?(fest?'. Aufgabe „Mangel beheben“ angelegt':'. Im Inventar auf „in Reparatur“ gesetzt'):'');
+  A.filter(t=>(fest?t.prf:t.inv)===x.id&&open(t)).forEach(t=>{t.fs='erledigt';logA(t,txt)});toast(x.n+': '+txt+'.');render()}
  else if(d.form==='invdel'){const x=INV.find(i=>i.id===+d.x),n=Math.min(Math.max(1,+val('id-m')||1),x.m),g=val('id-g'),cb=document.getElementById('id-ek'),ek=cb?cb.checked:false;
   x.m-=n;let msg=n+' × '+x.n+' ausgetragen';
   if(x.mb){if(g==='verbraucht'){const va=val('id-va');VB.push({inv:x.id,n:x.n,m:n,va,von:S.me,am:'19.11.',gemeldet:false});msg+=' für „'+va+'“'}if(x.m<x.mb&&!EK.some(e=>e.n===x.n)){EK.push({id:ekId++,n:x.n,m:x.mb-x.m,grund:'unter Mindestbestand ('+x.m+' da, mindestens '+x.mb+')',quelle:'Inventar',o:x.o,von:S.me,am:'19.11.'});msg+='. Bestand unter Minimum, steht jetzt auf der Einkaufsliste.'}else msg+='.'}
@@ -3795,8 +4038,19 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
   logA(a,'Einkauf eingetragen: '+n);S.form='';toast('Steht auf der Einkaufsliste.');render()}
  else if(d.form==='ekneu'){EK.push({id:ekId++,n:val('ek-n'),m:Math.max(1,+val('ek-m')||1),grund:(val('ek-g')||'').trim()||'gebraucht',b:val('ek-b')||'',quelle:'eingetragen',frist:val('ek-frist')||'',o:'',von:S.me,am:'19.11.',zweck:zg()==='projekt'?((pp().proj||[])[0]||''):undefined});toast('Steht auf der Einkaufsliste.');render()}
  else if(d.form==='ext'){EX.push({id:EX.length+1,n:val('ex-n'),f:val('ex-f'),k:val('ex-k'),kond:val('ex-c')||'nach Absprache',notiz:val('ex-o')});toast('Hinzugefügt.');render()}
+ else if(d.form==='eap'){if(!isMem('fi',S.me))return;const pk=(val('eap-p')||'').split(':'),x=eapObj(pk[0],pk[1]),nm=x?eapName(x):'',b=Math.round(+val('eap-b')*100)/100,va=val('eap-va'),zw=val('eap-zw'),w=val('eap-w');
+  if(!x||!(b>0)||!FIN[va]){toast('Bitte Person und Betrag eintragen.');return}
+  const a=fpNichtArt(zw,'Ehrenamtspauschale');if(a){const hi=(FP[zw].st||{}).nichtH;toast('Der Geldgeber zahlt keine '+a+'. Diese Pauschale bitte nicht auf das Projekt buchen.'+(hi?' Hinweis vom Geldgeber: '+hi:''));return}
+  const i=Object.keys(FP).indexOf(zw),fpos=i>=0?val('eap-pos-'+i):'',bar=w==='bar';
+  if(!bar&&!x.iban){toast('Für die Überweisung fehlt die IBAN von '+nm+(/\.$/.test(nm)?'':'.')+' Bitte bei der Person eintragen: '+(pk[0]==='p'?'Personal › Zugänge':'Mehr › Externe und Ehrenamtliche')+'.');return}
+  const be={id:belId++,n:'Ehrenamtspauschale '+nm,betrag:b,teile:[{zweck:zw,va,b,kat:'Ehrenamtspauschale',fpos}],bez:bar?'Barkasse':'Überweisung (Rechnung)',rdat:HEUTE,empf:nm,datei:'',von:S.me,am:HEUTE.slice(8,10)+'.'+HEUTE.slice(5,7)+'.',st:'geprüft',prVon:S.me,prAm:now(),kat:'Ehrenamtspauschale',eap:{q:pk[0],id:x.id,w},konto:bar?null:{inh:x.kinh||nm,iban:x.iban}};
+  BEL.push(be);FIN[va].push({art:'Ausgabe',p:'Ehrenamtspauschale: '+nm,b,bel:be.id,q:'Ehrenamtspauschale Nr. '+be.id+', '+(bar?'bar, Quittung mit Unterschrift':'per Überweisung')+', '+zw+(fpos?', Position '+fpos:'')});
+  toast('Gebucht: '+zahl(b)+' € Ehrenamtspauschale für '+nm+(/\.$/.test(nm)?'':'.')+(bar?' Quittung drucken, bar auszahlen und unterschreiben lassen.':' Steht jetzt unter „Rechnungen überweisen“.'));if(bar){S.eapQ=be.id;go('eapq')}else render()}
  else if(d.form==='wv'){a.wv=val('wv-d');a.wvText=val('wv-t');logA(a,'Wiedervorlage am '+fd(a.wv)+': '+a.wvText);S.form='';toast('Wiedervorlage gesetzt.');render()}
- else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp().proj.includes(v.ks)){T({t:val('pa-t-'+v.id),b:v.b,parent:v.id,ks:v.ks,p:S.me,von:S.me,frist:val('pa-d-'+v.id)||'',log:[{p:S.me,t:'Selbst angelegt',am:'19.11.'}]});toast('Aufgabe angelegt.')}render()}
+ else if(d.form==='htmeld'){const t=(val('htm-t')||'').trim();if(!t)return;
+ T({t:'Gemeldet: '+t,b:'ht',art:'Sonstiges',p:'',ersteller:S.me,htm:t,notiz:'Gemeldet von '+pn(S.me)+' ('+fd(HEUTE)+'). Wer sich kümmert, drückt „Ich mach das“.',log:[{p:S.me,t:'An die Haustechnik gemeldet',am:now()}]});
+ toast('Danke, ist bei der Haustechnik angekommen.');render()}
+else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp().proj.includes(v.ks)){T({t:val('pa-t-'+v.id),b:v.b,parent:v.id,ks:v.ks,p:S.me,von:S.me,frist:val('pa-d-'+v.id)||'',log:[{p:S.me,t:'Selbst angelegt',am:'19.11.'}]});toast('Aufgabe angelegt.')}render()}
  else if(d.form==='fpneu'){if(!fpAnlDarf())return;const n=(val('fn-n')||'').trim(),lc=n.toLowerCase();if(!n)return;
   if(KS.some(k=>k.toLowerCase()===lc||fpKurz(k).toLowerCase()===lc)){toast('Ein Projekt oder Topf „'+n+'“ gibt es schon.');return}
   const von=val('fn-von')||'',bis=val('fn-bis')||'',num=id=>val(id)===''||val(id)==null?'':+val(id);if(von&&bis&&bis<von){toast('Das Ende des Zeitraums liegt vor dem Beginn.');return}
@@ -3917,7 +4171,9 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
   if(ev)par.ev=ev.i;else par.zt={d:dd,von,bis};if(!par.pack.length)par.pack=null;logA(par,'Vorgang aus Ablauf „'+v.name+'“ angelegt'+(ev?'; Termin '+fd(dd)+' '+von+'–'+bis+' in '+kal:'')+(f.dataset.trotz&&f.dataset.grund?'; Raum trotz Belegung eingetragen, Grund: „'+f.dataset.grund+'“':''));
   v.items.filter(i=>(i.typ==='Schritt'||i.typ==='Anforderung')&&!weg(i.t)).forEach(i=>T({t:(i.typ==='Anforderung'?'Klären: ':'')+i.t,b:v.b,parent:par.id,frist:vlFrist(i,dd)}));
   v.items.filter(i=>i.typ==='Einsatz').forEach(i=>T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',datum:dd,von,bis,frist:dd,notiz:'Uhrzeit ist die Zeit der Veranstaltung. Bitte nach der Zeitleiste anpassen.'}));
-  {const ks=[...f.querySelectorAll('input[name=bst]:checked')].map(x=>x.value);if(o)par.notiz+=' Ort: '+o+'.';if(ks.length)bstAdd(par,ks,weg)}
+  {const ks=[...f.querySelectorAll('input[name=bst]:checked')].map(x=>x.value);if(o)par.notiz+=' Ort: '+o+'.';if(ks.length)bstAdd(par,ks,weg);
+   // Neue Veranstaltung gleich in GEMA & KSK und Finanzen fuehren, sonst hat „Bei der GEMA anmelden“ kein Arbeitsfeld (Fund Oezkan 13.12.2026)
+   if(ev&&ev.cal==='va'){const vn=vaName(ev);if(!VERANST.includes(vn)){VERANST.splice(Math.max(0,VERANST.length-1),0,vn);FIN[vn]=FIN[vn]||[]}if(!VD[vn])VD[vn]={gema:ks.includes('M'),setlist:ks.includes('M')?'offen':'nicht',gaeste:'',preis:'',ksk:ks.includes('Ü'),gtyp:'ohne',gage:'',kuenstler:''}}}
   if(v.b==='ft'){const w=((f.querySelector('#nv-ftw')||{}).value||'').trim();if(w){par.notiz+=' Wunsch der Kundschaft: '+w+'.';if(ev)ftk(vaName(ev)).wunsch=w}}
   toast((ev?'Termin eingetragen in '+kal+'. ':'')+A.filter(x=>x.parent===par.id).length+' Teilaufgaben angelegt – mit gestaffelten Fristen, Zuständigkeit und Vertretung.');if(v.b==='ft'&&ev&&canFt())go('foodtruck',{ftv:ev.i});else go('aufgabe',{a:par.id})}
  else if(d.form==='bst'){const par=A.find(x=>x.id===+d.id),ks=[...f.querySelectorAll('input[name=bst]:checked:not(:disabled)')].map(x=>x.value);if(!ks.length){toast('Bitte mindestens einen Baustein anhaken.');return}const n=bstAdd(par,ks);S.form='';toast(n+' Teilaufgaben angelegt.');render()}
