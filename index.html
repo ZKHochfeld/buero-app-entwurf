@@ -1427,6 +1427,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.
   h+=(!a.parent&&a.ev!=null&&E[a.ev]?blickHtml(a):'');
   h+=(!a.parent&&a.ev!=null&&E[a.ev]&&(isMem(a.b,me)||wz())?vschHtml(a):'');
  {const zev=a.ev!=null?a.ev:par&&par.ev!=null?par.ev:null;if(zev!=null&&E[zev]&&/^Abendzettel/.test(a.t))h+='<p style="margin:-2px 0 12px"><button class="primary" data-act="zettel" data-ev="'+zev+'">Abendzettel öffnen und drucken</button></p>'}
+ const colsAt=h.length;
  h+='<div class="cols"><section class="panel"><div class="grid2"><div class="paf"><div class="pafc"><span class="muted">Person</span><span>'+wer(a)+'</span></div><div class="pafc pafm"><span class="muted">Art</span><span>'+esc(a.art)+'</span></div><div class="pafc pafr"><span class="muted">Frist</span><span>'+fd(a.frist)+(over(a)?' <span class="chip crit">überfällig</span>':'')+'</span></div></div>'+
  (isEinsatz(a)?'<span class="wzline"><span class="muted">Wann</span><span>'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr</span></span>':'')+
  (isEK?('<span class="selrow"><label for="ks" class="muted" style="font-size:.9375rem">Kostenstelle</label><select id="ks" data-act="ks">'+KS.map(k=>'<option'+(a.ks===k||(!a.ks&&k==='–')?' selected':'')+'>'+k+'</option>').join('')+'</select></span>'):'')+
@@ -1465,11 +1466,14 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.
   return (oben.length?'<ul class="list">'+oben.map(li).join('')+'</ul>':'<p class="muted">Gerade passt niemand: Keine eingetragene Zeit deckt diesen Einsatz ab.</p>')+(unten.length?'<details style="margin-top:8px"><summary style="cursor:pointer">Passt gerade nicht ('+unten.length+')</summary><ul class="list">'+unten.map(li).join('')+'</ul></details>':'')})()+'</section>';
  }
  if(isEinsatz(a)&&open(a))h+=extHtml(a);
- 
+
  h+='</div></div>';
+ // 13.12.2026 (Oezkan): rechte Spalte leer (alles ausser Einsaetzen) -> linke Spalte bekommt die volle Breite
+ {const leer='<div style="display:flex;flex-direction:column;gap:14px;min-width:0"></div></div>';if(h.endsWith(leer)){const c=colsAt;h=h.slice(0,c)+'<div class="cols" style="grid-template-columns:1fr">'+h.slice(c+18,h.length-leer.length)+'</div>'}}
  if(a.rider)h+='<div style="margin-top:14px">'+riderHtml(a)+'</div>';
  if(a.rechnung)h+='<div style="margin-top:14px">'+rechnungHtml(a)+'</div>';
- if(a.kasse)h+='<div style="margin-top:14px">'+kasseHtml(a.kasse.va)+'</div>';
+ // 13.12.2026 (Oezkan): Kasse steht nur noch im Arbeitsfeld (AF „Kasse abrechnen“), der alte Block hier zeigte sie doppelt mit gleichen Feld-ids
+ if(a.kasse&&!/^Kasse abrechnen: /.test(a.t))h+='<div style="margin-top:14px">'+kasseHtml(a.kasse.va)+'</div>';
  if(a.pflicht&&a.pflicht.ziel&&open(a))h+='<p style="margin-top:14px"><button class="primary" data-act="pfgo" data-ziel="'+esc(JSON.stringify(a.pflicht.ziel))+'">Dorthin, wo es erledigt wird</button></p>';
  if(!a.parent){const meine=meineHier(a),frei=kids.filter(k=>open(k)&&!k.p&&!k.ext);
   h+=(kids.length?'<h2>Teilaufgaben ('+kids.filter(open).length+' offen von '+kids.length+(kids.some(isEinsatz)&&!kids.every(isEinsatz)?': '+kids.filter(k=>!isEinsatz(k)).length+' Aufgaben + '+kids.filter(isEinsatz).length+' Einsätze':'')+')</h2>':'<h2>Teilaufgaben</h2><p class="muted" style="margin-top:0">Keine Teilaufgaben.</p>')+(kids.length?'<section class="panel">'+(frei.length?'<div class="row" style="margin-bottom:8px"><button class="primary" data-act="nehmealle" data-id="'+a.id+'">Alle freien Teilaufgaben übernehmen ('+frei.length+')</button></div>':'')+(a.ev!=null&&E[a.ev]?phasenHtml(kids,E[a.ev].d):'<ul class="list">'+kids.map(aItemHub).join('')+'</ul>')+'</section>':'')+
