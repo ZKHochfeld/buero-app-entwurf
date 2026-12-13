@@ -450,7 +450,6 @@ const A=[];
 function T(o){const a=Object.assign({id:++nid,seit:HEUTE,blk:null,parent:null,p:'',frist:'',fs:'offen',art:'Büro',z:'',grund:'',k:[],pack:null,datum:'',von:'',bis:'',notiz:'',wv:'',wvText:'',ks:'',log:[],ext:null,fach:'',rider:null,rechnung:null,kasse:null,mit:[],erl:'einer',done:{},rem:'',remAn:'zust',ersteller:'',inv:null,hilfe:[],pflicht:null},o);A.push(a);return a}
 T({t:'Raumanfrage Geburtstagsfeier am 12.12. beantworten',b:'vm',p:'deniz',hilfe:[{von:'deniz',an:'mira',t:'Kannst du die Antwort heute rausschicken? Ich liege krank im Bett.',am:'19.11.2026, 18:40',st:'offen'}],frist:'2026-11-21',fs:'arbeit',notiz:'Anfrage kam über das Formular auf der Webseite: Gruppenraum, 14 bis 19 Uhr, etwa 25 Gäste. Vortreffen am Telefon hat stattgefunden.',ks:'Vermietung',wv:'2026-11-19',wvText:'Rückruf: Gästezahl und Ende der Feier klären'});
 T({t:'Mietvertrag Chorprobe (Januar) vorbereiten',b:'vm',p:'deniz',frist:'2026-11-17',fs:'arbeit',blk:{grund:'Warte auf Rückmeldung vom Chor, welche Probentage gelten',von:'deniz',am:'18.11.2026, 09:15'}});
-T({t:'Schlüsselübergabe für den Chor klären',b:'vm',frist:'2026-11-25'});
 T({t:'Anfrage Firmenfeier am 05.12.',b:'vm',p:'deniz',fs:'abgesagt',grund:'Saal an dem Tag schon belegt',frist:'2026-11-17'});
 const lesung=T({t:'Lesung am 27.11.: Plakat fertigstellen',b:'va',p:'mira',frist:'2026-11-20',fs:'arbeit',wv:'Lesung: Geschichten aus Hochfeld (Fr 27.11.)'});
 T({t:'Lesung am 27.11.: Stühle stellen',b:'va',art:'Einsatz',p:'jona',z:'angefragt',datum:'2026-11-27',von:'17:00',bis:'18:00',frist:'2026-11-27'});
@@ -604,7 +603,6 @@ const VL=[
   ['Schritt','Vortreffen oder Telefonat','deniz',-14],
   ['Schritt','Preis und Nebenkosten festlegen','deniz',-14],
   ['Schritt','Vertrag nach Vorlage vorbereiten','deniz',-14],
-  ['Schritt','Schlüsselübergabe vereinbaren','mira',-1],
   ['Schritt','Nach der Veranstaltung: Raum abnehmen','mira',1],
   ['Tipp','Ende der Veranstaltung und Lautstärke früh klären.','mira']]},
  {id:3,b:'va',name:'Konzert mit Band (GEMA)',bst:['G','K','E','S','B','M','T'],items:[
@@ -740,7 +738,7 @@ E.forEach((e,i)=>e.i=i);
  function vg(o,e,re){if(!e)return;const h=T(Object.assign({fs:'arbeit'},o,{ev:e.i}));A.filter(x=>x!==h&&!x.parent&&re.test(x.t)).forEach(x=>x.parent=h.id);return h}
  vg({t:'Kiezabend 22.11. (mit Band)',b:'va',p:'mira',frist:'2026-11-22',ks:'Eigenveranstaltung',notiz:'Hauptaufgabe für den ganzen Abend. Alle Aufgaben zum Kiezabend stehen darunter.'},ev('va','2026-11-22',/Kiezabend/),/Kiezabend/);
  vg({t:'Lesung am 27.11.: Geschichten aus Hochfeld',b:'va',p:'mira',frist:'2026-11-27',ks:'Eigenveranstaltung',notiz:'Hauptaufgabe für den ganzen Abend. Alle Aufgaben zur Lesung stehen darunter.'},ev('va','2026-11-27',/Lesung/),/Lesung/);
- vg({t:'Vermietung: Chorprobe',b:'vm',p:'deniz',frist:'2026-11-27',ks:'Vermietung',notiz:'Hauptaufgabe für die Vermietung an den Chor. Mietvertrag und Schlüssel stehen darunter.'},ev('rb','2026-11-27',/Chorprobe/),/Chor/);
+ vg({t:'Vermietung: Chorprobe',b:'vm',p:'deniz',frist:'2026-11-27',ks:'Vermietung',notiz:'Hauptaufgabe für die Vermietung an den Chor. Der Mietvertrag steht darunter.'},ev('rb','2026-11-27',/Chorprobe/),/Chor/);
  // Raumanfrage mit Termin: Raumprüfung, Deal und Mietvertrag erreichbar (Probelauf Vermietung 05.12.2026)
  {const g=A.find(x=>/^Raumanfrage Geburtstagsfeier/.test(x.t)),ge=ev('rb','2026-12-12',/Geburtstag/);if(g&&ge)g.ev=ge.i}
  const bn=A.find(x=>/^Bastelnachmittag am 26\.11\./.test(x.t)),be=ev('rb','2026-11-26',/Bastelnachmittag/);if(bn&&be){bn.ev=be.i;A.filter(x=>x!==bn&&!x.parent&&/^Bastelmaterial/.test(x.t)).forEach(x=>x.parent=bn.id)}
