@@ -1,0 +1,242 @@
+// Was beim Absenden von Formularen passiert
+document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setTimeout(()=>{fragForm=null});const f=e.target,d=f.dataset,a=S.a&&A.find(x=>x.id===S.a),val=id=>(document.getElementById(id)||{}).value;
+ if(d.form==='webed'){const ev=E[+d.i],w=webWb(ev),k='wb-'+ev.i,frei=!!(e.submitter&&e.submitter.dataset.frei);
+  w.bn=(val(k+'-bn')||'').trim();w.recht=!!(document.getElementById(k+'-recht')||{}).checked;w.txt=(val(k+'-txt')||'').trim();w.kat=(val(k+'-kat')||'').trim();w.ein=(val(k+'-ein')||'').trim();w.bf=(val(k+'-bf')||'').trim();
+  if(w.kat&&!WKAT.includes(w.kat))WKAT.push(w.kat);if(w.bf&&ev.o)BF_ORT[ev.o]=w.bf;
+  if(frei||ev.web){const f=webFehlt(ev);if(f.length){toast('Noch nicht auf die Webseite: Es fehlt '+f.join(', ')+'. Oben steht, was noch fehlt.');render();return}}
+  if(frei){ev.web=true;S.webEd=null;toast('Freigegeben: „'+ev.t+'“ steht jetzt im Veranstaltungskalender der Webseite'+(w.foto?'':' (noch ohne Foto)')+'.')}
+  else toast(ev.web?'Gespeichert. Die Webseite zeigt jetzt die neue Fassung.':'Gespeichert. Noch nicht auf der Webseite.');
+  render();return}
+ if(d.form==='zx'){const u=val('zx-u'),t=(val('zx-t')||'').trim();if(!u||!t)return;dl(E[+d.ev]).zx.push({u,t});render()}
+ else if(d.form==='konto'){const q=pp();if(!q.id)return;const iban=(val('kt-iban')||'').toUpperCase().replace(/\s+/g,'');if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(iban)){toast('Die IBAN sieht nicht richtig aus. Bitte prüfen.');return}
+  q.kinh=(val('kt-inh')||'').trim();q.iban=iban.replace(/(.{4})/g,'$1 ').trim();S.form='';toast('Bankverbindung gespeichert.');render()}
+ else if(d.form==='stzback'){const z=ZETTEL[d.k],g=(val('stz-g')||'').trim();if(!z||!g||z.st!=='eingereicht'||!isMem('pe',S.me))return;z.st='zurueck';z.grund=g;z.zurVon=S.me;S.form='';
+  merke('Stundenzettel zurückgegeben: '+pn(z.p)+', '+zMonN(z.mon),()=>{z.st='eingereicht';delete z.grund;return true});toast('Zurückgegeben. '+pn(z.p)+' bekommt einen Hinweis.');render()}
+ else if(d.form==='kopie'){const e=E[+d.ev],n=Math.min(12,Math.max(1,+val('ko-n')||1)),art=val('ko-a'),st=val('ko-d');if(!st)return;const ds=art==='einmal'?[st]:serie(st,art,n),vl=VL.find(x=>x.id===+val('ko-v')),r=document.getElementById('ko-r');
+  const k=kopiere(e,ds,r?r.checked:false,vl);toast(k?k+' Termin'+(k>1?'e':'')+' angelegt: '+ds.map(fd).join(', ')+(vl?' Aufgaben aus „'+vl.name+'“ sind dabei.':''):'Diese Termine gibt es schon.');render()}
+ else if(d.form==='ffneu'){const n=(val('ff-n')||'').trim();if(n&&!FF.includes(n))FF.push(n);toast('Freifeld „'+n+'“ gibt es jetzt bei allen Terminen und als Platzhalter im Vertrag.');render()}
+ else if(d.form==='vorl'){VORL[d.k].t=val('vo-t');S.form='';toast('Vorlage gespeichert.');render()}
+ else if(d.form==='verein'){VEREIN.anschrift=(val('ve-a')||'').trim();VEREIN.konto=(val('ve-k')||'').trim();VEREIN.vertreten=(val('ve-v')||'').trim();toast('Vereinsangaben gespeichert.');render()}
+ else if(d.form==='hilfe'){const pp=val('hi-p'),tx=(val('hi-t')||'').trim();if(!pp||!tx)return;a.hilfe.push({von:S.me,an:pp,t:tx,am:now(),st:'offen'});logA(a,'Hilfe angefordert bei '+pn(pp));S.form='';toast(pn(pp)+' bekommt sofort eine E-Mail und eine Teams-Nachricht.');render()}
+ else if(d.form==='blk'){const g=(val('blk-g')||'').trim();if(!g)return;a.blk={grund:g,von:S.me,am:now()};if(a.fs==='offen')a.fs='arbeit';logA(a,'Blockiert: '+g);S.form='';toast('Als blockiert markiert. Die Büro-Runde sieht es.');render()}
+ else if(d.form==='anw'){const e=E[+d.i],k=+val('anw-k-'+d.i),bt=+val('anw-b-'+d.i);e.anw={k,bt,von:S.me,am:HEUTE};toast('Gespeichert: '+k+' Kinder und Jugendliche, '+bt+' Betreuende. Keine Namen.');render()}
+ else if(d.form==='fzneu'){const pp=val('fz-p');if(!pp)return;const alt=FZ.find(x=>x.p===pp&&x.ende);if(alt){delete alt.ende;toast(pn(pp)+' ist wieder auf der Liste. Das Datum „eingesehen am“ ist geblieben.');render();return}FZ.push({p:pp,am:'',von:''});toast(pn(pp)+' steht auf der Liste. Zeugnis ansehen, dann „Heute eingesehen“ drücken.');render()}
+ else if(d.form==='vfrag'){const pp=val('vf-p');if(!pp)return;M.push({b:d.b,p:pp,r:'Vertretung',seit:HEUTE,status:'gefragt',von:S.me});S.form='';toast(pn(pp)+' wurde gefragt und sieht die Anfrage unter „Aufgaben“.');render()}
+ else if(d.form==='kommentar'){const t=val('km').trim();if(!t)return;a.k.push({p:S.me,t,am:now()});render()}
+ else if(d.form==='hy'){if(!a||!open(a)||a.p!==S.me){toast('Erst „Ich mach das“ drücken.');return}const typ=d.typ,P=HY_P[typ],c=[...f.querySelectorAll('[name="hy-c"]:checked')].map(x=>+x.value),bem=((f.querySelector('[name="hy-b"]')||{}).value||'').trim(),fehlt=P.filter((t,i)=>!c.includes(i));
+  let erg,warm=false;if(typ==='kuehl'){const tv=((f.querySelector('[name="hy-t"]')||{}).value||'').trim().replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(tv)){toast('Bitte die Temperatur als Zahl eintragen, z. B. 5,2.');return}const t=+tv;warm=t>7;erg=String(tv).replace('.',',')+' °C'+(warm?' – zu warm':'')}
+  else erg=fehlt.length?'nicht alles':'ok';if((warm||fehlt.length)&&!bem){toast((warm?'Über 7 °C ist zu warm. ':'Nicht alles abgehakt. ')+'Bitte in der Bemerkung schreiben, was los ist.');return}
+  const x={id:Math.max(0,...HYGIENE.map(h=>h.id))+1,typ:typ==='kuehl'?'Temperaturprotokoll':'Reinigungsprotokoll',event:typ==='kuehl'?'Wöchentliche Prüfung':'Grundreinigung Küche',datum:HEUTE,person:pn(S.me),ergebnis:erg,
+   punkte:(typ==='kuehl'?'Kühlschrank Theke. ':'')+(c.length?'Erledigt: '+c.map(i=>P[i]).join(', ')+'.':'')+(fehlt.length?' Offen: '+fehlt.join(', ')+'.':'')+(bem?' Bemerkung: '+bem:'')};
+  HYGIENE.unshift(x);a.hy=x.id;a.fs='erledigt';logA(a,x.typ+' eingetragen: '+erg);toast(warm?'Gespeichert. Achtung: zu warm! Bitte Bescheid geben und die Ware prüfen.':'Protokoll gespeichert. Es steht unter Bar › Betrieb & Hygiene.');render()}
+ else if(d.form==='kb'){if(!wz())return;const m=d.m,g=n=>((f.querySelector('[name="'+n+'"]')||{}).value||'').trim(),dt=g('kb-d'),art=g('kb-a'),t=g('kb-t'),bl=g('kb-b'),c=eurC(g('kb-c'));
+  if(!dt||dt.slice(0,7)!==m){toast('Das Datum muss im '+monN(m)+' liegen.');return}if(dt>HEUTE){toast('Buchungen nur für heute oder früher.');return}if(kbZu(m)){toast('Dieser Monat ist abgeschlossen.');return}
+  if(!KB_ART[art]||!t){toast('Bitte Art und Text eintragen.');return}if(isNaN(c)||c<=0){toast('Bitte einen Betrag größer als 0 eintragen, z. B. 12,50.');return}if(art==='aus'&&!bl){toast('Bei einer Ausgabe ohne eingereichten Beleg bitte im Feld Beleg schreiben, wo die Quittung ist.');return}
+  const cs=c*KB_ART[art][1];kbSync();if(cs<0&&kbStand(dt)+cs<0){toast('Danach wäre weniger als 0 € in der Kasse. Bitte Betrag oder Datum prüfen.');return}
+  const nr=kbNr();KB.push({nr,d:dt,art,t,c:cs,beleg:bl,von:S.me});toast('Gebucht als Nr. '+nr+'.');render()}
+ else if(d.form==='bk'){if(!wz())return;const m=d.m,g=n=>(f.querySelector('[name="'+n+'"]')||{}).value||'',x=BK[m]||(BK[m]={});if(x.ist!=null)return;
+  const ist=eurC(g('bk-ist'));if(isNaN(ist)||ist<0){toast('Bitte eintragen, wie viel gezählt wurde.');return}const D=bkDaten(m),diff=ist-D.soll,gr=g('bk-grund').trim();
+  if(diff&&!gr){toast('Gezählt und Soll sind nicht gleich ('+cent(diff)+'). Bitte einen Grund angeben.');return}
+  if(diff)KB.push({nr:kbNr(),d:m+'-'+String(new Date(+m.slice(0,4),+m.slice(5,7),0).getDate()).padStart(2,'0'),art:'diff',t:'Kassendifferenz beim Kassensturz: '+gr,c:diff,beleg:'Kassensturz',von:S.me});
+  Object.assign(x,{ist,grund:gr,von:S.me,am:fdJ(HEUTE)});const txt='Kassensturz Büro-Kasse '+monN(m)+': gezählt '+cent(ist)+(diff?', Differenz '+cent(diff)+' ('+gr+') als eigene Zeile gebucht':', stimmt mit dem Kassenbuch überein');
+  A.filter(t=>t.bk===m&&open(t)).forEach(t=>{t.fs='erledigt';logA(t,txt)});toast(txt+'.');render()}
+ else if(d.form==='prfh'){if(!prfDarf())return;const g=n=>((f.querySelector('[name="'+n+'"]')||{}).value||'').trim(),n=g('prfh-n'),pr=g('prfh-d');if(!n||!pr)return;
+  PRFH.push({id:'h'+prfhNr++,n,o:g('prfh-o'),pr,prLog:[]});pruefAufgaben(true);toast(n+' steht jetzt bei den Prüfungen.');render()}
+ else if(d.form==='prf'){if(!prfDarf())return;const fest=/^h/.test(d.x),x=fest?PRFH.find(i=>i.id===d.x):INV.find(i=>i.id===+d.x);if(!x)return;const g=n=>(f.querySelector('[name="'+n+'"]')||{}).value||'',am=g('prf-d'),wer=g('prf-w').trim(),erg=g('prf-e'),nx=g('prf-n');
+  if(!am||!wer||!nx){toast('Bitte Datum, Prüfer*in und nächsten Prüftermin eintragen.');return}if(nx<=am){toast('Der nächste Prüftermin muss nach dem Prüfdatum liegen.');return}
+  x.prLog=[{am,wer,erg,nx,p:S.me}].concat(x.prLog||[]);x.pr=nx;if(erg==='mangel'&&!fest)x.st='reparatur';S.invPrf=null;
+  // Mangel an festen Dingen: eigene Aufgabe bei der Haustechnik (es gibt keinen Status „in Reparatur“ ohne Inventar)
+  if(erg==='mangel'&&fest)T({t:'Mangel beheben: '+x.n,b:'ht',art:'Sonstiges',notiz:'Bei der Prüfung am '+fdJ(am)+' gefunden (geprüft von '+wer+').',log:[{p:S.me,t:'Aus der Prüfung angelegt',am:now()}]});
+  const txt='Geprüft am '+fdJ(am)+' von '+wer+': '+PRF_ERG[erg]+'. Nächster Prüftermin '+fdJ(nx)+(erg==='mangel'?(fest?'. Aufgabe „Mangel beheben“ angelegt':'. Im Inventar auf „in Reparatur“ gesetzt'):'');
+  A.filter(t=>(fest?t.prf:t.inv)===x.id&&open(t)).forEach(t=>{t.fs='erledigt';logA(t,txt)});toast(x.n+': '+txt+'.');render()}
+ else if(d.form==='invdel'){const x=INV.find(i=>i.id===+d.x),n=Math.min(Math.max(1,+val('id-m')||1),x.m),g=val('id-g'),cb=document.getElementById('id-ek'),ek=cb?cb.checked:false;
+  x.m-=n;let msg=n+' × '+x.n+' ausgetragen';
+  if(x.mb){if(g==='verbraucht'){const va=val('id-va');VB.push({inv:x.id,n:x.n,m:n,va,von:S.me,am:'19.11.',gemeldet:false});msg+=' für „'+va+'“'}if(x.m<x.mb&&!EK.some(e=>e.n===x.n)){EK.push({id:ekId++,n:x.n,m:x.mb-x.m,grund:'unter Mindestbestand ('+x.m+' da, mindestens '+x.mb+')',quelle:'Inventar',o:x.o,von:S.me,am:'19.11.'});msg+='. Bestand unter Minimum, steht jetzt auf der Einkaufsliste.'}else msg+='.'}
+  else{if(x.m<=0)INV.splice(INV.indexOf(x),1);if(ek){EK.push({id:ekId++,n:x.n,m:n,grund:g,quelle:'Inventar',o:x.o,von:S.me,am:'19.11.'});msg+=', steht auf der Einkaufsliste.'}else msg+='.'}
+  S.invDel=null;S.invMeld=null;toast(msg);render()}
+ else if(d.form==='rem'){a.rem=val('rem-d');a.remAn=val('rem-an');logA(a,'Erinnerung am '+fd(a.rem)+' an '+REMAN[a.remAn]);S.form='';toast('Erinnerung gesetzt.');render()}
+ else if(d.form==='zumiet'){const n=val('zm-n'),m=Math.max(1,+val('zm-m')||1),bei=val('zm-bei'),va=val('zm-va'),e=VA_E[va]||{};ZM.push({n,m,bei,va});
+  T({ersteller:S.me,t:'Zumieten: '+m+' × '+n+' für '+va.replace(/ \(.*\)$/,''),b:'va',art:'Einkauf',p:S.me,frist:e.d||'',wv:e.d?new Date(Date.parse(e.d)-7*864e5).toISOString().slice(0,10):'',wvText:'Bestätigung vom Verleiher da?',
+   notiz:'Bestell-Mail (Entwurf) an '+bei+': Hallo, wir möchten für unsere Veranstaltung „'+va+'“ '+m+' × '+n+' mieten. Bitte schickt uns ein Angebot mit Preis, Abholung und Rückgabe. Viele Grüße, '+pn(S.me)+' (SGDV e.V.)'});
+  toast('Aufgabe zum Zumieten angelegt, mit Bestell-Mail.');render()}
+ else if(d.form==='kasse'){/* Enter in einem Zählfeld schließt nicht ab, nur der Knopf */}
+ else if(d.form==='fin'){const i=+d.va,v=VERANST[i];const kk=val('fi-k-'+i).split('|'),no=(val('fi-p-'+i)||'').trim();FIN[v].push({art:kk[0],kat:kk[1],p:kk[1]+(no?': '+no:''),b:Math.round((+val('fi-b-'+i)||0)*100)/100,q:'eingetragen von '+pn(S.me)});toast('Eingetragen.');render()}
+ else if(d.form==='area'){const id=(val('ar-id')||'').trim(),name=(val('ar-name')||'').trim(),k=(val('ar-k')||'').trim().toUpperCase(),z=val('ar-z'),v=val('ar-v');if(!name||!k){toast('Bitte Name und Kürzel eintragen.');return}if(z&&v&&z===v){toast('Zuständigkeit und Vertretung müssen unterschiedliche Personen sein.');return}let b=id?bb(id):null;if(!b){const basis=(k.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,4)||'neu');let neu=basis,n=2;while(bb(neu))neu=basis+(n++);b={id:neu,name,k};B.push(b)}else Object.assign(b,{name,k});b.sens=!!(document.getElementById('ar-s')||{}).checked;M.filter(m=>m.b===b.id&&['zuständig','Vertretung'].includes(m.r)).forEach(m=>m.status='archiviert');if(z)M.push({b:b.id,p:z,r:'zuständig',seit:HEUTE,status:'aktiv'});if(v)M.push({b:b.id,p:v,r:'Vertretung',seit:HEUTE,status:'aktiv'});b.verantw=z;b.vertretung=v;S.areaEdit=null;toast(id?'Bereich gespeichert.':'Bereich angelegt.');render()}
+ else if(d.form==='invneu'){const id=invId++;INV.push({id,assetId:'INV-'+String(id).padStart(4,'0'),klasse:val('in-kl'),serie:val('in-sn'),anschaffung:val('in-an'),wert:val('in-wert'),eigentum:val('in-eig'),zustand:'gut',wartung:[],pruefprotokoll:[],korrekturen:[],pr:val('in-pr')||'',mb:+val('in-mb')||0,k:val('in-k'),n:val('in-n'),m:Math.max(1,+val('in-m')||1),o:val('in-o')||'noch festlegen',res:[]});toast('Ins Inventar aufgenommen. Asset-ID INV-'+String(id).padStart(4,'0')+'.');render()}
+ else if(d.form==='fintag'){const t=val('ft-d');if(t){S.finTag=t;S.finM={y:+t.slice(0,4),m:+t.slice(5,7)-1}}render()}
+ else if(d.form==='beleg'){const x=belLesen(),sum=+x.betrag||0;if(sum<=0){toast('Bitte den Betrag vom Bon eintragen.');return}if(!x.bez){toast('Bitte wählen, womit bezahlt wurde. Eigenes Geld = „Auslage“, dann bekommst du es zurück.');return}if(!(x.empf||'').trim()){toast('Bitte eintragen, bei wem gekauft wurde. Das steht meist oben auf dem Bon.');return}if(x.rdat&&x.rdat>HEUTE){toast('Das Rechnungsdatum liegt nach heute. Bitte prüfen.');return}
+  if(x.teile.length===1)x.teile[0].b=sum;else{const t=x.teile.reduce((s,y)=>s+(+y.b||0),0);if(Math.abs(t-sum)>0.005){toast('Die Teile ergeben '+eur(t)+', der Bon '+eur(sum)+'. Bitte angleichen.');return}}
+  BEL.push({id:belId++,n:x.n.trim(),betrag:sum,teile:x.teile.map(y=>({zweck:y.zweck,va:y.va,b:+y.b})),bez:x.bez,rdat:x.rdat||HEUTE,empf:(x.empf||'').trim(),datei:x.datei,url:x.url||'',typ:x.typ||'',pos:x.pos,von:S.me,am:HEUTE.slice(8,10)+'.'+HEUTE.slice(5,7)+'.',st:'zu prüfen',aufgabe:x.aufgabe||null});
+  let msg='Beleg ist bei Finanzen'+(x.datei?'':' (Quittung fehlt)')+'.';(x.tagp||[]).forEach(s=>{const p=ZP[s.n];if(!p)return;p.hist=(p.hist||[p.preis]).concat(s.pr).slice(-3);p.preis=Math.round(p.hist.reduce((a,b)=>a+b,0)/p.hist.length*100)/100});if((x.tagp||[]).length)msg+=' Tagespreise sind im Schnitt.';if(x.ekId){const i=EK.findIndex(y=>y.id===x.ekId);if(i>=0){msg='Gekauft. '+msg+ekZurueck(EK[i]);EK.splice(i,1)}}
+  if(x.ekIds){let z='';x.ekIds.forEach(id=>{const i=EK.findIndex(y=>y.id===id);if(i>=0){z+=ekZurueck(EK[i]);EK.splice(i,1)}});msg='Gekauft ('+x.ekIds.length+' Sachen, ein Beleg). '+msg+z;S.ekSel=[]}
+  if(x.aufgabe){const t=A.find(y=>y.id===x.aufgabe);if(t)logA(t,'Eingekauft: '+x.n+', '+eur(sum))}S.bel=null;toast(msg);render()}
+ else if(d.form==='ekauf'){const n=(val('ka-n')||'').trim();if(!n)return;EK.push({id:ekId++,n,m:Math.max(1,+val('ka-m')||1),grund:'für die Aufgabe „'+a.t+'“',b:a.b,quelle:'Aufgabe',aufgabe:a.id,zweck:a.ks&&a.ks!=='–'?a.ks:'',va:vaVon(a),o:'',von:S.me,am:HEUTE.slice(8,10)+'.'+HEUTE.slice(5,7)+'.'});
+  logA(a,'Einkauf eingetragen: '+n);S.form='';toast('Steht auf der Einkaufsliste.');render()}
+ else if(d.form==='ekneu'){EK.push({id:ekId++,n:val('ek-n'),m:Math.max(1,+val('ek-m')||1),grund:(val('ek-g')||'').trim()||'gebraucht',b:val('ek-b')||'',quelle:'eingetragen',frist:val('ek-frist')||'',o:'',von:S.me,am:'19.11.',zweck:zg()==='projekt'?((pp().proj||[])[0]||''):undefined});toast('Steht auf der Einkaufsliste.');render()}
+ else if(d.form==='ext'){EX.push({id:EX.length+1,n:val('ex-n'),f:val('ex-f'),k:val('ex-k'),kond:val('ex-c')||'nach Absprache',notiz:val('ex-o')});toast('Hinzugefügt.');render()}
+ else if(d.form==='eap'){if(!isMem('fi',S.me))return;const pk=(val('eap-p')||'').split(':'),x=eapObj(pk[0],pk[1]),nm=x?eapName(x):'',b=Math.round(+val('eap-b')*100)/100,va=val('eap-va'),zw=val('eap-zw'),w=val('eap-w');
+  if(!x||!(b>0)||!FIN[va]){toast('Bitte Person und Betrag eintragen.');return}
+  const a=fpNichtArt(zw,'Ehrenamtspauschale');if(a){const hi=(FP[zw].st||{}).nichtH;toast('Der Geldgeber zahlt keine '+a+'. Diese Pauschale bitte nicht auf das Projekt buchen.'+(hi?' Hinweis vom Geldgeber: '+hi:''));return}
+  const i=Object.keys(FP).indexOf(zw),fpos=i>=0?val('eap-pos-'+i):'',bar=w==='bar';
+  if(!bar&&!x.iban){toast('Für die Überweisung fehlt die IBAN von '+nm+(/\.$/.test(nm)?'':'.')+' Bitte bei der Person eintragen: '+(pk[0]==='p'?'Personal › Zugänge':'Mehr › Externe und Ehrenamtliche')+'.');return}
+  const be={id:belId++,n:'Ehrenamtspauschale '+nm,betrag:b,teile:[{zweck:zw,va,b,kat:'Ehrenamtspauschale',fpos}],bez:bar?'Barkasse':'Überweisung (Rechnung)',rdat:HEUTE,empf:nm,datei:'',von:S.me,am:HEUTE.slice(8,10)+'.'+HEUTE.slice(5,7)+'.',st:'geprüft',prVon:S.me,prAm:now(),kat:'Ehrenamtspauschale',eap:{q:pk[0],id:x.id,w},konto:bar?null:{inh:x.kinh||nm,iban:x.iban}};
+  BEL.push(be);FIN[va].push({art:'Ausgabe',p:'Ehrenamtspauschale: '+nm,b,bel:be.id,q:'Ehrenamtspauschale Nr. '+be.id+', '+(bar?'bar, Quittung mit Unterschrift':'per Überweisung')+', '+zw+(fpos?', Position '+fpos:'')});
+  toast('Gebucht: '+zahl(b)+' € Ehrenamtspauschale für '+nm+(/\.$/.test(nm)?'':'.')+(bar?' Quittung drucken, bar auszahlen und unterschreiben lassen.':' Steht jetzt unter „Rechnungen überweisen“.'));if(bar){S.eapQ=be.id;go('eapq')}else render()}
+ else if(d.form==='wv'){a.wv=val('wv-d');a.wvText=val('wv-t');logA(a,'Wiedervorlage am '+fd(a.wv)+': '+a.wvText);S.form='';toast('Wiedervorlage gesetzt.');render()}
+ else if(d.form==='htmeld'){const t=(val('htm-t')||'').trim();if(!t)return;
+ T({t:'Gemeldet: '+t,b:'ht',art:'Sonstiges',p:'',ersteller:S.me,htm:t,notiz:'Gemeldet von '+pn(S.me)+' ('+fd(HEUTE)+'). Wer sich kümmert, drückt „Ich mach das“.',log:[{p:S.me,t:'An die Haustechnik gemeldet',am:now()}]});
+ toast('Danke, ist bei der Haustechnik angekommen.');render()}
+else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp().proj.includes(v.ks)){T({t:val('pa-t-'+v.id),b:v.b,parent:v.id,ks:v.ks,p:S.me,von:S.me,frist:val('pa-d-'+v.id)||'',log:[{p:S.me,t:'Selbst angelegt',am:'19.11.'}]});toast('Aufgabe angelegt.')}render()}
+ else if(d.form==='fpneu'){if(!fpAnlDarf())return;const n=(val('fn-n')||'').trim(),lc=n.toLowerCase();if(!n)return;
+  if(KS.some(k=>k.toLowerCase()===lc||fpKurz(k).toLowerCase()===lc)){toast('Ein Projekt oder Topf „'+n+'“ gibt es schon.');return}
+  const von=val('fn-von')||'',bis=val('fn-bis')||'',num=id=>val(id)===''||val(id)==null?'':+val(id);if(von&&bis&&bis<von){toast('Das Ende des Zeitraums liegt vor dem Beginn.');return}
+  const st={geber:(val('fn-g')||'').trim(),prog:(val('fn-pr')||'').trim(),az:(val('fn-az')||'').trim(),bescheid:val('fn-bd')||'',von,bis,art:val('fn-art')||'',foerd:num('fn-f'),zwf:num('fn-z'),nicht:[...e.target.querySelectorAll('input[name=fn-nicht]:checked')].map(x=>x.value),nichtH:(val('fn-nh')||'').trim()};
+  if(st.foerd!==''&&st.zwf!==''&&st.foerd>st.zwf&&!frag('Der Förderbetrag ist höher als die zuwendungsfähigen Ausgaben. Trotzdem anlegen?'))return;
+  KS.push(n);FP[n]={pos:[],vnw:'',st,verlauf:[{am:now(),p:S.me,t:'Angelegt'}]};S.fpNeu=false;S.fpK=n;toast('Förderprojekt „'+n+'“ angelegt. Jetzt die Positionen laut Finanzplan eintragen.');render()}
+ else if(d.form==='fpedit'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k];if(!f)return;const grund=(val('fn-grund')||'').trim();if(!grund)return;
+  const von=val('fn-von')||'',bis=val('fn-bis')||'',num=id=>val(id)===''||val(id)==null?'':+val(id);if(von&&bis&&bis<von){toast('Das Ende des Zeitraums liegt vor dem Beginn.');return}
+  const alt=f.st||{},neu={geber:(val('fn-g')||'').trim(),prog:(val('fn-pr')||'').trim(),az:(val('fn-az')||'').trim(),bescheid:val('fn-bd')||'',von,bis,art:val('fn-art')||'',foerd:num('fn-f'),zwf:num('fn-z'),nicht:[...e.target.querySelectorAll('input[name=fn-nicht]:checked')].map(x=>x.value),nichtH:(val('fn-nh')||'').trim()};
+  if(neu.foerd!==''&&neu.zwf!==''&&neu.foerd>neu.zwf&&!frag('Der Förderbetrag ist höher als die zuwendungsfähigen Ausgaben. Trotzdem speichern?'))return;
+  const dif=Object.keys(FP_FELD).filter(x=>String(alt[x]==null?'':alt[x])!==String(neu[x])).map(x=>FP_FELD[x]+': '+fpWert(x,alt[x])+' → '+fpWert(x,neu[x]));
+  if(!dif.length){toast('Nichts geändert.');return}
+  if(!f.st0&&f.st)f.st0=Object.assign({},f.st);f.st=neu;(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:dif.join('; '),grund});S.fpEdit=null;toast('Stammdaten gespeichert ('+dif.length+(dif.length===1?' Änderung':' Änderungen')+').');render()}
+ else if(d.form==='belkl'){const b=BEL.find(x=>x.id===+d.id);if(!b)return;const g=(val('bkl-g')||'').trim();if(!g)return;
+  if(b.st==='zu prüfen'){b.st='zur Klärung';b.kl={am:now(),p:S.me,grund:g};(b.verl=b.verl||[]).push({am:now(),p:S.me,t:'Zur Klärung gegeben: '+g});
+   if(b.von&&b.von!==S.me)NA.unshift({id:++naNr,von:S.me,an:{alle:false,b:[],p:[b.von]},t:'Rückfrage zu deinem Beleg: '+b.n,text:'Finanzen hat eine Rückfrage zu deinem Beleg „'+b.n+'“ ('+eur(b.betrag)+', eingereicht '+b.am+'): '+g+(/[.!?]$/.test(g)?'':'.')+(b.hon?' Ist die Rechnung falsch, schick bitte eine korrigierte Fassung mit derselben Rechnungsnummer.':''),am:HEUTE,best:false,frist:'',datei:'',ges:{},gel:{}});
+   S.belKl=null;toast('Beleg zur Klärung gegeben.'+(b.von&&b.von!==S.me?' '+pn(b.von)+' hat eine Nachricht bekommen.':''));render()}
+  else if(b.st==='zur Klärung'){b.st='zu prüfen';(b.verl=b.verl||[]).push({am:now(),p:S.me,t:'Geklärt: '+g});delete b.kl;S.belKl=null;toast('Geklärt. Der Beleg steht wieder bei „zu prüfen“.');render()}}
+ else if(d.form==='hvsto'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k],v=f&&(f.hv||[])[+d.j];if(!v)return;if(v.storno){toast('Dieser Vertrag ist schon storniert.');return}const grund=(val('hv-sg')||'').trim();if(!grund)return;
+  if(!frag('Honorarvertrag „'+v.leist+'“ von '+pn(v.p)+' stornieren? Er bleibt sichtbar, gilt aber nicht mehr. Neue Rechnungen darauf sind dann nicht möglich.'))return;
+  v.storno={am:now(),p:S.me,grund};(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Honorarvertrag storniert: '+pn(v.p)+', '+v.leist+', '+hvFd(v.von)+' bis '+hvFd(v.bis)+', '+(v.art==='satz'?v.einh+' '+v.einhArt+' × '+eur(+v.satz)+' = ':'Pauschale ')+cent(hvSum(v))+', Position: '+(v.pos||'keine')+', Rechnung: '+v.rh+', zugeordnete Rechnung: '+(BEL.filter(b=>b.hon&&b.hon.hv===v.id).map(b=>'Nr. '+(b.hon.nr||'?')+' ('+eur(b.betrag)+', '+b.st+')').join('; ')||'keine'),grund});S.hvSto=null;toast('Honorarvertrag storniert.');render()}
+ else if(d.form==='hvneu'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k];if(!f)return;if(fpNichtL(f).includes('Honorare')){toast('Der Geldgeber zahlt keine Honorare. Kein Honorarvertrag in diesem Projekt.');S.hvNeu=null;render();return}const p=val('hv-p'),leist=(val('hv-l')||'').trim(),von=val('hv-von')||'',bis=val('hv-bis')||'',art=val('hv-art');
+  const v={id:'hv'+(hvId++),p,leist,von,bis,art,betrag:val('hv-b')===''?'':+val('hv-b'),satz:val('hv-s')===''?'':+val('hv-s'),einh:val('hv-e')===''?'':+val('hv-e'),einhArt:val('hv-ea'),pos:val('hv-pos')||'',rh:val('hv-rh'),am:now(),pv:S.me};
+  if(!p||!leist)return;if(bis<von){toast('Das Vertragsende liegt vor dem Beginn.');return}
+  if(art==='pauschal'&&!(v.betrag>0)){toast('Bitte die Pauschale eintragen.');return}if(art==='satz'&&!(v.satz>0&&v.einh>0)){toast('Bitte Satz und Anzahl der Einheiten eintragen.');return}
+  const st=f.st||{};if(((st.von&&von<st.von)||(st.bis&&bis>st.bis))&&!frag('Der Vertrag liegt teilweise außerhalb des Bewilligungszeitraums. Ausgaben außerhalb sind meist nicht förderfähig. Trotzdem speichern?'))return;
+  (f.hv=f.hv||[]).push(v);(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Honorarvertrag angelegt: '+pn(p)+', '+leist+', '+cent(hvSum(v))});S.hvNeu=null;toast('Honorarvertrag für '+pn(p)+' gespeichert ('+cent(hvSum(v))+').');render()}
+ else if(d.form==='fpmit'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k];if(!f)return;const b=+val('fm-b'),am=val('fm-am')||'';if(!(b>0)||!am)return;if(am>HEUTE){toast('Das Datum liegt nach heute. Bitte prüfen.');return}
+  const m={am,b,art:val('fm-art'),notiz:(val('fm-n')||'').trim(),p:S.me,erf:now()};(f.mittel=f.mittel||[]).push(m);(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Zahlung vom Geldgeber: '+m.art+', '+cent(Math.round(b*100))+' am '+hvFd(am)});
+  const su=f.mittel.reduce((s,x)=>s+x.b,0),fo=f.st&&+f.st.foerd;S.fpMit=null;toast('Gespeichert.'+(fo&&su>fo?' Achtung: Insgesamt '+eur(su)+' erhalten, mehr als der Förderbetrag ('+eur(fo)+').':''));render()}
+ else if(d.form==='fpabs'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k];if(!f)return;const am=val('fa-am'),j=+val('fa-j')||5;if(!am)return;
+  const bis=(+am.slice(0,4)+j)+am.slice(4),fdA=x=>x.split('-').reverse().join('.');
+  if(!frag('„'+fpKurz(k)+'“ abschließen? Danach lässt es sich nur noch lesen und taucht nicht mehr als Topf für neue Belege auf. Aufbewahren bis '+fdA(bis)+'.'))return;
+  f.ab={am,bis,j,p:S.me};(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Abgeschlossen: Nachweis eingereicht am '+fdA(am)+', aufbewahren bis '+fdA(bis)});S.fpAbs=null;S.fpK='__ab';S.fpAbK=null;toast('„'+fpKurz(k)+'“ steht jetzt unter „Abgeschlossene“. Den Abschlussbericht findest du dort unter „Bericht / PDF“.');render()}
+ else if(d.form==='fppos'){const k=fpListe()[+d.k],n=(val('fpn-'+d.k)||'').trim(),b=+val('fpb-'+d.k)||0,art=val('fpa-'+d.k)||'';if(!n)return;if(!art){toast('Bitte die Art der Position wählen.');return}
+  if(fpNichtL(FP[k]).includes(art)){const hi=(FP[k].st||{}).nichtH;toast('Der Geldgeber zahlt keine '+art+'. Diese Position gehört nicht in den Finanzplan.'+(hi?' Hinweis vom Geldgeber: '+hi:''));return}
+  if(FP[k].pos.some(p=>p.n.toLowerCase()===n.toLowerCase())){toast('Die Position „'+n+'“ gibt es schon.');return}FP[k].pos.push({n,b,art});toast('Position „'+n+'“ hinzugefügt.');render()}
+ else if(d.form==='honrech'){const b=+val('hr-b'),fl=document.getElementById('hr-datei'),dt=fl&&fl.files&&fl.files[0]?fl.files[0].name:'';if(!dt){toast('Bitte die Rechnung als PDF oder Foto anhängen. Ohne sie kann Finanzen nicht zahlen.');return}
+  const pl=pp().proj||[],hw=val('hr-hv')||'',hx=hw.slice(0,3)==='hv:'?hvFind(hw.slice(3)):null,pj=hx?hx.k:hw.slice(0,3)==='pj:'?hw.slice(3):pl.length>1?val('hr-proj'):(pl[0]||'–');if(!pj){toast('Bitte wählen, wofür die Rechnung ist.');return}
+  if(val('hr-dat')>HEUTE){toast('Das Rechnungsdatum liegt nach heute. Bitte prüfen.');return}
+  const nr=(val('hr-nr')||'').trim(),alt=BEL.find(x=>x.von===S.me&&x.hon&&x.st!=='ersetzt'&&(x.hon.nr||'').trim().toLowerCase()===nr.toLowerCase());
+  if(alt&&!belOffen(alt)){toast('Rechnung Nr. '+nr+' hat Finanzen schon übernommen (eingereicht '+alt.am+'). Eine Korrektur geht nur über Finanzen, bitte dort melden.');return}
+  if(alt&&!frag('Rechnung Nr. '+nr+' hast du schon am '+alt.am+' eingereicht ('+eur(alt.betrag)+', Status: '+alt.st+'). Die neue Fassung als Korrektur einreichen? Die alte wird dann ersetzt und nicht bezahlt.'))return;
+  if(alt&&alt.hon&&alt.hon.hv&&!hx&&!frag('Die alte Fassung war einem Vertrag zugeordnet. Die Korrektur wirklich ohne Vertrag schicken?'))return;
+  if(hx&&hx.v.storno){toast('Dieser Vertrag ist storniert. Bitte mit Finanzen klären, wofür die Rechnung ist.');return}
+  if(hx){const v=hx.v,g=hvSum(v),ab=hvAbger(v,alt),c=Math.round(b*100);
+   if(ab+c>g&&!frag('Diese Rechnung geht über deinen Vertrag hinaus: Vertrag '+cent(g)+', bisher abgerechnet '+cent(ab)+', diese Rechnung '+cent(c)+'. Das sind '+cent(ab+c-g)+' zu viel. Finanzen zahlt in der Regel nur bis zum Vertragsbetrag. Trotzdem schicken?'))return;
+   if(v.von&&val('hr-dat')<v.von&&!frag('Das Rechnungsdatum liegt vor dem Vertragsbeginn ('+hvFd(v.von)+'). Stimmt das Datum? Trotzdem schicken?'))return}
+  const am=HEUTE.slice(8,10)+'.'+HEUTE.slice(5,7)+'.',neu={id:belId++,n:'Honorarrechnung Nr. '+nr+' ('+pn(S.me)+')',betrag:b,teile:[{zweck:pj,va:VERANST[VERANST.length-1],b}],bez:'Überweisung (Rechnung)',rdat:val('hr-dat'),empf:pn(S.me),datei:dt,von:S.me,am,eingang:HEUTE,st:'zu prüfen',hon:{nr,dat:val('hr-dat'),zr:val('hr-zr'),proj:pj}};
+  if(hx){neu.hon.hv=hx.v.id;if(hx.v.pos)neu.teile[0].fpos=hx.v.pos}
+  if(alt){alt.st='ersetzt';alt.ersetztDurch=neu.id;(alt.verl=alt.verl||[]).push({am:now(),p:S.me,t:'Ersetzt durch Korrektur (Beleg Nr. '+neu.id+')'});neu.verl=[{am:now(),p:S.me,t:'Korrektur von Beleg Nr. '+alt.id+(alt.kl?' nach Rückfrage: '+alt.kl.grund:'')}];neu.korrVon=alt.id;neu.n+=' – Korrektur';neu.vorher=(alt.vorher||[]).concat([{am:alt.am,betrag:alt.betrag,datei:alt.datei}])}BEL.push(neu);toast((alt?'Korrektur an Finanzen geschickt. Die alte Fassung ist ersetzt.':'Rechnung an Finanzen geschickt.')+(hx?' Zugeordnet zum Vertrag „'+hx.v.leist+'“'+(hx.v.pos?', gebucht auf '+hx.v.pos:'')+'.':''));render()}
+ else if(d.form==='fahrt'){const k1=+val('fb-k1'),k2=+val('fb-k2');if(k2<k1){toast('km Ende ist kleiner als km Start.');return}
+  FB.push({d:val('fb-d'),fz:+val('fb-fz'),von:S.me,km1:k1,km2:k2,zweck:val('fb-z')});toast('Fahrt eingetragen.');render()}
+ else if(d.form==='inv'){const x=INV.find(i=>i.id===+val('iv-x')),dd=val('iv-d'),z=val('iv-z'),am=x.res.filter(r=>r.d===dd);
+  if(x.st==='reparatur'){S.invMsg='<strong>In Reparatur:</strong> '+esc(x.n)+' ist gerade nicht verfügbar.';render();return}
+  if(am.length>=x.m){S.invMsg='<strong>Schon belegt:</strong> '+esc(x.n)+' ist am '+fd(dd)+' reserviert für „'+esc(am[0].z)+'“. Sprich dich mit '+esc(pn(am[0].p))+' ab.';render()}
+  else{const rb=val('iv-rb');x.res.push(Object.assign({d:dd,z,p:S.me},rb&&E[+rb]&&E[+rb].d===dd?{rb:+rb}:{}));S.invMsg='';toast('Reserviert: '+x.n+', '+fd(dd));render()}}
+ else if(d.form==='abgeben'&&a)gebAb([a]);
+ else if(d.form==='abgebenalle'&&a)gebAb(meineHier(a));
+ else if(d.form==='stzende'){const a=A.find(x=>x.id===+d.id),t=val('se-'+d.id);if(!a||a.p!==S.me||!t)return;stempeln(a,'ab',t,true)}
+ else if(d.form==='absage'){a.fs='abgesagt';a.grund=(val('ab-g')||'').trim();logA(a,a.grund?'Abgesagt: '+a.grund:'Abgesagt');S.form='';toast('Abgesagt. Steht jetzt in der Übersicht für die Runde.');render()}
+ else if(d.form==='ftadd'){const k=ftk(vaName(E[S.ftv])),g=gg(val('ft-add'));if(!g)return;k.gs.push({g:g.id,preis:g.preis,port:val('ft-port')||'',verk:''});toast(g.n+' steht auf der Speisekarte.');render()}
+ else if(d.form==='gk'){const p=d.id||'neu',o={n:(val('gk-n-'+p)||'').trim(),k:val('gk-k-'+p),m:(val('gk-m-'+p)||'').trim(),vk:+val('gk-vk-'+p)||0,b:(val('gk-b-'+p)||'').trim(),zub:(val('gk-zub-'+p)||'').trim(),hin:(val('gk-hin-'+p)||'').trim(),zs:(val('gk-zs-'+p)||'').replace(/\s/g,'')};if(!o.n)return;
+  let g=d.id&&gkG(d.id);if(g)Object.assign(g,o);else{g=Object.assign({id:gkId++,z:[],von:S.me},o);GK.push(g)}if(BOHNE.includes(g.k)&&g.lag===undefined)g.lag=lagAuto(g.n);
+  S.form='';S.gkOffen=g.id;toast(d.id?'Gespeichert.':'„'+g.n+'“ steht auf der Karte.'+(BOHNE.includes(g.k)?'':' Jetzt die Zutaten eintragen.'));render();const el=document.querySelector('details[open]');if(el)el.scrollIntoView({block:'center'})}
+ else if(d.form==='gkz'){const g=gkG(d.id),n=(val('gkz-n-'+g.id)||'').trim(),m=+val('gkz-m-'+g.id)||0;if(!n)return;g.z.push(m?{n,m,e:val('gkz-e-'+g.id),lag:lagAutoZ(n)}:{n,lag:lagAutoZ(n)});S.gkOffen=g.id;toast('Zutat ergänzt.');render()}
+ else if(d.form==='lagfrei'){const n=(val('lf-n')||'').trim();if(!n)return;EK.push({id:ekId++,n,m:Math.max(1,+val('lf-m')||1),grund:'für die Bar',b:'bg',quelle:'eingetragen',o:'',von:S.me,am:now().split(',')[0]});toast('„'+n+'“ steht auf der Einkaufsliste.');render()}
+ else if(d.form==='lag'){const n=(val('lag-n')||'').trim();if(!n)return;LAG.push({id:lagId++,n,geb:(val('lag-g')||'').trim(),lf:(val('lag-l')||'').trim(),soll:val('lag-s')===''?'':+val('lag-s'),ist:'',e:val('lag-e'),ek:val('lag-ek')===''?'':+val('lag-ek'),st:val('lag-st')||'brutto',pst:'',stand:val('lag-ek')===''?'':now().split(',')[0]});toast(n+' steht in der Lagerliste.');render()}
+ else if(d.form==='ftg'){const n=(val('ftg-n')||'').trim();if(!n)return;const g={id:gid++,n,preis:+val('ftg-p')||0,zut:[],inv:[]};GER.push(g);
+  S.gOffen=g.id;const auf=document.getElementById('ftg-auf');if(auf&&auf.checked&&E[S.ftv])ftk(vaName(E[S.ftv])).gs.push({g:g.id,preis:g.preis,port:'',verk:''});
+  toast('Gericht angelegt. Jetzt die Zutaten je Portion und das Inventar eintragen.');render();const el=[...document.querySelectorAll('details')].pop();if(el)el.open=true}
+ else if(d.form==='ftx'){const k=ftk(vaName(E[S.ftv])),n=(val('ftx-n')||'').trim(),m=+val('ftx-m')||0;if(!n||!m)return;if(!k.extra)k.extra=[];k.extra.push({n,m,e:val('ftx-e'),k:val('ftx-k')});toast('„'+n+'“ steht als Extra auf der Einkaufsliste.');render()}
+ else if(d.form==='ftzub'){const g=gg(d.g);g.zub=val('ftzub-'+g.id);S.gOffen=g.id;toast('Zubereitung gespeichert.');render()}
+ else if(d.form==='ftze'){const g=gg(d.g),j=+d.j,ppp=+val('ftze-ppp')||0,m=+val('ftze-m')||0;if(!ppp&&!m){toast('Bitte die Menge je Portion oder die Portionen je Packung eintragen.');return}const n=g.zut[j].n;g.zut[j]=ppp?{n,ppp}:{n,m,e:val('ftze-e')};if(ppp&&!ZP[n])ZP[n]={pe:'Packung',preis:'',inh:'',inhE:'kg'};S.form='';S.gOffen=g.id;toast('Zutat geändert.');render()}
+ else if(d.form==='ftgn'){const g=gg(d.g),n=(val('ftgn-n-'+g.id)||'').trim();if(!n)return;g.n=n;g.preis=+val('ftgn-p-'+g.id)||0;S.gOffen=g.id;toast('Name und Preis gespeichert.');render()}
+ else if(d.form==='ftz'){const g=gg(d.g),n=val('ftz-n-'+g.id).trim(),ppp=+val('ftz-ppp-'+g.id)||0,m=+val('ftz-m-'+g.id)||0;if(!n)return;
+  if(!ppp&&!m){toast('Bitte die Menge je Portion oder die Portionen je Packung eintragen.');return}
+  g.zut.push(ppp?{n,ppp}:{n,m,e:val('ftz-e-'+g.id)});if(ppp&&!ZP[n])ZP[n]={pe:'Packung',preis:'',inh:'',inhE:'kg'};
+  toast(ZP[n]&&ZP[n].preis?'Zutat ergänzt.':'Zutat ergänzt. Jetzt noch den Einkaufspreis eintragen.');render();const el=[...document.querySelectorAll('details')].find(x=>x.querySelector('[data-g="'+g.id+'"]'));if(el)el.open=true}
+ else if(d.form==='fti'){const g=gg(d.g),id=+val('fti-x-'+g.id),n=+val('fti-m-'+g.id)||1,f=g.inv.find(x=>x[0]===id);if(f)f[1]=n;else g.inv.push([id,n]);toast('Inventar ergänzt.');render();const el=[...document.querySelectorAll('details')].find(x=>x.querySelector('[data-g="'+g.id+'"]'));if(el)el.open=true}
+ else if(d.form==='zp'){const n=d.n,key=d.k,pe=val('zp-e-'+key),preis=+val('zp-p-'+key)||0,inh=+val('zp-i-'+key)||0;
+  if(pe==='Packung'&&!inh){toast('Bitte eintragen, was in einer Packung ist (kg, Liter oder Stück).');return}
+  const alt=ZP[n]||{},tg=!!(document.getElementById('zp-t-'+key)||{}).checked;ZP[n]={pe,preis,inh:pe==='Packung'?inh:'',inhE:pe==='Packung'?val('zp-ie-'+key):''};if(tg){ZP[n].tag=true;ZP[n].hist=alt.tag&&alt.preis===preis&&alt.hist?alt.hist:[preis]}S.form='';toast('Einkaufspreis gespeichert: '+zpTxt(n)+'. Gilt für alle Gerichte.');render()}
+ else if(d.form==='vtwahl'&&a){const e=E[+val('vt-ev')];if(!e)return;a.ev=e.i;logA(a,'Mit Termin verknüpft: '+fd(e.d)+' '+e.t);toast('Verknüpft. Hier Mieter*in, Mietzins und Vertrag eintragen.');go('deal',{ev:e.i})}
+ else if(d.form==='vtneu'&&a){const va=a.b==='va',o=val('vt-o'),t=(val('vt-t')||'').trim();if(!t)return;
+  const e={cal:va?'va':'rb',d:val('vt-d'),von:val('vt-von')||'',bis:val('vt-bis')||'',t:va?t:(o?o+': ':'')+t,o,b:a.b,i:E.length};
+  if(va)e.web=false;else{e.st='angefragt';e.miete=true}
+  E.push(e);if(va)VA_E[vaName(e)]=e;a.ev=e.i;logA(a,'Termin angelegt und verknüpft: '+fd(e.d)+' '+e.t);
+  toast('Termin im Kalender angelegt ('+(va?'Veranstaltungen':'Raumbelegung, angefragt')+') und mit der Aufgabe verknüpft.');go('deal',{ev:e.i})}
+ else if(d.form==='packneu'&&a){const neu=(val('pk-t')||'').split(';').map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean).filter((t,i,l)=>l.findIndex(y=>y.toLowerCase()===t.toLowerCase())===i).filter(t=>!a.pack.some(p=>p.t.toLowerCase()===t.toLowerCase()));if(!neu.length){toast('Steht schon auf der Packliste.');return}neu.forEach(t=>a.pack.push({t,ok:false}));logA(a,'Packliste ergänzt: '+neu.join(', '));
+  const cb=document.getElementById('pk-v'),v=a.vl&&VL.find(y=>y.id===a.vl);let m=neu.length>1?neu.length+' Sachen zur Packliste hinzugefügt.':'Zur Packliste hinzugefügt.';
+  if(cb&&cb.checked&&v){const vn=neu.filter(t=>!v.items.some(i=>i.typ==='Packliste'&&i.t===t));vn.forEach(t=>v.items.push({typ:'Packliste',t,von:S.me}));if(vn.length)m=(neu.length>1?neu.length+' Sachen hinzugefügt':'Hinzugefügt')+', auch im Ablauf „'+v.name+'“.'}
+  toast(m);render()}
+ else if(d.form==='mg'){let m=MG.find(x=>x.id===S.mgEdit);const neu=!m;if(neu){m={id:Math.max(0,...MG.map(x=>x.id))+1,g:d.g};MG.push(m)}
+  const aus=document.getElementById('mg-aus')?val('mg-aus'):(m.aus||'');if(aus&&aus<val('mg-seit')){if(neu)MG.pop();toast('Der Austritt liegt vor dem Beitritt. Bitte das Datum prüfen.');return}
+  Object.assign(m,{name:val('mg-name').trim(),adr:val('mg-adr').trim(),mail:val('mg-mail').trim(),tel:val('mg-tel').trim(),seit:val('mg-seit'),aus});
+  if(d.g==='foerder')Object.assign(m,{summe:+val('mg-summe')||0,iv:val('mg-iv')});else m.pos=val('mg-pos');
+  S.form='';toast(neu?'Angelegt.':aus&&aus<=HEUTE?'Gespeichert. Steht jetzt unter „Ehemalige“.':aus?'Gespeichert. Tritt am '+dLang(aus)+' aus.':'Gespeichert.');render()}
+ else if(d.form==='punkt'){const v=VL.find(x=>x.id===+d.v);v.items.push({typ:val('pt-typ-'+v.id),t:val('pt-text-'+v.id),von:S.me});toast('Ergänzt. Danke!');render()}
+ else if(d.form==='aufgabe'){const art=val('na-art'),ein=['Einsatz','Theke'].includes(art),of=(document.getElementById('na-of')||{}).checked,dd=of?'':val('na-d');if(ein&&!dd){toast('Einsätze und Theke brauchen ein Datum. Bitte „ohne Frist“ abwählen und ein Datum eintragen.');return}
+  const kriter=(val('na-k')||'').split(';').map(x=>x.trim()).filter(Boolean).map(t=>({t,ok:false}));
+  const n=T({ersteller:S.me,p:d.ich?S.me:'',t:val('na-t'),b:d.b||val('na-b'),parent:d.parent?+d.parent:null,art,frist:dd,datum:ein?dd:'',von:ein?val('na-von'):'',bis:ein?val('na-bis'):'',kriterien:kriter});
+  logA(n,'Angelegt');S.form='';toast(d.ich?'Angelegt. Steht unter „Meine Aufgaben“.':'Angelegt.');if(!d.parent)go('aufgabe',{a:n.id});else render()}
+ else if(d.form==='dauer'){const t=(val('da-t')||'').trim();if(!t)return;dauer(t,val('da-b'),val('da-r'),{wt:val('da-wt'),md:Math.min(28,Math.max(1,+val('da-md')||1))});daErzeugen();toast('Daueraufgabe angelegt. Nächstes Mal: '+fd(daNaechst(DA[DA.length-1]))+'.');render()}
+ else if(d.form==='neu'){const v=VL.find(x=>x.id===+val('nv-v')),dd=val('nv-d'),von=val('nv-von'),bis=val('nv-bis'),o=val('nv-o'),raum=RAEUME.includes(o),name=(val('nv-t')||'').trim();
+  const pub=nvPub(),rg=NV_REGEL[pub];if(!rg){toast('Bitte „Öffentlich“ oder „Privat“ wählen.');return}if(!v){toast('Bitte einen Ablauf wählen, z. B. „Konzert mit Band“.');return}
+  if(!name||!dd)return;if(!von||!bis||von>=bis){toast('„Bis“ muss nach „Von“ liegen.');return}
+  const andr=o==='anderer Ort'?[(val('nv-on')||'').trim(),(val('nv-ow')||'').trim()]:null;
+  if(andr&&!andr[1]){toast('Bitte bei „Wo genau?“ eintragen, wo der Ort ist.');const x=document.getElementById('nv-ow');if(x)x.focus();return}
+  const oA=andr?andr.filter(Boolean).join(', '):o;
+  if(raum&&!f.dataset.trotz){const k=nvKonflikt({d:dd,o,von,bis});if(k.length){const w=document.getElementById('nv-warn');w.innerHTML=nvWarnHtml(k);w.scrollIntoView({block:'center'});return}}
+  // Kalendereintrag nach Regel: Öffentlich → „Veranstaltungen“ (nicht auf der Webseite, bis freigegeben) + Raum vormerken; Privat → „Raumbelegung“, ohne Raum „Allgemein“
+  let ev=null,kal='';const rbSt=v.b==='vm'?'angefragt':'optioniert',rbE=()=>{const x={cal:'rb',d:dd,von,bis,t:o+': '+name,o,st:rbSt,b:v.b,i:E.length,wer:S.me};if(v.b==='vm')x.miete=true;if(f.dataset.trotz&&f.dataset.grund)x.ausn={grund:f.dataset.grund,wer:S.me,am:now()};E.push(x);return x};
+  if(rg.kal==='va'){ev={cal:'va',d:dd,von,bis,t:name,o:oA,web:false,b:v.b,i:E.length,wer:S.me};E.push(ev);VA_E[vaName(ev)]=ev;kal='„Veranstaltungen“';
+   if(raum){rbE();kal+=' und „Raumbelegung“ – '+ST[rbSt]}}
+  else if(raum){ev=rbE();kal='„Raumbelegung“ – '+ST[rbSt]}
+  else{ev={cal:'te',d:dd,von,bis,t:name,b:v.b,i:E.length,wer:S.me};if(oA)ev.o=oA;E.push(ev);kal='„Allgemein“'}
+  const weg=t=>rg.ohne.some(re=>re.test(t))||(raum&&/^Ort festlegen/.test(t));
+  const par=T({ersteller:S.me,t:name,b:v.b,p:S.me,frist:dd,fs:'arbeit',notiz:rg.name+'. Angelegt aus dem Ablauf „'+v.name+'“.',pub,pack:v.items.filter(i=>i.typ==='Packliste').map(i=>({t:i.t,ok:false})),vl:v.id});
+  if(ev)par.ev=ev.i;else par.zt={d:dd,von,bis};if(!par.pack.length)par.pack=null;logA(par,'Vorgang aus Ablauf „'+v.name+'“ angelegt'+(ev?'; Termin '+fd(dd)+' '+von+'–'+bis+' in '+kal:'')+(f.dataset.trotz&&f.dataset.grund?'; Raum trotz Belegung eingetragen, Grund: „'+f.dataset.grund+'“':''));
+  v.items.filter(i=>(i.typ==='Schritt'||i.typ==='Anforderung')&&!weg(i.t)).forEach(i=>T({t:(i.typ==='Anforderung'?'Klären: ':'')+i.t,b:v.b,parent:par.id,frist:vlFrist(i,dd)}));
+  v.items.filter(i=>i.typ==='Einsatz').forEach(i=>T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',datum:dd,von,bis,frist:dd,notiz:'Uhrzeit ist die Zeit der Veranstaltung. Bitte nach der Zeitleiste anpassen.'}));
+  {const ks=[...f.querySelectorAll('input[name=bst]:checked')].map(x=>x.value);if(o)par.notiz+=' Ort: '+o+'.';if(ks.length)bstAdd(par,ks,weg);
+   // Neue Veranstaltung gleich in GEMA & KSK und Finanzen fuehren, sonst hat „Bei der GEMA anmelden“ kein Arbeitsfeld (Fund Oezkan 13.12.2026)
+   if(ev&&ev.cal==='va'){const vn=vaName(ev);if(!VERANST.includes(vn)){VERANST.splice(Math.max(0,VERANST.length-1),0,vn);FIN[vn]=FIN[vn]||[]}if(!VD[vn])VD[vn]={gema:ks.includes('M'),setlist:ks.includes('M')?'offen':'nicht',gaeste:'',preis:'',ksk:ks.includes('Ü'),gtyp:'ohne',gage:'',kuenstler:''}}}
+  if(v.b==='ft'){const w=((f.querySelector('#nv-ftw')||{}).value||'').trim();if(w){par.notiz+=' Wunsch der Kundschaft: '+w+'.';if(ev)ftk(vaName(ev)).wunsch=w}}
+  toast((ev?'Termin eingetragen in '+kal+'. ':'')+A.filter(x=>x.parent===par.id).length+' Teilaufgaben angelegt – mit gestaffelten Fristen, Zuständigkeit und Vertretung.');if(v.b==='ft'&&ev&&canFt())go('foodtruck',{ftv:ev.i});else go('aufgabe',{a:par.id})}
+ else if(d.form==='bst'){const par=A.find(x=>x.id===+d.id),ks=[...f.querySelectorAll('input[name=bst]:checked:not(:disabled)')].map(x=>x.value);if(!ks.length){toast('Bitte mindestens einen Baustein anhaken.');return}const n=bstAdd(par,ks);S.form='';toast(n+' Teilaufgaben angelegt.');render()}
+ else if(d.form==='naschreiben'){const an={alle:!!(document.getElementById('na-alle')||{}).checked,b:[...f.querySelectorAll('[name=na-b]:checked')].map(x=>x.value),p:[...f.querySelectorAll('[name=na-p]:checked')].map(x=>x.value)};
+  const t=(val('na-t')||'').trim(),text=(val('na-text')||'').trim(),best=!!(document.getElementById('na-best')||{}).checked,fr=val('na-frist')||'',fi=document.getElementById('na-datei');
+  if(!an.alle&&!an.b.length&&!an.p.length){toast('Bitte wähle, an wen die Nachricht geht.');return}if(!t||!text){toast('Bitte Betreff und Text schreiben.');return}if(best&&!fr){toast('Bitte eine Frist zum Lesen wählen.');return}
+  const n={id:++naNr,von:S.me,an,t,text,am:HEUTE,best,frist:best?fr:'',datei:fi&&fi.files&&fi.files[0]?fi.files[0].name:'',ges:{},gel:{}};NA.unshift(n);const z=naEmpf(n).length;
+  toast('Nachricht an '+naAnTxt(n)+' geschickt ('+z+(z===1?' Person':' Personen')+').');S.naVon={v:'nachrichten'};go('nachricht',{na:n.id})}
+ else if(d.form==='uebsend'){const me=S.me,u=uebU();if(!u)return;const auf=uebAufg(u,me),ohneV=auf.filter(a=>!uebVok(a,u,me)),ohneT=auf.filter(a=>!uebTxt(a,me).trim());
+  if(ohneV.length||ohneT.length){S.uebPr=true;toast('Noch offen: '+[ohneT.length?'bei '+ohneT.length+(ohneT.length===1?' Aufgabe':' Aufgaben')+' fehlt der nächste Schritt':'',ohneV.length?'bei '+ohneV.length+' die Vertretung':''].filter(Boolean).join(', ')+'.');render();return}
+  const alt=auf.map(a=>({a,g:a.uebg}));auf.forEach(a=>{const txt=uebTxt(a,me).trim();a.uebg={von:me,an:a.vert,txt,am:HEUTE,d:u.d,ende:u.ende||u.d};logA(a,'Übergabe an '+pn(a.vert)+': '+txt)});
+  const an=[...new Set(auf.map(a=>pn(a.vert)))];merke('Übergabe geschickt ('+auf.length+' Aufgaben)',()=>alt.forEach(x=>{x.a.uebg=x.g;x.a.log.shift()}));S.uebT={};S.uebPr=false;
+  toast('Übergabe geschickt an '+an.join(', ')+' ('+auf.length+(auf.length===1?' Aufgabe':' Aufgaben')+'). Die Aufgaben bleiben bei dir.');render()}
+ else if(d.form==='urlaub'){const von=val('ur-von'),bis=val('ur-bis');if(!von||!bis)return;if(bis<von){toast('„Bis“ darf nicht vor „Von“ liegen.');return}
+  const x={cal:'ur',d:von,t:pn(S.me)+' – abwesend',p:S.me,i:E.length};if(bis!==von)x.ende=bis;E.push(x);S.form='';
+  const ein=A.filter(a=>isEinsatz(a)&&a.p===S.me&&a.z==='zugesagt'&&a.fs!=='abgesagt'&&a.datum>=von&&a.datum<=bis).length;
+  toast('Urlaub eingetragen: '+(bis!==von?fd(von)+' bis '+fd(bis):fd(von))+(ein?' Du hast in der Zeit '+ein+(ein===1?' Einsatz':' Einsätze')+' zugesagt, bitte abgeben.':''));render()}
+ else if(d.form==='evres'){const e=E[+d.ev],v=vaName(e),x=INV.find(i=>i.id===+val('er-x'));if(!e||!x)return;
+  if(x.st==='reparatur'){toast(x.n+' ist gerade in Reparatur.');return}const am=x.res.filter(z=>z.d===e.d&&z.z!==v);
+  if(am.length){toast(x.n+' ist am '+fd(e.d)+' schon reserviert für „'+am[0].z+'“. Sprich dich mit '+pn(am[0].p)+' ab.');return}
+  x.res.push({d:e.d,z:v,p:S.me});toast('Reserviert: '+x.n+', '+fd(e.d)+'. Steht auch im Inventar.');render()}
+ else if(d.form==='jnach'){const a2=A.find(x=>x.id===S.a),z=a2&&(a2.abs||[]).find(x=>x.nr===+d.n),t=(document.getElementById('jn-t').value||'').trim();if(!z||!t||!canFinJ())return;z.nach.push({am:now(),von:S.me,t});logA(a2,'Nachtrag zum Finanz-Journal '+z.nr);toast('Nachtrag gespeichert. Das Eingefrorene bleibt unverändert.');render()}
+ else if(d.form==='versch'){const nd=val('vs-d'),a=A.find(x=>x.id===+d.id);if(!nd||!a||a.ev==null)return;if(nd===E[a.ev].d){S.form='';render();return}S.vsDraft={id:a.id,nd};S.form='';render()}
+ else if(d.form==='raum'){const x={o:val('rb-o'),d:val('rb-d'),von:val('rb-von'),bis:val('rb-bis'),t:(val('rb-t')||'').trim(),st:val('rb-st'),va:val('rb-va')||'',pub:!!(document.getElementById('rb-pub')||{}).checked};
+  if(!x.t||!x.d){toast('Bitte Datum und „Wofür?“ eintragen.');return}if(x.von>=x.bis){toast('„Bis“ muss nach „Von“ liegen.');return}
+  if(rbKonflikt(x).length){S.rbDraft=x;S.rbWarn=true;render()}else rbSpeichern(x)}
+ else if(d.form==='zeit'){V.push({id:vid++,p:S.me,tag:val('z-tag'),von:val('z-von'),bis:val('z-bis'),art:val('z-art'),b:[...document.querySelectorAll('.z-b:checked')].map(x=>x.value)});toast('Zeit eingetragen.');render()}
+});

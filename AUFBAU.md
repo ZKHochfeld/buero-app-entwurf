@@ -1,0 +1,77 @@
+# Aufbau des Klick-Entwurfs (seit 19.12.2026 in einzelnen Dateien)
+
+Bis zum 19.12.2026 stand die ganze App in einer einzigen `index.html` (1,1 MB).
+Dieser Stand ist im Git mit der Markierung `vor-aufteilung` gesichert.
+Beim Aufteilen wurde nichts am Verhalten geändert. Geprüft wurde das so:
+- Alle 316 Daten-Werte nach dem Laden sind gleich.
+- 205 Seitenansichten (5 Personen) sind Zeichen für Zeichen gleich.
+- Das Aussehen ist auf PC und Handy gleich.
+- Die Wege-Prüfung klickt 1410 Mal und findet 0 Fehler.
+
+## Ordner
+
+| Ordner / Datei | Was drin ist |
+|---|---|
+| `index.html` | nur noch das Gerüst: lädt CSS und JavaScript in fester Reihenfolge |
+| `css/` | Aussehen: `schriften`, `grundlagen`, `ansichten`, `handy-und-tablet`, `cockpit` |
+| `fonts/` | die Schriften Bricolage Grotesque und Barlow (liegen hier, kein Laden von Google) |
+| `js/kern/` | Grundlagen, die alle Seiten brauchen: Zustand `S`, Hilfsfunktionen, Rechte, Navigation, Zeichnen (`render`) |
+| `js/views/` | eine Datei je Ansicht, z. B. `finanzen.js`, `foodtruck.js`, `kalender.js`, `aufgabe.js` |
+| `js/data/anschluss.js` | **Datenanschluss**: die einzige Stelle, an der echte Daten in die Seite kommen |
+| `js/data/beispiel/` | **alle erfundenen Beispieldaten** (Alex, Mira, Deniz …), getrennt nach Thema |
+| `js/ereignisse.js` | kleine Wächter für Tastatur, Zurück-Taste, Fenstergröße |
+| `js/aktionen/` | was bei Klick, Änderung, Eingabe und Absenden passiert |
+| `js/start.js` | läuft als Letztes: bereitet die Daten auf und zeichnet die erste Seite |
+
+## Wichtig: Reihenfolge
+
+Die Dateien teilen sich einen gemeinsamen Speicher. Die Reihenfolge in `index.html` ist deshalb wichtig:
+1. `js/kern/` und `js/views/`: Funktionen und Einstellungen. Beim Laden passiert hier noch nichts mit Daten.
+2. `js/data/anschluss.js`, dann `js/data/beispiel/`: die Daten.
+3. `js/ereignisse.js` und `js/aktionen/`: die Reaktionen auf Klicks.
+4. `js/start.js`: der Start.
+
+Bei einer neuen Datei gilt deshalb:
+- Eine **Funktion** darf in jede Datei unter `kern/` oder `views/`.
+- Etwas, das **beim Laden schon Daten braucht** (z. B. `A.forEach(...)`), gehört nach `js/start.js`.
+
+## Beispieldaten und echte Daten
+
+Jede Datei in `js/data/beispiel/` legt Datensammlungen an:
+
+| Datei | legt an |
+|---|---|
+| `personen.js` | `P` Personen, `B` Bereiche, `M` wer in welchem Bereich, `FZ` Führungszeugnisse |
+| `nachrichten.js` | `NA`, `naNr` |
+| `aufgaben.js` | `nid`, `A` Aufgaben, `DA`/`daid` Daueraufgaben |
+| `inventar.js` | `INV`, `FB` Fahrtenbuch, `PREIS`, `PRFH`/`prfhNr` Prüftermine |
+| `einkauf-belege.js` | `invId`, `ekId`, `EK` Einkaufsliste, `belId`, `BEL` Belege |
+| `gastro.js` | `GER` Gerichte, `ZP`, `gid`, `FTK`, `GK` Getränkekarte, `gkId`, `LAG` Lager, `lagId`, `lagGez` |
+| `finanzen.js` | `FIN`, `VERANST`, `BK` |
+| `externe.js` | `RIDER`, `EX` |
+| `ablauf-vorlagen.js` | `VL` |
+| `mitglieder.js` | `MG` |
+| `arbeitszeiten.js` | `V`, `vid` |
+| `termine.js` | `E` (nimmt echte Termine aus dem Anschluss, sonst die Beispiele) |
+| `foerderprojekte.js` | `FP` |
+| `presse.js` | `PM` |
+| `cockpit.js` | `DOKUMENTE`, `dokId`, `KI_LOG`, `kiId`, `GASTRO_BEWEGUNGEN`, `HYGIENE` |
+| `deals.js`, `musterabend.js` | Beispiel-Deals und der Musterabend |
+
+Dazu kommen drei Abläufe, die nur Beispiele verknüpfen: `beispielVorgaenge`, `beispielWartezeit` und `beispielZettelNele`.
+`js/start.js` ruft sie nur auf, wenn es sie gibt.
+
+**Für echte Daten:** In `index.html` werden die Dateien aus `js/data/beispiel/` nicht mehr geladen.
+Stattdessen kommen Datendateien, die **dieselben Namen** mit echten Daten anlegen (am Anfang leer).
+Am übrigen Code muss dafür nichts geändert werden.
+
+## Echte App auf Google (Apps Script)
+
+Google Apps Script liefert keine einzelnen Dateien aus, sondern eine Seite.
+Für die echte App braucht es deshalb später einen kleinen **Zusammenbau-Schritt**: ein Befehl, der alle Dateien wieder zu einer `index.html` zusammensetzt.
+Der ist noch nicht gebaut.
+
+## Prüfen nach Änderungen
+
+`pruefung/wege-pruefen.js`: `index.html` im Browser öffnen, die Datei in die Konsole einfügen.
+Sie klickt als Alex, Mira und Nele alle Wege durch.

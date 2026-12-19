@@ -17,8 +17,8 @@ flowchart TB
     end
 
     subgraph Frontend["Frontend (PWA)"]
-        HTML[index.html<br/>Single-File App]
-        CSS[Eingebettetes CSS]
+        HTML[index.html<br/>lädt einzelne Dateien]
+        CSS[CSS im Ordner css/]
         JS[Vanilla JavaScript]
     end
 
@@ -577,10 +577,17 @@ flowchart LR
 
 ```
 buero-app-entwurf/
-├── index.html              # Single-File Application
-│   ├── CSS (eingebettet)
-│   ├── JavaScript (eingebettet)
-│   └── HTML-Templates
+├── index.html              # Gerüst, lädt alle Dateien in fester Reihenfolge (seit 19.12.2026, siehe AUFBAU.md)
+├── css/                    # Aussehen (5 Dateien)
+├── fonts/                  # Schriften Bricolage Grotesque und Barlow
+├── js/
+│   ├── kern/               # Grundlagen: Zustand, Hilfsfunktionen, Rechte, Navigation, render
+│   ├── views/              # eine Datei je Ansicht
+│   ├── data/anschluss.js   # Datenanschluss (echte Daten)
+│   ├── data/beispiel/      # alle erfundenen Beispieldaten
+│   ├── ereignisse.js       # Tastatur, Zurück-Taste, Fenstergröße
+│   ├── aktionen/           # Klick, Ändern, Eingabe, Absenden
+│   └── start.js            # Start: Daten aufbereiten, erste Seite zeichnen
 ├── manifest.json           # PWA Manifest
 ├── icon-192.png           # PWA Icon
 ├── icon-512.png           # PWA Icon

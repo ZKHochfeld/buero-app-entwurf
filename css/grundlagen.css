@@ -1,0 +1,66 @@
+/* Layout: Arbeitsoberfläche mit Kopfleiste, eine Spalte bis Tablet, Kachelraster für die Bereiche. Farben aus dem CD des Kulturzentrums. */
+:root{
+  --bg:#fbf4e2; --surface:#fffdf7; --surface-2:#f4e8cb; --fg:#3a1c0c; --muted:#6b4a35; --line:#e3d2ab; --klick:#a84a00;
+  --accent:#c4271a; --accent-fill:#e63323; --on-accent:#140700; --hi:#f4b740;
+  --ok:#2c6e45; --ok-bg:#e3f1e6; --warn-bg:#fdf0c9; --ora:#8a4a00; --ora-bg:#fde0c4; --crit:#b3261e; --crit-bg:#fbe1dc;
+  --font:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#1b0d05; --surface:#26140a; --surface-2:#33200f; --fg:#f4e8cb; --muted:#cdb58f; --line:#4a2e18; --klick:#ffad5c;
+  --accent:#ff7a66; --accent-fill:#e63323; --on-accent:#140700; --hi:#f4b740;
+  --ok:#8fd6a6; --ok-bg:#16301f; --warn-bg:#3a2d0c; --ora:#ffb36b; --ora-bg:#3d2410; --crit:#ff8f80; --crit-bg:#3d1712; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#1b0d05; --surface:#26140a; --surface-2:#33200f; --fg:#f4e8cb; --muted:#cdb58f; --line:#4a2e18; --klick:#ffad5c;
+  --accent:#ff7a66; --accent-fill:#e63323; --on-accent:#140700; --hi:#f4b740;
+  --ok:#8fd6a6; --ok-bg:#16301f; --warn-bg:#3a2d0c; --ora:#ffb36b; --ora-bg:#3d2410; --crit:#ff8f80; --crit-bg:#3d1712; color-scheme:dark }
+/* Farbschema B (entschieden 02.12.2026): Rot nur für Warnungen, Knöpfe und Reiter dunkelbraun (im Dunkelmodus creme). */
+:root[data-farbe="b"]{--accent:#3a1c0c;--btn-bg:#3a1c0c;--btn-fg:#fbf4e2;--sel:#3a1c0c;--on-sel:#fbf4e2;--tab-bg:#3a1c0c;--tab-fg:#fbf4e2}
+@media (prefers-color-scheme: dark){
+ :root[data-farbe="b"]:not([data-theme="light"]){--accent:#f4e8cb;--btn-bg:#f4e8cb;--btn-fg:#1b0d05;--sel:#f4e8cb;--on-sel:#1b0d05;--tab-bg:#f4e8cb;--tab-fg:#1b0d05}}
+:root[data-theme="dark"][data-farbe="b"]{--accent:#f4e8cb;--btn-bg:#f4e8cb;--btn-fg:#1b0d05;--sel:#f4e8cb;--on-sel:#1b0d05;--tab-bg:#f4e8cb;--tab-fg:#1b0d05}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:.9375rem;line-height:1.45;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px}
+.demo{background:var(--hi);color:#140700;font-size:.8125rem;font-weight:600;text-align:center;padding:6px 12px;display:flex;justify-content:center;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.demo-text{min-width:0}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+/* Springt die Seite zu einem Feld (z. B. fehlendes Pflichtfeld), hält sie unter der Kopfleiste (PC, gemessen 105–139 px) bzw. über der Leiste unten (Handy, 57 px) an – Prüfung 03.12., Punkt 6 */
+@media (min-width:961px){html{scroll-padding-top:150px}}
+@media (max-width:960px){html{scroll-padding-bottom:72px}}
+@media (max-width:699.98px){html{scroll-padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+ /* Größere Tippfläche am Handy, ohne zusätzliche Zeilen: unsichtbarer Rand (padding), den ein negativer Außenabstand (margin) wieder ausgleicht – Prüfung 03.12., Punkt 6d */
+ html .link,html .evlink{padding-block:6px;margin-block:-6px}
+ html label:has(>input.z-b){padding-block:6px;margin-block:-6px}
+ html input.z-b{width:18px;height:18px}
+ html button.small[data-d]{min-width:40px}}
+header.top .in{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.brand{font-weight:800;font-size:1.125rem;letter-spacing:-.01em;margin-right:auto;display:flex;gap:8px;align-items:center}
+.brand i{display:inline-block;width:14px;height:14px;background:var(--accent-fill);border-radius:3px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+button,.btn{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:7px 12px}
+/* Maus-Effekte (hover) nur auf Geräten mit Maus: auf Handy und Tablet bleibt sonst nach dem Antippen ein Rahmen stehen – Özkan 10.12.2026 */
+@media (hover:hover){button:hover{border-color:var(--muted)}}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+nav button{border-color:transparent;background:transparent}
+nav button[aria-current="page"]{background:var(--surface-2);font-weight:600}
+/* Kopfleiste rechts (Suchen, So geht’s, Nachrichten, Name) ohne Rahmen wie die Navigation links – Özkan 10.12.2026 */
+header.top .such,header.top .bell,header.top .ich{border-color:transparent;background:transparent}
+@media (hover:hover){header.top .such:hover,header.top .bell:hover,header.top .ich:hover{border-color:var(--muted)}}
+header.top .such[aria-current="page"],header.top .bell[aria-expanded="true"],header.top .ich[aria-expanded="true"]{background:var(--surface-2)}
+header.top .such[aria-current="page"]{font-weight:600}
+.primary{background:var(--btn-bg,var(--accent-fill));border-color:var(--btn-bg,var(--accent-fill));color:var(--btn-fg,var(--on-accent));font-weight:600}
+@media (hover:hover){.primary:hover{border-color:var(--fg)}}
+.small{padding:4px 9px;font-size:.8125rem}
+.link{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;text-underline-offset:2px;text-align:left}
+.go{border:0;background:none;padding:0;color:var(--klick);font:inherit;text-align:left;cursor:pointer}
+.go::after{content:" ›";font-weight:400}
+@media (hover:hover){.go:hover{text-decoration:underline;text-underline-offset:3px}}
+h1{font-size:1.75rem;line-height:1.15;margin:4px 0 4px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:1.125rem;margin:26px 0 10px;font-weight:800;text-wrap:balance}
+h3{font-size:.9375rem;margin:0 0 8px;font-weight:600}
+.muted{color:var(--muted)}
+.sub{color:var(--muted);margin:0 0 6px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}

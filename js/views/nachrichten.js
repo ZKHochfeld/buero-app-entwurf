@@ -1,0 +1,34 @@
+// Ansicht: nachrichten
+// Nachrichten: lesen, schreiben, wer hat gelesen (Entscheidung Oezkan 08.12.2026). Privat: nur Empfangende und wer geschrieben hat, auch Finanzen sieht fremde Nachrichten nicht.
+function naFormHtml(){const pers=P.filter(x=>x.id!==S.me);
+ return '<section class="panel" style="margin:10px 0"><form data-form="naschreiben"><h2 style="margin-top:0">Nachricht schreiben</h2>'+
+  '<fieldset style="border:0;padding:0;margin:0 0 10px"><legend><strong>An wen?</strong> (mehreres geht)</legend>'+
+  '<label class="row" style="gap:6px"><input type="checkbox" id="na-alle"> <strong>Alle</strong></label>'+
+  '<p class="muted" style="margin:8px 0 2px">Bereiche (alle, die dort mitmachen; bei Bar und Gastronomie auch die Thekenkräfte):</p><div class="row" style="flex-wrap:wrap;gap:4px 14px">'+B.map(b=>'<label><input type="checkbox" name="na-b" value="'+b.id+'"> '+esc(b.name)+'</label>').join('')+'</div>'+
+  '<p class="muted" style="margin:8px 0 2px">Einzelne Personen:</p><div class="row" style="flex-wrap:wrap;gap:4px 14px">'+pers.map(x=>'<label><input type="checkbox" name="na-p" value="'+x.id+'"> '+esc(x.name)+'</label>').join('')+'</div></fieldset>'+
+  '<label>Betreff<input id="na-t" required placeholder="z. B. Neue Hygieneregeln an der Theke"></label>'+
+  '<label>Text<textarea id="na-text" rows="7" required placeholder="Was sollen die anderen wissen?"></textarea></label>'+
+  '<label>Datei anhängen (freiwillig)<input id="na-datei" type="file"></label>'+
+  '<div class="row" style="gap:14px;align-items:flex-end;margin:8px 0"><label class="row" style="gap:6px"><input type="checkbox" id="na-best"> Lesen bestätigen lassen</label><label>Bis wann?<input id="na-frist" type="date" value="'+dPlus(HEUTE,7)+'" min="'+HEUTE+'"></label></div>'+
+  '<p class="muted" style="font-size:.8125rem">Mit „Lesen bestätigen lassen“ steht die Nachricht bei allen oben unter „Aufgaben“, bis sie „Gelesen“ geklickt haben. Kurz vor der Frist erinnert die App. Du siehst, wer schon gelesen hat.</p>'+
+  '<div class="row"><button class="primary">Schicken</button><button type="button" data-act="form" data-f="naschreiben">Abbrechen</button></div></form></section>'}
+function naZeile(n,mitLese){const e=naEmpf(n),g=e.filter(x=>n.gel[x]).length,neu=naFuer(n)&&!(n.ges||{})[S.me];
+ return '<li><button class="go" data-act="na" data-id="'+n.id+'">'+(neu?'<strong>':'')+esc(n.t)+(neu?'</strong>':'')+'</button><div class="muted" style="font-size:.8125rem">'+fd(n.am)+' · von '+esc(pn(n.von))+' an '+esc(naAnTxt(n))+
+  (neu?' <span class="chip warn">neu</span>':'')+(naOffen(n)?' <span class="chip warn">bitte bestätigen'+(n.frist?' bis '+fd(n.frist):'')+'</span>':'')+(mitLese&&n.best?' · '+g+' von '+e.length+' gelesen':'')+'</div></li>'}
+function vNachrichten(){const an=NA.filter(naFuer),von=NA.filter(n=>n.von===S.me);
+ let h='<div class="wrap"><h1>Nachrichten</h1><p class="sub">Hier schreibst du an alle, an einen oder mehrere Bereiche oder an einzelne Personen. In der echten App kommt jede Nachricht zusätzlich per Teams oder E-Mail.</p>';
+ h+=S.form==='naschreiben'?naFormHtml():'<p><button class="primary" data-act="form" data-f="naschreiben">Nachricht schreiben</button></p>';
+ h+='<section class="panel"><h2 style="margin-top:0">An dich</h2>'+(an.length?'<ul class="list">'+an.map(n=>naZeile(n,false)).join('')+'</ul>':'<p class="muted">Noch keine Nachrichten.</p>')+'</section>';
+ if(von.length)h+='<section class="panel"><h2 style="margin-top:0">Von dir geschrieben</h2><ul class="list">'+von.map(n=>naZeile(n,true)).join('')+'</ul></section>';
+ return h+'</div>'}
+function vNachricht(){const n=NA.find(x=>x.id===S.na),cr='<div class="crumb">'+vonCrumb(S.naVon||{v:'nachrichten'})+(n?' › '+esc(n.t):'')+'</div>';
+ if(!n||!(naFuer(n)||n.von===S.me))return '<div class="wrap">'+cr+'<h1>Kein Zugriff</h1><p>Diese Nachricht ist nicht an dich.</p></div>';
+ const e=naEmpf(n),ja=e.filter(x=>n.gel[x]),nein=e.filter(x=>!n.gel[x]);
+ let h='<div class="wrap">'+cr+'<h1>'+esc(n.t)+'</h1><p class="sub">Von '+esc(pn(n.von))+' an '+esc(naAnTxt(n))+', '+fd(n.am)+'2026'+(n.best?' · <span class="chip warn">lesen und bestätigen'+(n.frist?' bis '+fd(n.frist):'')+'</span>':'')+'</p>';
+ h+='<section class="panel" style="white-space:pre-line">'+esc(n.text)+'</section>';
+ if(n.datei)h+='<p><button data-act="nadatei">📎 '+esc(n.datei)+'</button></p>';
+ if(n.best&&naFuer(n))h+=n.gel[S.me]?'<p class="ok">✓ Du hast am '+fd(n.gel[S.me])+' bestätigt, dass du es gelesen hast.</p>':'<p><button class="primary" data-act="nagel" data-id="'+n.id+'">Gelesen</button></p>';
+ if(n.von===S.me)h+='<section class="panel"><h2 style="margin-top:0">'+(n.best?'Wer hat bestätigt?':'Wer hat es geöffnet?')+'</h2>'+
+  '<p><strong>'+(n.best?'Gelesen':'Geöffnet')+' ('+ja.length+'):</strong> '+(ja.length?ja.map(x=>esc(pn(x))+' <span class="muted">'+fd(n.gel[x])+'</span>').join(', '):'noch niemand')+'</p>'+
+  '<p><strong>Noch nicht ('+nein.length+'):</strong> '+(nein.length?nein.map(x=>esc(pn(x))).join(', '):'alle haben gelesen')+'</p></section>';
+ return h+'</div>'}

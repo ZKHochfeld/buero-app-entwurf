@@ -1,0 +1,78 @@
+// Was beim Ändern von Auswahlfeldern und Häkchen passiert
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.find(x=>x.id===S.a);
+ if(d.cock){S.cock=S.cock||{};S.cock[d.cock]=el.value;render();return}
+ if(d.docfilter!==undefined){S.docF=el.value;render();return}
+ if(d.act==='zzus'||d.act==='zfach'){const q=P.find(x=>x.id===d.p);if(!q||!isAdm(S.me))return;if(d.act==='zfach'){q.fach=el.value;toast(q.name+': Einsatzbereich '+el.value+'.')}else{q[d.f]=el.checked;if(d.f==='zEin'&&el.checked&&!q.fach)q.fach='Theke';if(d.f==='zProj'&&el.checked&&!q.proj)q.proj=[];toast(q.name+(el.checked?' arbeitet jetzt auch ':' arbeitet nicht mehr ')+(d.f==='zEin'?'bei Einsätzen.':'in Projekten.'))}render();return}
+ if(d.ausw){const q=pp();if(!q.id)return;q.ausw=d.ausw;toast(d.ausw==='bar'?'Standard: bar am Abend.':'Standard: Überweisung am Monatsende.');render();return}
+ if(d.auswHeute){const t=A.find(x=>x.id===+d.auswHeute);if(!t||t.p!==S.me)return;if(el.value===(pp().ausw||'ueb'))delete t.ausw;else t.ausw=el.value;render();return}
+ if(d.lohn){if(!isMem('pe',S.me))return;const q=P.find(x=>x.id===d.lohn);if(!q)return;q.lohn=el.value===''?null:Math.max(0,+el.value);render();const n=document.querySelector('input[data-lohn="'+d.lohn+'"]');if(n)n.focus();return}
+ if(d.stk){const t=A.find(x=>x.id===+d.id);if(!t||t.p!==S.me)return;t.stk=t.stk||{};t.stk[d.stk]=el.value;render();const n=document.querySelector('input[data-stk="'+d.stk+'"][data-id="'+d.id+'"]');if(n)n.focus();return}
+ if(d.act==='zpe'){const sp=document.getElementById('zp-pk-'+d.k);if(sp)sp.style.display=el.value==='Packung'?'':'none';return}
+ if(d.act==='eapzw'){const i=Object.keys(FP).indexOf(el.value);document.querySelectorAll('[data-eapfp]').forEach(l=>l.style.display=+l.dataset.eapfp===i?'':'none');return}
+ if(d.bh){const a=A.find(x=>x.id===+d.bh);if(!a||!open(a)||a.p!==S.me)return;const o=a.bh||(a.bh={});
+  if(d.bhfile){const fl=el.files&&el.files[0];if(!fl)return;if(fl.size>15e6){toast('Die Datei ist zu groß (höchstens 15 MB).');el.value='';return}if(!/^image\/|^application\/pdf$/.test(fl.type)){toast('Bitte ein Bild oder eine PDF-Datei wählen.');el.value='';return}
+   const r=new FileReader();r.onerror=()=>toast('Die Datei konnte nicht gelesen werden.');r.onload=()=>{o.bescheid={url:r.result,name:fl.name};logA(a,'Bescheid hochgeladen: '+fl.name);toast('Hochgeladen: '+fl.name);render()};r.readAsDataURL(fl);return}
+  o[d.bf]=el.value.trim();if(d.bf==='am'&&o.am)logA(a,'Angemeldet am '+fdJ(o.am));if(d.bf==='erg')logA(a,'Antwort der Behörde: '+BH_ERG[o.erg]);toast('Gespeichert.');if(d.bf==='erg'||d.bf==='am')render();return}
+ if(d.wb&&d.wk!=null){const k=d.wk;if(!wbDarf(k))return;const o=wbObj(k)[d.wb];
+  if(d.wbfile){const fl=el.files&&el.files[0];if(!fl)return;if(fl.size>15e6){toast('Die Datei ist zu groß (höchstens 15 MB).');el.value='';return}if(!/^image\/|^application\/pdf$/.test(fl.type)){toast('Bitte ein Bild oder eine PDF-Datei wählen.');el.value='';return}
+   const r=new FileReader();r.onerror=()=>toast('Die Datei konnte nicht gelesen werden.');r.onload=()=>{o.url=r.result;o.name=fl.name;toast('Hochgeladen: '+fl.name);render()};r.readAsDataURL(fl);return}
+  if(d.wf==='link'&&el.value.trim()&&!/^https?:\/\//.test(el.value.trim())){toast('Der Link muss mit https:// beginnen.');return}
+  o[d.wf]=el.value.trim();toast('Gespeichert.');if(d.wf==='bild'||d.wf==='st')render();return}
+ if(d.fta){const e=E[+d.ftv];if(!e||!(canFt()||A.some(t=>open(t)&&t.p===S.me&&afEv(t)===e))||(d.fta==='kontakt'&&!canFt()))return;const k=ftk(vaName(e));if(d.fta==='wunsch')k.wunsch=el.value.trim();else (k.anf||(k.anf={}))[d.fta]=el.value.trim();toast('Gespeichert.');return}
+ if(d.act==='eapkto'){const x=eapObj(d.q,d.id);if(!x||!isMem('fi',S.me))return;let v=el.value.trim();if(d.f==='iban'){v=v.toUpperCase().replace(/\s+/g,'');if(v&&!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(v)){toast('Die IBAN sieht nicht richtig aus. Bitte prüfen.');return}el.value=v}x[d.f]=v;toast(eapName(x)+': '+(d.f==='iban'?'IBAN':'Kontoinhaber*in')+' gespeichert.');return}
+ if(d.act==='exeap'||d.act==='exerk'){const x=eapObj(d.q,d.id);if(!x||!isMem('fi',S.me))return;if(d.act==='exeap')x.eap=el.checked;else x.eapErk=el.checked?eapJahr():'';toast(eapName(x)+': '+(d.act==='exeap'?(el.checked?'bekommt die Ehrenamtspauschale.':'bekommt keine Ehrenamtspauschale mehr.'):(el.checked?'Erklärung '+eapJahr()+' liegt vor.':'Erklärung '+eapJahr()+' fehlt.')));render();return}
+ if(d.act==='ftwahl'){S.ftv=+el.value;S.kasse=null;render();return}
+ if(d.act==='eksel'){const id=+d.e,s=S.ekSel=(S.ekSel||[]).filter(x=>EK.some(y=>y.id===x)),i=s.indexOf(id);if(el.checked){if(i<0)s.push(id)}else if(i>=0)s.splice(i,1);render();const n=document.querySelector('input[data-act="eksel"][data-e="'+id+'"]');if(n)n.focus();return}
+ if(d.gklag){const g=gkG(d.id),v=el.value===''?null:+el.value;if(d.j==='')g.lag=v;else g.z[+d.j].lag=v;S.form='';S.gkOffen=g.id;toast(v?'Verbunden mit „'+LAG.find(x=>x.id===v).n+'“.':v===0?'Gemerkt: kommt nicht aus dem Lager.':'Zuordnung entfernt.');render();return}
+ if(d.lag){const l=LAG.find(x=>x.id===+d.id);l[d.lag]=d.lag==='st'?el.value:el.value===''?'':Math.max(0,+el.value);if(d.lag==='ek'){l.pst='';l.stand=now().split(',')[0]}if(d.lag==='ist'||d.lag==='soll')lagSync(l,S.me);if(d.lag==='ist')lagGez=now()+' ('+pn(S.me)+')';
+  const a=document.activeElement,q=a&&a.dataset&&a.dataset.lag?'[data-lag="'+a.dataset.lag+'"][data-id="'+a.dataset.id+'"]':null;render();if(q){const n=document.querySelector(q);if(n)n.focus()}return}
+ if(d.ftk){const k=ftk(vaName(E[S.ftv]));if(d.ftk==='diesel')k.diesel=el.value;else k.gs[+d.j][d.ftk]=el.value;render();return}
+ if(d.act==='kriterium'&&a){a.kriterien=a.kriterien||[];if(a.kriterien[+d.i])a.kriterien[+d.i].ok=el.checked;logA(a,(el.checked?'Checkliste abgehakt: ':'Checkliste wieder offen: ')+(a.kriterien[+d.i]||{}).t);render()}
+ else if(d.act==='fs'&&a){if(el.value==='erledigt'&&a.erl==='autor'&&S.me!==(a.ersteller||a.p)){toast('Abhaken darf nur '+pn(a.ersteller||a.p)+'.');render();return}if(el.value==='erledigt'&&a.erl==='jeder'){toast('Hier hakt jede Person für sich ab, siehe unten.');render();return}a.fs=el.value;logA(a,'Fortschritt: '+FS[el.value]);toast('Fortschritt: '+FS[el.value]);render()}
+ else if(d.act==='ks'&&a){a.ks=el.value==='–'?'':el.value;logA(a,'Kostenstelle: '+el.value);toast('Kostenstelle gespeichert.');render()}
+ else if(d.act==='pack'&&a){const z=d.pa?A.find(x=>x.id==d.pa):a;if(z&&z.pack){z.pack[+d.i].ok=el.checked;render()}}
+ else if(d.act==='cal'){S.cals[d.c]=el.checked?1:0;render()}
+ else if(d.act==='belzw'){BEL.find(x=>x.id===+d.id).teile[+d.j].zweck=el.value;render()}
+ else if(d.act==='belkat'){BEL.find(x=>x.id===+d.id).teile[+d.j].kat=el.value;render()}
+ else if(d.act==='belpos'){BEL.find(x=>x.id===+d.id).teile[+d.j].fpos=el.value;render()}
+ else if(d.act==='fpbud'){const p=FP[fpListe()[+d.k]].pos[+d.j];p.b=el.value===''?'':Math.max(0,+el.value||0);render()}
+ else if(d.act==='fpvnw'){fpFrist(fpListe()[+d.k],el.value);render()}
+ else if(d.act==='uebvert'){const a=A.find(x=>x.id===+d.id);if(!a)return;const alt=a.vert;a.vert=el.value;logA(a,'Vertretung: '+(el.value?pn(el.value):'keine')+' (für die Übergabe)');merke('Vertretung geändert: '+a.t,()=>{a.vert=alt;a.log.shift()});render()}
+ else if(d.act==='kvon'){KASSE[VERANST[+d.va]].von=el.value}
+ else if(d.act==='kum'){KASSE[VERANST[+d.va]].um=el.value}
+ else if(d.act==='kmw'){KASSE[VERANST[+d.va]].mw[d.ks]=el.value}
+ else if(d.cf){S.cf[d.cf]=el.value;render()}
+ else if(d.mf){S.mf=S.mf||{};S.mf[d.mf]=el.value;render()}
+ else if(d.ms){S.mySort=el.value;render()}
+ else if(d.ekf){S.ekF=el.value;render()}
+ else if(d.kpf){S.kpf=S.kpf||{};S.kpf[d.kpf]=el.value;render()}
+ else if(d.dl){const ev=E[+d.ev],x=dl(ev);vtFass(ev,x);const vor=x.vstat,fa=vor==='unterschrieben'?vtAend(ev,x).length:0;x[d.dl]=el.type==='checkbox'?el.checked:el.value;
+  if(d.dl==='vstat'&&x.vstat==='unterschrieben'&&vor!=='unterschrieben'){const f=vtSnap(ev,x);toast('Unterschrieben: Fassung '+f.nr+' ist eingefroren. Spätere Änderungen werden Fassung '+(f.nr+1)+'.')}
+  else if(d.dl!=='vstat'&&x.vstat==='unterschrieben'&&!fa&&vtAend(ev,x).length)toast('Der Vertrag ist schon unterschrieben (Fassung '+x.fass[x.fass.length-1].nr+'). Diese Änderung wird Fassung '+(x.fass[x.fass.length-1].nr+1)+': bitte neu unterschreiben lassen.');syncVD(ev);if(d.dl==='rdat'||d.dl==='zweg')gageAufg(ev);render()}
+ else if(d.zl){dl(E[+d.ev]).zl[d.zl]=el.value;render()}
+ else if(d.bh){dl(E[+d.ev]).hin[d.bh]=el.value;render()}
+ else if(d.bm){S.bm=el.value;render()}
+ else if(d.dlp){dl(E[+d.ev]).plan[d.dlp]=el.value;render()}
+ else if(d.dlf){dl(E[+d.ev]).ff[d.dlf]=el.value}
+ else if(d.ksa){KSA.satz=el.value;render()}
+ else if(d.vo){S.vo=el.value;S.form='';render()}
+ else if(d.vd){const v=VERANST[+d.va],x=VD[v];{const dd=dealVon(v);if(dd)vtFass(VA_E[v]||E.find(z=>z.cal==='va'&&vaName(z)===v),dd)}x[d.vd]=el.type==='checkbox'?el.checked:el.value;{const dd=dealVon(v);if(dd){if(d.vd==='preis')dd.preis=el.value;if(d.vd==='kuenstler')dd.partner=el.value}}if(d.vd==='gema'&&x.gema&&x.setlist==='nicht')x.setlist='offen';
+  if((d.vd==='gage'||d.vd==='gtyp')&&(x.gtyp==='fest'||x.gtyp==='anteil')){FIN[v]=FIN[v].filter(f=>f.q!=='Gage laut GEMA und KSK');if(+x.gage)FIN[v].push({art:'Ausgabe',p:'Gage '+(x.kuenstler||''),b:+x.gage,q:'Gage laut GEMA und KSK'})}render()}
+ else if(d.act==='erl'&&a){a.erl=el.value;logA(a,'Abhaken: '+ERL[a.erl]);render()}
+ else if(d.act==='mitadd'&&a&&el.value){a.mit.push(el.value);logA(a,pn(el.value)+' dazugenommen');render()}
+ else if(d.act==='extrow'&&el.value){const t=A.find(y=>y.id===+d.id),e2=EX.find(x=>x.id===+el.value);if(t&&e2){t.ext=e2.id;t.p='';t.z='angefragt';logA(t,e2.n+' (extern) per Outlook-Einladung angefragt');toast(e2.n+' angefragt.');render()}}
+ else if(d.act==='done'&&a){a.done[d.p]=el.checked;const alle=[a.p].concat(a.mit).filter(Boolean);if(alle.every(x=>a.done[x])){a.fs='erledigt';logA(a,'Alle haben abgehakt')}else if(a.fs==='erledigt')a.fs='arbeit';logA(a,pn(d.p)+(el.checked?' hat abgehakt':' hat Haken entfernt'));render()}
+ else if(d.azfoto&&el.files&&el.files[0]){const fl=el.files[0],v=d.azfoto;
+  if(!/^image\//.test(fl.type)){toast('Bitte ein Foto wählen.');el.value='';return}
+  if(fl.size>15e6){toast('Das Foto ist zu groß (höchstens 15 MB).');el.value='';return}
+  const r=new FileReader();r.onerror=()=>toast('Das Foto konnte nicht gelesen werden.');r.onload=()=>{(AZFOTO[v]=AZFOTO[v]||{})[S.me]={foto:r.result,am:now()};const t=A.find(x=>x.kasse&&x.kasse.va===v);if(t)logA(t,'Foto vom Abendzettel hochgeladen');toast('Foto hochgeladen. Finanzen sieht es bei der Kassenabrechnung.');render()};r.readAsDataURL(fl)}
+ else if(d.webfoto&&el.files&&el.files[0]){const fl=el.files[0];
+  if(!/^image\/(jpeg|png)$/.test(fl.type)){toast('Bitte ein JPG- oder PNG-Bild wählen.');el.value='';return}
+  if(fl.size>15e6){toast('Das Bild ist zu groß (höchstens 15 MB).');el.value='';return}
+  const r=new FileReader();r.onerror=()=>toast('Das Bild konnte nicht gelesen werden.');r.onload=()=>{webWb(E[+d.webfoto]).foto=r.result;render()};r.readAsDataURL(fl)}
+ else if(d.spfile&&el.files&&el.files[0]){const fl=el.files[0],sp=S.sp,fehler=()=>toast('Das Bild konnte nicht gelesen werden. Bitte ein JPG- oder PNG-Bild wählen.');
+  if(fl.size>15e6){toast('Das Bild ist zu groß (höchstens 15 MB).');el.value='';return}
+  const r=new FileReader();r.onerror=fehler;r.onload=()=>{const im=new Image();im.onerror=fehler;im.onload=()=>{sp.upl=im;if(S.sp===sp)render()};im.src=r.result};r.readAsDataURL(fl)}
+ else if(d.act==='finmsel'||d.act==='calmsel'){const [yy,mm]=el.value.split('-').map(Number);S[d.act==='finmsel'?'finM':'calM']={y:yy,m:mm};render()}
+ else if(d.act==='kmodus'){KASSE[VERANST[+d.va]].modus=el.value;render()}
+});

@@ -1,0 +1,70 @@
+/* Leiste unten + „Mehr“: Handy UND Tablet hochkant (bis 960 px) – Prüfung 03.12., Punkt 6e. Darüber Menü oben (PC, Tablet quer). */
+@media (max-width:960px){
+  .nav-oben,header.top .bell,header.top .ich,.pop-ich{display:none}
+  .tabbar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--surface);border-top:1px solid var(--line);
+    padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
+  .tabbar button{min-height:48px;min-width:0;border:0;background:transparent;padding:4px 2px;font-size:.8125rem;line-height:1.15;border-radius:8px;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tabbar button[aria-current="page"]{background:var(--tab-bg,var(--surface-2));color:var(--tab-fg,inherit);font-weight:700;box-shadow:inset 0 3px 0 var(--sel,var(--accent-fill))}
+  .tabbar button[aria-expanded="true"]{background:var(--surface-2)}
+  .tabbar .tb-bell{overflow:visible}
+  /* 08.12.2026: schmale Handys – Spalten nach Wortlänge statt gleich breit, damit nichts abgeschnitten wird */
+  @media (max-width:420px){.tabbar{grid-auto-columns:auto;gap:0}.tabbar button{font-size:.78125rem;padding:4px 3px}}
+  /* Meine Einsätze: Kalender der Schichten (Rückmeldung Thekenkraft 08.12.2026) */
+  .einkal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  .einkal .ekh{font-size:.75rem;text-align:center;color:var(--muted)}
+  .ekd{min-height:58px;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:3px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-size:.75rem;text-align:left;min-width:0}
+  .ekd.heute{border-color:var(--accent)}.ekd.sel{outline:2px solid var(--accent);outline-offset:-1px}
+  i.ek-z,i.ek-q,i.ek-f{font-style:normal;font-size:.65625rem;line-height:1.5;border-radius:4px;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ek-z{background:var(--ok-bg);color:var(--ok)}.ek-q{background:var(--warn-bg)}.ek-f{border:1px dashed var(--accent);color:var(--accent)}
+  .einsec.k-q{border-left:6px solid #d9a400}.einsec.k-z{border-left:6px solid var(--ok)}.einsec.k-f{border-left:6px dashed var(--accent)}
+  /* 08.12.2026 (Özkan, Variante B): Bereichs-Kästen ohne Kürzel, am Handy zwei Spalten, Zahlen als ruhiger Text */
+  .tile .n{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+  @media (max-width:600px){
+   .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+   .tiles .tile{min-height:0;min-width:0;padding:10px;gap:6px}
+   .tiles .tile .meta{gap:0 8px}
+   .tiles .tile .meta .chip{background:none;border:0;padding:0;font-size:.78125rem;min-height:0;white-space:normal}
+   .tiles .tile .meta .chip .big{font-size:inherit}
+  }
+  .tabbar .tb-bell b{position:absolute;top:1px;right:4px;background:var(--accent-fill);color:var(--on-accent);font-size:.6875rem;border-radius:999px;padding:0 5px;line-height:16px}
+  #app{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  .sheet-bg{display:block;position:fixed;inset:0;z-index:14;background:rgba(20,7,0,.35);border:0;border-radius:0;padding:0;min-height:0;cursor:default}
+  .anker>.pop-h,.pop-mehr{position:fixed;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));top:auto;bottom:calc(64px + env(safe-area-inset-bottom,0px));width:auto;max-height:70vh;overflow:auto;margin:0;z-index:16}
+}
+@media (max-width:699.98px){
+  header.top .in{padding-block:6px}
+  .brand{flex-basis:auto}
+  .demo{flex-wrap:nowrap;padding:3px 12px;font-size:.75rem;justify-content:space-between}
+  .demo-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .demo .lang{display:none}.demo .kurz{display:inline}
+  /* Tippflächen mindestens 44 px hoch (Ausnahme: Text-Links und die dichten Kalendergitter) */
+  button,.btn,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]){min-height:44px}
+  .link,.evlink,.minical button{min-height:0}
+  details>summary{padding-block:11px}
+  /* Zweispaltige Angaben (z. B. an der Aufgabe) am Handy untereinander, damit Auswahlfelder nicht abgeschnitten werden */
+  .grid2{grid-template-columns:minmax(0,1fr);gap:2px 0}
+  .grid2>.muted{margin-top:8px}
+  .grid2 .wzline{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:8px}
+  .grid2 .selrow{display:flex;align-items:center;gap:8px 12px;margin-top:8px}
+  .grid2 .selrow select{flex:1;min-width:0}
+  select{max-width:100%}
+  /* Handy: kompaktere Abstaende, damit mehr auf den Schirm passt */
+  .wrap{padding-block:12px 24px}
+  h1{font-size:1.4375rem;margin:2px 0 4px}
+  h2{margin:18px 0 8px}
+  .panel{padding:12px}
+  .cols{gap:10px}
+  .list li{padding:8px 0}
+  .hbs{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 12px;font-size:.8125rem;color:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:999px;cursor:pointer;min-height:44px;box-sizing:border-box}
+  .hbs::after{content:'▸';font-size:.6875rem;opacity:.7}
+  .hbt:checked ~ .hbs::after{content:'▾'}
+  .hbc{display:none}
+  .hbt:checked ~ .hbc{display:block}
+  .kf2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;width:100%;margin-top:4px}
+  .kf2 label{display:flex;flex-direction:column;gap:2px;font-size:.8125rem;min-width:0}
+  .kf2 select{width:100%}
+  .hidem{display:none}
+}
+@media print{.tabbar,.pop-mehr{display:none!important}}
+@media (max-width:640px){.stapel thead{display:none}.stapel,.stapel tbody,.stapel tr,.stapel td{display:block;width:100%}.stapel tr{padding:8px 0;border-bottom:1px solid var(--line)}.stapel td{border:0;padding:3px 0}.stapel td[data-l]::before{content:attr(data-l);display:block;font-size:.8125rem;color:var(--muted)}.stapel select{width:100%}}
