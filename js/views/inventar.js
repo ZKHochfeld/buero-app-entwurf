@@ -55,7 +55,9 @@ function prfListeHtml(){const D=prfDarf(),L=INV.filter(x=>x.pr).map(x=>({x,fest:
  if(D)h+='<section class="panel" style="margin-top:12px"><h3 style="margin-top:0">Etwas fest im Haus hinzufügen</h3><p class="muted" style="margin:0 0 6px;font-size:.8125rem">Für Dinge ohne Inventareintrag, z. B. Notbeleuchtung oder Elektroanlage. Geräte aus dem Inventar bekommen ihren Prüftermin im Inventar.</p>'+
   '<form class="inline" data-form="prfh" style="flex-wrap:wrap;align-items:flex-end"><label class="grow">Was wird geprüft?<input name="prfh-n" required placeholder="z. B. Notbeleuchtung"></label><label>Wo?<input name="prfh-o" placeholder="z. B. Flur"></label><label>Nächster Prüftermin<input name="prfh-d" type="date" required></label><button class="primary">Hinzufügen</button></form></section>';
  return h}
-function prfFeld(a){const x=a.prf?PRFH.find(i=>i.id===a.prf):INV.find(i=>i.id===a.inv);if(!x||!prfDarf())return '';const l=prfLetzte(x);
+function prfFeld(a){const x=a.prf?PRFH.find(i=>i.id===a.prf):INV.find(i=>i.id===a.inv);if(!x)return '';const l=prfLetzte(x);
+ // Wer nicht in Haus und Technik ist, bekommt einen Hinweis statt einer leeren Aufgabe (Sackgassen-Suche 20.12.2026)
+ if(!prfDarf())return '<section class="panel"><h3>Prüfung eintragen</h3><p class="muted" style="margin:0 0 6px;font-size:.875rem">'+esc(x.n)+(x.o?' · '+esc(x.o):'')+' · Prüftermin '+fdJ(x.pr)+'</p>'+(l?'<p style="margin:0 0 6px">'+l+'</p>':'')+'<p style="margin:0">Das Ergebnis trägt jemand aus <strong>Haus und Technik</strong> ein. Du kannst die Aufgabe abgeben oder dort um Hilfe bitten.</p></section>';
  return '<section class="panel"><h3>Prüfung eintragen</h3><p class="muted" style="margin:0 0 6px;font-size:.875rem">'+esc(x.n)+(x.o?' · '+esc(x.o):'')+' · Prüftermin '+fdJ(x.pr)+'</p>'+(l?'<p style="margin:0 0 6px">'+l+'</p>':'')+(open(a)?prfForm(x):'')+'</section>'}
 // spaet: Aufruf nach dem Start (beim Laden sind open/now/fdJ noch nicht bereit)
 function pruefAufgaben(spaet){PRFH.filter(x=>x.pr<=dPlus(HEUTE,14)).forEach(x=>{if(A.some(a=>a.prf===x.id&&a.fs!=='erledigt'&&a.fs!=='abgesagt'))return;
