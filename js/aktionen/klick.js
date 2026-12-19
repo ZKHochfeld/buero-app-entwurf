@@ -145,6 +145,9 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='finm'){let m=S.finM.m+(+d.d),y=S.finM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.finM={y,m};render()}
  else if(act==='fintag'){S.finTag=d.d;render()}
  else if(act==='fisprung'){const z=d.z;if(z==='dok'){go('dokumente');return}if(z==='zahl'){S.tab='aufgaben';S.form='';render();return}S.tab='geld';S.form='';render();const el=document.getElementById('fi-z-'+z);if(el){el.scrollIntoView({block:'start'});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}}
+ else if(act==='fiva'){S.tab='geld';S.form='';render();const el=document.getElementById('fin-va-'+d.va);if(el){el.scrollIntoView({block:'start'});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}}
+ else if(act==='kontoset'){const v=parseFloat((document.getElementById('ck-konto')||{}).value);if(isNaN(v)){toast('Bitte einen Betrag eintragen.');return}KONTO={c:Math.round(v*100),am:(document.getElementById('ck-konto-am')||{}).value||HEUTE};render()}
+ else if(act==='kontoneu'){KONTO.c=null;render()}
  else if(act==='finsprung'){const el=document.getElementById('fin-va-'+d.va);if(el)el.scrollIntoView({block:'start'})}
  else if(act==='kopen'){const v=VERANST[+d.va];S.kasse=S.kasse===v?null:v;render()}
  else if(act==='kkeine'){const v=d.vn;if(!v||!isMem('fi',S.me)||(KASSE[v]&&KASSE[v].fertig))return;if(!frag('Gab es bei „'+v+'“ wirklich keine Kasse, also weder Eintritt noch Theke?'))return;if(S.kasse===v)S.kasse=null;
