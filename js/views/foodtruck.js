@@ -27,7 +27,7 @@ function zpForm(n,key){const p=ZP[n]||{pe:'kg',preis:'',inh:'',inhE:'kg'},o=(arr
  return '<form class="inline" data-form="zp" data-n="'+esc(n)+'" data-k="'+key+'" style="margin:6px 0 10px"><label>Einkaufspreis netto (€)<input id="zp-p-'+key+'" type="number" step="0.01" min="0" required style="width:100px" value="'+esc(p.preis)+'"></label>'+
  '<label>je<select id="zp-e-'+key+'" data-act="zpe" data-k="'+key+'">'+o(['kg','l','Stück','Packung'],p.pe)+'</select></label>'+
  '<span id="zp-pk-'+key+'" class="row"'+(p.pe==='Packung'?'':' style="display:none"')+'><label>Inhalt der Packung<input id="zp-i-'+key+'" type="number" step="0.001" min="0" style="width:90px" value="'+esc(p.inh||'')+'" placeholder="z. B. 2,5"></label><label>Einheit<select id="zp-ie-'+key+'">'+o(['kg','l','Stück'],p.inhE||'kg')+'</select></label></span>'+
- '<label class="row" style="gap:6px;align-items:center"><input type="checkbox" id="zp-t-'+key+'"'+(p.tag?' checked':'')+'> Tagespreis (z. B. Obst, Gemüse)</label>'+
+ '<label class="row" style="flex-direction:row;align-items:center;gap:8px;min-height:44px;font-size:.9375rem;color:var(--fg);cursor:pointer"><input type="checkbox" id="zp-t-'+key+'" style="width:20px;height:20px;margin:0"'+(p.tag?' checked':'')+'> Tagespreis (z. B. Obst, Gemüse)</label>'+
  '<button class="primary">Preis speichern</button></form>'}
 // Unsere Gerichte: alle sehen Zubereitung und Zutaten je Portion; Preise und Bearbeiten nur Foodtruck und Finanzen
 function vGerichte(){if(!canFt()&&!wz())return vFtAlle();const ed=canFt(),zl=['g','kg','ml','l','Stück'],opt=(arr,sel)=>arr.map(x=>'<option'+(x===sel?' selected':'')+'>'+x+'</option>').join('');
