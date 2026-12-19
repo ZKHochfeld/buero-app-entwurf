@@ -19,3 +19,10 @@
 .ck-va:hover{border-color:currentColor}
 .ck-va-n{flex:1 1 200px;font-weight:600}
 .ck-todo .cock-card,.cock-card.ck-geld{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+/* Geld-Reiter eingeklappt (19.12.2026) */
+.fin-klapp{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:10px 0;padding:0 12px}
+.fin-klapp>summary{cursor:pointer;padding:10px 0;list-style-position:outside;margin-left:16px}
+.fin-klapp>summary h2{display:inline;font-size:1.0625rem;margin:0}
+.fin-kurz{display:block;font-size:.8125rem;color:var(--muted);margin-top:4px}
+.fin-klapp[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+.fin-klapp>.panel{border:0;padding-left:0;padding-right:0;background:transparent}
