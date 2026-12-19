@@ -73,7 +73,7 @@ else if(act==='fpbelxl'){const k=S.fpDr,D=k&&FP[k]&&fpBelDaten(k);if(!D)return;c
   ['1. Lfd. Nr. Beleg','2. Rechnungsdatum','3. Datum der Zahlung','4. Empfänger','5. Zahlungsgrund / Verwendungszweck','6. Betrag','7. davon Umsatzsteuer (sofern vorsteuerabzugsberechtigt)','Position im Finanzplan','Beleg-Nr. in der App']];
  D.rows.forEach(x=>rows.push([x.nr,fdJ(belRd(x.b)),fdJ(belZd(x.b)),belEm(x.b),belGrund(x),zahl(x.c/100),'',x.pos,x.b.id]));
  rows.push([],['','','','','Gesamt',zahl(D.sum/100)]);csvDl('Belegliste_'+fpKurz(k).replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g,'_')+'_'+HEUTE+'.csv',rows)}
-else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK=d.fp}else S.fpK=d.fp;S.fpNeu=false}go('bereich',{b:d.b,tab:d.t||(d.b==='fi'?'geld':d.b==='va'?'termine':d.b==='vm'?'belegung':'aufgaben')})}
+else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK=d.fp}else S.fpK=d.fp;S.fpNeu=false}go('bereich',{b:d.b,tab:d.t||(d.b==='fi'?'cockpit':d.b==='va'?'termine':d.b==='vm'?'belegung':'aufgaben')})}
  else if(act==='aufgabe')go('aufgabe',{a:+d.id});
  else if(act==='suche'){go('suche');const f=$('#such-q');if(f)f.focus()}
  else if(act==='suchtermin'){S.cals[d.c]=1;go('kalender',{calView:'woche',calTag:d.d,calM:{y:+d.d.slice(0,4),m:+d.d.slice(5,7)-1}})}
