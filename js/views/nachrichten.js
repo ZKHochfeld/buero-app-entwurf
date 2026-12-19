@@ -2,10 +2,16 @@
 // Nachrichten: lesen, schreiben, wer hat gelesen (Entscheidung Oezkan 08.12.2026). Privat: nur Empfangende und wer geschrieben hat, auch Finanzen sieht fremde Nachrichten nicht.
 function naFormHtml(){const pers=P.filter(x=>x.id!==S.me);
  return '<section class="panel" style="margin:10px 0"><form data-form="naschreiben"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0">Nachricht schreiben</h2><button type="button" class="small" data-naact="privinfo" aria-haspopup="dialog">🔒 Privatsphäre</button></div>'+
-  '<fieldset style="border:0;padding:0;margin:0 0 10px"><legend><strong>An wen?</strong> (mehreres geht)</legend>'+
-  '<label class="row" style="gap:6px"><input type="checkbox" id="na-alle"> <strong>Alle</strong></label>'+
-  '<p class="muted" style="margin:8px 0 2px">Bereiche (alle, die dort mitmachen; bei Bar und Gastronomie auch die Thekenkräfte):</p><div class="row" style="flex-wrap:wrap;gap:4px 14px">'+B.map(b=>'<label><input type="checkbox" name="na-b" value="'+b.id+'"> '+esc(b.name)+'</label>').join('')+'</div>'+
-  '<p class="muted" style="margin:8px 0 2px">Einzelne Personen:</p><div class="row" style="flex-wrap:wrap;gap:4px 14px">'+pers.map(x=>'<label><input type="checkbox" name="na-p" value="'+x.id+'"> '+esc(x.name)+'</label>').join('')+'</div></fieldset>'+
+  // 19.12.2026 (Özkan, Weg B): erst „Alle / Bereiche / Personen“ wählen, dann nur die passende Liste als Knöpfe zum Antippen.
+  // Die Kästchen bleiben (unsichtbar) drin, damit das Absenden unverändert funktioniert; Auswahl in Bereichen UND Personen geht weiter.
+  '<fieldset class="na-an"><legend><strong>An wen?</strong></legend>'+
+  '<div class="na-art" role="radiogroup" aria-label="An wen?">'+
+   '<label class="na-knopf"><input type="radio" name="na-art" value="alle" id="na-alle" class="sr-only">Alle</label>'+
+   '<label class="na-knopf"><input type="radio" name="na-art" value="b" class="sr-only">Bereiche</label>'+
+   '<label class="na-knopf"><input type="radio" name="na-art" value="p" class="sr-only">Personen</label></div>'+
+  '<div class="na-liste na-liste-b" role="group" aria-label="Bereiche"><p class="muted na-tipp">Geht an alle, die dort mitmachen. Bei Bar und Gastronomie auch an die Thekenkräfte.</p>'+B.map(b=>'<label class="na-knopf"><input type="checkbox" name="na-b" value="'+b.id+'" class="sr-only">'+esc(b.name)+'</label>').join('')+'</div>'+
+  '<div class="na-liste na-liste-p" role="group" aria-label="Personen">'+pers.map(x=>'<label class="na-knopf"><input type="checkbox" name="na-p" value="'+x.id+'" class="sr-only">'+esc(x.name)+'</label>').join('')+'</div>'+
+  '<p class="na-geht muted" aria-live="polite">Noch niemand ausgewählt.</p></fieldset>'+
   '<label>Betreff<input id="na-t" required placeholder="z. B. Neue Hygieneregeln an der Theke"></label>'+
   '<label>Text<textarea id="na-text" rows="7" required placeholder="Was sollen die anderen wissen?"></textarea></label>'+
   '<label>Datei anhängen (freiwillig)<input id="na-datei" type="file"></label>'+
@@ -48,3 +54,8 @@ function naPrivInfo(){let d=document.getElementById('naprivinfo');
 document.addEventListener('click',e=>{const el=e.target.closest('[data-naact]');if(!el)return;const a=el.dataset.naact;
  if(a==='privinfo'){e.preventDefault();naPrivInfo()}
  else if(a==='privzu'){const d=document.getElementById('naprivinfo');if(d){try{d.close()}catch(_){d.removeAttribute('open')}}}});
+// Zeile „Geht an: …“ unter der Auswahl, damit man sieht, was in Bereichen UND Personen gewählt ist.
+function naGehtUpd(f){const z=f.querySelector('.na-geht');if(!z)return;
+ const alle=(f.querySelector('#na-alle')||{}).checked,bs=[...f.querySelectorAll('[name=na-b]:checked')].map(x=>bb(x.value).name),ps=[...f.querySelectorAll('[name=na-p]:checked')].map(x=>pn(x.value));
+ z.innerHTML=alle?'<strong>Geht an:</strong> alle im Team':(bs.length||ps.length)?'<strong>Geht an:</strong> '+esc(bs.concat(ps).join(', ')):'Noch niemand ausgewählt.'}
+document.addEventListener('change',e=>{const f=e.target.closest&&e.target.closest('form[data-form="naschreiben"]');if(f&&/^na-(art|b|p)$/.test(e.target.name||''))naGehtUpd(f)});

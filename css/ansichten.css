@@ -218,3 +218,17 @@ details>summary{padding-block:3px}
 .inv-res{font-size:.8125rem;margin-top:4px;padding-left:10px;border-left:3px solid var(--line)}
 .inv-wahl{margin-top:8px;padding:8px;background:var(--surface-2);border-radius:8px}
 @media (min-width:961px){.pop-mehr{display:none}}
+/* Nachricht schreiben: Empfänger als Knöpfe zum Antippen (Weg B, Özkan 19.12.2026) */
+.na-an{border:0;padding:0;margin:0 0 12px;min-width:0}
+.na-an legend{padding:0;margin-bottom:6px}
+.na-art,.na-liste{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.na-liste{display:none;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.na-an:has([name=na-art][value=b]:checked) .na-liste-b,.na-an:has([name=na-art][value=p]:checked) .na-liste-p{display:flex}
+.na-tipp{flex-basis:100%;margin:0;font-size:.8125rem}
+label.na-knopf{flex-direction:row;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--fg);font-size:.9375rem;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.na-art label.na-knopf{flex:1 1 0;min-width:90px;font-weight:600}
+label.na-knopf:hover{border-color:var(--klick)}
+label.na-knopf:has(input:checked){background:var(--sel,var(--accent-fill));color:var(--on-sel,var(--on-accent));border-color:transparent;font-weight:600}
+.na-liste label.na-knopf:has(input:checked)::before{content:"✓"}
+label.na-knopf:has(input:focus-visible){outline:2px solid var(--klick);outline-offset:2px}
+.na-geht{margin:2px 0 0;font-size:.875rem}
