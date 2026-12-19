@@ -13,6 +13,8 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
  const W=()=>({1000:5,500:4,200:10,100:10});
  KASSE[v1]={abend:{a:W(),e:{5000:6,2000:15,1000:16,500:16,200:10,100:20},aus:[],karte:10000,diffTxt:'8 Gäste ermäßigt (5 € statt 10 €), siehe Strichliste'},theke:{a:W(),e:{5000:4,2000:12,1000:15,500:14,200:20,100:30,50:20},aus:[{p:'Eiswürfel von der Tankstelle',c:1200,beleg:'Bon liegt in der Kasse'}],karte:9800},
   ft:null,modus:'verein',mw:{abend:'7 %',theke:'19 %',ft:''},von:'mira',um:'23:30',fertig:null,gaeste:'92'};
+ // 20.12.2026: Vortrag 15.11. – Wechselgeld vorher schon gezählt (Theke 100 €, Eintritt frei), Abrechnung noch offen
+ {const e3=E.find(e=>e.cal==='va'&&e.d==='2026-11-15'&&/^Vortrag/.test(e.t));if(e3){const k3=kAnlegen(vaName(e3));k3.modus='kein';k3.theke.a=W();k3.von='deniz';k3.vorher={von:'deniz',am:'So 15.11., 18:30 Uhr'}}}
  kFertig(VERANST.indexOf(v1));KASSE[v1].fertig.am='14.11.2026, 23:40';
  A.filter(t=>t.kasse&&t.kasse.va===v1).forEach(t=>{t.p='mira';if(t.log[0]){t.log[0].p='mira';t.log[0].am='14.11., 23:40'}});
  FIN[v1].push({art:'Ausgabe',p:'Werbung: Druck: Plakate und Flyer (Druckerei)',b:45,q:'Beleg von Jona, Eigenveranstaltung',kat:'Werbung: Druck'});

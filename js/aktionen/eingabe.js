@@ -6,6 +6,10 @@ document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  if(d.sp&&S.sp){S.sp[d.sp]=el.value;spDraw();return}
  if(d.sptext&&S.sp){S.sp.text=el.value;if(S.sp.ok){S.sp.ok=null;PM[S.sp.i].status='';const st=document.getElementById('sp-st');if(st)st.innerHTML='<span class="chip warn">Geändert, bitte neu freigeben</span>';const b=document.querySelector('[data-act="spok"]');if(b)b.disabled=false}return}
  if(d.act==='belbetr'){const b=BEL.find(x=>x.id===+d.id);if(!b)return;b.teile[+d.j].b=el.value===''?'':+el.value;const su=document.getElementById('bsum-'+b.id);if(su)su.outerHTML=belSumHtml(b);return}
+ // Wechselgeld vorher (vor dem Abend gezählt, Özkan 20.12.2026)
+ if(d.kvor){const k=kAnlegen(d.vn),s=d.kvor,kk=k[s];if(!kk||k.fertig)return;const n=Math.max(0,parseInt(el.value,10)||0);if(n)kk.a[d.c]=n;else delete kk.a[d.c];
+  k.vorher={von:S.me,am:fd(HEUTE)+', '+new Date().toTimeString().slice(0,5)+' Uhr'};
+  document.querySelectorAll('[data-kvs="'+s+'-'+d.c+'"]').forEach(x=>x.textContent=cent(+d.c*n));document.querySelectorAll('[data-kvs="'+s+'-sum"]').forEach(x=>x.textContent=cent(kSum(kk.a)));document.querySelectorAll('[data-kvwer]').forEach(x=>x.innerHTML=kVorWer(k));return}
  if(!d.kz&&!d.kk)return;
  const kk=KASSE[VERANST[+d.va]][d.ks],s=d.ks,set=(id,t)=>{const x=document.getElementById(id);if(x)x.innerHTML=t};
  if(d.kk==='getr')kk.getr=el.value===''?null:Math.max(0,Math.round((+el.value||0)*100));
