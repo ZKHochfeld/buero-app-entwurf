@@ -144,8 +144,8 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='melden'){const id=+d.x;if(S.invMeld===id||S.invDel===id){S.invMeld=null;S.invDel=null}else{S.invMeld=id;S.invDel=zg()==='projekt'?id:null}render()}
  else if(act==='finm'){let m=S.finM.m+(+d.d),y=S.finM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.finM={y,m};render()}
  else if(act==='fintag'){S.finTag=d.d;render()}
- else if(act==='fisprung'){const z=d.z;if(z==='dok'){go('dokumente');return}if(z==='zahl'){S.tab='aufgaben';S.form='';render();return}S.tab='geld';S.form='';(S.finAuf=S.finAuf||{})[z]=true;render();const el=document.getElementById('fi-z-'+z);if(el){el.scrollIntoView({block:'start'});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}}
- else if(act==='fiva'){S.tab='geld';S.form='';(S.finAuf=S.finAuf||{})['va'+d.va]=true;render();const el=document.getElementById('fin-va-'+d.va);if(el){el.scrollIntoView({block:'start'});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}}
+ else if(act==='fisprung'){const z=d.z;if(z==='dok'){go('dokumente');return}if(z==='zahl'){S.tab='aufgaben';S.form='';render();verlauf('push');return}S.tab='geld';S.form='';(S.finAuf=S.finAuf||{})[z]=true;render();verlauf('push');const el=document.getElementById('fi-z-'+z);if(el){el.scrollIntoView({block:'start'});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}}
+ else if(act==='fiva'){S.tab='geld';S.form='';(S.finAuf=S.finAuf||{})['va'+d.va]=true;render();verlauf('push');const el=document.getElementById('fin-va-'+d.va);if(el){el.scrollIntoView({block:'start'});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}}
  else if(act==='kontoset'){const v=parseFloat((document.getElementById('ck-konto')||{}).value);if(isNaN(v)){toast('Bitte einen Betrag eintragen.');return}KONTO={c:Math.round(v*100),am:(document.getElementById('ck-konto-am')||{}).value||HEUTE};render()}
  else if(act==='kontoneu'){KONTO.c=null;render()}
  else if(act==='finsprung'){(S.finAuf=S.finAuf||{})['va'+d.va]=true;render();const el=document.getElementById('fin-va-'+d.va);if(el)el.scrollIntoView({block:'start'})}
