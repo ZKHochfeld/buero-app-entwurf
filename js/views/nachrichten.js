@@ -1,7 +1,7 @@
 // Ansicht: nachrichten
 // Nachrichten: lesen, schreiben, wer hat gelesen (Entscheidung Oezkan 08.12.2026). Privat: nur Empfangende und wer geschrieben hat, auch Finanzen sieht fremde Nachrichten nicht.
 function naFormHtml(){const pers=P.filter(x=>x.id!==S.me);
- return '<section class="panel" style="margin:10px 0"><form data-form="naschreiben"><h2 style="margin-top:0">Nachricht schreiben</h2>'+
+ return '<section class="panel" style="margin:10px 0"><form data-form="naschreiben"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0">Nachricht schreiben</h2><button type="button" class="small" data-naact="privinfo" aria-haspopup="dialog">🔒 Privatsphäre</button></div>'+
   '<fieldset style="border:0;padding:0;margin:0 0 10px"><legend><strong>An wen?</strong> (mehreres geht)</legend>'+
   '<label class="row" style="gap:6px"><input type="checkbox" id="na-alle"> <strong>Alle</strong></label>'+
   '<p class="muted" style="margin:8px 0 2px">Bereiche (alle, die dort mitmachen; bei Bar und Gastronomie auch die Thekenkräfte):</p><div class="row" style="flex-wrap:wrap;gap:4px 14px">'+B.map(b=>'<label><input type="checkbox" name="na-b" value="'+b.id+'"> '+esc(b.name)+'</label>').join('')+'</div>'+
@@ -32,3 +32,19 @@ function vNachricht(){const n=NA.find(x=>x.id===S.na),cr='<div class="crumb">'+v
   '<p><strong>'+(n.best?'Gelesen':'Geöffnet')+' ('+ja.length+'):</strong> '+(ja.length?ja.map(x=>esc(pn(x))+' <span class="muted">'+fd(n.gel[x])+'</span>').join(', '):'noch niemand')+'</p>'+
   '<p><strong>Noch nicht ('+nein.length+'):</strong> '+(nein.length?nein.map(x=>esc(pn(x))).join(', '):'alle haben gelesen')+'</p></section>';
  return h+'</div>'}
+// 19.12.2026 (Özkan): Knopf „🔒 Privatsphäre“ im Formular „Nachricht schreiben“ öffnet dieses Fenster.
+// Ehrlich sagen: Admins könnten in Google technisch mitlesen – das darf niemand. Keine Klient*innen-Daten in Nachrichten.
+function naPrivInfo(){let d=document.getElementById('naprivinfo');
+ if(!d){d=document.createElement('dialog');d.id='naprivinfo';d.className='frag';d.setAttribute('aria-labelledby','naprivinfo-t');
+  d.innerHTML='<button type="button" class="small" data-naact="privzu" aria-label="Schließen" style="float:right">✕</button>'+
+   '<h2 id="naprivinfo-t" style="margin:0 0 10px">🔒 Deine Nachrichten sind vertraulich.</h2>'+
+   '<p>In der App sieht eine Nachricht nur, wer sie geschrieben hat, und wer sie bekommt. Das gilt für alle, auch für Admins und Finanzen.</p>'+
+   '<p>Gespeichert werden die Nachrichten in den Google-Daten des Vereins. Je nach Einstellung kommt außerdem eine Kopie per Teams oder E-Mail bei den Empfangenden an. Wer Zugriff auf diese Daten hat, könnte Nachrichten technisch auslesen. <strong>Das darf niemand.</strong> Fremde Nachrichten zu lesen ist ein Bruch unserer Vereinbarung und kann rechtliche Folgen haben.</p>'+
+   '<p><strong>Bitte keine Daten von Klient*innen</strong> (zum Beispiel aus der Sozialberatung) in Nachrichten schreiben. Dafür ist diese Funktion nicht gedacht.</p>'+
+   '<div class="row" style="margin-top:12px"><button type="button" class="primary" data-naact="privzu">Verstanden</button></div>';
+  document.body.appendChild(d)}
+ try{d.showModal()}catch(e){d.setAttribute('open','')}
+ const b=d.querySelector('.primary');if(b)b.focus()}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-naact]');if(!el)return;const a=el.dataset.naact;
+ if(a==='privinfo'){e.preventDefault();naPrivInfo()}
+ else if(a==='privzu'){const d=document.getElementById('naprivinfo');if(d){try{d.close()}catch(_){d.removeAttribute('open')}}}});
