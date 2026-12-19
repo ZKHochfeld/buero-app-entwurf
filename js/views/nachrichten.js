@@ -15,7 +15,7 @@ function naFormHtml(){const pers=P.filter(x=>x.id!==S.me);
   '<label>Betreff<input id="na-t" required placeholder="z. B. Neue Hygieneregeln an der Theke"></label>'+
   '<label>Text<textarea id="na-text" rows="7" required placeholder="Was sollen die anderen wissen?"></textarea></label>'+
   '<label>Datei anhängen (freiwillig)<input id="na-datei" type="file"></label>'+
-  '<div class="row" style="gap:14px;align-items:flex-end;margin:8px 0"><label class="row" style="gap:6px"><input type="checkbox" id="na-best"> Lesen bestätigen lassen</label><label>Bis wann?<input id="na-frist" type="date" value="'+dPlus(HEUTE,7)+'" min="'+HEUTE+'"></label></div>'+
+  '<div class="row" style="gap:14px;align-items:flex-end;margin:8px 0"><label class="row" style="flex-direction:row;align-items:center;gap:8px;min-height:44px;font-size:.9375rem;color:var(--fg);cursor:pointer"><input type="checkbox" id="na-best" style="width:20px;height:20px;margin:0"> Lesen bestätigen lassen</label><label>Bis wann?<input id="na-frist" type="date" value="'+dPlus(HEUTE,7)+'" min="'+HEUTE+'"></label></div>'+
   '<p class="muted" style="font-size:.8125rem">Mit „Lesen bestätigen lassen“ steht die Nachricht bei allen oben unter „Aufgaben“, bis sie „Gelesen“ geklickt haben. Kurz vor der Frist erinnert die App. Du siehst, wer schon gelesen hat.</p>'+
   '<div class="row"><button class="primary">Schicken</button><button type="button" data-act="form" data-f="naschreiben">Abbrechen</button></div></form></section>'}
 function naZeile(n,mitLese){const e=naEmpf(n),g=e.filter(x=>n.gel[x]).length,neu=naFuer(n)&&!(n.ges||{})[S.me];
