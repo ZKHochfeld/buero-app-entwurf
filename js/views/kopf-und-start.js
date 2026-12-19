@@ -9,7 +9,9 @@ function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)
   cur=v=>v==='theke'?((S.view==='bereich'&&S.b==='bg')||['aufgabe','bar','bardruck'].includes(S.view)):v==='foodtruck'?(S.view==='foodtruck'||S.view==='gerichte'):v==='bereiche'?S.view==='bereiche'||S.view==='bereich':v==='einkauf'?(S.view==='einkauf'||S.view==='ekdruck'):v==='zeiten'?(S.view==='zeiten'||S.view==='zdruck'):v===S.view,
   imMehr=mehr.some(n=>cur(n[0]))||S.view==='rueck',
   mehrPop=k=>'<div class="pop '+k+'" role="dialog" aria-label="Mehr"><ul class="mehr-list">'+mehr.map(n=>'<li><button data-act="nav" data-v="'+n[0]+'"'+(cur(n[0])?' aria-current="page"':'')+'>'+n[1]+'</button></li>').join('')+'<li>'+rueckBtn+'</li>'+
-  '</ul><div class="mehr-ich"><span class="muted">Angemeldet als <strong>'+ich+'</strong></span><button data-act="logout">Abmelden</button></div></div>',
+  // 19.12.2026 (Özkan, Möglichkeit 2): Am Rechner steht „Abmelden“ nur im Alex-Menü, „Rückgängig“ nur hier in „Mehr“.
+  // Am Handy gibt es kein Alex-Menü, darum bleibt „Abmelden“ dort in „Mehr“.
+  '</ul>'+(k==='pop-mehr-pc'?'':'<div class="mehr-ich"><span class="muted">Angemeldet als <strong>'+ich+'</strong></span><button data-act="logout">Abmelden</button></div>')+'</div>',
  ich=esc(pn(S.me)),rueckBtn='<button data-act="nav" data-v="rueck"'+(S.view==='rueck'?' aria-current="page"':'')+'>Rückgängig</button>';
  const hinw='<div class="pop pop-h" role="dialog" aria-label="Nachrichten für dich"><h3>Nachrichten für dich</h3>'+
   '<p class="row" style="margin:0 0 8px;gap:6px"><button class="small primary" data-act="naschreib">Nachricht schreiben</button><button class="small" data-act="nav" data-v="nachrichten">Alle Nachrichten</button></p>'+
@@ -25,7 +27,7 @@ function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)
  // „So geht’s“ immer sichtbar oben (Vorschlag aus dem Rollenspiel); Einsatz-Zugang hat es schon in der Leiste
  '<button class="such" data-act="nav" data-v="hilfe"'+(S.view==='hilfe'?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 17h.01"/></svg>So geht’s</button>')+'<span class="anker"><button class="bell" data-act="bell" aria-expanded="'+S.bell+'">Nachrichten'+(nz?' <b>'+nz+'</b>':'')+'</button>'+(S.bell?hinw:'')+'</span>'+
  '<span class="anker"><button class="ich" data-act="ichmenu" aria-expanded="'+!!S.ichMenu+'" aria-haspopup="true">'+ich+' <span aria-hidden="true">▾</span></button>'+
- (S.ichMenu?'<div class="pop pop-ich"><p class="muted" style="margin:0 0 8px">Angemeldet als <strong>'+ich+'</strong></p><div class="row" style="gap:8px">'+rueckBtn+'<button data-act="logout">Abmelden</button></div></div>':'')+'</span>'+
+ (S.ichMenu?'<div class="pop pop-ich"><p class="muted" style="margin:0 0 8px">Angemeldet als <strong>'+ich+'</strong></p><div class="row" style="gap:8px"><button data-act="logout">Abmelden</button></div></div>':'')+'</span>'+
  '</div></header>'+
  '<nav class="tabbar" aria-label="Hauptmenü unten">'+unten.map(n=>'<button data-act="nav" data-v="'+n[0]+'"'+(cur(n[0])?' aria-current="page"':'')+'>'+(kurz[n[0]]||n[1])+'</button>').join('')+
  '<button class="tb-bell" data-act="bell" aria-expanded="'+S.bell+'">Nachrichten'+(nz?' <b>'+nz+'</b>':'')+'</button>'+
