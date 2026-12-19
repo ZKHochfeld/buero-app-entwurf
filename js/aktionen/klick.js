@@ -5,7 +5,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  fragQuelle=Object.assign({},el.dataset);setTimeout(()=>{fragQuelle=null});
  perPfad=!!el.closest('.crumb');const d=el.dataset,act=d.act,a=S.a&&A.find(x=>x.id===S.a);if(act&&act!=='vgneu'&&act!=='vganlegen')S.vgFrage=null;
  {const mf=(d.f||'').match(/^gk(?:del|l)?(\d+)(?:-\d+)?$/);if(act==='form'&&mf)S.gkOffen=+mf[1]}
- if(act==='login'){S.me=d.p;S.stTab=null;verlaufErsetzen=true;go('start')}
+ if(act==='login'){S.me=d.p;S.stTab=null;verlaufErsetzen=true;if(isMem('fi',d.p))go('bereich',{b:'fi',tab:'cockpit'});else go('start')}
  else if(act==='sttab'){S.stTab=d.t;render()}
  else if(act==='zfauf'){S.zFenster=true;render();verlauf('push');const x=$('.zf-x');if(x)x.focus()}
  else if(act==='zfzu')zfSchliessen()
@@ -144,6 +144,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='melden'){const id=+d.x;if(S.invMeld===id||S.invDel===id){S.invMeld=null;S.invDel=null}else{S.invMeld=id;S.invDel=zg()==='projekt'?id:null}render()}
  else if(act==='finm'){let m=S.finM.m+(+d.d),y=S.finM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.finM={y,m};render()}
  else if(act==='fintag'){S.finTag=d.d;render()}
+ else if(act==='fisprung'){const z=d.z;if(z==='dok'){go('dokumente');return}if(z==='zahl'){S.tab='aufgaben';S.form='';render();return}S.tab='geld';S.form='';render();const el=document.getElementById('fi-z-'+z);if(el){el.scrollIntoView({block:'start'});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}}
  else if(act==='finsprung'){const el=document.getElementById('fin-va-'+d.va);if(el)el.scrollIntoView({block:'start'})}
  else if(act==='kopen'){const v=VERANST[+d.va];S.kasse=S.kasse===v?null:v;render()}
  else if(act==='kkeine'){const v=d.vn;if(!v||!isMem('fi',S.me)||(KASSE[v]&&KASSE[v].fertig))return;if(!frag('Gab es bei „'+v+'“ wirklich keine Kasse, also weder Eintritt noch Theke?'))return;if(S.kasse===v)S.kasse=null;
