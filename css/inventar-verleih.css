@@ -1,0 +1,44 @@
+/* Inventar Phase 1 (11.12.2026): Scannen, Etiketten, Fotos */
+.iv-kopf{gap:8px;margin:4px 0 0}
+.iv-link{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.iv-link:hover{text-decoration-color:currentColor}
+.iv-mini{width:32px;height:32px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:8px;border:1px solid var(--line)}
+.iv-datei{display:inline-flex;align-items:center;cursor:pointer}
+.iv-datei:focus-within{outline:2px solid currentColor;outline-offset:2px}
+.iv-dz{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.iv-dinfo{flex:1 1 220px;min-width:0}
+.iv-bildknopf{border:0;padding:0;background:none;cursor:zoom-in}
+.iv-bild{width:160px;height:160px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+.iv-leer{display:flex;align-items:center;justify-content:center;color:var(--muted,#666);font-size:.8125rem;background:var(--surface)}
+.iv-qr{width:120px;text-align:center;font-size:.75rem}
+.iv-qr svg{width:120px;height:120px;display:block}
+.iv-scan video{width:100%;max-height:50vh;border-radius:8px;background:#000}
+.iv-fotodlg{max-width:min(900px,calc(100vw - 32px))}
+.iv-fotodlg img{max-width:100%;max-height:75vh;display:block;margin:0 auto}
+.iv-etik{display:grid;grid-template-columns:repeat(auto-fill,minmax(62mm,1fr));gap:4mm}
+.iv-et{display:flex;gap:3mm;align-items:center;border:1px dashed #999;border-radius:2mm;padding:3mm;break-inside:avoid;page-break-inside:avoid;background:#fff;color:#000}
+.iv-et svg{width:24mm;height:24mm;flex:none}
+.iv-et strong{font-size:12pt;letter-spacing:.02em}
+.iv-etn{font-size:10pt;line-height:1.25;margin:1mm 0}
+.iv-ete{font-size:7pt;color:#444}
+@media print{.iv-etik{grid-template-columns:repeat(3,1fr)}}
+.vl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px}
+.vl-grid label{display:flex;flex-direction:column;gap:4px}
+.vl-breit{grid-column:1/-1}
+.vl-korb{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0}
+.vl-korb legend{font-weight:600;padding:0 4px}
+.vl-grid .vl-inl,.vl-karte .vl-inl{flex-direction:row;align-items:center;gap:6px;font-size:.875rem}
+.vl-check{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;cursor:pointer;flex:1 1 260px;color:var(--fg)!important;font-size:1rem!important}.vl-check span{display:inline}
+.vl-check input{width:20px;height:20px}
+.vl-posten li{padding:6px 0}
+.vl-brief{background:#fff;color:#000;padding:18mm 16mm;border:1px solid var(--line);border-radius:8px;max-width:210mm;font-family:Barlow,"Bricolage Grotesque",Calibri,sans-serif;font-size:10.5pt;line-height:1.45}
+.vl-brief h1{font-size:16pt;margin:6mm 0 4mm}.vl-brief h2{font-size:12pt;margin:6mm 0 2mm}
+.vl-bk{display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;font-size:8.5pt;color:#555;text-align:right}.vl-bk img{width:45mm;height:auto}.vl-bk b{color:#1f3a5f}
+.vl-an{margin:8mm 0 2mm;min-height:18mm}.vl-ort{text-align:right;margin:0}
+.vl-tab{width:100%;border-collapse:collapse;margin:2mm 0 4mm}.vl-tab th,.vl-tab td{border:1px solid #999;padding:1.5mm 2mm;text-align:left;vertical-align:top}.vl-tab th{background:#f2f2f2;font-weight:600}
+.vl-box{text-align:center!important;font-size:13pt}
+.vl-summe{width:60%;margin-left:auto}.vl-summe td:last-child,.vl-summe th:last-child{text-align:right}
+.vl-info th{text-align:left;padding:1mm 4mm 1mm 0;font-weight:600;white-space:nowrap;vertical-align:top}.vl-info td{padding:1mm 0}
+.vl-klein{font-size:9pt;color:#333}
+.vl-unt{display:flex;gap:12mm;margin:10mm 0 2mm}.vl-unt>div{flex:1;font-size:8.5pt;color:#444}.vl-unt span{display:block;border-bottom:1px solid #000;height:10mm;margin-bottom:1mm}
+@media print{.vl-brief{page:vertrag;border:0;padding:0;max-width:none;border-radius:0}}

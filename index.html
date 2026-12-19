@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/ansichten.css">
 <link rel="stylesheet" href="css/handy-und-tablet.css">
 <link rel="stylesheet" href="css/cockpit.css">
+<link rel="stylesheet" href="css/inventar-verleih.css">
 </head>
 <body>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -21,6 +22,8 @@
 <dialog id="frag" class="frag" aria-label="Rückfrage" aria-describedby="frag-t"><p id="frag-t"></p><div class="row"><button type="button" class="primary" data-act="fragja">Ja</button><button type="button" data-act="fragnein">Abbrechen</button></div></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite" popover="manual" hidden></div>
 
+<script src="js/lib/jsqr.js"></script>
+<script src="js/lib/qrcode-generator.js"></script>
 <script src="js/kern/grundlagen.js"></script>
 <script src="js/kern/zeit.js"></script>
 <script src="js/kern/pfad.js"></script>
@@ -76,12 +79,14 @@
 <script src="js/data/beispiel/cockpit.js"></script>
 <script src="js/data/beispiel/deals.js"></script>
 <script src="js/data/beispiel/musterabend.js"></script>
+<script src="js/data/beispiel/verleih.js"></script>
 <script src="js/ereignisse.js"></script>
 <script src="js/aktionen/klick.js"></script>
 <script src="js/aktionen/aendern.js"></script>
 <script src="js/aktionen/eingabe.js"></script>
 <script src="js/aktionen/absenden.js"></script>
 <script src="js/start.js"></script>
+<script src="js/views/inventar-verleih.js"></script>
 
 </body>
 </html>

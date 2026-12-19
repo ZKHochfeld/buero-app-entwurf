@@ -13,15 +13,17 @@ Beim Aufteilen wurde nichts am Verhalten geändert. Geprüft wurde das so:
 | Ordner / Datei | Was drin ist |
 |---|---|
 | `index.html` | nur noch das Gerüst: lädt CSS und JavaScript in fester Reihenfolge |
-| `css/` | Aussehen: `schriften`, `grundlagen`, `ansichten`, `handy-und-tablet`, `cockpit` |
+| `css/` | Aussehen: `schriften`, `grundlagen`, `ansichten`, `handy-und-tablet`, `cockpit`, `inventar-verleih` |
 | `fonts/` | die Schriften Bricolage Grotesque und Barlow (liegen hier, kein Laden von Google) |
+| `js/lib/` | zwei fremde Hilfsprogramme für QR-Codes, unverändert: `jsqr.js` (QR lesen, Apache-2.0) und `qrcode-generator.js` (QR erzeugen, MIT) |
 | `js/kern/` | Grundlagen, die alle Seiten brauchen: Zustand `S`, Hilfsfunktionen, Rechte, Navigation, Zeichnen (`render`) |
 | `js/views/` | eine Datei je Ansicht, z. B. `finanzen.js`, `foodtruck.js`, `kalender.js`, `aufgabe.js` |
 | `js/data/anschluss.js` | **Datenanschluss**: die einzige Stelle, an der echte Daten in die Seite kommen |
 | `js/data/beispiel/` | **alle erfundenen Beispieldaten** (Alex, Mira, Deniz …), getrennt nach Thema |
 | `js/ereignisse.js` | kleine Wächter für Tastatur, Zurück-Taste, Fenstergröße |
 | `js/aktionen/` | was bei Klick, Änderung, Eingabe und Absenden passiert |
-| `js/start.js` | läuft als Letztes: bereitet die Daten auf und zeichnet die erste Seite |
+| `js/start.js` | bereitet die Daten auf und zeichnet die erste Seite |
+| `js/views/inventar-verleih.js` | Scannen, QR-Etiketten, Fotos, Verleih-Seite, Leihschein, Rechnung (seit 19.12.2026 aus dem Zweig vom 11./12.12. übernommen). **Ausnahme: wird nach `js/start.js` geladen** (siehe unten) |
 
 ## Wichtig: Reihenfolge
 
@@ -30,6 +32,7 @@ Die Dateien teilen sich einen gemeinsamen Speicher. Die Reihenfolge in `index.ht
 2. `js/data/anschluss.js`, dann `js/data/beispiel/`: die Daten.
 3. `js/ereignisse.js` und `js/aktionen/`: die Reaktionen auf Klicks.
 4. `js/start.js`: der Start.
+5. `js/views/inventar-verleih.js`: Diese Datei kommt **ganz zum Schluss**. Sie erweitert `render()` und baut auf den fertig vorbereiteten Inventar-Daten auf (z. B. den Inventar-Nummern `INV-0001`). So stand der Teil auch früher als eigener Block am Ende.
 
 Bei einer neuen Datei gilt deshalb:
 - Eine **Funktion** darf in jede Datei unter `kern/` oder `views/`.
@@ -57,9 +60,10 @@ Jede Datei in `js/data/beispiel/` legt Datensammlungen an:
 | `presse.js` | `PM` |
 | `cockpit.js` | `DOKUMENTE`, `dokId`, `KI_LOG`, `kiId`, `GASTRO_BEWEGUNGEN`, `HYGIENE` |
 | `deals.js`, `musterabend.js` | Beispiel-Deals und der Musterabend |
+| `verleih.js` | zwei Beispiel-Verleihe (Funktion `beispielVerleih`, füllt `VLG`) |
 
 Dazu kommen drei Abläufe, die nur Beispiele verknüpfen: `beispielVorgaenge`, `beispielWartezeit` und `beispielZettelNele`.
-`js/start.js` ruft sie nur auf, wenn es sie gibt.
+`js/start.js` ruft sie nur auf, wenn es sie gibt. Genauso ruft `js/views/inventar-verleih.js` die Funktion `beispielVerleih` nur auf, wenn es sie gibt.
 
 **Für echte Daten:** In `index.html` werden die Dateien aus `js/data/beispiel/` nicht mehr geladen.
 Stattdessen kommen Datendateien, die **dieselben Namen** mit echten Daten anlegen (am Anfang leer).
