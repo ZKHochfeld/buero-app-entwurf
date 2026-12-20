@@ -234,6 +234,15 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   if(b.teile.some(t=>FP[t.zweck]&&FP[t.zweck].pos.length&&!t.fpos)){toast('Förderprojekt: Bitte die Position im Finanzplan wählen.');render();return}
   if(b.teile.some(t=>!t.kat)){toast(n>1?'Bitte für jeden Teil eine Kategorie wählen.':'Bitte zuerst die Kategorie wählen.');render();return}
   {const t=b.teile.find(t=>fpNichtArt(t.zweck,t.kat));if(t){const h=(FP[t.zweck].st||{}).nichtH;toast('Der Geldgeber zahlt keine '+fpNichtArt(t.zweck,t.kat)+'. Diesen Beleg bitte nicht auf das Projekt buchen.'+(h?' Hinweis vom Geldgeber: '+h:''));render();return}}
+  // Nr. 12 (R4-FP-03, Özkan 20.12.2026, a): Ausschluss auch über die Art der Position und den Honorarvertrag prüfen, nicht nur über die Kategorie;
+  // passt die Kategorie nicht zur Art der Position, einmal nachfragen
+  {const pA=t=>{const f=FP[t.zweck],q=f&&t.fpos&&f.pos.find(x=>x.n===t.fpos);return q?posArt(q):''},hiG=t=>{const h=(FP[t.zweck].st||{}).nichtH;return h?' Hinweis vom Geldgeber: '+h:''};
+   const tp=b.teile.find(t=>{const pa=pA(t);return pa&&fpNichtL(FP[t.zweck]).includes(pa)});
+   if(tp){toast('Der Geldgeber zahlt keine '+pA(tp)+'. Auf die Position „'+tp.fpos+'“ wird darum nichts gebucht. Bitte einen anderen Topf wählen.'+hiG(tp));render();return}
+   const th=b.hon&&b.teile.find(t=>FP[t.zweck]&&fpNichtL(FP[t.zweck]).includes('Honorare'));
+   if(th){toast('Das ist eine Honorarrechnung (Vertrag'+(b.hon.nr?' Nr. '+b.hon.nr:'')+'). Der Geldgeber von „'+fpKurz(th.zweck)+'“ zahlt keine Honorare. Bitte einen anderen Topf wählen.'+hiG(th));render();return}
+   const mis=b.teile.filter(t=>{const pa=pA(t),ka=KAT_NICHT[t.kat];return pa&&ka&&pa!==ka}).map(t=>'Die Kategorie „'+t.kat+'“ gehört zu '+KAT_NICHT[t.kat]+', die Position „'+t.fpos+'“ ist '+pA(t)+'.');
+   if(mis.length&&!frag(mis.join(' ')+' Trotzdem so buchen? Im Verwendungsnachweis steht der Beleg dann unter „'+b.teile.find(t=>{const pa=pA(t),ka=KAT_NICHT[t.kat];return pa&&ka&&pa!==ka}).fpos+'“.'))return}
   if(n>1){if(b.teile.some(t=>!(+t.b>0))){toast('Bitte bei jedem Teil einen Betrag eintragen.');render();return}const su=Math.round(b.teile.reduce((x,t)=>x+(+t.b),0)*100)/100;if(Math.abs(su-b.betrag)>=0.005){toast('Die Teile ergeben '+zahl(su)+' €, der Beleg hat '+zahl(b.betrag)+' €. Bitte die Beträge prüfen.');render();return}}
   b.teile.forEach(t=>{if(t.kat==='Gagen')FIN[t.va]=FIN[t.va].filter(f=>f.q!=='Gage laut GEMA und KSK'&&f.q!=='Gage laut Deal')});
   b.teile.forEach((t,j)=>FIN[t.va].push({art:'Ausgabe',p:t.kat+': '+b.n+(n>1?' (Teil '+(j+1)+' von '+n+')':''),b:+t.b,bel:b.id,q:'Beleg Nr. '+b.id+(b.datei?' ('+b.datei+')':' (Quittung fehlt)')+(n>1?', Teil '+(j+1)+' von '+n:'')+', von '+pn(b.von)+', '+t.zweck+(b.bez.startsWith('Auslage')?', Auslagenerstattung an '+pn(b.von)+' offen':'')}));
