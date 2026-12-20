@@ -104,12 +104,12 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   merke('Reservierung entfernt: '+x.n,()=>{x.res.push(z);return true});toastUndo('Reservierung entfernt: '+x.n+'.');render()}
  else if(act==='vsok'){const a=A.find(x=>x.id===+d.id),v=S.vsDraft;if(!a||!v||v.id!==a.id||a.ev==null)return;const e=E[a.ev],dd=Math.round((new Date(v.nd)-new Date(e.d))/864e5),k=vschKids(a);
   const ft=vschFt(a),alt={d:e.d,ende:e.ende,af:a.frist,k:k.map(x=>[x,x.frist,x.datum,x.z]),ft:ft.map(x=>{const t=A.find(y=>y.id===x.anfA);return [x,x.d,x.st,x.antwVon,t,t&&t.t,t&&t.frist,t&&t.fs,t&&t.notiz]})};
-  e.d=v.nd;if(e.ende)e.ende=dPlus(e.ende,dd);if(a.frist)a.frist=dPlus(a.frist,dd);
+  const vnAlt=vaName(e);e.d=v.nd;if(e.ende)e.ende=dPlus(e.ende,dd);if(a.frist)a.frist=dPlus(a.frist,dd);const vnNeu=vaName(e);vaUmbenennen(vnAlt,vnNeu);const kurz=d=>' '+d.slice(8)+'.'+d.slice(5,7)+'.',tAlt=[a,...A.filter(x=>x.parent===a.id)].map(x=>[x,x.t]);tAlt.forEach(([x])=>{if(x.t)x.t=x.t.split(kurz(alt.d)+':').join(kurz(e.d)+':')});
   k.forEach(x=>{if(x.frist)x.frist=dPlus(x.frist,dd);if(x.datum){x.datum=dPlus(x.datum,dd);if(x.z==='zugesagt')x.z='angefragt'}});
   ft.forEach(x=>{const od=x.d,war=x.st==='fest',t=A.find(y=>y.id===x.anfA);x.d=dPlus(x.d,dd);if(war){x.st='angefragt';x.antwVon=null}
    if(t){t.t=t.t.replace('('+fd(od)+')','('+fd(x.d)+')');const fr=dPlus(x.d,-14);t.frist=fr<HEUTE?HEUTE:fr;if(war){t.fs='offen';t.notiz='Neuer Termin: '+fd(x.d)+' – ihr hattet schon zugesagt. Bitte für den neuen Tag noch einmal zusagen oder absagen.'}logA(t,'Termin verschoben auf '+fd(x.d)+(war?', bitte neu bestätigen':''))}})
   logA(a,'Termin verschoben auf '+fd(v.nd)+', Fristen und Einsätze mitverschoben');S.vsDraft=null;
-  merke('Termin verschoben auf '+fd(v.nd),()=>{e.d=alt.d;if(alt.ende)e.ende=alt.ende;a.frist=alt.af;alt.k.forEach(([x,f,dt,z])=>{x.frist=f;x.datum=dt;x.z=z});alt.ft.forEach(([x,od,st,av,t,tt,tf,tfs,tn])=>{x.d=od;x.st=st;x.antwVon=av;if(t){t.t=tt;t.frist=tf;t.fs=tfs;t.notiz=tn}});return true});
+  merke('Termin verschoben auf '+fd(v.nd),()=>{vaUmbenennen(vnNeu,vnAlt);tAlt.forEach(([x,t])=>{x.t=t});e.d=alt.d;if(alt.ende)e.ende=alt.ende;a.frist=alt.af;alt.k.forEach(([x,f,dt,z])=>{x.frist=f;x.datum=dt;x.z=z});alt.ft.forEach(([x,od,st,av,t,tt,tf,tfs,tn])=>{x.d=od;x.st=st;x.antwVon=av;if(t){t.t=tt;t.frist=tf;t.fs=tfs;t.notiz=tn}});return true});
   toastUndo('Verschoben auf '+fd(v.nd)+'. Fristen und Einsätze'+(ft.length?' und der Foodtruck':'')+' sind mitgewandert.');render()}
  else if(act==='einM'){const m=S.einM||{y:+HEUTE.slice(0,4),m:+HEUTE.slice(5,7)-1},x=new Date(m.y,m.m+(+d.n),1);S.einM={y:x.getFullYear(),m:x.getMonth()};S.einTag='';render()}
  else if(act==='einTag'){S.einTag=S.einTag===d.d?'':d.d;render()}

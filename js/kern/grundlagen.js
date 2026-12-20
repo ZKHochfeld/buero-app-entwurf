@@ -84,6 +84,14 @@ function kSum(o){return STUECK.reduce((s,c)=>s+c*(+o[c]||0),0)}
 function kCalc(k){const a=kSum(k.a),e=kSum(k.e),aus=k.aus.reduce((s,x)=>s+x.c,0),karte=k.karte||0,rein=k.rein||0,raus=k.raus||0,ein=e-a+aus-rein+raus;return {a,e,aus,karte,rein,raus,ein,ges:ein+karte,getr:k.getr}}
 // Nach jeder Veranstaltung: Übersicht bei Finanzen und Aufgabe „Kasse abrechnen“ von selbst anlegen
 function vaName(e){const dt=new Date(e.d+'T12:00:00');return e.t+' ('+TAGE[(dt.getDay()+6)%7]+' '+e.d.slice(8)+'.'+e.d.slice(5,7)+'.)'}
+// Nr. 04: Veranstaltungen hängen in vielen Listen am Namen samt Datum. Nach dem Verschieben überall auf den neuen Namen umschreiben (Schlüssel und Felder mit genau diesem Wert).
+const VA_SPEICHER=['VERANST','FIN','VD','VA_E','KASSE','FTK','BEL','EK','INV','IV','ZM','A','DEAL','SETL','KB','VL','VERL','PM','ZETTEL','GASTRO_BEWEGUNGEN'];
+function vaUmbenennen(alt,neu){if(!alt||!neu||alt===neu)return;const seen=new Set();
+ const geh=o=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);
+  if(Array.isArray(o)){o.forEach((x,i)=>{if(x===alt)o[i]=neu;else geh(x)});return}
+  Object.keys(o).forEach(k=>{let w=o[k];if(w===alt){o[k]=neu;w=neu}else geh(w);
+   if(k===alt){if(Array.isArray(o[neu])&&Array.isArray(w))o[neu]=o[neu].concat(w);else if(!(neu in o))o[neu]=w;delete o[k]}})};
+ VA_SPEICHER.forEach(n=>{let st;try{st=(0,eval)(n)}catch(_){return}geh(st)})}
 function nachVeranstaltung(){E.filter(e=>e.cal==='va'&&evVorbei(e)).forEach(e=>{const v=vaName(e);if(VERANST.includes(v))return;
  VERANST.unshift(v);FIN[v]=[];
  const t=T({t:'Kasse abrechnen: '+v,b:'fi',frist:new Date(Date.parse(e.d)+7*864e5).toISOString().slice(0,10),ks:/Foodtruck/.test(v)?'Foodtruck':'Eigenveranstaltung',kasse:{va:v},
