@@ -73,7 +73,7 @@ function kasseHtml0(v){if(!(isMem('fi',S.me)||(ftVa(v)&&isMem('ft',S.me))))retur
  // Lohn bar am Abend (Stundenzettel): kommt von selbst als Barausgabe in die passende Kasse
  if(!k.fertig)A.forEach(a=>{const b=a.barAus;if(b&&!b.drin&&b.va===v){const s=k[b.kasse]?b.kasse:'abend';k[s].aus.push({p:'Lohn bar: '+pn(a.p)+' ('+a.t+')',c:b.c,beleg:'Quittung '+pn(a.p)});b.drin=true}});
  if(k.fertig){const r=kAlle(k);return '<section class="panel"><h3>Kasse abgerechnet: '+esc(v)+(k.nr?' · Kassenbericht Nr. '+esc(k.nr):'')+'</h3><p>'+esc(MODUS[k.modus])+'.</p>'+kAktiv(k).map(s=>'<div class="box ok" style="margin-top:8px"><p><strong>'+KS2[s]+'</strong> (Mehrwertsteuer '+esc(s==='ft'?'Essen 7 %, Getränke 19 %':k.mw[s]||'nicht gewählt')+')</p>'+ergHtml(r[s],s,kSoll(v,s))+'</div>').join('')+
-  '<p class="muted" style="font-size:.8125rem">Gezählt von '+esc(pn(k.fertig.von))+(k.fertig.um?' um '+esc(k.fertig.um)+' Uhr':'')+', abgeschlossen am '+esc(k.fertig.am)+'. Papierzettel und Belege 10 Jahre aufbewahren.</p>'+
+  '<p class="muted" style="font-size:.8125rem">Gezählt von '+esc(pn(k.fertig.von))+(k.fertig.um?' um '+esc(k.fertig.um)+' Uhr':'')+', abgeschlossen am '+esc(k.fertig.am)+'. Papierzettel und Belege 10 Jahre aufbewahren.</p>'+(isMem('fi',S.me)?'<p class="row"><button data-act="kwauf" data-va="'+VERANST.indexOf(v)+'">Abrechnung wieder öffnen</button></p>':'')+
   kAktiv(k).map(s=>'<details open><summary>Zählprotokoll '+KS2[s]+'</summary>'+kProtokoll(k[s],false,i,s)+(k[s].aus.length?'<ul>'+k[s].aus.map(x=>'<li>'+esc(x.p)+': '+cent(x.c)+' (Beleg '+esc(x.beleg||'fehlt')+')</li>').join('')+'</ul>':'')+'</details>').join('')+'</section>'}
  const opt=(sel,leer)=>(leer?'<option value="">niemand</option>':'')+P.filter(p=>planbar(p.id)).map(p=>'<option value="'+p.id+'"'+(p.id===sel?' selected':'')+'>'+esc(p.name)+'</option>').join('');
  return '<section class="panel" id="kasse"><h3>Kasse abrechnen: '+esc(v)+'</h3>'+(k.ft?'':'<p class="muted" style="font-size:.8125rem">')+(k.ft?'':'Zwei Kassen: Abendkasse für den Eintritt, Thekenkasse für Getränke. Je Kasse ein Zählprotokoll, dazu die Kartenzahlungen aus PayPal POS. Die App rechnet die Einnahmen aus.</p>')+
@@ -91,7 +91,7 @@ function kFertig(i){const v=VERANST[i],k=KASSE[v],r=kAlle(k),akt=kAktiv(k);
  if(!k.um){toast('Bitte eintragen, um wie viel Uhr gezählt wurde.');return}
  // Fortlaufende Nummer je Jahr; bleibt erhalten, wenn die Abrechnung wieder geoeffnet wird
  if(!k.nr){const j=HEUTE.slice(0,4),n=Object.values(KASSE).filter(x=>x&&x.nr&&x.nr.startsWith(j+'-')).length+1;k.nr=j+'-'+String(n).padStart(3,'0')}
- k.fertig={von:k.von,um:k.um,am:now()};const wer=pn(k.von);
+ k.fertig={von:k.von,um:k.um,am:now()};const wer=pn(k.von);const finVor=FIN[v].slice(),vdVor=VD[v]?{gage:VD[v].gage,gaeste:VD[v].gaeste,gtyp:VD[v].gtyp}:null,tVor=A.filter(t=>t.kasse&&t.kasse.va===v&&open(t)).map(t=>[t.id,t.fs]);
  const vorher=FIN[v].length;FIN[v]=FIN[v].filter(x=>!(x.art==='Einnahme'&&/Schätzung/.test(x.p)));const ersetzt=vorher-FIN[v].length;
  akt.forEach(s=>{const x=r[s],mw=k.mw[s];
   const kt=s==='ft'?'Essen und Foodtruck':undefined;
@@ -105,4 +105,13 @@ function kFertig(i){const v=VERANST[i],k=KASSE[v],r=kAlle(k),akt=kAktiv(k);
  const dd=dealVon(v);if(dd&&dd.dtyp==='garantie'&&r.abend){FIN[v]=FIN[v].filter(f=>f.q!=='Gage laut GEMA und KSK'&&f.q!=='Gage laut Deal');const g=Math.round(bandAnteil(dd,r.abend.ges/100)*100)/100;FIN[v].push({art:'Ausgabe',p:'Gage '+dd.partner+' laut Deal (Garantie + Beteiligung)',b:g,q:'Gage laut Deal',kat:'Gagen'});if(VD[v])VD[v].gage=String(g)}
  if(VD[v]){if(k.gaeste)VD[v].gaeste=k.gaeste;if(k.modus==='band_aus'&&r.abend){VD[v].gtyp='eintritt';VD[v].gage=String(r.abend.ges/100)}}
  A.filter(t=>t.kasse&&t.kasse.va===v&&open(t)).forEach(t=>{t.fs='erledigt';logA(t,'Kasse abgerechnet: Einnahmen '+cent(r.ges))});
- S.kasse=null;toast('Abgerechnet. Einnahmen '+cent(r.ges)+(ersetzt?' (Schätzung ersetzt)':'')+'.');render()}
+ k.auf={weg:finVor.filter(x=>!FIN[v].includes(x)),neu:FIN[v].filter(x=>!finVor.includes(x)),vd:vdVor,t:tVor};S.kasse=null;toast('Abgerechnet. Einnahmen '+cent(r.ges)+(ersetzt?' (Schätzung ersetzt)':'')+'.');render()}
+// Nr. 15 (R1-GELD-04): abgeschlossene Kassenabrechnung wieder öffnen (nur Finanzen). Nimmt die Buchungen daraus zurück und stellt Ersetztes (Schätzung, geplante Gage) wieder her; Nummer bleibt.
+function kWiederAuf(i){const v=VERANST[i],k=KASSE[v];if(!k||!k.fertig)return;if(!isMem('fi',S.me)){toast('Wieder öffnen darf nur Finanzen.');return}
+ const au=k.auf||{weg:[],neu:FIN[v].filter(x=>/^(Kassenbericht|Zählprotokoll|Tagesbericht PayPal POS)/.test(x.q||'')||/\(bar aus der /.test(x.p||'')),vd:null,t:[]};
+ if(au.neu.some(x=>x.pp==='da')){toast('Die PayPal-Auszahlung zu dieser Kasse ist schon abgehakt. Bitte dort zuerst „Rückgängig“ oder die Gebühr stornieren.');return}
+ if(au.neu.some(x=>x.sto)){toast('Eine Buchung aus dieser Kasse ist schon storniert. Bitte die Korrektur über Storno weiterführen.');return}
+ if(!frag('Kassenabrechnung'+(k.nr?' Nr. '+k.nr:'')+' wieder öffnen? Die '+au.neu.length+' Buchungen daraus werden zurückgenommen. Die Zählung bleibt zum Korrigieren stehen, danach wieder „Abrechnen“.'))return;
+ FIN[v]=FIN[v].filter(x=>!au.neu.includes(x)).concat(au.weg.filter(x=>!FIN[v].includes(x)));if(au.vd&&VD[v])Object.assign(VD[v],au.vd);
+ au.t.forEach(([id,fs])=>{const t=A.find(x=>x.id===id);if(t){t.fs=fs;logA(t,'Kassenabrechnung wieder geöffnet von '+pn(S.me))}});
+ (k.wieder=k.wieder||[]).push({von:S.me,am:now()});delete k.fertig;delete k.auf;S.kasse=v;toast('Kassenabrechnung wieder geöffnet. Nach dem Korrigieren erneut abrechnen.');render()}
