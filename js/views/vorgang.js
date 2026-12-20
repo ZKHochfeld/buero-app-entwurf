@@ -109,7 +109,7 @@ function kopfAbstand(){const hd=$('header.top'),s=document.documentElement.style
 let renderZeit=0;const KLICK_SCHUTZ=['ekdel','teilweg','zdel'];
 // Pflicht-Aufgaben (Wunsch Oezkan 07.12.2026): Was eine Nachricht verlangt, steht auch als Aufgabe im Bereich, damit es nicht untergeht.
 // Die Aufgabe legt sich selbst an, erledigt sich selbst, sobald die Sache an ihrer Stelle gemacht ist, und geht bei „Rueckgaengig“ wieder auf.
-function pflichtAufgaben(){const soll={},MON=z=>pn(z.p)+', '+zMonN(z.mon);
+function pflichtAufgaben(){const soll={},MON=z=>pn(z.p)+', '+zTitel(z);
  Object.keys(ZETTEL).forEach(k=>{const z=ZETTEL[k];
   if(z.st==='eingereicht')soll['stzp|'+k]={t:'Stundenzettel prüfen: '+MON(z),b:'pe',ziel:{v:'bereich',b:'pe',tab:'stz'},was:'den Stundenzettel unter Personal › „Stundenzettel“ prüfen, dann bestätigen oder mit Grund zurückgeben',fertig:'Stundenzettel bestätigt oder zurückgegeben'};
   if(z.st==='bestaetigt'&&!z.aus)soll['stza|'+k]={t:'Lohn überweisen: '+MON(z),b:'fi',ziel:{v:'bereich',b:'fi',tab:'geld'},was:'den Lohn unter Finanzen › Geld › „Stundenzettel zur Auszahlung“ überweisen und dort „Überwiesen“ drücken',fertig:'Lohn als überwiesen abgehakt'}});

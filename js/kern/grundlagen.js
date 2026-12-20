@@ -236,7 +236,7 @@ function hinweise(){const me=S.me,h=[];
  });
  WEGH.forEach(x=>{const a=x.p===me&&A.find(y=>y.id===x.par);if(a)h.push({a,t:pn(x.von)+' hat deine Teilaufgabe entfernt: '+x.t})});
  // Stundenzettel: Personal bekommt neue Zettel, die Person die Antwort von Personal
- Object.keys(ZETTEL).forEach(key=>{const z=ZETTEL[key],a=z.zeilen[0]&&z.zeilen[0].a,mn=zMonN(z.mon);if(!a)return;
+ Object.keys(ZETTEL).forEach(key=>{const z=ZETTEL[key],a=z.zeilen[0]&&z.zeilen[0].a,mn=zTitel(z);if(!a)return;
   if(z.st==='eingereicht'&&z.p!==me&&isMem('pe',me))h.push({a,t:'Neuer Stundenzettel: '+pn(z.p)+', '+mn,ziel:{v:'bereich',b:'pe',tab:'stz'}});
   if(z.st==='bestaetigt'&&!z.aus&&isMem('fi',me))h.push({a,t:'Stundenzettel zur Auszahlung: '+pn(z.p)+', '+mn,ziel:{v:'bereich',b:'fi',tab:'geld'}});
   if(z.p===me&&z.aus)h.push({a,t:'Dein Lohn für den Stundenzettel '+mn+' ist ausgezahlt',ziel:{v:'zeiten',zMon:z.mon}});

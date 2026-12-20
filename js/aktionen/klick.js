@@ -301,7 +301,12 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='fpanl'){if(!isAdm(S.me))return;const q=P.find(x=>x.id===d.p);if(!q)return;q.fpAnl=!q.fpAnl;toast(q.name+(q.fpAnl?' darf jetzt Förderprojekte anlegen.':' darf keine Förderprojekte mehr anlegen.'));render()}
 else if(act==='hkproj'){const q=P.find(x=>x.id===d.p),k=fpListe()[+d.k];if(!q||!k)return;q.proj=q.proj||[];const i=q.proj.indexOf(k);if(i<0)q.proj.push(k);else q.proj.splice(i,1);toast(q.name+(i<0?' gehört jetzt zu „'+fpKurz(k)+'“.':' gehört nicht mehr zu „'+fpKurz(k)+'“.'+(q.proj.length?'':' Jetzt ohne Förderprojekt.')));render()}
  else if(act==='zugang'){const q=P.find(x=>x.id===d.p),vor=zg(q.id);q.zugang=d.z;if(d.z==='team'){if(vor==='einsatz')q.zEin=true;if(vor==='projekt')q.zProj=true}if(d.z==='einsatz'&&!q.fach)q.fach='Theke';if(d.z==='projekt'&&!q.proj)q.proj=[];toast(q.name+': Zugang '+ZUG[d.z]+'.');render()}
- else if(act==='zsend'){const me=S.me,mon=d.mon||HEUTE.slice(0,7),key=me+'|'+mon,alt=ZETTEL[key];if(alt&&alt.st!=='zurueck')return;const zl=zDaten(me,mon).zl;
+ else if(act==='zsend'){const me=S.me,mon=d.mon||HEUTE.slice(0,7),key=me+'|'+mon,alt=ZETTEL[key];
+  // Nachtrag (Nr. 09): später fertige Einsätze als eigener Zettel; ein zurückgegebener Nachtrag wird ersetzt
+  if(d.nt){if(!alt||alt.st==='zurueck')return;const zl=zNeu(me,mon);if(!zl.length)return;const ks=zNtKeys(me,mon),kz=ks.find(k=>ZETTEL[k].st==='zurueck'),nt=kz?ZETTEL[kz].nt:ks.length+1,k2=kz||key+'#'+nt,a0=ZETTEL[k2];
+   ZETTEL[k2]={p:me,mon,nt,zeilen:zl,am:now().slice(0,6),st:'eingereicht'};merke('Nachtrag '+zMonN(mon)+' an Personal geschickt',()=>{if(a0)ZETTEL[k2]=a0;else delete ZETTEL[k2];return true});toastUndo('Nachtrag '+zMonN(mon)+' an Personal geschickt.');render();return}
+  if(alt&&alt.st!=='zurueck')return;
+  const ko=zKommt(me,mon);if(ko.length&&!frag('Im '+zMonN(mon)+' '+(ko.length===1?'hast du noch einen Einsatz':'hast du noch '+ko.length+' Einsätze')+': '+ko.map(a=>fd(a.datum)+' '+a.t).join(', ')+'. Trotzdem jetzt schicken? '+(ko.length===1?'Den':'Die')+' kannst du danach als Nachtrag schicken.'))return;const zl=zDaten(me,mon).zl;
   ZETTEL[key]={p:me,mon,zeilen:zl,am:now().slice(0,6),st:'eingereicht'};merke('Stundenzettel '+zMonN(mon)+' an Personal geschickt',()=>{if(alt)ZETTEL[key]=alt;else delete ZETTEL[key];return true});toast('Stundenzettel '+zMonN(mon)+' an Personal geschickt.');render()}
  else if(act==='lohnaus'){const z=ZETTEL[d.k];if(!z||z.st!=='bestaetigt'||z.aus||!isMem('fi',S.me)||zBetrag(z)==null)return;z.aus={von:S.me,am:now().slice(0,6),b:zRest(z)};
   merke('Ausgezahlt: '+pn(z.p)+', '+zMonN(z.mon),()=>{delete z.aus;return true});toast('Als ausgezahlt vermerkt. '+pn(z.p)+' bekommt einen Hinweis.');render()}
