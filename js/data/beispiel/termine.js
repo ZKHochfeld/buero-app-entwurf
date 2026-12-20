@@ -36,4 +36,6 @@ const E=ANSCHLUSS?ANSCHLUSS.termine:[
  {cal:'te',d:'2026-11-09',von:'18:00',bis:'19:00',t:'Gedenken: Mahnwache zur Pogromnacht',o:'vor dem Haus'},
  {cal:'te',d:'2026-11-24',von:'18:00',bis:'19:30',t:'Treffen mit der Initiative Nachbarschaftsgarten',o:'Gruppenraum'},
  {cal:'te',d:'2026-11-25',von:'11:00',bis:'12:00',t:'Pressetermin: Interview zum Kiezabend',o:'Büro'},
- {cal:'te',d:'2026-12-02',von:'08:00',bis:'12:00',t:'Handwerker: Wartung der Heizung',o:'Keller'}];
+ {cal:'te',d:'2026-12-02',von:'08:00',bis:'12:00',t:'Handwerker: Wartung der Heizung',o:'Keller'},
+ // Erzählcafé (Projekt Nachbarschaft): Das Café ist kein eigener Raum, es ist die Gastronomie im Saal (Özkan 20.12.2026)
+ {cal:'rb',d:'2026-12-10',von:'14:00',bis:'18:00',t:'Saal: Erzählcafé (Projekt Nachbarschaft)',o:'Saal',st:'fest',b:'fm',wer:'sam'}];

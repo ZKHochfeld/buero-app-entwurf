@@ -42,6 +42,12 @@ function einsMonHtml(a){const mi=MONATE.findIndex(m=>a.t.includes(' '+m));if(mi<
  const grp=(t,l,leer)=>'<p style="margin:12px 0 4px"><strong>'+t+' ('+l.length+')</strong></p>'+(l.length?'<ul class="list">'+l.map(k=>aItemHub(k,{ohneWeg:1})).join('')+'</ul>':'<p class="muted" style="margin:0">'+leer+'</p>');
  return '<section class="panel"><h3>Einsätze im '+mn+'</h3><p class="muted" style="margin:0">'+es.length+' Einsätze, davon '+frei.length+' noch ohne Person und '+anf.length+' angefragt ohne Zusage. Offene bitte in der Runde ansprechen.</p>'+
   grp('Noch niemand eingeteilt',frei,'Alle Einsätze haben jemanden.')+grp('Angefragt, Zusage fehlt',anf,'Keine offenen Anfragen.')+grp('Besetzt',bes,'Noch keiner.')+'</section>'}
+// Aufgabe „Saal vormerken“ u. ä. (Özkan 20.12.2026): Raumformular schon ausgefüllt, darüber was an dem Tag schon eingetragen ist. „Café“ ist kein eigener Raum, sondern die Gastronomie im Saal.
+function raumAfHtml(a,p){const tx=a.t+' '+(p?p.t:''),o=RAEUME.find(r=>a.t.includes(r))||'Saal',m=tx.match(/am (\d\d)\.(\d\d)\./);
+ const d=m?(+HEUTE.slice(0,4)+(m[2]<HEUTE.slice(5,7)?1:0))+'-'+m[2]+'-'+m[1]:(a.frist||HEUTE),wof=p?p.t.replace(/^[^:]*:\s*/,'').replace(/ am \d.*$/,''):'';
+ const da=E.filter(e=>e.cal==='rb'&&e.o===o&&e.d===d);
+ let h='<section class="panel"><h3>'+esc(o)+' am '+fd(d)+'</h3>'+(da.length?'<p style="margin:0 0 4px"><strong>Schon in der Raumbelegung:</strong></p><ul style="margin:0 0 6px;padding-left:18px">'+da.map(e=>'<li>'+zeitE(e)+' · '+esc(e.t)+' · '+ST[e.st]+'</li>').join('')+'</ul>':'<p class="muted" style="margin:0">'+(open(a)?'An dem Tag ist der '+esc(o)+' noch frei.':'Kein Eintrag in der Raumbelegung gefunden.')+'</p>')+'</section>';
+ if(!open(a))return h;const war=S.rbDraft;if(!war)S.rbDraft={o,d,von:'18:00',bis:'22:00',t:wof,st:'angefragt'};try{h+=raumFormHtml()}finally{if(!war)S.rbDraft=null}return h}
 const afPack=(a,p)=>{const z=a.pack?a:p&&p.pack?p:null;if(!z)return '';return '<section class="panel">'+z.pack.map((x,i)=>'<label class="check" style="color:var(--fg);font-size:.9375rem;flex-direction:row"><input type="checkbox" data-act="pack" data-pa="'+z.id+'" data-i="'+i+'"'+(x.ok?' checked':'')+'><span class="'+(x.ok?'done':'')+'">'+esc(x.t)+'</span></label>').join('')+'</section>'};
 const AF=[[/^Absprache mit den Künstler/,['Band / Veranstalter','Deal','Betreuung']],[/Tech-Rider anfordern|^Technik klären/,['Technik']],[/^Eintritt klären/,['Eintritt']],[/^Bekommt die Künstler\*in den Eintritt/,['Eintritt','Deal']],
  [/^Essen und Getränke für Künstler/,['Betreuung']],[/^Ankündigungstext/,['Webseite']],[/^Zeitleiste des Tages/,['Zeitleiste']],[/Infoblatt|Technik-Blatt|Nachbericht/,['Berichte']],[/^Ort festlegen/,['Termin']],
@@ -53,6 +59,7 @@ const AF=[[/^Absprache mit den Künstler/,['Band / Veranstalter','Deal','Betreuu
  [/Einkauf|einkaufen|bestellen/,()=>vEinkauf()],
  [/^Abendzettel drucken|kasse mit Wechselgeld/,(a,e,p)=>{if(!p||!e||e.cal!=='va')return '';const t=document.createElement('div');t.innerHTML=abendExtraHtml(p);const d=[...t.querySelectorAll('details')].find(x=>/Abendzettel und Kasse/.test((x.querySelector('summary')||{}).textContent||''));if(!d)return '';d.open=true;return '<section class="panel">'+d.outerHTML+'</section>'}],
  [/^Einsätze im \S+ abstimmen/,a=>einsMonHtml(a)],
+ [/^(Raum|Saal|Gruppenraum|Hof|Küche|Büro)\b.*vormerken$/,(a,e,p)=>raumAfHtml(a,p)],
  [/^Helfer\*innen ansprechen|^Offene Einsätze/,(a,e,p)=>{const es=p?A.filter(x=>x.parent===p.id&&isEinsatz(x)):[];return es.length?'<section class="panel"><ul class="list">'+es.map(aItemHub).join('')+'</ul></section>':''}],
  [/Beitrittsformular/,()=>isMem('mi',S.me)||isAdm(S.me)?mgHtml('verein'):''],
  [/^Verwendungsnachweis/,()=>fpHtml()],

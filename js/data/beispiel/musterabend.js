@@ -84,7 +84,7 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
  const k3=o=>T(Object.assign({b:'fm',parent:par3.id,ks:pk},o));
  k3({t:'Ablauf und Gesprächsfragen vorbereiten',p:'kim',von:'kim',fs:'arbeit',frist:'2026-12-03',log:[{p:'kim',t:'Selbst angelegt',am:'18.11., 16:20'}]});
  k3({t:'Einladungen in der Nachbarschaft verteilen',frist:'2026-12-01'});
- k3({t:'Raum Café vormerken',p:'sam',fs:'erledigt',frist:'2026-11-20'});
+ k3({t:'Saal vormerken',p:'sam',fs:'erledigt',frist:'2026-11-20'});
  const ek3=k3({t:'Kaffee, Kuchen und Namensschilder einkaufen',art:'Einkauf',p:'kim',von:'kim',frist:'2026-12-09',log:[{p:'kim',t:'Selbst angelegt',am:'18.11., 16:20'}]});
  k3({t:'Aufbau Erzählcafé',p:'kim',von:'kim',frist:'2026-12-10',log:[{p:'kim',t:'Selbst angelegt',am:'18.11., 16:20'}]});
  EK.push({id:ekId++,n:'Kaffee, Kuchen und Namensschilder',m:1,grund:'für die Aufgabe „'+ek3.t+'“',b:'fm',quelle:'Aufgabe',aufgabe:ek3.id,zweck:pk,va:VERANST[VERANST.length-1],o:'',von:'kim',am:'19.11.'});
