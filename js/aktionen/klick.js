@@ -142,6 +142,8 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   const t=T({t:'Verbrauchsrechnung: '+v,b:'fi',frist:'2026-11-30',ks:/laufender/.test(v)?'Verein allgemein':'Eigenveranstaltung',rechnung:{va:v,pos:pos.map(b=>({inv:b.inv,n:b.n,m:b.m}))}});
   const betrag=pos.reduce((s,b)=>s+(PREIS[b.inv]!=null?PREIS[b.inv]*b.m:0),0);FIN[v].push({art:'Ausgabe',p:'Verbrauchsmaterial ('+pos.map(b=>b.m+' × '+b.n).join(', ')+')',b:Math.round(betrag*100)/100,q:'Verbrauchsrechnung, von selbst'});
   logA(t,'Verbrauch gemeldet von '+pn(S.me));toast('An Finanzen gemeldet: '+pos.length+' Posten.');render()}
+ else if(act==='invzur'){if(!invAusDarf())return;const e=AUSG[+d.i];if(!e)return;const x=e.x,war=INV.includes(x);x.m+=e.m;if(!war)INV.push(x);AUSG.splice(+d.i,1); // Nr. 14: Ausgetragenes zurückholen
+  merke(x.n+' wieder im Inventar',()=>{x.m-=e.m;if(!war){const i=INV.indexOf(x);if(i>=0)INV.splice(i,1)}AUSG.push(e);return true});toastUndo(e.m+' × '+x.n+' ist wieder im Inventar'+(x.res&&x.res.length?', mit den Reservierungen':'')+'.');render()}
  else if(act==='invdel'){S.invDel=S.invDel===+d.x?null:+d.x;if(S.invDel===null)S.invMeld=null;render()}
  else if(act==='kbstorno'){if(!wz())return;const k=KB.find(x=>x.nr===+d.n);if(!k||k.storniert||kbZu(k.d.slice(0,7)))return;const nr=kbNr();KB.push({nr,d:HEUTE.slice(0,7)===k.d.slice(0,7)?HEUTE:k.d,art:'storno',t:'Storno von Nr. '+k.nr+': '+k.t,c:-k.c,beleg:k.beleg,von:S.me,ref:k.nr});k.storniert=nr;toast('Nr. '+k.nr+' storniert (Gegenbuchung Nr. '+nr+').');render()}
  else if(act==='prfauf'){const id=/^h/.test(d.x)?d.x:+d.x;S.invPrf=S.invPrf===id?null:id;render()}

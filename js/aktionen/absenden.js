@@ -49,11 +49,21 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
   if(erg==='mangel'&&fest)T({t:'Mangel beheben: '+x.n,b:'ht',art:'Sonstiges',notiz:'Bei der Prüfung am '+fdJ(am)+' gefunden (geprüft von '+wer+').',log:[{p:S.me,t:'Aus der Prüfung angelegt',am:now()}]});
   const txt='Geprüft am '+fdJ(am)+' von '+wer+': '+PRF_ERG[erg]+'. Nächster Prüftermin '+fdJ(nx)+(erg==='mangel'?(fest?'. Aufgabe „Mangel beheben“ angelegt':'. Im Inventar auf „in Reparatur“ gesetzt'):'');
   A.filter(t=>(fest?t.prf:t.inv)===x.id&&open(t)).forEach(t=>{t.fs='erledigt';logA(t,txt)});toast(x.n+': '+txt+'.');render()}
- else if(d.form==='invdel'){const x=INV.find(i=>i.id===+d.x),n=Math.min(Math.max(1,+val('id-m')||1),x.m),g=val('id-g'),cb=document.getElementById('id-ek'),ek=cb?cb.checked:false;
+ else if(d.form==='invdel'){const x=INV.find(i=>i.id===+d.x);if(!x)return;const n=Math.min(Math.max(1,+val('id-m')||1),x.m),g=val('id-g'),no=(val('id-no')||'').trim(),cb=document.getElementById('id-ek'),ek=cb?cb.checked:false;
+  // Nr. 14: ohne Recht nur melden – wird eine Aufgabe für Haus und Technik, der Gegenstand bleibt im Inventar
+  if(!invAusDarf()&&g!=='verbraucht'){const t=T({t:'Gemeldet: '+n+' × '+x.n+' '+g,b:'ht',art:'Sonstiges',invMeld:x.id,ersteller:S.me,notiz:pn(S.me)+' meldet: '+n+' × '+x.n+' ist '+g+(no?'. '+no:'')+'. Bitte prüfen und dann im Inventar austragen (Melden › Kaputt oder weg) oder auf „In Reparatur“ setzen.',log:[{p:S.me,t:'Aus dem Inventar gemeldet',am:now()}]});
+   S.invDel=null;S.invMeld=null;merke('Meldung: '+x.n,()=>{const i=A.indexOf(t);if(i>=0)A.splice(i,1);return true});toastUndo('An Haus und Technik gemeldet. '+x.n+' bleibt im Inventar, bis sie es prüfen.');render();return}
+  const betr=g==='verbraucht'?[]:invBetr(x);
+  if(betr.length&&!frag(x.n+' ist noch eingeplant: '+betr.join('; ')+'. Trotzdem '+n+' × austragen? Reservierungen bleiben beim Gegenstand gespeichert und kommen mit „Wieder ins Inventar“ zurück.'))return;
+  const m0=x.m,idx=INV.indexOf(x),neuVB=[],neuEK=[];let ausE=null;
   x.m-=n;let msg=n+' × '+x.n+' ausgetragen';
-  if(x.mb){if(g==='verbraucht'){const va=val('id-va');VB.push({inv:x.id,n:x.n,m:n,va,von:S.me,am:'19.11.',gemeldet:false});msg+=' für „'+va+'“'}if(x.m<x.mb&&!EK.some(e=>e.n===x.n)){EK.push({id:ekId++,n:x.n,m:x.mb-x.m,grund:'unter Mindestbestand ('+x.m+' da, mindestens '+x.mb+')',quelle:'Inventar',o:x.o,von:S.me,am:'19.11.'});msg+='. Bestand unter Minimum, steht jetzt auf der Einkaufsliste.'}else msg+='.'}
-  else{if(x.m<=0)INV.splice(INV.indexOf(x),1);if(ek){EK.push({id:ekId++,n:x.n,m:n,grund:g,quelle:'Inventar',o:x.o,von:S.me,am:'19.11.'});msg+=', steht auf der Einkaufsliste.'}else msg+='.'}
-  S.invDel=null;S.invMeld=null;toast(msg);render()}
+  if(x.mb&&g==='verbraucht'){const va=val('id-va');neuVB.push({inv:x.id,n:x.n,m:n,va,von:S.me,am:'19.11.',gemeldet:false});msg+=' für „'+va+'“'}
+  else{ausE={x,m:n,g,no,von:S.me,am:now(),betr};AUSG.push(ausE);if(x.m<=0)INV.splice(idx,1)}
+  if(x.mb){if(x.m<x.mb&&!EK.some(e=>e.n===x.n)){neuEK.push({id:ekId++,n:x.n,m:x.mb-x.m,grund:'unter Mindestbestand ('+x.m+' da, mindestens '+x.mb+')',quelle:'Inventar',o:x.o,von:S.me,am:'19.11.'});msg+='. Bestand unter Minimum, steht jetzt auf der Einkaufsliste.'}else msg+='.'}
+  else if(ek){neuEK.push({id:ekId++,n:x.n,m:n,grund:g,quelle:'Inventar',o:x.o,von:S.me,am:'19.11.'});msg+=', steht auf der Einkaufsliste.'}else msg+='.';
+  VB.push(...neuVB);EK.push(...neuEK);
+  merke(n+' × '+x.n+' ausgetragen',()=>{x.m=m0;if(!INV.includes(x))INV.splice(Math.min(idx,INV.length),0,x);const weg=(L,E)=>E.forEach(e=>{const i=L.indexOf(e);if(i>=0)L.splice(i,1)});weg(VB,neuVB);weg(EK,neuEK);if(ausE)weg(AUSG,[ausE]);return true});
+  S.invDel=null;S.invMeld=null;toastUndo(msg);render()}
  else if(d.form==='rem'){a.rem=val('rem-d');a.remAn=val('rem-an');logA(a,'Erinnerung am '+fd(a.rem)+' an '+REMAN[a.remAn]);S.form='';toast('Erinnerung gesetzt.');render()}
  else if(d.form==='zumiet'){const n=val('zm-n'),m=Math.max(1,+val('zm-m')||1),bei=val('zm-bei'),va=val('zm-va'),e=VA_E[va]||{};ZM.push({n,m,bei,va});
   T({ersteller:S.me,t:'Zumieten: '+m+' × '+n+' für '+va.replace(/ \(.*\)$/,''),b:'va',art:'Einkauf',p:S.me,frist:e.d||'',wv:e.d?new Date(Date.parse(e.d)-7*864e5).toISOString().slice(0,10):'',wvText:'Bestätigung vom Verleiher da?',
