@@ -5,7 +5,7 @@ function menge(m){return (+m||0).toLocaleString('de-DE',{maximumFractionDigits:2
 function ftEvents(){return E.filter(e=>e.b==='ft'&&!e.weg&&(e.cal==='va'||e.cal==='te'||(e.cal==='rb'&&!E.some(x=>x.cal==='va'&&x.b==='ft'&&x.d===e.d&&x.von===e.von)))).sort((a,b)=>a.d<b.d?-1:1)}
 function ftk(v){return FTK[v]||(FTK[v]={gs:[],ek:null,res:null,diesel:''})}
 function gg(id){return GER.find(g=>g.id===+id)}
-const UST_SP=0.07; // Speisen 7 % (Getränke 19 %) – mit der Steuerberatung bestätigen
+const UST_SP=0.07,UST_GE=0.19; // Speisen 7 % (Getränke 19 %) – mit der Steuerberatung bestätigen
 const BASIS={kg:['kg',1],g:['kg',0.001],l:['l',1],ml:['l',0.001],'Stück':['Stück',1]};
 function zutTxt(z){if(z.ppp){const p=ZP[z.n];return '1 Packung'+(p&&p.pe==='Packung'&&p.inh?' ('+menge(p.inh)+' '+p.inhE+')':'')+' reicht für '+menge(z.ppp)+' Portionen'}return menge(z.m)+' '+z.e+' je Portion'}
 function zpTxt(n){const p=ZP[n];if(!p||!p.preis)return '';return eur(p.preis)+' je '+(p.pe==='Packung'?'Packung'+(p.inh?' ('+menge(p.inh)+' '+p.inhE+')':''):p.pe)+(p.tag?' · ca., Tagespreis ('+((p.hist||[]).length>1?'Schnitt der letzten '+p.hist.length+' Einkäufe':'erst ein Einkauf')+')':'')}
@@ -77,13 +77,15 @@ function vFoodtruck(){if(!canFt())return vFtAlle();
  h+='<h2>Inventar für diesen Einsatz</h2><section class="panel">'+(inv.length?'<div class="scroll"><table><thead><tr><th>Gegenstand</th><th>Anzahl</th><th>Ort</th><th>Am '+fd(e.d)+'</th></tr></thead><tbody>'+inv.map(o=>{const r=o.x.res.filter(z=>z.d===e.d),mein=r.some(z=>z.z===v);return '<tr><td>'+esc(o.x.n)+'</td><td>'+o.n+'</td><td>'+esc(o.x.o)+'</td><td>'+(mein?'<span class="chip ok">reserviert</span>':r.length?'<span class="chip warn">belegt: '+esc(r[0].z)+'</span>':o.x.st==='reparatur'?'<span class="chip crit">in Reparatur</span>':'<span class="chip">frei</span>')+'</td></tr>'}).join('')+'</tbody></table></div>'+
   '<div class="row" style="margin-top:8px"><button class="primary" data-act="ftres">Reservieren und in die Packliste</button></div><p class="muted" style="font-size:.8125rem">Reserviert die Gegenstände für den Tag und schreibt sie in die Packliste des Foodtruck-Vorgangs an diesem Tag.</p>':'<p class="muted">Kommt von selbst aus den Gerichten auf der Speisekarte.</p>')+'</section>';
  // Kalkulation
- const ist=p=>istW(v,p),iu=ist('Essen und Foodtruck'),iw=ist('Wareneinsatz Getränke und Essen'),idi=ist('Diesel'),strich=k.gs.reduce((s,x)=>s+(+x.preis||0)*(+x.verk||0),0);
+ const ist=p=>istW(v,p),SP7=['Essen und Foodtruck','Catering (wir bieten an)'],echt=(FIN[v]||[]).filter(x=>!finPlan(x)),iu=echt.filter(x=>x.art==='Einnahme'&&SP7.includes(katVon(x))).reduce((s,x)=>s+x.b,0),i19=echt.filter(x=>x.art==='Einnahme'&&!SP7.includes(katVon(x))).reduce((s,x)=>s+x.b,0),iaus=echt.filter(x=>x.art==='Ausgabe').reduce((s,x)=>s+x.b,0),iw=ist('Wareneinsatz Getränke und Essen'),idi=ist('Diesel'),irest=iaus-iw-idi,ihat=iu||i19||iaus,iust=iu-iu/(1+UST_SP)+i19-i19/(1+UST_GE),strich=k.gs.reduce((s,x)=>s+(+x.preis||0)*(+x.verk||0),0);
  h+='<h2>Kalkulation</h2><section class="panel"><div class="scroll"><table><thead><tr><th>Posten</th><th>Plan</th><th>Ist</th></tr></thead><tbody>'+
-  '<tr><td>Verkauf Foodtruck (brutto, mit MwSt.)</td><td>'+eur(pl.um)+'</td><td>'+(iu?eur(iu):'<span class="muted">nach der Kasse</span>')+'</td></tr>'+
-  '<tr><td>Umsatzsteuer 7 % (Speisen)</td><td>– '+eur(pl.um-pl.um/(1+UST_SP))+'</td><td>'+(iu?'– '+eur(iu-iu/(1+UST_SP)):'')+'</td></tr>'+
+  '<tr><td>Verkauf Speisen und Catering (brutto, 7 %)</td><td>'+eur(pl.um)+'</td><td>'+(iu?eur(iu):'<span class="muted">nach der Kasse</span>')+'</td></tr>'+
+  '<tr><td>Getränke und Sonstiges (brutto, 19 %)</td><td class="muted">–</td><td>'+(i19?eur(i19):'')+'</td></tr>'+
+  '<tr><td>Umsatzsteuer (7 % und 19 %)</td><td>– '+eur(pl.um-pl.um/(1+UST_SP))+'</td><td>'+(iu||i19?'– '+eur(iust):'')+'</td></tr>'+
   '<tr><td>Wareneinsatz (netto)</td><td>– '+eur(pl.we)+'</td><td>'+(iw?'– '+eur(iw):'<span class="muted">Belege eintragen</span>')+'</td></tr>'+
   '<tr><td>Diesel (netto)</td><td><input type="number" step="0.01" min="0" style="width:90px" data-ftk="diesel" value="'+esc(k.diesel)+'" aria-label="Diesel geplant in Euro"></td><td>'+(idi?'– '+eur(idi):'<span class="muted">Tankbeleg eintragen</span>')+'</td></tr>'+
-  '<tr><td><strong>Ergebnis (netto)</strong></td><td><strong>'+eur(pl.um/(1+UST_SP)-pl.we-pl.die)+'</strong></td><td><strong>'+(iu||iw||idi?eur(iu/(1+UST_SP)-iw-idi):'–')+'</strong></td></tr></tbody></table></div>'+
+  '<tr><td>Weitere Kosten (Genehmigungen, PayPal-Gebühren, Sonstiges)</td><td class="muted">–</td><td>'+(irest?'– '+eur(irest):'')+'</td></tr>'+
+  '<tr><td><strong>Ergebnis (netto)</strong></td><td><strong>'+eur(pl.um/(1+UST_SP)-pl.we-pl.die)+'</strong></td><td><strong>'+(ihat?eur(iu/(1+UST_SP)+i19/(1+UST_GE)-iaus):'–')+'</strong></td></tr></tbody></table></div>'+
   '<p class="muted" style="font-size:.8125rem">Der Verein ist in der Gastro umsatzsteuerpflichtig (Speisen 7 %, Getränke 19 %). Deshalb rechnet die Kalkulation netto: Einkaufspreise und Diesel ohne MwSt. eintragen, die Vorsteuer bekommt der Verein zurück. Die Ist-Spalte zeigt die Ausgaben so, wie sie in den Finanzen gebucht sind. Steuersätze bitte mit der Steuerberatung bestätigen.</p>'+
   (strich?'<p class="muted" style="font-size:.8125rem">Laut Strichliste verkauft: '+eur(strich)+'. Weicht das stark von der Kasse ab, bitte nachzählen.</p>':'')+'</section>';
  // Einnahmen und Ausgaben
