@@ -125,7 +125,9 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   if(fpNichtL(FP[k]).includes(art)){const hi=(FP[k].st||{}).nichtH;toast('Der Geldgeber zahlt keine '+art+'. Diese Position gehört nicht in den Finanzplan.'+(hi?' Hinweis vom Geldgeber: '+hi:''));return}
   if(FP[k].pos.some(p=>p.n.toLowerCase()===n.toLowerCase())){toast('Die Position „'+n+'“ gibt es schon.');return}FP[k].pos.push({n,b,art});toast('Position „'+n+'“ hinzugefügt.');render()}
  else if(d.form==='honrech'){const b=+val('hr-b'),fl=document.getElementById('hr-datei'),dt=fl&&fl.files&&fl.files[0]?fl.files[0].name:'';if(!dt){toast('Bitte die Rechnung als PDF oder Foto anhängen. Ohne sie kann Finanzen nicht zahlen.');return}
-  const pl=pp().proj||[],hw=val('hr-hv')||'',hx=hw.slice(0,3)==='hv:'?hvFind(hw.slice(3)):null,pj=hx?hx.k:hw.slice(0,3)==='pj:'?hw.slice(3):pl.length>1?val('hr-proj'):(pl[0]||'–');if(!pj){toast('Bitte wählen, wofür die Rechnung ist.');return}
+  if((pp().proj||[]).length&&!projOffen().length){toast('Dein Auftrag ist abgeschlossen. Neue Rechnungen dafür bitte direkt mit Finanzen klären.');return}
+  const pl=projOffen(),hw=val('hr-hv')||'',hx=hw.slice(0,3)==='hv:'?hvFind(hw.slice(3)):null,pj=hx?hx.k:hw.slice(0,3)==='pj:'?hw.slice(3):pl.length>1?val('hr-proj'):(pl[0]||'–');if(!pj){toast('Bitte wählen, wofür die Rechnung ist.');return}
+  if(ksZu(pj)){toast('„'+fpKurz(pj)+'“ ist abgeschlossen. Neue Rechnungen dafür bitte direkt mit Finanzen klären.');return}
   if(val('hr-dat')>HEUTE){toast('Das Rechnungsdatum liegt nach heute. Bitte prüfen.');return}
   const nr=(val('hr-nr')||'').trim(),alt=BEL.find(x=>x.von===S.me&&x.hon&&x.st!=='ersetzt'&&(x.hon.nr||'').trim().toLowerCase()===nr.toLowerCase());
   if(alt&&!belOffen(alt)){toast('Rechnung Nr. '+nr+' hat Finanzen schon übernommen (eingereicht '+alt.am+'). Eine Korrektur geht nur über Finanzen, bitte dort melden.');return}

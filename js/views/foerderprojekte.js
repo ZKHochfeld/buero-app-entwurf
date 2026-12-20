@@ -83,7 +83,7 @@ const hvHatRe=v=>!!v.id&&BEL.some(b=>b.hon&&b.hon.hv===v.id);
 const hvStoTxt=v=>v.storno?'storniert am '+esc(v.storno.am)+' von '+esc(pn(v.storno.p))+' · Grund: '+esc(v.storno.grund):'';
 const hvAbger=(v,ohne)=>v.id?BEL.filter(b=>b.hon&&b.hon.hv===v.id&&b.st!=='ersetzt'&&b!==ohne).reduce((s,b)=>s+Math.round(b.betrag*100),0):0;
 const hvStand=v=>{const a=hvAbger(v),g=hvSum(v);return 'abgerechnet '+cent(a)+' von '+cent(g)+(a>g?' <span class="chip warn">'+cent(a-g)+' über Vertrag</span>':' · offen '+cent(g-a))};
-function hrHvHtml(){const L=[],pl=pp().proj||[];pl.forEach(k=>{if(FP[k]&&!FP[k].ab)(FP[k].hv||[]).forEach(v=>{if(v.p===S.me&&v.id&&!v.storno)L.push({k,v})})});if(!L.length)return '';
+function hrHvHtml(){const L=[],pl=projOffen();pl.forEach(k=>{if(FP[k]&&!FP[k].ab)(FP[k].hv||[]).forEach(v=>{if(v.p===S.me&&v.id&&!v.storno)L.push({k,v})})});if(!L.length)return '';
  return '<label class="grow">Wofür ist die Rechnung?<select id="hr-hv" required>'+(L.length>1?'<option value="">Bitte wählen</option>':'')+L.map(({k,v})=>'<option value="hv:'+esc(v.id)+'">Vertrag: '+esc(v.leist)+' ('+esc(fpKurz(k))+', offen '+cent(Math.max(0,hvSum(v)-hvAbger(v)))+')</option>').join('')+pl.map(k=>'<option value="pj:'+esc(k)+'">ohne Vertrag: '+esc(fpKurz(k))+'</option>').join('')+'</select></label>'}
 function fpHvHtml(k,i,ro){const f=FP[k],H=f.hv||[],ed=!ro&&fpAnlDarf(),st=f.st||{},hk=P.filter(q=>machtProj(q.id)&&(q.proj||[]).includes(k));
  let h='<h3>Honorarverträge</h3><section class="panel"><p class="muted" style="margin-top:0;font-size:.8125rem">Je Honorarkraft und Projekt ein Vertrag. Die Position im Finanzplan sorgt später dafür, dass ihre Rechnungen richtig gebucht werden.</p>';

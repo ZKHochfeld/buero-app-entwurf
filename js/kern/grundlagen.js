@@ -113,6 +113,8 @@ const isMem=(b,p)=>M.some(m=>m.b===b&&m.p===p&&m.status==='aktiv');
 const canSee=b=>!bb(b).s||isMem(b,S.me);
 // Zugangsarten: team (wie bisher), einsatz (nur eigene Einsätze), projekt (nur eigenes Projekt + Einkauf)
 const pp=id=>P.find(p=>p.id===(id||S.me))||{};
+// Abgeschlossenes Förderprojekt (Verwendungsnachweis eingereicht): kein Topf mehr für neue Belege, Rechnungen, Kostenstellen (R4-FP-01, 20.12.2026)
+const ksZu=k=>typeof FP!=='undefined'&&!!FP[k]&&!!FP[k].ab,projOffen=()=>(pp().proj||[]).filter(k=>!ksZu(k));
 const zg=id=>pp(id).zugang||'team';
 const ZUG={team:'Team',einsatz:'nur Einsatz',projekt:'nur Projekt'};
 // Team-Leute koennen zusaetzlich bei Einsaetzen (Einsatzbereich, Lohn, Stundenzettel) oder in Projekten (Honorar) arbeiten (Oezkan 14.12.2026)

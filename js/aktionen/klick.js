@@ -226,6 +226,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='belminus'){const x=belLesen();x.teile.splice(+d.j,1);if(x.teile.length===1)x.teile[0].b='';render()}
  else if(act==='belok'){const b=BEL.find(x=>x.id===+d.id);if(!b)return;const n=b.teile.length;
   b.teile.forEach((t,j)=>{const s=document.getElementById('bz-'+b.id+'-'+j);t.zweck=s?s.value:ksVorschlag(t);const k=document.getElementById('bk-'+b.id+'-'+j);t.kat=k?k.value:belKatV(b,t,j);const fp=document.getElementById('bp-'+b.id+'-'+j);if(FP[t.zweck]&&FP[t.zweck].pos.length)t.fpos=fp?fp.value:(t.fpos||fpPosV(b,t));const bb=document.getElementById('bb-'+b.id+'-'+j);if(bb)t.b=bb.value===''?'':+bb.value});
+  {const t=b.teile.find(t=>ksZu(t.zweck));if(t){toast('„'+fpKurz(t.zweck)+'“ ist abgeschlossen, der Verwendungsnachweis ist eingereicht. Darauf wird nichts mehr gebucht. Bitte einen anderen Topf wählen.');render();return}}
   if(b.teile.some(t=>FP[t.zweck]&&FP[t.zweck].pos.length&&!t.fpos)){toast('Förderprojekt: Bitte die Position im Finanzplan wählen.');render();return}
   if(b.teile.some(t=>!t.kat)){toast(n>1?'Bitte für jeden Teil eine Kategorie wählen.':'Bitte zuerst die Kategorie wählen.');render();return}
   {const t=b.teile.find(t=>fpNichtArt(t.zweck,t.kat));if(t){const h=(FP[t.zweck].st||{}).nichtH;toast('Der Geldgeber zahlt keine '+fpNichtArt(t.zweck,t.kat)+'. Diesen Beleg bitte nicht auf das Projekt buchen.'+(h?' Hinweis vom Geldgeber: '+h:''));render();return}}
