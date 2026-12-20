@@ -178,8 +178,15 @@ function abwesend(p,d){return !!d&&E.some(e=>e.cal==='ur'&&e.p===p&&eAn(e,d))}
 const urlaubSperre=t=>isEinsatz(t)&&abwesend(S.me,t.datum),URL_CHIP='<span class="chip warn">Du bist an dem Tag abwesend</span>';
 function urlaubOk(t){if(urlaubSperre(t)){toast('Am '+fd(t.datum)+' bist du laut Urlaubskalender abwesend. Diesen Einsatz kannst du nicht übernehmen.');return false}
  if(!isEinsatz(t)&&t.frist&&abwesend(S.me,t.frist))return frag('Die Frist ('+fd(t.frist)+') fällt in deinen Urlaub. Trotzdem übernehmen?');return true}
+// Zwei Einsätze gleichzeitig (R3-PERS-02, Özkan 20.12.2026, Weg A = Sperre): gleiche Person, Zeiten überschneiden sich, auch über Mitternacht.
+// mitAnfrage: auch Einsätze zählen, für die die Person erst angefragt ist (für „Wer kann?“)
+function einsatzKonflikt(p,a,mitAnfrage){if(!p||!isEinsatz(a)||!a.von)return null;const s=x=>({d:x.datum,von:x.von,bis:x.bis});
+ return A.find(x=>x!==a&&x.p===p&&isEinsatz(x)&&x.von&&(x.z==='zugesagt'||(mitAnfrage&&x.z==='angefragt'))&&ueberlapp(s(x),s(a)))||null}
+function konfliktOk(t){const x=einsatzKonflikt(S.me,t);if(!x)return true;
+ toast('Du hast zu der Zeit schon einen Einsatz: „'+x.t+'“, '+fd(x.datum)+', '+x.von+'–'+x.bis+'. Bitte erst dort absagen.');return false}
 function verfuegbar(p,a){
  if(abwesend(p,a.datum))return {ok:false,txt:'abwesend'};
+ const k=einsatzKonflikt(p,a,true);if(k)return {ok:false,txt:(k.z==='angefragt'?'schon angefragt ':'hat schon Einsatz ')+k.von+'–'+k.bis+' ('+esc(k.t)+')'};
  const vs=V.filter(x=>x.p===p&&x.tag===wt(a.datum)&&x.von<=a.von&&x.bis>=a.bis);
  if(!vs.length)return {ok:false,txt:'keine Zeit eingetragen'};
  const v=vs.find(x=>!(x.b||[]).length||x.b.includes(a.b));

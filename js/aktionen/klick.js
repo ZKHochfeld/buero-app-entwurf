@@ -294,7 +294,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='webfotoweg'){const w=webWb(E[+d.i]),f=w.foto;w.foto='';merke('Foto für die Webseite entfernt',()=>{if(!w.foto)w.foto=f},()=>w.foto?'da':'weg');toastUndo('Foto entfernt.');render()}
  else if(act==='webab'){const e=E[+d.i];e.web=false;toast('Von der Webseite genommen: „'+e.t+'“ steht nicht mehr im Veranstaltungskalender der Webseite.');render()}
  else if(act==='fest'){E[+d.i].st='fest';toast('Fest gebucht.');render()}
- else if(act==='einNehme'){const t=A.find(x=>x.id===+d.id);if(t&&!urlaubOk(t))return;if(t&&!t.p){t.p=S.me;t.z='zugesagt';t.abg=null;logA(t,'Übernommen');toast('Eingetragen. Danke!')}render()}
+ else if(act==='einNehme'){const t=A.find(x=>x.id===+d.id);if(t&&!urlaubOk(t))return;if(t&&!t.p&&!konfliktOk(t))return;if(t&&!t.p){t.p=S.me;t.z='zugesagt';t.abg=null;logA(t,'Übernommen');toast('Eingetragen. Danke!')}render()}
  else if(act==='fpanl'){if(!isAdm(S.me))return;const q=P.find(x=>x.id===d.p);if(!q)return;q.fpAnl=!q.fpAnl;toast(q.name+(q.fpAnl?' darf jetzt Förderprojekte anlegen.':' darf keine Förderprojekte mehr anlegen.'));render()}
 else if(act==='hkproj'){const q=P.find(x=>x.id===d.p),k=fpListe()[+d.k];if(!q||!k)return;q.proj=q.proj||[];const i=q.proj.indexOf(k);if(i<0)q.proj.push(k);else q.proj.splice(i,1);toast(q.name+(i<0?' gehört jetzt zu „'+fpKurz(k)+'“.':' gehört nicht mehr zu „'+fpKurz(k)+'“.'+(q.proj.length?'':' Jetzt ohne Förderprojekt.')));render()}
  else if(act==='zugang'){const q=P.find(x=>x.id===d.p),vor=zg(q.id);q.zugang=d.z;if(d.z==='team'){if(vor==='einsatz')q.zEin=true;if(vor==='projekt')q.zProj=true}if(d.z==='einsatz'&&!q.fach)q.fach='Theke';if(d.z==='projekt'&&!q.proj)q.proj=[];toast(q.name+': Zugang '+ZUG[d.z]+'.');render()}
@@ -313,11 +313,12 @@ else if(act==='hkproj'){const q=P.find(x=>x.id===d.p),k=fpListe()[+d.k];if(!q||!
   stempeln(a,d.w==='ab'?'ab':'an',now().slice(-5),false)}
  else if(act==='zusage'){const t=A.find(x=>x.id===+d.id);if(!t)return;
   if(d.z==='zugesagt'&&urlaubSperre(t)){toast('Am '+fd(t.datum)+' bist du laut Urlaubskalender abwesend. Zusagen geht nicht, bitte absagen.');return}
+  if(d.z==='zugesagt'&&(!t.p||t.p===S.me)&&!konfliktOk(t))return; // R3-PERS-02: nicht zwei Einsätze gleichzeitig
   // Absagen: bei schon zugesagtem Einsatz erst nachfragen, danach 10 Sekunden „Rückgängig“ (Probelauf Ehrenamt mit Handy, 05.12.2026)
   if(d.z==='abgesagt'){const q='Einsatz „'+t.t+'“ am '+fd(t.datum)+' wirklich absagen? Die zuständige Person sieht das.';if(t.z==='zugesagt'){if(!frag(q))return;JA.delete(q)}
    const st=aStand(t);t.abg={von:t.p||S.me,abs:1};t.p='';t.z='';logA(t,'Einsatz abgesagt, Platz wieder frei');merke('Abgesagt: „'+t.t+'“',()=>aZurueck(t,st,'Absage zurückgenommen'),aZust(t));toastUndo('Abgesagt. Der Platz ist wieder frei, die zuständige Person sieht das.');render();return}
   const vorher=t.abg&&t.abg.abs&&!t.p?'abgesagt':t.z;if(!t.p){t.p=S.me;t.abg=null}t.z=d.z;logA(t,vorher==='abgesagt'?'Doch zugesagt (nach Absage)':'Zugesagt');toast('Zugesagt. Danke!');render()}
- else if(act==='anfragen'){a.ext=null;a.abg=null;a.p=d.p;a.z='angefragt';logA(a,pn(d.p)+' angefragt');toast(pn(d.p)+' wurde angefragt und bekommt einen Hinweis.');render()}
+ else if(act==='anfragen'){const k=einsatzKonflikt(d.p,a,true);if(k){toast(pn(d.p)+' hat zu der Zeit schon einen Einsatz: „'+k.t+'“, '+k.von+'–'+k.bis+'.');return}a.ext=null;a.abg=null;a.p=d.p;a.z='angefragt';logA(a,pn(d.p)+' angefragt');toast(pn(d.p)+' wurde angefragt und bekommt einen Hinweis.');render()}
  else if(act==='zdel'){const i=V.findIndex(x=>x.id===+d.id);if(i>-1){const v=V[i],txt=v.tag+' '+v.von+'–'+v.bis;V.splice(i,1);
   merke('Zeit entfernt: '+txt,()=>{if(!V.includes(v))V.splice(Math.min(i,V.length),0,v)},()=>V.includes(v)?'da':'weg');toastUndo('Entfernt: '+txt)}render()}
  else if(act==='neueVorlage'){VL.push({id:VL.length+1,b:d.b,name:'Ablauf '+bb(d.b).name,items:[],bst:[]});S.tab='ablaeufe';render()}
