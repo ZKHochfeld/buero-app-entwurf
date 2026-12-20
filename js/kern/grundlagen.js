@@ -192,6 +192,12 @@ function urlaubOk(t){if(urlaubSperre(t)){toast('Am '+fd(t.datum)+' bist du laut 
 // mitAnfrage: auch Einsätze zählen, für die die Person erst angefragt ist (für „Wer kann?“)
 function einsatzKonflikt(p,a,mitAnfrage){if(!p||!isEinsatz(a)||!a.von)return null;const s=x=>({d:x.datum,von:x.von,bis:x.bis});
  return A.find(x=>x!==a&&x.p===p&&isEinsatz(x)&&x.von&&(x.z==='zugesagt'||(mitAnfrage&&x.z==='angefragt'))&&ueberlapp(s(x),s(a)))||null}
+// Zusage ersetzen (Nr. 06 / R3-PERS-01, Özkan 20.12.2026, F10 b): nur mit Rückfrage, Hinweis an die Person, „Rückgängig“; wer schon gestempelt hat, bleibt drin
+function ersatzOk(a,neuN){const vor=a.p?pn(a.p):a.ext?(EX.find(x=>x.id===a.ext)||{}).n:'';
+ if(a.p&&a.stz&&a.stz.an){toast(vor+' hat für diesen Einsatz schon gestempelt. Austauschen geht nicht mehr, sonst fehlt die Zeit im Stundenzettel. Bitte mit '+vor+' klären.');return null}
+ if(a.z!=='zugesagt'||!vor)return {};
+ if(!frag(vor+' hat zugesagt. Wirklich stattdessen '+neuN+' anfragen?'+(a.p?' '+vor+' ist dann nicht mehr eingeplant und bekommt einen Hinweis.':'')))return null;
+ return {vor,p:a.p||''}}
 function konfliktOk(t){const x=einsatzKonflikt(S.me,t);if(!x)return true;
  toast('Du hast zu der Zeit schon einen Einsatz: „'+x.t+'“, '+fd(x.datum)+', '+x.von+'–'+x.bis+'. Bitte erst dort absagen.');return false}
 function verfuegbar(p,a){
@@ -217,7 +223,7 @@ function hinweise(){const me=S.me,h=[];
   else if(a.p===me&&open(a)&&a.frist&&a.frist>=HEUTE&&a.frist<=dPlus(HEUTE,2))h.push({a,t:'Frist naht: '+a.t+' ('+fd(a.frist)+')'});
   if(a.p===me&&open(a)&&isEinsatz(a)&&a.datum>=HEUTE&&abwesend(me,a.datum))h.push({a,t:'Einsatz in deinem Urlaub: '+a.t+' ('+fd(a.datum)+') – bitte abgeben'});
   else if(a.p===me&&open(a)&&!isEinsatz(a)&&a.frist&&a.frist>=HEUTE&&abwesend(me,a.frist)&&!(a.uebg&&a.uebg.von===me))h.push({a,t:'Frist fällt in deinen Urlaub: '+a.t+' ('+fd(a.frist)+') – abgeben?'});
-  if(a.ueb&&a.ueb.von===me&&!a.ueb.gesehen)h.push({a,t:pn(a.ueb.an)+' hat deine Aufgabe übernommen: '+a.t});
+  if(a.ueb&&a.ueb.von===me&&!a.ueb.gesehen)h.push({a,t:a.ueb.anfrage?pn(a.ueb.durch)+' hat statt dir '+a.ueb.anN+' angefragt: '+a.t+' ('+fd(a.datum)+'). Du bist dort nicht mehr eingeplant.':pn(a.ueb.an)+' hat deine Aufgabe übernommen: '+a.t});
   if(a.uebg&&a.uebg.an===me&&a.p!==me&&open(a)&&dPlus(a.uebg.ende,3)>=HEUTE)h.push({a,t:'Übergabe von '+pn(a.uebg.von)+' (Urlaub '+uebZr(a.uebg.d,a.uebg.ende)+'): '+a.t});
   a.hilfe.forEach(x=>{if(x.an===me&&x.st==='offen'&&open(a))h.push({a,t:pn(x.von)+' braucht Hilfe: '+a.t,z:x.am});else if(x.von===me&&x.st!=='offen')h.push({a,t:pn(x.an)+(x.st==='hilft'?' hilft dir: ':' kann gerade nicht helfen: ')+a.t,z:x.am})});
   if(a.wv&&a.wv<=HEUTE&&open(a)&&a.p===me)h.push({a,t:'Wiedervorlage: '+a.wvText});

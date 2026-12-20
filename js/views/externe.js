@@ -13,9 +13,9 @@ function extHtml(a){const e=a.ext&&EX.find(x=>x.id===a.ext);
   '<p class="muted" style="font-size:.8125rem">Die Anfrage geht als Termineinladung aus Outlook an '+esc(e.k)+'. Die Antwort tragt ihr hier ein. In der echten App könnte das später von selbst passieren.</p>'+
   '<details><summary>Entwurf der Einladung ansehen</summary><p style="font-size:.8125rem;background:var(--surface-2);padding:8px;border-radius:8px;white-space:pre-line">'+esc(einladung(a,e))+'</p></details>'+
   '<div class="row" style="margin-top:8px">'+(a.z==='angefragt'?'<button class="small primary" data-act="extz" data-z="zugesagt">Zusage eingegangen</button><button class="small" data-act="extz" data-z="abgesagt">Absage eingegangen</button>':'')+'<button class="small" data-act="extweg">Andere Person wählen</button></div></section>';
- const pa=EX.filter(x=>!a.fach||x.f===a.fach);
+ const pa=EX.filter(x=>!a.fach||x.f===a.fach),gest=!!(a.p&&a.stz&&a.stz.an);if(gest)return ''; // Nr. 06: wer gestempelt hat, bleibt drin
  return '<section class="panel"><h3>Externe anfragen'+(a.fach?' (Fachgebiet '+esc(a.fach)+')':'')+'</h3><p class="muted" style="font-size:.8125rem;margin-top:0">Wenn niemand aus dem Team passt, zum Beispiel für die Tontechnik.</p><ul class="list">'+
- pa.map(x=>'<li><div class="main">'+esc(x.n)+' <span class="chip">'+esc(x.f)+'</span>'+(x.notiz?'<div class="muted" style="font-size:.8125rem">'+esc(x.notiz)+'</div>':'')+'</div><button class="small" data-act="exta" data-x="'+x.id+'">Anfragen</button></li>').join('')+'</ul>'+
+ pa.map(x=>'<li><div class="main">'+esc(x.n)+' <span class="chip">'+esc(x.f)+'</span>'+(x.notiz?'<div class="muted" style="font-size:.8125rem">'+esc(x.notiz)+'</div>':'')+'</div><button class="small" data-act="exta" data-x="'+x.id+'">'+(a.z==='zugesagt'&&a.p?'Statt '+esc(pn(a.p))+' anfragen':'Anfragen')+'</button></li>').join('')+'</ul>'+
  (a.fach?'<button class="link" data-act="alleext">Alle Externen zeigen</button>':'')+'</section>'}
 // Externe: wo ist die Person angefragt oder eingesetzt? Kommende zuerst, Vergangene nur die letzten 2
 function exEins(id){const l=A.filter(a=>a.ext===id&&a.datum),k=l.filter(a=>a.datum>=HEUTE).sort((p,q)=>p.datum.localeCompare(q.datum)),v=l.filter(a=>a.datum<HEUTE).sort((p,q)=>q.datum.localeCompare(p.datum)).slice(0,2);
