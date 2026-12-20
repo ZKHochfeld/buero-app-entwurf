@@ -29,7 +29,7 @@ function kiLog(o){KIPL();const x=Object.assign({id:kipId++,am:now(),von:S.me,sta
 function kiDone(m,st){const x=KIPL().find(k=>k.stand==='zu prüfen'&&Object.keys(m).every(q=>k[q]===m[q]));if(x){x.stand=st;x.pv=S.me;x.pam=now()}}
 const WZ=['alex'],wz=()=>!!S.me&&(WZ.includes(S.me)||M.some(m=>m.b==='fi'&&m.p===S.me&&m.status==='aktiv'));
 function T(o){const a=Object.assign({id:++nid,seit:HEUTE,blk:null,parent:null,p:'',frist:'',fs:'offen',art:'Büro',z:'',grund:'',k:[],pack:null,datum:'',von:'',bis:'',notiz:'',wv:'',wvText:'',ks:'',log:[],ext:null,fach:'',rider:null,rechnung:null,kasse:null,mit:[],erl:'einer',done:{},rem:'',remAn:'zust',ersteller:'',inv:null,hilfe:[],pflicht:null},o);A.push(a);return a}
-const KS=['–','Eigenveranstaltung','Vermietung','Projekt Nachbarschaft (Fördermittel)','Kinder und Jugend (Fördermittel)','Café','Foodtruck','Verein allgemein'];
+const KS=['–','Eigenveranstaltung','Vermietung','Projekt Nachbarschaft (Fördermittel)','Kinder und Jugend (Fördermittel)','Bar und Gastronomie','Foodtruck','Verein allgemein'];
 // Getränkekarte und Lager der Bar, übernommen aus „Kalkulation Getränke“ (Stand 29.10.2026). Gerechnet wird jetzt in der App (Reiter „Kalkulation“).
 const BKAT=['Cocktails','Longdrinks','Shots','Specials','Bier','Wein und Sekt','Softdrinks und Säfte']
 // Einzelgetränke ohne Rezept (kein Zutaten-Feld, kein „Rezept drucken“)

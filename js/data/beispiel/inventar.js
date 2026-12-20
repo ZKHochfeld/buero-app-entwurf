@@ -15,7 +15,7 @@ INV.push({id:12,k:'Geschirr und Gläser',n:'Einwegbecher (Verbrauch)',m:200,mb:1
 INV.push({id:13,k:'Geschirr und Gläser',n:'Pommesschalen (Verbrauch)',m:170,mb:150,o:'Foodtruck, Fach unten',res:[]});
 INV.push({id:14,k:'Küche',n:'Friteuse',m:1,o:'Foodtruck',res:[]},{id:15,k:'Küche',n:'Kochtopf 10 l',m:2,o:'Küche, Regal 1',res:[]},{id:16,k:'Küche',n:'Löffel, Kellen und Zangen (Kiste)',m:1,o:'Foodtruck, Schublade',res:[]});
 INV.push({id:17,k:'Fahrzeug',n:'Vereinsauto',m:1,o:'Hof',res:[]});
-const FB=[{d:'2026-11-18',fz:17,von:'sam',km1:48210,km2:48236,zweck:'Einkauf Großmarkt (Café)'}];
+const FB=[{d:'2026-11-18',fz:17,von:'sam',km1:48210,km2:48236,zweck:'Einkauf Großmarkt (Bar und Gastronomie)'}];
 const PREIS={2:1200,5:45,7:110,8:900,9:150,10:350,11:0.12,12:0.08,13:0.05};
 // Pruefungen fest im Haus (Oezkan 13.12.2026): wie die Kabeltrommel, aber ohne Inventareintrag; gehoert zur Haustechnik (Reiter „Pruefungen“)
 const PRFH=[{id:'h1',n:'Licht im Saal',o:'Saal',pr:'2026-11-14',prLog:[]}];let prfhNr=2;
