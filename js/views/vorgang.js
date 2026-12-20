@@ -48,6 +48,17 @@ function raumAfHtml(a,p){const tx=a.t+' '+(p?p.t:''),o=RAEUME.find(r=>a.t.includ
  const da=E.filter(e=>e.cal==='rb'&&e.o===o&&e.d===d);
  let h='<section class="panel"><h3>'+esc(o)+' am '+fd(d)+'</h3>'+(da.length?'<p style="margin:0 0 4px"><strong>Schon in der Raumbelegung:</strong></p><ul style="margin:0 0 6px;padding-left:18px">'+da.map(e=>'<li>'+zeitE(e)+' · '+esc(e.t)+' · '+ST[e.st]+'</li>').join('')+'</ul>':'<p class="muted" style="margin:0">'+(open(a)?'An dem Tag ist der '+esc(o)+' noch frei.':'Kein Eintrag in der Raumbelegung gefunden.')+'</p>')+'</section>';
  if(!open(a))return h;const war=S.rbDraft;if(!war)S.rbDraft={o,d,von:'18:00',bis:'22:00',t:wof,st:'angefragt'};try{h+=raumFormHtml()}finally{if(!war)S.rbDraft=null}return h}
+// Aufbau einer Projekt-Honorarkraft (z. B. Kim, Özkan 20.12.2026): bleibt bei ihr; sie kann Hilfe holen, aus dem Inventar reservieren und von außen ausleihen (geht an Haus und Technik)
+function aufbauHtml(a){if(!a.datum||!a.p||planbar(a.p))return '';const d=a.datum,z=a.t,eq=INV.filter(x=>(x.res||[]).some(r=>r.d===d&&r.z===z)),am=x=>(x.res||[]).filter(r=>r.d===d&&r.z!==z),zm=ZM.filter(m=>m.aufgabe===a.id);
+ return '<section class="panel"><h3>Für den Aufbau am '+fd(d)+'</h3>'+
+  '<p style="margin:0 0 12px"><strong>Hilfe holen:</strong> Brauchst du jemanden zum Mithelfen? Drück oben auf „Hilfe“ und wähle eine Person. Sie bekommt deine Bitte als Nachricht. Die Aufgabe bleibt bei dir.</p>'+
+  '<p style="margin:0 0 4px"><strong>Aus dem Inventar</strong> <span class="muted">('+(eq.length?eq.length+' reserviert':'noch nichts reserviert')+')</span></p>'+
+  (eq.length?'<ul class="list">'+eq.map(x=>'<li><div class="main">'+esc(x.n)+'<div class="muted" style="font-size:.8125rem">'+esc(x.o||'')+'</div></div><button class="small" data-act="afresweg" data-a="'+a.id+'" data-x="'+x.id+'">Nicht mehr nötig</button></li>').join('')+'</ul>':'')+
+  '<form class="inline" data-form="afres" data-a="'+a.id+'" style="margin:6px 0 14px"><label class="grow">Was brauchst du?<select id="ar-x">'+INV.filter(x=>!eq.includes(x)&&x.k!=='Fahrzeug').map(x=>'<option value="'+x.id+'">'+esc(x.n)+(x.st==='reparatur'?' (in Reparatur)':am(x).length?' (schon reserviert: '+esc(am(x)[0].z)+')':'')+'</option>').join('')+'</select></label><button>Reservieren</button></form>'+
+  '<p style="margin:0 0 4px"><strong>Von außen ausleihen</strong></p>'+
+  (zm.length?'<ul class="list">'+zm.map(m=>'<li><div class="main">'+m.m+' × '+esc(m.n)+' <span class="muted">· bei '+esc(m.bei)+'</span></div><span class="chip warn">bei Haus und Technik</span></li>').join('')+'</ul>':'')+
+  '<form class="inline" data-form="afzum" data-a="'+a.id+'" style="margin-top:6px"><label class="grow">Was fehlt?<input id="az-n" required placeholder="z. B. Stehtische"></label><label>Anzahl<input id="az-m" type="number" min="1" value="1" style="width:80px"></label><label>Bei wem<select id="az-bei">'+VERL.map(v=>'<option>'+esc(v)+'</option>').join('')+'</select></label><button>Anfragen</button></form>'+
+  '<p class="muted" style="font-size:.8125rem;margin-bottom:0">Haus und Technik bekommt dafür eine Aufgabe mit fertiger Bestell-Mail und kümmert sich ums Mieten und Abholen.</p></section>'}
 const afPack=(a,p)=>{const z=a.pack?a:p&&p.pack?p:null;if(!z)return '';return '<section class="panel">'+z.pack.map((x,i)=>'<label class="check" style="color:var(--fg);font-size:.9375rem;flex-direction:row"><input type="checkbox" data-act="pack" data-pa="'+z.id+'" data-i="'+i+'"'+(x.ok?' checked':'')+'><span class="'+(x.ok?'done':'')+'">'+esc(x.t)+'</span></label>').join('')+'</section>'};
 const AF=[[/^Absprache mit den Künstler/,['Band / Veranstalter','Deal','Betreuung']],[/Tech-Rider anfordern|^Technik klären/,['Technik']],[/^Eintritt klären/,['Eintritt']],[/^Bekommt die Künstler\*in den Eintritt/,['Eintritt','Deal']],
  [/^Essen und Getränke für Künstler/,['Betreuung']],[/^Ankündigungstext/,['Webseite']],[/^Zeitleiste des Tages/,['Zeitleiste']],[/Infoblatt|Technik-Blatt|Nachbericht/,['Berichte']],[/^Ort festlegen/,['Termin']],
@@ -59,6 +70,7 @@ const AF=[[/^Absprache mit den Künstler/,['Band / Veranstalter','Deal','Betreuu
  [/Einkauf|einkaufen|bestellen/,()=>vEinkauf()],
  [/^Abendzettel drucken|kasse mit Wechselgeld/,(a,e,p)=>{if(!p||!e||e.cal!=='va')return '';const t=document.createElement('div');t.innerHTML=abendExtraHtml(p);const d=[...t.querySelectorAll('details')].find(x=>/Abendzettel und Kasse/.test((x.querySelector('summary')||{}).textContent||''));if(!d)return '';d.open=true;return '<section class="panel">'+d.outerHTML+'</section>'}],
  [/^Einsätze im \S+ abstimmen/,a=>einsMonHtml(a)],
+ [/^Aufbau/,a=>aufbauHtml(a)],
  [/^(Raum|Saal|Gruppenraum|Hof|Küche|Büro)\b.*vormerken$/,(a,e,p)=>raumAfHtml(a,p)],
  [/^Helfer\*innen ansprechen|^Offene Einsätze/,(a,e,p)=>{const es=p?A.filter(x=>x.parent===p.id&&isEinsatz(x)):[];return es.length?'<section class="panel"><ul class="list">'+es.map(aItemHub).join('')+'</ul></section>':''}],
  [/Beitrittsformular/,()=>isMem('mi',S.me)||isAdm(S.me)?mgHtml('verein'):''],

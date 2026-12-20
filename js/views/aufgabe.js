@@ -107,14 +107,16 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.
  h+='</section>';
  // rechts: Einsatz-Planung
  h+='<div style="display:flex;flex-direction:column;gap:14px;min-width:0">';
- if(isEinsatz(a)&&open(a)){
+ // Gehoert der Einsatz einer Projekt-Honorarkraft (z. B. Kim), plant das Team ihn nicht: kein „Wer kann?“, sonst wuerde „Anfragen“ die Person ersetzen (Oezkan 20.12.2026)
+ const teamPlan=!(a.p&&!planbar(a.p));
+ if(isEinsatz(a)&&open(a)&&teamPlan){
   h+='<section class="panel"><h3>Wer kann? ('+fd(a.datum)+', '+a.von+'–'+a.bis+')</h3><p class="muted" style="font-size:.8125rem;margin-top:0">Vorgeschlagen werden nur Leute, deren eingetragene Zeiten und Bereiche passen. Niemand wird ohne eigene Zusage fest eingeplant.</p>'+(()=>{
   // 11.12.2026 (Oezkan, Weg A): sortiert nach eingetragenen Zeiten: zuerst wer diesen Bereich gewaehlt hat, dann wer allgemein kann; wer nicht passt, steht zugeklappt darunter
   const L=P.filter(p=>planbar(p.id)).map((p,i)=>({p,i,v:verfuegbar(p.id,a)})),oben=L.filter(x=>x.v.ok||a.p===x.p.id).sort((x,y)=>(a.p===x.p.id?-1:x.v.rang)-(a.p===y.p.id?-1:y.v.rang)||x.i-y.i),unten=L.filter(x=>!x.v.ok&&a.p!==x.p.id);
   const li=({p,v})=>'<li><div class="main">'+esc(p.name)+' <span class="chip'+(v.ok?' ok':'')+'">'+v.txt+'</span></div>'+(v.ok&&a.p!==p.id?'<button class="small" data-act="anfragen" data-p="'+p.id+'">Anfragen</button>':a.p===p.id?'<span class="chip warn">'+(a.z==='zugesagt'?'hat zugesagt':'angefragt')+'</span>':'')+'</li>';
   return (oben.length?'<ul class="list">'+oben.map(li).join('')+'</ul>':'<p class="muted">Gerade passt niemand: Keine eingetragene Zeit deckt diesen Einsatz ab.</p>')+(unten.length?'<details style="margin-top:8px"><summary style="cursor:pointer">Passt gerade nicht ('+unten.length+')</summary><ul class="list">'+unten.map(li).join('')+'</ul></details>':'')})()+'</section>';
  }
- if(isEinsatz(a)&&open(a))h+=extHtml(a);
+ if(isEinsatz(a)&&open(a)&&teamPlan)h+=extHtml(a);
 
  h+='</div></div>';
  // 13.12.2026 (Oezkan): rechte Spalte leer (alles ausser Einsaetzen) -> linke Spalte bekommt die volle Breite

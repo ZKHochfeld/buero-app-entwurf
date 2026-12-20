@@ -86,7 +86,7 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
  k3({t:'Einladungen in der Nachbarschaft verteilen',frist:'2026-12-01'});
  k3({t:'Saal vormerken',p:'sam',fs:'erledigt',frist:'2026-11-20'});
  const ek3=k3({t:'Kaffee, Kuchen und Namensschilder einkaufen',art:'Einkauf',p:'kim',von:'kim',frist:'2026-12-09',log:[{p:'kim',t:'Selbst angelegt',am:'18.11., 16:20'}]});
- k3({t:'Aufbau Erzählcafé',p:'kim',von:'kim',frist:'2026-12-10',log:[{p:'kim',t:'Selbst angelegt',am:'18.11., 16:20'}]});
+ k3({t:'Aufbau Erzählcafé',p:'kim',von:'13:00',bis:'14:00',datum:'2026-12-10',ersteller:'kim',frist:'2026-12-10',log:[{p:'kim',t:'Selbst angelegt',am:'18.11., 16:20'}]});
  EK.push({id:ekId++,n:'Kaffee, Kuchen und Namensschilder',m:1,grund:'für die Aufgabe „'+ek3.t+'“',b:'fm',quelle:'Aufgabe',aufgabe:ek3.id,zweck:pk,va:VERANST[VERANST.length-1],o:'',von:'kim',am:'19.11.'});
  PM.push({va:v2,titel:'Musterabend: Los Ejemplos live',datum:'Sa 12.12.2026',zeit:'20–23 Uhr, Einlass 19:30',ort:'ZK Hochfeld, Saal',hinweis:'Eintritt 10 €, ermäßigt 6 €',band,text:'Cumbia und Folk zum Tanzen und Zuhören. Zwei Sets, dazwischen Pause an der Theke.',bildnw:'Foto: Los Ejemplos',rechte:true,quelle:'Einreichung über die Webseite',img:0,status:''});
  S.kasse=null;clearTimeout(toast.h);const tEl=document.getElementById('toast');if(tEl)tEl.hidden=true}

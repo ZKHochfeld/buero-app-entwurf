@@ -231,6 +231,17 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   const x={cal:'ur',d:von,t:pn(S.me)+' – abwesend',p:S.me,i:E.length};if(bis!==von)x.ende=bis;E.push(x);S.form='';
   const ein=A.filter(a=>isEinsatz(a)&&a.p===S.me&&a.z==='zugesagt'&&a.fs!=='abgesagt'&&a.datum>=von&&a.datum<=bis).length;
   toast('Urlaub eingetragen: '+(bis!==von?fd(von)+' bis '+fd(bis):fd(von))+(ein?' Du hast in der Zeit '+ein+(ein===1?' Einsatz':' Einsätze')+' zugesagt, bitte abgeben.':''));render()}
+ // Aufbau einer Projekt-Honorarkraft: aus dem Inventar reservieren / von außen ausleihen (Özkan 20.12.2026)
+ else if(d.form==='afres'){const t=A.find(i=>i.id===+d.a),x=INV.find(i=>i.id===+val('ar-x'));if(!t||!x||!t.datum)return;const dd=t.datum;
+  if(x.st==='reparatur'){toast(x.n+' ist gerade in Reparatur.');return}x.res=x.res||[];const am=x.res.filter(z=>z.d===dd&&z.z!==t.t);
+  {const vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(x,dd):0;if(vl&&am.length+vl>=x.m){toast((x.n+' ist am '+fd(dd)+' '+vlBelegtText(x,dd,dd).join(', ')).replace(/\.?$/,'.'));return}}
+  if(am.length){toast(x.n+' ist am '+fd(dd)+' schon reserviert für „'+am[0].z+'“. Sprich dich mit '+pn(am[0].p)+' ab.');return}
+  x.res.push({d:dd,z:t.t,p:S.me});logA(t,'Reserviert: '+x.n);toast('Reserviert: '+x.n+', '+fd(dd)+'. Steht auch im Inventar.');render()}
+ else if(d.form==='afzum'){const t=A.find(i=>i.id===+d.a);if(!t)return;const n=(val('az-n')||'').trim(),m=Math.max(1,+val('az-m')||1),bei=val('az-bei');if(!n)return;
+  const wof=t.t+(t.datum?' am '+fd(t.datum):'');ZM.push({n,m,bei,va:wof,aufgabe:t.id});
+  const nt=T({ersteller:S.me,t:'Zumieten: '+m+' × '+n+' für '+wof,b:'ht',art:'Einkauf',frist:t.datum?dPlus(t.datum,-7)<HEUTE?HEUTE:dPlus(t.datum,-7):'',
+   notiz:'Angefragt von '+pn(S.me)+' für „'+t.t+'“. Bestell-Mail (Entwurf) an '+bei+': Hallo, wir möchten '+(t.datum?'für den '+fd(t.datum)+' ':'')+m+' × '+n+' mieten. Bitte schickt uns ein Angebot mit Preis, Abholung und Rückgabe. Viele Grüße, SGDV e.V.'});
+  nt.parent=null;logA(t,'Von außen ausleihen angefragt: '+m+' × '+n+' (bei '+bei+')');toast('Angefragt: '+m+' × '+n+'. Haus und Technik kümmert sich darum.');render()}
  else if(d.form==='evres'){const e=E[+d.ev],v=vaName(e),x=INV.find(i=>i.id===+val('er-x'));if(!e||!x)return;
   if(x.st==='reparatur'){toast(x.n+' ist gerade in Reparatur.');return}const am=x.res.filter(z=>z.d===e.d&&z.z!==v);
   {const vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(x,e.d):0;if(vl&&am.length+vl>=x.m){toast((x.n+' ist am '+fd(e.d)+' '+vlBelegtText(x,e.d,e.d).join(', ')).replace(/\.?$/,'.'));return}}

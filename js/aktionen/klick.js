@@ -98,6 +98,8 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='zeitenteam'){S.ztV='tage';go('zeiten')}
  else if(act==='ztw'){S.ztStart=+d.n?dPlus(S.ztStart||HEUTE,+d.n):HEUTE;render()}
  else if(act==='vsab'){S.vsDraft=null;render()}
+ else if(act==='afresweg'){const t=A.find(i=>i.id===+d.a),x=INV.find(i=>i.id===+d.x);if(!t||!x)return;const i=(x.res||[]).findIndex(z=>z.d===t.datum&&z.z===t.t);if(i<0)return;const z=x.res.splice(i,1)[0];
+  merke('Reservierung entfernt: '+x.n,()=>{x.res.push(z);return true});toastUndo('Reservierung entfernt: '+x.n+'.');render()}
  else if(act==='evresweg'){const e=E[+d.ev],v=vaName(e),x=INV.find(i=>i.id===+d.x);if(!e||!x)return;const i=x.res.findIndex(z=>z.d===e.d&&z.z===v);if(i<0)return;const z=x.res.splice(i,1)[0];
   merke('Reservierung entfernt: '+x.n,()=>{x.res.push(z);return true});toastUndo('Reservierung entfernt: '+x.n+'.');render()}
  else if(act==='vsok'){const a=A.find(x=>x.id===+d.id),v=S.vsDraft;if(!a||!v||v.id!==a.id||a.ev==null)return;const e=E[a.ev],dd=Math.round((new Date(v.nd)-new Date(e.d))/864e5),k=vschKids(a);
