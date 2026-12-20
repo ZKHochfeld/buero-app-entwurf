@@ -42,7 +42,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.act==='belzw'){BEL.find(x=>x.id===+d.id).teile[+d.j].zweck=el.value;render()}
  else if(d.act==='belkat'){BEL.find(x=>x.id===+d.id).teile[+d.j].kat=el.value;render()}
  else if(d.act==='belpos'){BEL.find(x=>x.id===+d.id).teile[+d.j].fpos=el.value;render()}
- else if(d.act==='fpbud'){const p=FP[fpListe()[+d.k]].pos[+d.j];p.b=el.value===''?'':Math.max(0,+el.value||0);render()}
+ else if(d.act==='fpbud'){if(!fpAnlDarf())return;const p=FP[fpListe()[+d.k]].pos[+d.j];p.b=el.value===''?'':Math.max(0,+el.value||0);render()}
  else if(d.act==='fpvnw'){fpFrist(fpListe()[+d.k],el.value);render()}
  else if(d.act==='uebvert'){const a=A.find(x=>x.id===+d.id);if(!a)return;const alt=a.vert;a.vert=el.value;logA(a,'Vertretung: '+(el.value?pn(el.value):'keine')+' (für die Übergabe)');merke('Vertretung geändert: '+a.t,()=>{a.vert=alt;a.log.shift()});render()}
  else if(d.act==='kvon'){KASSE[VERANST[+d.va]].von=el.value}

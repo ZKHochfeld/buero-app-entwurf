@@ -121,7 +121,20 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   const bis=(+am.slice(0,4)+j)+am.slice(4),fdA=x=>x.split('-').reverse().join('.');
   if(!frag('„'+fpKurz(k)+'“ abschließen? Danach lässt es sich nur noch lesen und taucht nicht mehr als Topf für neue Belege auf. Aufbewahren bis '+fdA(bis)+'.'))return;
   f.ab={am,bis,j,p:S.me};(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Abgeschlossen: Nachweis eingereicht am '+fdA(am)+', aufbewahren bis '+fdA(bis)});S.fpAbs=null;S.fpK='__ab';S.fpAbK=null;toast('„'+fpKurz(k)+'“ steht jetzt unter „Abgeschlossene“. Den Abschlussbericht findest du dort unter „Bericht / PDF“.');render()}
- else if(d.form==='fppos'){const k=fpListe()[+d.k],n=(val('fpn-'+d.k)||'').trim(),b=+val('fpb-'+d.k)||0,art=val('fpa-'+d.k)||'';if(!n)return;if(!art){toast('Bitte die Art der Position wählen.');return}
+ else if(d.form==='fpplan'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k];if(!f||f.ab)return;const grund=(val('fpp-g')||'').trim();if(!grund){toast('Bitte den Grund der Änderung eintragen.');return}
+  const dif=[],neu=[],eu=x=>x===''?'leer':eur(+x);
+  f.pos.forEach((p,j)=>{const w=document.getElementById('fpp-w-'+j);if(w&&w.checked){dif.push('Position entfernt: '+p.n+' ('+eu(p.b)+')');return}
+   const v=String(val('fpp-b-'+j)||'').trim(),nb=v===''?'':Math.max(0,Math.round(+v*100)/100);if(String(nb)!==String(p.b))dif.push(p.n+': '+eu(p.b)+' → '+eu(nb));neu.push(Object.assign({},p,{b:nb}))});
+  const n=(val('fpp-n')||'').trim();if(n){const art=val('fpp-a')||'',b=Math.max(0,Math.round((+val('fpp-nb')||0)*100)/100);
+   if(!art){toast('Bitte die Art der neuen Position wählen.');return}if(fpNichtL(f).includes(art)){toast('Der Geldgeber zahlt keine '+art+'. Diese Position gehört nicht in den Finanzplan.');return}
+   if(neu.some(p=>p.n.toLowerCase()===n.toLowerCase())){toast('Die Position „'+n+'“ gibt es schon.');return}neu.push({n,b,art});dif.push('Neue Position: '+n+' ('+art+', '+eur(b)+')')}
+  if(!dif.length){toast('Nichts geändert.');return}
+  const zwf=fpZwf(f),sum=neu.reduce((s,p)=>s+(+p.b||0),0),ab=zwf!=null&&Math.abs(sum-zwf)>0.004;
+  if(ab&&!frag('Der Finanzplan ergibt danach '+eur(sum)+'. Laut Bescheid sind '+eur(zwf)+' zuwendungsfähig. Trotzdem speichern? Die Abweichung steht dann im Verlauf.'))return;
+  const alt=f.pos;f.pos=neu;(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Finanzplan: '+dif.join('; ')+(ab?' (Summe jetzt '+eur(sum)+', laut Bescheid '+eur(zwf)+')':''),grund});S.fpPlan=null;
+  merke('Finanzplan geändert: '+fpKurz(k),()=>{f.pos=alt;f.verlauf.push({am:now(),p:S.me,t:'Finanzplan: Änderung rückgängig gemacht',grund:'Rückgängig'});return true});
+  toastUndo('Finanzplan gespeichert ('+dif.length+(dif.length===1?' Änderung':' Änderungen')+')'+(ab?'. Achtung: weicht vom Bescheid ab':'')+'.');render()}
+ else if(d.form==='fppos'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],n=(val('fpn-'+d.k)||'').trim(),b=+val('fpb-'+d.k)||0,art=val('fpa-'+d.k)||'';if(!n)return;if(!art){toast('Bitte die Art der Position wählen.');return}
   if(fpNichtL(FP[k]).includes(art)){const hi=(FP[k].st||{}).nichtH;toast('Der Geldgeber zahlt keine '+art+'. Diese Position gehört nicht in den Finanzplan.'+(hi?' Hinweis vom Geldgeber: '+hi:''));return}
   if(FP[k].pos.some(p=>p.n.toLowerCase()===n.toLowerCase())){toast('Die Position „'+n+'“ gibt es schon.');return}FP[k].pos.push({n,b,art});toast('Position „'+n+'“ hinzugefügt.');render()}
  else if(d.form==='honrech'){const b=+val('hr-b'),fl=document.getElementById('hr-datei'),dt=fl&&fl.files&&fl.files[0]?fl.files[0].name:'';if(!dt){toast('Bitte die Rechnung als PDF oder Foto anhängen. Ohne sie kann Finanzen nicht zahlen.');return}

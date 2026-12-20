@@ -242,7 +242,8 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   merke('Erstattet: '+pn(b.von)+', '+zahl(b.betrag)+' €',()=>{delete b.erst;alt.forEach(([f,q])=>f.q=q);return true});toast('Als erstattet vermerkt. '+pn(b.von)+' bekommt einen Hinweis.');render()}
  else if(act==='belbez'){const b=BEL.find(x=>x.id===+d.id);if(!b||b.bezahlt||b.st!=='geprüft'||!isMem('fi',S.me))return;const iso=(document.getElementById('bbz-'+b.id)||{}).value||HEUTE;if(iso>HEUTE){toast('Das Datum liegt nach heute. Bitte prüfen.');return}
   b.bezahlt={von:S.me,am:fdJ(iso)};merke('Überwiesen: '+b.n,()=>{delete b.bezahlt;return true});toast('Als überwiesen vermerkt'+(b.hon?'. '+pn(b.von)+' bekommt einen Hinweis.':'.'));render()}
- else if(act==='fpdel'){const f=FP[fpListe()[+d.k]],p=f.pos[+d.j];if(!p)return;f.pos.splice(+d.j,1);merke('Position entfernt: '+p.n,()=>{f.pos.splice(+d.j,0,p);return true});toast('Position „'+p.n+'“ entfernt.');render()}
+ else if(act==='fpplan'){if(!fpAnlDarf())return;S.fpPlan=d.k===''?null:fpListe()[+d.k];render();const x=document.getElementById('fpp-g');if(x&&S.fpPlan)x.closest('form').scrollIntoView({block:'center'})}
+ else if(act==='fpdel'){if(!fpAnlDarf())return;const f=FP[fpListe()[+d.k]],p=f.pos[+d.j];if(!p)return;f.pos.splice(+d.j,1);merke('Position entfernt: '+p.n,()=>{f.pos.splice(+d.j,0,p);return true});toast('Position „'+p.n+'“ entfernt.');render()}
  else if(act==='cockk'){const k=d.k;if(k==='dok'||k==='ki'){const z=document.getElementById('cock-'+k);if(z){z.scrollIntoView({block:'start'});z.focus({preventScroll:true})}return}S.cock={bereich:'',event:'',status:'',person:'',risiko:'',sonder:k==='alle'?'':k};render()}
  else if(act==='vafilt'){S.vaF=d.v;render()}
  else if(act==='uebauf'){S.uebT={};S.uebPr=false;go('uebergabe',{uebEv:+d.ev})}
