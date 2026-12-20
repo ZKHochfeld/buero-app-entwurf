@@ -63,22 +63,22 @@ const afPack=(a,p)=>{const z=a.pack?a:p&&p.pack?p:null;if(!z)return '';return '<
 const AF=[[/^Absprache mit den Künstler/,['Band / Veranstalter','Deal','Betreuung']],[/Tech-Rider anfordern|^Technik klären/,['Technik']],[/^Eintritt klären/,['Eintritt']],[/^Bekommt die Künstler\*in den Eintritt/,['Eintritt','Deal']],
  [/^Essen und Getränke für Künstler/,['Betreuung']],[/^Ankündigungstext/,['Webseite']],[/^Zeitleiste des Tages/,['Zeitleiste']],[/Infoblatt|Technik-Blatt|Nachbericht/,['Berichte']],[/^Ort festlegen/,['Termin']],
  [/GEMA|Setlist/,(a,e)=>{if(!(isMem('va',S.me)||isMem('fi',S.me)))return '';const v=afVa(a,e),t=document.createElement('div');t.innerHTML=gemaHtml();const d=[...t.querySelectorAll('details[data-gemaauf]')].filter(x=>!v||((x.querySelector('summary strong')||{}).textContent||'')===v);d.forEach(x=>x.open=true);return d.map(x=>x.outerHTML).join('')}],
- [/Künstlersozialabgabe|Künstlersozialkasse/,()=>{if(!isMem('fi',S.me))return '';const t=document.createElement('div');t.innerHTML=gemaHtml();const h=[...t.querySelectorAll('h2')].find(x=>/^KSK-Liste/.test(x.textContent)),r=h&&h.nextElementSibling,s=r&&r.nextElementSibling;return h&&s?'<section class="panel"><h3>'+esc(h.textContent)+'</h3>'+r.outerHTML+s.innerHTML+'</section>':''}],
+ [/Künstlersozialabgabe|Künstlersozialkasse/,()=>{if(!isMem('fi',S.me))return '';const t=document.createElement('div');t.innerHTML=gemaHtml();const h=[...t.querySelectorAll('h2')].find(x=>/^KSK-Liste/.test(x.textContent)),r=h&&h.nextElementSibling,s=r&&r.nextElementSibling;return h&&s?'<section class="panel"><h3>'+esc(h.textContent)+'</h3>'+r.outerHTML+s.innerHTML+'</section>':''},'Diese Liste steht auch auf der Seite „GEMA & KSK“.'],
  [/Plakat (gestalten|fertigstellen)/,a=>wbFeld(a,'plakat')],[/(Plakat|Flyer).*drucken/,a=>wbFeld(a,'druck')],[/Instagram|Sharepic posten/,a=>wbFeld(a,'insta')],
  [/Sharepic/,()=>wz()?presseHtml():''],
  [/Packliste/,(a,e,p)=>afPack(a,p)],
  [/Einkauf|einkaufen|bestellen/,()=>vEinkauf()],
  [/^Abendzettel drucken|kasse mit Wechselgeld/,(a,e,p)=>{if(!p||!e||e.cal!=='va')return '';const t=document.createElement('div');t.innerHTML=abendExtraHtml(p);const d=[...t.querySelectorAll('details')].find(x=>/Abendzettel und Kasse/.test((x.querySelector('summary')||{}).textContent||''));if(!d)return '';d.open=true;return '<section class="panel">'+d.outerHTML+'</section>'}],
  [/^Einsätze im \S+ abstimmen/,a=>einsMonHtml(a)],
- [/^Aufbau/,a=>aufbauHtml(a)],
- [/^(Raum|Saal|Gruppenraum|Hof|Küche|Büro)\b.*vormerken$/,(a,e,p)=>raumAfHtml(a,p)],
+ [/^Aufbau/,a=>aufbauHtml(a),'Was du hier reservierst, steht auch im Inventar. Was du ausleihen willst, geht an Haus und Technik.'],
+ [/^(Raum|Saal|Gruppenraum|Hof|Küche|Büro)\b.*vormerken$/,(a,e,p)=>raumAfHtml(a,p),'Was du hier einträgst, steht auch im Kalender unter Raumbelegung.'],
  [/^Helfer\*innen ansprechen|^Offene Einsätze/,(a,e,p)=>{const es=p?A.filter(x=>x.parent===p.id&&isEinsatz(x)):[];return es.length?'<section class="panel"><ul class="list">'+es.map(aItemHub).join('')+'</ul></section>':''}],
  [/Beitrittsformular/,()=>isMem('mi',S.me)||isAdm(S.me)?mgHtml('verein'):''],
  [/^Verwendungsnachweis/,()=>fpHtml()],
  [/^Anfrage aufnehmen: wer/,(a,e)=>e&&e.b==='ft'?ftAnfFeld(e,'anfrage'):''],[/^Stellplatz klären/,(a,e)=>e&&e.b==='ft'?ftAnfFeld(e,'stellplatz'):''],[/^Strom- und Wasseranschluss/,(a,e)=>e&&e.b==='ft'?ftAnfFeld(e,'strom'):''],
  [/^Kühlschrank .*prüfen/,a=>hyFeld(a,'kuehl')],[/^Küche: Grundreinigung/,a=>hyFeld(a,'rein')],
  [/^Barkasse .*abrechnen/,a=>bkHtml(a.bk)],
- [/^Prüfung fällig: |^Licht im Saal prüfen/,a=>prfFeld(a)],
+ [/^Prüfung fällig: |^Licht im Saal prüfen/,a=>prfFeld(a),'Was du hier einträgst, steht auch im Inventar beim Gerät.'],
  [/^Ordnungsamt|^Versammlung bei der Kreispolizeibehörde anzeigen/,a=>bhFeld(a)],
  [/^Kasse abrechnen: /,a=>a.kasse&&a.kasse.va?kasseHtml(a.kasse.va):''],
  [/^Raumanfrage|^Anfrage .*am \d/,()=>isMem('vm',S.me)||isAdm(S.me)?vmBelegHtml():'']];
@@ -91,7 +91,7 @@ function afHtml(a){const zl=a.ziel||(a.pflicht&&a.pflicht.ziel),z=zl&&zl.v==='be
  else{html=m[1](a,e,p)||'';sel=t=>{t.querySelectorAll('.crumb,h1').forEach(x=>x.remove());return [t]}}
  if(!html)return '';const t=document.createElement('div');t.innerHTML=html;const sec=sel(t);if(!sec.length||!sec.some(s=>s.textContent.trim()))return '';sec.forEach(s=>{if(s.tagName==='DETAILS')s.open=true});
  const darf=open(a)&&a.p===S.me;if(!darf)sec.forEach(s=>s.querySelectorAll('input,select,textarea,button').forEach(x=>x.disabled=true));
- const hin=!open(a)?'Erledigt. Hier siehst du, was eingetragen wurde.':a.p===S.me?(Array.isArray(m[1])?'Was du hier einträgst, steht auch auf der Seite „Deal und Vertrag“.':'Was du hier einträgst, steht auch an der gewohnten Stelle im Bereich.'):a.p?esc(pn(a.p))+' macht das. Du siehst den Stand, eintragen kann nur '+esc(pn(a.p))+'.':(sec.some(s=>s.querySelector('input,select,textarea'))?'Erst „Ich mach das“ drücken, dann kannst du hier eintragen.':'Hier siehst du den Stand.');
+ const hin=!open(a)?'Erledigt. Hier siehst du, was eingetragen wurde.':a.p===S.me?(Array.isArray(m[1])?'Was du hier einträgst, steht auch auf der Seite „Deal und Vertrag“.':(m[2]||'Was du hier einträgst, steht auch an der gewohnten Stelle im Bereich.')):a.p?esc(pn(a.p))+' macht das. Du siehst den Stand, eintragen kann nur '+esc(pn(a.p))+'.':(sec.some(s=>s.querySelector('input,select,textarea'))?'Erst „Ich mach das“ drücken, dann kannst du hier eintragen.':'Hier siehst du den Stand.');
  return '<h2 style="margin:18px 0 4px">Arbeitsfeld</h2><p class="muted" style="margin:0 0 6px;font-size:.875rem">'+hin+'</p><div class="af">'+sec.map(s=>s===t?s.innerHTML:s.outerHTML).join('')+'</div>'}
 function vtKnopf(a){if(!a.parent||!open(a))return '';const btn=e=>'<button class="primary" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag öffnen</button>';if(a.ev!=null){const e=E[a.ev];return e&&canDeal(e)?btn(e):''}if(!/Vertrag|Deal/i.test(a.t))return '';const par=A.find(x=>x.id===a.parent),e=par&&par.ev!=null?E[par.ev]:null;if(e&&isDealEv(e))return canDeal(e)?btn(e):'';return '<p class="muted" style="margin:0;font-size:.8125rem;flex-basis:100%">Für einen Vertrag braucht der Vorgang einen Termin mit Raum (Saal, Gruppenraum oder Hof). Dieser Vorgang wurde ohne Raum angelegt.</p>'}
 function vtAufg(e){const ts=A.filter(t=>t.ev===e.i&&canSee(t.b));return ts.length?'<p class="row" style="margin:0 0 6px">'+ts.map(t=>'<button class="small" data-act="aufgabe" data-id="'+t.id+'">Zur Aufgabe: '+esc(t.t)+'</button>').join('')+'</p>':''}
