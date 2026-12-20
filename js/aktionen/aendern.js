@@ -6,7 +6,14 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  if(d.ausw){const q=pp();if(!q.id)return;q.ausw=d.ausw;toast(d.ausw==='bar'?'Standard: bar am Abend.':'Standard: Überweisung am Monatsende.');render();return}
  if(d.auswHeute){const t=A.find(x=>x.id===+d.auswHeute);if(!t||t.p!==S.me)return;if(el.value===(pp().ausw||'ueb'))delete t.ausw;else t.ausw=el.value;render();return}
  if(d.lohn){if(!isMem('pe',S.me))return;const q=P.find(x=>x.id===d.lohn);if(!q)return;q.lohn=el.value===''?null:Math.max(0,+el.value);render();const n=document.querySelector('input[data-lohn="'+d.lohn+'"]');if(n)n.focus();return}
- if(d.stk){const t=A.find(x=>x.id===+d.id);if(!t||t.p!==S.me)return;t.stk=t.stk||{};t.stk[d.stk]=el.value;render();const n=document.querySelector('input[data-stk="'+d.stk+'"][data-id="'+d.id+'"]');if(n)n.focus();return}
+ if(d.stk){const t=A.find(x=>x.id===+d.id);if(!t||t.p!==S.me)return;t.stk=t.stk||{};
+  // Pruefung (R3-PERS-03): Pause ganze Minuten ab 0 und kuerzer als die Arbeitszeit; Ende vor Beginn nur mit Warnung, wenn der Einsatz nicht ueber Mitternacht geht
+  const alt=t.stk[d.stk],v=String(el.value).trim(),zurueck=m=>{if(alt==null)delete t.stk[d.stk];else t.stk[d.stk]=alt;toast(m);render()};
+  if(d.stk==='pause'&&v!==''&&!/^\d+$/.test(v)){zurueck('Die Pause bitte in ganzen Minuten eintragen, 0 oder mehr.');return}
+  t.stk[d.stk]=v;{const r=zZeile(t);let dau=zMin(r.ab)-zMin(r.an);if(dau<0)dau+=1440;
+   if(r.pause>0&&r.pause>=dau){zurueck('Die Pause ('+r.pause+' min) ist so lang wie die Arbeitszeit oder länger ('+zHm(dau)+' Std.). Bitte prüfen.');return}
+   if((d.stk==='an'||d.stk==='ab')&&zMin(r.ab)<zMin(r.an)&&!zNacht(t))toast('Das Ende ('+r.ab+') liegt vor dem Beginn ('+r.an+'). Die App rechnet das bis zum nächsten Tag: '+zHm(r.min)+' Std. Wenn das nicht stimmt, bitte die Zeit korrigieren.')}
+  render();const n=document.querySelector('input[data-stk="'+d.stk+'"][data-id="'+d.id+'"]');if(n)n.focus();return}
  if(d.act==='zpe'){const sp=document.getElementById('zp-pk-'+d.k);if(sp)sp.style.display=el.value==='Packung'?'':'none';return}
  if(d.act==='eapzw'){const i=Object.keys(FP).indexOf(el.value);document.querySelectorAll('[data-eapfp]').forEach(l=>l.style.display=+l.dataset.eapfp===i?'':'none');return}
  if(d.bh){const a=A.find(x=>x.id===+d.bh);if(!a||!open(a)||a.p!==S.me)return;const o=a.bh||(a.bh={});
