@@ -197,6 +197,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
  else if(d.form==='dauer'){const t=(val('da-t')||'').trim();if(!t)return;dauer(t,val('da-b'),val('da-r'),{wt:val('da-wt'),md:Math.min(28,Math.max(1,+val('da-md')||1))});daErzeugen();toast('Daueraufgabe angelegt. Nächstes Mal: '+fd(daNaechst(DA[DA.length-1]))+'.');render()}
  else if(d.form==='neu'){const v=VL.find(x=>x.id===+val('nv-v')),dd=val('nv-d'),von=val('nv-von'),bis=val('nv-bis'),o=val('nv-o'),raum=RAEUME.includes(o),name=(val('nv-t')||'').trim();
   const pub=nvPub(),rg=NV_REGEL[pub];if(!rg){toast('Bitte „Öffentlich“ oder „Privat“ wählen.');return}if(!v){toast('Bitte einen Ablauf wählen, z. B. „Konzert mit Band“.');return}
+  if(!nvErlaubt(v)){toast(canSee(v.b)?'„'+v.name+'“ ist keine Veranstaltung. Bitte im Bereich „'+bb(v.b).name+'“ starten.':'„'+v.name+'“ dürfen nur Mitglieder von „'+bb(v.b).name+'“ starten.');return} // Nr. 05: Rechte beim Anlegen nochmal prüfen
   if(!name||!dd)return;if(!von||!bis||von>=bis){toast('„Bis“ muss nach „Von“ liegen.');return}
   const andr=o==='anderer Ort'?[(val('nv-on')||'').trim(),(val('nv-ow')||'').trim()]:null;
   if(andr&&!andr[1]){toast('Bitte bei „Wo genau?“ eintragen, wo der Ort ist.');const x=document.getElementById('nv-ow');if(x)x.focus();return}
