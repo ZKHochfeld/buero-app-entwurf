@@ -16,7 +16,7 @@ function kbSync(){BEL.filter(b=>b.bez==='Barkasse'&&b.st!=='ersetzt'&&b.st!=='ab
 function bkDaten(m){kbSync();const ende=m+'-31',x=BK[m]||{},alle=kbSort(),vorher=alle.filter(k=>k.d<m+'-01'),zeilen=alle.filter(k=>k.d.slice(0,7)===m);
  const anf=vorher.reduce((s,k)=>s+k.c,0),soll=kbStand(ende);return {x,anf,zeilen,soll,zu:x.ist!=null}}
 function bkHtml(m){if(!wz()||!m)return '';const D=bkDaten(m),x=D.x;let b=D.anf;const td='<td style="text-align:right;white-space:nowrap">';
- let h='<section class="panel"><h3>Kassenbuch Büro-Kasse · '+monN(m)+'</h3><p class="muted" style="margin:0 0 6px;font-size:.875rem">Nur die Büro-Kasse. Theken- und Eintrittskasse werden getrennt abgerechnet (Aufgabe „Kasse abrechnen“). Jede Barbewegung ist eine Zeile. Falsches wird nicht gelöscht, sondern storniert.</p>'+
+ let h='<section class="panel"><h3>Kassenbuch Büro-Kasse · '+monN(m)+'</h3><p class="muted" style="margin:0 0 6px;font-size:.875rem">Nur die Büro-Kasse. Theken- und Eintrittskasse werden getrennt abgerechnet (Aufgabe „Kasse abrechnen“). Jede Barbewegung ist eine Zeile. Falsches wird nicht gelöscht, sondern storniert.</p>'+(()=>{let s=D.anf,mn=s;D.zeilen.forEach(k=>{s+=k.c;if(s<mn)mn=s});return mn<0?'<div class="box crit" style="margin:6px 0"><strong>Achtung:</strong> Laut Kassenbuch fällt der Bestand in diesem Monat unter 0 € (tiefster Stand '+cent(mn)+'). Bitte Beträge prüfen oder die Einlage aus dem Konto buchen.</div>':''})()+
   '<div class="scroll"><table class="inv-tab" style="width:100%"><thead><tr><th>Nr.</th><th>Datum</th><th>Text</th><th>Beleg</th><th style="text-align:right">Einnahme</th><th style="text-align:right">Ausgabe</th><th style="text-align:right">Bestand</th><th></th></tr></thead><tbody>'+
   '<tr><td></td><td></td><td><strong>Übertrag</strong></td><td></td><td></td><td></td>'+td+'<strong>'+cent(D.anf)+'</strong></td><td></td></tr>'+
   (D.zeilen.length?D.zeilen.map(k=>{b+=k.c;const st=k.storniert?' style="text-decoration:line-through;color:var(--muted)"':'';
@@ -36,3 +36,6 @@ function bkHtml(m){if(!wz()||!m)return '';const D=bkDaten(m),x=D.x;let b=D.anf;c
   '<label class="grow">Grund, wenn gezählt und Soll nicht gleich sind<input name="bk-grund" placeholder="z. B. Wechselgeld falsch herausgegeben"></label>'+
   '<button class="primary">Kassensturz speichern und Monat abschließen</button></div></form></section>';
  return h}
+// Nr. 18 (R1-GELD-07, Özkan 20.12.2026, a): fällt die Büro-Kasse durch eine Barausgabe unter 0 €, einmal nachfragen
+function kbMinusOk(dat,betr){kbSync();const d=kbTag(dat),st=Math.min(kbStand(d),kbStand('9999-12-31')),c=Math.round(betr*100);
+ return st-c>=0||frag('In der Büro-Kasse sind laut Kassenbuch nur '+cent(st)+'. Mit '+cent(c)+' bar wären es '+cent(st-c)+', also weniger als 0 €. Stimmt der Betrag? Dann trotzdem buchen und die Kasse prüfen.')}

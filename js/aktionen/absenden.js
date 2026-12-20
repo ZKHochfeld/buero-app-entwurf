@@ -79,6 +79,7 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
   // Nr. 16: gleicher Betrag, gleiches Datum, gleiches Geschäft von derselben Person schon eingereicht? Einmal nachfragen.
   {const em=(x.empf||'').trim().toLowerCase(),rd=x.rdat||HEUTE,du=BEL.find(b=>b.von===S.me&&!['ersetzt','abgelehnt'].includes(b.st)&&Math.abs(b.betrag-sum)<0.005&&b.rdat===rd&&(b.empf||'').trim().toLowerCase()===em);
    if(du&&!frag('Diesen Beleg hast du vielleicht schon eingereicht: '+eur(sum)+' bei „'+du.empf+'“ vom '+fd(rd)+' (Beleg Nr. '+du.id+', '+du.st+'). War das ein zweiter Einkauf? Dann trotzdem einreichen.'))return}
+  if(x.bez==='Barkasse'&&!kbMinusOk(x.rdat||HEUTE,sum))return;
   BEL.push({id:belId++,n:x.n.trim(),betrag:sum,teile:x.teile.map(y=>({zweck:y.zweck,va:y.va,b:+y.b})),bez:x.bez,rdat:x.rdat||HEUTE,empf:(x.empf||'').trim(),datei:x.datei,url:x.url||'',typ:x.typ||'',pos:x.pos,von:S.me,am:HEUTE.slice(8,10)+'.'+HEUTE.slice(5,7)+'.',st:'zu prüfen',aufgabe:x.aufgabe||null});
   let msg='Beleg ist bei Finanzen'+(x.datei?'':' (Quittung fehlt)')+'.';{const rd=x.rdat||HEUTE;if(x.bez==='Barkasse'&&kbZu(rd.slice(0,7)))msg+=' Der '+monN(rd.slice(0,7))+' ist im Kassenbuch schon abgeschlossen. Der Bon kommt deshalb mit Datum '+fd(kbTag(rd))+' als „nachträglich“ hinein.'}(x.tagp||[]).forEach(s=>{const p=ZP[s.n];if(!p)return;p.hist=(p.hist||[p.preis]).concat(s.pr).slice(-3);p.preis=Math.round(p.hist.reduce((a,b)=>a+b,0)/p.hist.length*100)/100});if((x.tagp||[]).length)msg+=' Tagespreise sind im Schnitt.';if(x.ekId){const i=EK.findIndex(y=>y.id===x.ekId);if(i>=0){msg='Gekauft. '+msg+ekZurueck(EK[i]);EK.splice(i,1)}}
   if(x.ekIds){let z='';x.ekIds.forEach(id=>{const i=EK.findIndex(y=>y.id===id);if(i>=0){z+=ekZurueck(EK[i]);EK.splice(i,1)}});msg='Gekauft ('+x.ekIds.length+' Sachen, ein Beleg). '+msg+z;S.ekSel=[]}
@@ -92,6 +93,11 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
   const a=fpNichtArt(zw,'Ehrenamtspauschale');if(a){const hi=(FP[zw].st||{}).nichtH;toast('Der Geldgeber zahlt keine '+a+'. Diese Pauschale bitte nicht auf das Projekt buchen.'+(hi?' Hinweis vom Geldgeber: '+hi:''));return}
   const i=Object.keys(FP).indexOf(zw),fpos=i>=0?val('eap-pos-'+i):'',bar=w==='bar';
   if(!bar&&!x.iban){toast('Für die Überweisung fehlt die IBAN von '+nm+(/\.$/.test(nm)?'':'.')+' Bitte bei der Person eintragen: '+(pk[0]==='p'?'Personal › Zugänge':'Mehr › Externe und Ehrenamtliche')+'.');return}
+  // Nr. 17 (Özkan 20.12.2026, a): über der Jahresgrenze nachfragen
+  {const j=HEUTE.slice(0,4),bis=BEL.filter(y=>y.eap&&y.eap.q===pk[0]&&y.eap.id===x.id&&(y.rdat||'').slice(0,4)===j&&y.st!=='abgelehnt').reduce((s,y)=>s+y.betrag,0);
+   if(bis+b>EAP_MAX&&!frag(nm+' hat '+j+' schon '+eur(bis)+' Ehrenamtspauschale bekommen. Mit '+eur(b)+' wären es '+eur(bis+b)+', mehr als die steuerfreien '+eur(EAP_MAX)+' im Jahr. Der Teil darüber ist für die Person steuerpflichtig. Trotzdem buchen?'))return}
+  // Nr. 18: bar auszahlen nur mit Rückfrage, wenn die Büro-Kasse dadurch ins Minus fällt
+  if(bar&&!kbMinusOk(HEUTE,b))return;
   const be={id:belId++,n:'Ehrenamtspauschale '+nm,betrag:b,teile:[{zweck:zw,va,b,kat:'Ehrenamtspauschale',fpos}],bez:bar?'Barkasse':'Überweisung (Rechnung)',rdat:HEUTE,empf:nm,datei:'',von:S.me,am:HEUTE.slice(8,10)+'.'+HEUTE.slice(5,7)+'.',st:'geprüft',prVon:S.me,prAm:now(),kat:'Ehrenamtspauschale',eap:{q:pk[0],id:x.id,w},konto:bar?null:{inh:x.kinh||nm,iban:x.iban}};
   BEL.push(be);FIN[va].push({art:'Ausgabe',p:'Ehrenamtspauschale: '+nm,b,bel:be.id,q:'Ehrenamtspauschale Nr. '+be.id+', '+(bar?'bar, Quittung mit Unterschrift':'per Überweisung')+', '+zw+(fpos?', Position '+fpos:'')});
   toast('Gebucht: '+zahl(b)+' € Ehrenamtspauschale für '+nm+(/\.$/.test(nm)?'':'.')+(bar?' Quittung drucken, bar auszahlen und unterschreiben lassen.':' Steht jetzt unter „Rechnungen überweisen“.'));if(bar){S.eapQ=be.id;go('eapq')}else render()}
@@ -133,6 +139,12 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   if(!p||!leist)return;if(bis<von){toast('Das Vertragsende liegt vor dem Beginn.');return}
   if(art==='pauschal'&&!(v.betrag>0)){toast('Bitte die Pauschale eintragen.');return}if(art==='satz'&&!(v.satz>0&&v.einh>0)){toast('Bitte Satz und Anzahl der Einheiten eintragen.');return}
   const st=f.st||{};if(((st.von&&von<st.von)||(st.bis&&bis>st.bis))&&!frag('Der Vertrag liegt teilweise außerhalb des Bewilligungszeitraums. Ausgaben außerhalb sind meist nicht förderfähig. Trotzdem speichern?'))return;
+  // Nr. 29 (Özkan 20.12.2026, a): zweiter Vertrag im gleichen Zeitraum oder Summe über dem Budget der Position → Rückfrage
+  {const ov=(f.hv||[]).find(o=>!o.storno&&o.p===p&&(o.von||'')<=(bis||'9999')&&(von||'')<=(o.bis||'9999'));
+   if(ov&&!frag('Für '+pn(p)+' gibt es in diesem Zeitraum schon einen Vertrag: „'+ov.leist+'“, '+hvFd(ov.von)+' bis '+hvFd(ov.bis)+'. Je Honorarkraft und Projekt gilt normalerweise ein Vertrag. Trotzdem einen zweiten anlegen?'))return;
+   const q=v.pos?f.pos.find(z=>z.n===v.pos):f.pos.find(z=>posArt(z)==='Honorare');
+   if(q&&+q.b>0){const su=(f.hv||[]).filter(o=>!o.storno&&(o.pos||'')===(v.pos||'')).reduce((s,o)=>s+hvSum(o),0)+hvSum(v);
+    if(su>Math.round(q.b*100)&&!frag('Die Honorarverträge auf „'+q.n+'“ ergeben damit '+cent(su)+', das Budget der Position ist '+cent(Math.round(q.b*100))+'. Bitte Betrag prüfen. Trotzdem speichern?'))return}}
   (f.hv=f.hv||[]).push(v);(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Honorarvertrag angelegt: '+pn(p)+', '+leist+', '+cent(hvSum(v))});S.hvNeu=null;toast('Honorarvertrag für '+pn(p)+' gespeichert ('+cent(hvSum(v))+').');render()}
  else if(d.form==='fpmit'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k];if(!f)return;const b=+val('fm-b'),am=val('fm-am')||'';if(!(b>0)||!am)return;if(am>HEUTE){toast('Das Datum liegt nach heute. Bitte prüfen.');return}
   const m={am,b,art:val('fm-art'),notiz:(val('fm-n')||'').trim(),p:S.me,erf:now()};(f.mittel=f.mittel||[]).push(m);(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Zahlung vom Geldgeber: '+m.art+', '+cent(Math.round(b*100))+' am '+hvFd(am)});
