@@ -114,6 +114,14 @@ const canSee=b=>!bb(b).s||isMem(b,S.me);
 // Zugangsarten: team (wie bisher), einsatz (nur eigene Einsätze), projekt (nur eigenes Projekt + Einkauf)
 const pp=id=>P.find(p=>p.id===(id||S.me))||{};
 // Abgeschlossenes Förderprojekt (Verwendungsnachweis eingereicht): kein Topf mehr für neue Belege, Rechnungen, Kostenstellen (R4-FP-01, 20.12.2026)
+// Geplant oder echt (Nr. 02 / R1-GELD-02, Özkan 20.12.2026): geplante Posten zählen NICHT im Ergebnis, sie stehen daneben („geplant … · bisher belegt …“).
+// Geplant ist: Kästchen „nur geplant“ beim Eintragen (plan:true), die geplante Gage aus GEMA & KSK und ältere Einträge mit „(Schätzung)“ oder „(… geplant)“ im Text
+const finPlan=x=>!!x.plan||x.q==='Gage laut GEMA und KSK'||/\((Schätzung|[^()]*geplant)\)/.test(x.p||''),
+ finIst=(v,art)=>(FIN[v]||[]).filter(x=>x.art===art&&!finPlan(x)).reduce((s,x)=>s+(+x.b||0),0),
+ finPl=(v,art)=>(FIN[v]||[]).filter(x=>x.art===art&&finPlan(x)).reduce((s,x)=>s+(+x.b||0),0),
+ finTr=x=>finPlan(x)?'<tr style="opacity:.65" title="geplant, zählt nicht im Ergebnis">':'<tr>',
+ finArt=x=>'<span class="chip'+(x.art==='Einnahme'?' ok':'')+'">'+x.art+'</span>'+(finPlan(x)?' <span class="chip">geplant</span>':''),
+ finPlanKb=i=>'<label style="flex-direction:row;align-items:center;gap:6px;color:var(--fg)"><input type="checkbox" id="fi-pl-'+i+'"> nur geplant</label>';
 const ksZu=k=>typeof FP!=='undefined'&&!!FP[k]&&!!FP[k].ab,projOffen=()=>(pp().proj||[]).filter(k=>!ksZu(k));
 const zg=id=>pp(id).zugang||'team';
 const ZUG={team:'Team',einsatz:'nur Einsatz',projekt:'nur Projekt'};

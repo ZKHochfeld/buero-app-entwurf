@@ -45,13 +45,15 @@ function planAuto(d,pos){if(pos==='Gagen')return d.dtyp==='fest'?+d.gage||0:d.dt
  if(pos==='Künstlersozialabgabe'&&KSA.satz)return Math.round(planAuto(d,'Gagen')*(+KSA.satz)/100*100)/100;
  if(pos==='Eintritt Abendkasse'&&d.erw&&d.dtyp!=='tuer')return (+d.erw||0)*(+d.preis||0);return 0}
 function planW(d,pos){return d.plan[pos]!==undefined&&d.plan[pos]!==''?+d.plan[pos]:planAuto(d,pos)}
-function katVon(x){if(x.kat)return x.kat;const p=x.p;
+function katVon(x){if(x.kat)return x.kat;const p=x.p||'';
+ // Übernommene Belege heißen „Kategorie: Name“ (Nr. 02): Kategorie vorn erkennen
+ {const k0=(KPOS[x.art]||[]).filter(k=>p.indexOf(k+':')===0).sort((a,b)=>b.length-a.length)[0];if(k0)return k0}
  if(/^Eintritt (bar|Karte)/.test(p))return 'Eintritt Abendkasse';if(/^Getränke|Theke/.test(p))return 'Getränke';
  if(/Gage|Eintritt an die Band|Honorar(?! Ton)/.test(p))return x.art==='Ausgabe'?'Gagen':'Sonstige Einnahmen';
  if(/PayPal/.test(p))return 'PayPal-Gebühren';if(/Getränkeeinkauf|Lebensmittel|Verbrauch|Pommes/.test(p))return 'Wareneinsatz Getränke und Essen';
  if(/Foodtruck/.test(p))return 'Essen und Foodtruck';if(/Tontechnik|Technik/.test(p))return 'Veranstaltungstechnik';
  return x.art==='Einnahme'?'Sonstige Einnahmen':'Sonstige Kosten'}
-function istW(v,pos){return (FIN[v]||[]).filter(x=>katVon(x)===pos).reduce((s,x)=>s+x.b,0)}
+function istW(v,pos){return (FIN[v]||[]).filter(x=>!finPlan(x)&&katVon(x)===pos).reduce((s,x)=>s+x.b,0)}
 function posFuer(d,art){return KPOS[art].filter(p=>d.art==='miete'?(art==='Ausgabe'||['Raummiete','Catering (wir bieten an)','Getränke','Sonstige Einnahmen'].includes(p)):p!=='Raummiete'&&(d.vvk||p!=='Eintritt Vorverkauf'))}
 // Ab wie vielen zahlenden Gästen trägt sich der Abend? (Plan ohne Eintritt und ohne Gage, dann Gäste hochzählen)
 function breakEven(d,preis){preis=+preis||0;if(d.art==='miete')return null;

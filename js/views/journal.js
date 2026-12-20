@@ -39,9 +39,9 @@ function jFinInhalt(a){const e=a.ev!=null?E[a.ev]:null,v=e&&e.cal==='va'?vaName(
  const d=e&&DEAL[e.i];
  if(d&&d.vstat&&d.vstat!=='keiner'){const F=vtFass(e,d),L=F[F.length-1];h+='<h2>Vertrag</h2>'+tab(['Vertrag','Partner','Gage-Art','Gage','Stand'],['<tr>'+td(d.vnr?'Nr. '+esc(d.vnr):'–')+td(esc(d.partner||'–'))+td(esc(DTYP[d.dtyp]||'–'))+td(d.gage?eur(+d.gage):'–')+td(esc(VSTAT[d.vstat]||'')+(L?', Fassung '+L.nr+' vom '+fd(L.am)+String(L.am).slice(0,4):'')+(vtAendChip(e,d)?' · <strong>geändert seit Unterschrift</strong>':''))+'</tr>'])}
  const f=v&&FIN[v]||[];
- if(f.length){const sm=k=>f.filter(x=>x.art===k).reduce((s2,x)=>s2+(+x.b||0),0),si=sm('Einnahme'),sa=sm('Ausgabe');
-  h+='<h2>Einnahmen und Ausgaben</h2>'+tab(['Art','Posten','Betrag','MwSt','Kategorie','Nachweis'],f.map(x=>'<tr>'+td(esc(x.art))+td(esc(x.p))+td(eur(+x.b||0))+td(esc(x.mw||''))+td(esc(x.kat||''))+td(esc(x.q||''))+'</tr>'))+
-  '<p><strong>Einnahmen '+eur(si)+' · Ausgaben '+eur(sa)+' · Ergebnis '+eur(si-sa)+'</strong>'+(f.some(x=>/Schätzung/.test(x.p))?' <span class="muted">(enthält noch Schätzungen)</span>':'')+'</p>'}
+ if(f.length){const sm=k=>f.filter(x=>x.art===k&&!finPlan(x)).reduce((s2,x)=>s2+(+x.b||0),0),si=sm('Einnahme'),sa=sm('Ausgabe');
+  h+='<h2>Einnahmen und Ausgaben</h2>'+tab(['Art','Posten','Betrag','MwSt','Kategorie','Nachweis'],f.map(x=>'<tr>'+td(esc(x.art)+(finPlan(x)?' (geplant)':''))+td(esc(x.p))+td(eur(+x.b||0))+td(esc(x.mw||''))+td(esc(x.kat||''))+td(esc(x.q||''))+'</tr>'))+
+  '<p><strong>Einnahmen '+eur(si)+' · Ausgaben '+eur(sa)+' · Ergebnis '+eur(si-sa)+'</strong>'+(f.some(finPlan)?' <span class="muted">(ohne Geplantes: '+f.filter(finPlan).map(x=>esc(x.p)+' '+eur(+x.b||0)).join(', ')+')</span>':'')+'</p>'}
  if(v){const k=KASSE[v];if(k&&k.fertig){const rr=kAlle(k);h+='<h2>Kasse</h2><p style="margin:4px 0">Kassenbericht Nr. '+esc(k.nr||'–')+' · gezählt von '+esc(pn(k.fertig.von))+(k.fertig.um?' um '+esc(k.fertig.um):'')+' · abgeschlossen '+esc(k.fertig.am)+'</p>'+
    tab(['Kasse','bar','Karte','Barausgaben','gesamt'],kAktiv(k).map(s2=>'<tr>'+td(POS2[s2])+td(cent(rr[s2].ein))+td(cent(rr[s2].karte))+td(cent(rr[s2].aus))+td(cent(rr[s2].ges))+'</tr>'))}
   else h+='<h2>Kasse</h2><p class="muted">'+(KKEINE[v]?'Keine Kasse (vermerkt von '+esc(pn(KKEINE[v].von))+', '+esc(KKEINE[v].am)+').':'Noch nicht abgerechnet.')+'</p>'}
@@ -88,5 +88,5 @@ function vZettel(){const v=S.zettel,e=VA_E[v]||{},x=VD[v]||{};if(!v)return vStar
   '<h2>Besondere Vorkommnisse</h2><div class="l"></div><div class="l"></div>'+
   '<p class="k">Die Barkasse geht ins Büro.</p></div>'}
 function finCsv(){const rows=[['Veranstaltung','Datum','Art','Posten','MwSt','Betrag (EUR)','Herkunft','PayPal-Auszahlung']];
- VERANST.forEach(v=>FIN[v].forEach(x=>rows.push([v,fd(vaDatum(v)),x.art,x.p,x.mw||'',(x.art==='Ausgabe'?'-':'')+zahl(x.b),x.q,x.pp==='offen'?'offen':x.pp==='da'?'angekommen':''])));
+ VERANST.forEach(v=>FIN[v].forEach(x=>rows.push([v,fd(vaDatum(v)),x.art+(finPlan(x)?' (geplant)':''),x.p,x.mw||'',(x.art==='Ausgabe'?'-':'')+zahl(x.b),x.q,x.pp==='offen'?'offen':x.pp==='da'?'angekommen':''])));
  csvDl('Einnahmen_Ausgaben_je_Veranstaltung.csv',rows)}
