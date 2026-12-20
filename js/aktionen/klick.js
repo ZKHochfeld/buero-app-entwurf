@@ -169,6 +169,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   PPA[v]={ka,geb,erw:ka-geb,ist,am,von:S.me};if(geb>0)FIN[v].push({art:'Ausgabe',p:'PayPal-Gebühren',b:geb/100,q:'Auszahlung laut Kontoauszug'});merke('PayPal-Auszahlung abgehakt',()=>{FIN[v]=finA;ppAlt.forEach(x=>{x.pp='offen'});if(ppaA)PPA[v]=ppaA;else delete PPA[v];return true});toastUndo(ist===ka-geb?'Auszahlung abgehakt. Der Betrag stimmt.':'Auszahlung abgehakt. Achtung: '+cent(Math.abs(ist-(ka-geb)))+(ist<ka-geb?' weniger':' mehr')+' angekommen als erwartet.');render()}
  else if(act==='kfertig')kFertig(+d.va);
  else if(act==='kwauf')kWiederAuf(+d.va);
+ else if(act==='belabl'){const b=BEL.find(x=>x.id===+d.id);if(!b||!isMem('fi',S.me))return;S.belAbl=S.belAbl===b.id?null:b.id;S.belKl=null;render()}
  else if(act==='finsto'){S.sto={va:+d.va,j:+d.j};render()}
  else if(act==='finsto0'){S.sto=null;render()}
  else if(act==='finstook'){const v=VERANST[+d.va],x=FIN[v]&&FIN[v][+d.j],g=((document.getElementById('sto-g')||{}).value||'').trim();if(!x||x.sto||x.stoZu)return;if(!isMem('fi',S.me)){toast('Stornieren darf nur Finanzen.');return}if(!g){toast('Bitte den Grund für das Storno eintragen.');return}

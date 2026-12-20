@@ -12,7 +12,7 @@ const kbNr=()=>Math.max(0,...KB.map(k=>k.nr))+1,kbZu=m=>Object.keys(BK).some(k=>
  kbStand=(bis)=>KB.filter(k=>k.d<=bis).reduce((s,k)=>s+k.c,0);
 // Buchungstag fuer einen Bar-Beleg: sein Rechnungsdatum – ausser der Monat ist schon gezaehlt (gesperrt). Dann heute bzw. der erste offene Monat danach (R1-GELD-03).
 function kbTag(rdat){if(!kbZu(rdat.slice(0,7)))return rdat;let d=HEUTE>rdat?HEUTE:rdat;while(kbZu(d.slice(0,7))){const y=+d.slice(0,4),n=+d.slice(5,7);d=(n===12?(y+1)+'-01':y+'-'+String(n+1).padStart(2,'0'))+'-01'}return d}
-function kbSync(){BEL.filter(b=>b.bez==='Barkasse'&&b.st!=='ersetzt'&&b.rdat&&!KB.some(k=>k.bel===b.id)).forEach(b=>{const d=kbTag(b.rdat);KB.push({nr:kbNr(),d,art:'beleg',t:b.n+(b.empf?' ('+b.empf+')':'')+(d!==b.rdat?' – nachträglich, Bon vom '+fd(b.rdat)+b.rdat.slice(0,4):''),c:-Math.round(b.betrag*100),bel:b.id,beleg:'Beleg Nr. '+b.id,von:b.von||''})})}
+function kbSync(){BEL.filter(b=>b.bez==='Barkasse'&&b.st!=='ersetzt'&&b.st!=='abgelehnt'&&b.rdat&&!KB.some(k=>k.bel===b.id)).forEach(b=>{const d=kbTag(b.rdat);KB.push({nr:kbNr(),d,art:'beleg',t:b.n+(b.empf?' ('+b.empf+')':'')+(d!==b.rdat?' – nachträglich, Bon vom '+fd(b.rdat)+b.rdat.slice(0,4):''),c:-Math.round(b.betrag*100),bel:b.id,beleg:'Beleg Nr. '+b.id,von:b.von||''})})}
 function bkDaten(m){kbSync();const ende=m+'-31',x=BK[m]||{},alle=kbSort(),vorher=alle.filter(k=>k.d<m+'-01'),zeilen=alle.filter(k=>k.d.slice(0,7)===m);
  const anf=vorher.reduce((s,k)=>s+k.c,0),soll=kbStand(ende);return {x,anf,zeilen,soll,zu:x.ist!=null}}
 function bkHtml(m){if(!wz()||!m)return '';const D=bkDaten(m),x=D.x;let b=D.anf;const td='<td style="text-align:right;white-space:nowrap">';
