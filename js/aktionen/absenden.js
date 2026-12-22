@@ -245,9 +245,11 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   const cb=document.getElementById('pk-v'),v=a.vl&&VL.find(y=>y.id===a.vl);let m=neu.length>1?neu.length+' Sachen zur Packliste hinzugefügt.':'Zur Packliste hinzugefügt.';
   if(cb&&cb.checked&&v){const vn=neu.filter(t=>!v.items.some(i=>i.typ==='Packliste'&&i.t===t));vn.forEach(t=>v.items.push({typ:'Packliste',t,von:S.me}));if(vn.length)m=(neu.length>1?neu.length+' Sachen hinzugefügt':'Hinzugefügt')+', auch im Ablauf „'+v.name+'“.'}
   toast(m);render()}
+ else if(d.form==='bei')beiSpeichern(d);
  else if(d.form==='mg'){let m=MG.find(x=>x.id===S.mgEdit);const neu=!m;if(neu){m={id:Math.max(0,...MG.map(x=>x.id))+1,g:d.g};MG.push(m)}
   const aus=document.getElementById('mg-aus')?val('mg-aus'):(m.aus||'');if(aus&&aus<val('mg-seit')){if(neu)MG.pop();toast('Der Austritt liegt vor dem Beitritt. Bitte das Datum prüfen.');return}
   Object.assign(m,{name:val('mg-name').trim(),adr:val('mg-adr').trim(),mail:val('mg-mail').trim(),tel:val('mg-tel').trim(),seit:val('mg-seit'),aus});
+  if(d.g==='foerder'&&!neu&&(m.summe!==(+val('mg-summe')||0)||m.iv!==val('mg-iv'))){const ab=val('mg-ab')||HEUTE;m.vor=(m.vor||[]).filter(x=>x.bis<ab);if(ab>m.seit)m.vor.push({bis:ab,summe:m.summe,iv:m.iv})}
   if(d.g==='foerder')Object.assign(m,{summe:+val('mg-summe')||0,iv:val('mg-iv')});else m.pos=val('mg-pos');
   S.form='';toast(neu?'Angelegt.':aus&&aus<=HEUTE?'Gespeichert. Steht jetzt unter „Ehemalige“.':aus?'Gespeichert. Tritt am '+dLang(aus)+' aus.':'Gespeichert.');render()}
  else if(d.form==='punkt'){const v=VL.find(x=>x.id===+d.v);v.items.push({typ:val('pt-typ-'+v.id),t:val('pt-text-'+v.id),von:S.me});toast('Ergänzt. Danke!');render()}

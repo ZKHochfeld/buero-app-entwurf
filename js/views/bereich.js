@@ -125,7 +125,7 @@ function mgHtml(g){const F=g==='foerder',L=MG.filter(m=>m.g===g&&!(m.aus&&m.aus<
  if(e)h+='<form class="inline panel" data-form="mg" data-g="'+g+'" style="margin-bottom:12px"><strong style="flex-basis:100%">'+(e.id?'Bearbeiten: '+esc(e.name):'Neu')+'</strong>'+
   '<label class="grow">Name<input id="mg-name" required value="'+esc(e.name||'')+'"></label><label class="grow">Anschrift<input id="mg-adr" value="'+esc(e.adr||'')+'"></label>'+
   '<label>E-Mail<input id="mg-mail" type="email" value="'+esc(e.mail||'')+'"></label><label>Telefon (freiwillig)<input id="mg-tel" value="'+esc(e.tel||'')+'"></label><label>Mitglied seit<input id="mg-seit" type="date" value="'+(e.seit||HEUTE)+'"></label>'+(e.id?'<label>Ausgetreten am (leer = noch Mitglied)<input id="mg-aus" type="date" value="'+(e.aus||'')+'"></label>':'')+
-  (F?'<label>Fördersumme (€)<input id="mg-summe" type="number" min="0" step="0.01" required value="'+(e.summe||'')+'"></label><label>Intervall<select id="mg-iv">'+Object.keys(IV).map(k=>'<option'+(e.iv===k?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'
+  (F?'<label>Fördersumme (€)<input id="mg-summe" type="number" min="0" step="0.01" required value="'+(e.summe||'')+'"></label><label>Intervall<select id="mg-iv">'+Object.keys(IV).map(k=>'<option'+(e.iv===k?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'+(e.id?'<label>Neuer Betrag gilt ab (nur bei Änderung)<input id="mg-ab" type="date" value="'+HEUTE+'"></label>':'')
    :'<label>Position<select id="mg-pos">'+POS.map(p=>'<option'+(e.pos===p?' selected':'')+'>'+p+'</option>').join('')+'</select></label>')+
   '<button class="primary">Speichern</button><button type="button" data-act="mgEdit" data-id="-1">Abbrechen</button></form>';
  const jahr=L.reduce((s,m)=>s+(m.summe||0)*(IV[m.iv]||0),0);
@@ -134,6 +134,7 @@ function mgHtml(g){const F=g==='foerder',L=MG.filter(m=>m.g===g&&!(m.aus&&m.aus<
   (F?'<td>'+eur(m.summe)+'</td><td>'+m.iv+'</td><td>'+eur(m.summe*IV[m.iv])+'</td>':'<td>'+esc(m.pos)+'</td>')+
   '<td><button class="small" data-act="mgEdit" data-id="'+m.id+'">Bearbeiten</button></td></tr>').join('')+'</tbody></table>'+
  '<p class="muted" style="font-size:.8125rem">'+L.length+' '+(F?(L.length===1?'Fördermitglied':'Fördermitglieder')+' · zusammen '+eur(jahr)+' im Jahr':(L.length===1?'Vereinsmitglied':'Vereinsmitglieder')+' mit Stimmrecht')+'</p></div>';
+ if(F)h+=beiHtml();
  if(EX.length)h+='<details class="panel" style="margin-top:12px"><summary>Ehemalige ('+EX.length+')</summary><div class="scroll"><table><thead><tr><th>Name</th><th>Seit</th><th>Ausgetreten</th><td></td></tr></thead><tbody>'+EX.map(m=>'<tr><td>'+esc(m.name)+'</td><td>'+dLang(m.seit)+'</td><td>'+dLang(m.aus)+'</td><td><button class="small" data-act="mgEdit" data-id="'+m.id+'">Bearbeiten</button></td></tr>').join('')+'</tbody></table></div><p class="muted" style="font-size:.8125rem">Zählen nicht mehr mit. Wie lange die Daten aufbewahrt werden, legt die Runde fest.</p></details>';
  return h}
 // Nr. 41 (R2-VA-10): Datum wie der Vorgang, wenn der noch kommt, sonst in einer Woche
