@@ -5,7 +5,7 @@ function vInventar(){const fin=isMem('fi',S.me),PR=zg()==='projekt',D=invAusDarf
  const nm=x=>(x.fotoKlein?'<img class="iv-mini" src="'+esc(x.fotoKlein)+'" alt="">':'')+'<button type="button" class="iv-link" data-iact="sel" data-x="'+x.id+'" aria-label="'+esc(x.n)+': Details, Foto und Etikett"><strong class="inv-n">'+esc(x.n)+'</strong></button>'+(typeof vlChip==='function'?vlChip(x):'');
  // Inventar kompakt: PC-Tabelle mit wenigen Spalten, Handy (unter 700 px) als Liste; ein Knopf „Melden“ statt zwei
  const schmal=matchMedia('(max-width:699.98px)').matches,liste=INV.slice().sort((p,q)=>(p.k||'').localeCompare(q.k||'')||p.n.localeCompare(q.n));
- const zust=x=>(x.mb&&x.m<x.mb?'<span class="chip crit">unter Mindestbestand</span> ':'')+(x.st==='reparatur'?'<span class="chip crit">in Reparatur</span> ':'')+(x.pr?'<span class="chip'+(x.pr<='2026-12-03'?' warn':'')+'">Prüfung '+fdJ(x.pr)+'</span>'+(prfDarf()?' <button class="small" data-act="prfauf" data-x="'+x.id+'">Prüfung eintragen</button>':''):''),
+ const zust=x=>(x.mb&&x.m<x.mb?'<span class="chip crit">unter Mindestbestand</span> ':'')+(x.st==='reparatur'?'<span class="chip crit">in Reparatur</span> ':'')+(x.pr?'<span class="chip'+(x.pr<HEUTE?' crit':x.pr<=dPlus(HEUTE,30)?' warn':'')+'">Prüfung '+fdJ(x.pr)+(x.pr<HEUTE?', überfällig':'')+'</span>'+(prfDarf()?' <button class="small" data-act="prfauf" data-x="'+x.id+'">Prüfung eintragen</button>':''):''),
   menge=x=>'<strong>'+x.m+'</strong>'+(x.o?' · '+esc(x.o):'')+(x.mb?' <span class="muted" style="font-size:.75rem">(min. '+x.mb+')</span>':'')+'<br><span class="muted" style="font-size:.75rem">'+esc(x.assetId||'')+' · '+esc(x.klasse||'')+' · Zustand: '+esc(x.zustand||'offen')+(x.serie?' · S/N '+esc(x.serie):'')+'</span>',
   resL=x=>x.res.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(r=>'<div><strong>'+fd(r.d)+'</strong> '+esc(r.z)+' <span class="muted">('+esc(pn(r.p))+')</span></div>').join(''),
   meld=x=>'<button class="small inv-meld" data-act="melden" data-x="'+x.id+'" aria-expanded="'+(S.invMeld===x.id||S.invDel===x.id)+'">Melden</button>',
@@ -67,13 +67,15 @@ function prfFeld(a){const x=a.prf?PRFH.find(i=>i.id===a.prf):INV.find(i=>i.id===
  // Wer nicht in Haus und Technik ist, bekommt einen Hinweis statt einer leeren Aufgabe (Sackgassen-Suche 20.12.2026)
  if(!prfDarf())return '<section class="panel"><h3>Prüfung eintragen</h3><p class="muted" style="margin:0 0 6px;font-size:.875rem">'+esc(x.n)+(x.o?' · '+esc(x.o):'')+' · Prüftermin '+fdJ(x.pr)+'</p>'+(l?'<p style="margin:0 0 6px">'+l+'</p>':'')+'<p style="margin:0">Das Ergebnis trägt jemand aus <strong>Haus und Technik</strong> ein. Du kannst die Aufgabe abgeben oder dort um Hilfe bitten.</p></section>';
  return '<section class="panel"><h3>Prüfung eintragen</h3><p class="muted" style="margin:0 0 6px;font-size:.875rem">'+esc(x.n)+(x.o?' · '+esc(x.o):'')+' · Prüftermin '+fdJ(x.pr)+'</p>'+(l?'<p style="margin:0 0 6px">'+l+'</p>':'')+(open(a)?prfForm(x):'')+'</section>'}
+// Schon eine offene Aufgabe da, oder die für genau diesen Termin wurde bewusst abgesagt
+const prfSchon=(f,x)=>A.some(a=>a[f]===x.id&&/^Prüfung fällig/.test(a.t)&&(a.fs==='abgesagt'?a.frist===x.pr:a.fs!=='erledigt'));
+// Nr. 34 (R5-INV-02): läuft auch nach jedem Anlegen und Prüfen, rechnet mit heute + 14 Tage statt mit einem festen Datum
 // spaet: Aufruf nach dem Start (beim Laden sind open/now/fdJ noch nicht bereit)
-function pruefAufgaben(spaet){PRFH.filter(x=>x.pr<=dPlus(HEUTE,14)).forEach(x=>{if(A.some(a=>a.prf===x.id&&a.fs!=='erledigt'&&a.fs!=='abgesagt'))return;
+function pruefAufgaben(spaet){PRFH.filter(x=>x.pr<=dPlus(HEUTE,14)).forEach(x=>{if(prfSchon('prf',x))return;
   T({t:'Prüfung fällig: '+x.n,b:'ht',frist:x.pr,prf:x.id,notiz:'Von selbst angelegt, weil der Prüftermin naht (Haus und Technik › Prüfungen). Fest eingebaute Elektrik prüft eine Elektrofachkraft.',log:[{p:'auto',t:'Aus den Prüfungen angelegt (Prüftermin '+x.pr.split('-').reverse().join('.')+')',am:spaet?now():'19.11., 06:00'}]})});
-  if(spaet)return;
- INV.filter(x=>x.pr&&x.pr<='2026-12-03').forEach(x=>{if(A.some(a=>a.inv===x.id))return;
+ INV.filter(x=>x.pr&&x.pr<=dPlus(HEUTE,14)).forEach(x=>{if(prfSchon('inv',x))return;
  const t=T({t:'Prüfung fällig: '+x.n,b:'ht',frist:x.pr,inv:x.id,notiz:'Von selbst angelegt, weil im Inventar der Prüftermin naht. Elektrische Geräte prüft eine Elektrofachkraft. Danach im Inventar den nächsten Prüftermin eintragen.'});
- t.log=[{p:'auto',t:'Aus dem Inventar angelegt (Prüftermin '+x.pr.split('-').reverse().join('.')+')',am:'19.11., 06:00'}]})}
+ t.log=[{p:'auto',t:'Aus dem Inventar angelegt (Prüftermin '+x.pr.split('-').reverse().join('.')+')',am:spaet?now():'19.11., 06:00'}]})}
 function fahrtHtml(){if(!wz())return '';const alle=isMem('fi',S.me)||isMem('ht',S.me),fz=INV.filter(x=>x.k==='Fahrzeug'),L=FB.filter(f=>alle||f.von===S.me);
  return '<h2>Fahrtenbuch</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:.8125rem">Jede Fahrt mit einem Fahrzeug des Vereins eintragen, das Fahrzeug vorher oben reservieren. '+(alle?'Du siehst alle Fahrten.':'Du siehst nur deine eigenen Fahrten. Alle sehen Finanzen und Haus und Technik.')+'</p>'+
  (L.length?'<div class="scroll"><table><thead><tr><th>Datum</th><th>Fahrzeug</th><th>Wer</th><th>km</th><th>Zweck</th></tr></thead><tbody>'+L.map(f=>'<tr><td>'+fd(f.d)+'</td><td>'+esc((INV.find(x=>x.id===f.fz)||{}).n||'')+'</td><td>'+esc(pn(f.von))+'</td><td>'+(f.km2-f.km1)+' km <span class="muted" style="font-size:.75rem">('+f.km1+'–'+f.km2+')</span></td><td>'+esc(f.zweck)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">Noch keine Fahrten.</p>')+

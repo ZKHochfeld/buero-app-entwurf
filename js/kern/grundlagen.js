@@ -150,7 +150,22 @@ const auswA=a=>a.ausw||pp(a.p).ausw||'ueb',einsVa=a=>{const par=a.parent&&A.find
 const now=()=>{const d=new Date();return '19.11.2026, '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 // Meldungen als Popover: so liegen sie auch über dem Fenster „Meine Zeiten“ (10.12.2026)
 function toastOben(el){if(el.showPopover){try{el.hidePopover()}catch(e){}try{el.showPopover()}catch(e){}}}
-function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;toastOben(el);clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,2600)}
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;toastOben(el);clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,Math.max(2600,t.length*70));if(fzJetzt)fzJetzt.t=t}
+// Nr. 37 (R6-BED-01, F26 a): Fehler beim Absenden stehen als feste rote Zeile im Formular statt nur kurz unten.
+// Erkennung: Es kam eine Meldung, aber die Seite wurde nicht neu gezeichnet – dann ist nichts gespeichert worden.
+let fzJetzt=null;
+function fzStart(e){const btn=e.type==='submit'?e.submitter:e.target.closest&&e.target.closest('button');if(e.type==='click'&&(!btn||(btn.type==='submit'&&btn.form)))return;
+ const host=e.type==='submit'?e.target:btn.closest('form,section.panel');if(!host||!host.closest('#app'))return;
+ const q=fzJetzt={t:'',n:render.n||0};setTimeout(()=>{if(fzJetzt===q)fzJetzt=null;if(!host.isConnected||q.n!==(render.n||0))return;
+  if(e.type==='submit'||q.t)fzWeg(host);if(!q.t||/^Nichts geändert/.test(q.t)||(e.type==='click'&&!/bitte|fehlt|nicht|muss|schon|nur /i.test(q.t)))return;fzZeige(host,btn,q.t)})}
+function fzWeg(host){host.querySelectorAll('.fzeile').forEach(x=>x.remove());host.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'))}
+function fzZeige(host,btn,t){const el=$('#toast');el.hidden=true;clearTimeout(toast.h);const p=document.createElement('p');p.className='fzeile';p.setAttribute('role','alert');
+ let k=btn;while(k&&k.parentElement!==host)k=k.parentElement;if(k&&k!==btn)k.after(p);else host.append(p);p.textContent=t;
+ // Feld markieren, dessen Beschriftung in der Meldung vorkommt; leere Felder zuerst
+ const tl=t.toLowerCase(),F=[...host.querySelectorAll('label')].map(l=>{const f=l.querySelector('input:not([type=checkbox]):not([type=radio]),select,textarea'),n=(l.firstChild&&l.firstChild.nodeType===3?l.firstChild.textContent:'').replace(/\(.*?\)|[?:]/g,'').trim().toLowerCase();return f&&n.length>3&&tl.includes(n)?f:null}).filter(Boolean),leer=F.filter(f=>!f.value.trim()),Z=leer.length?leer:F;
+ Z.forEach(f=>{f.setAttribute('aria-invalid','true');f.addEventListener('input',()=>f.removeAttribute('aria-invalid'),{once:true})});
+ if(Z[0])Z[0].focus({preventScroll:true});p.scrollIntoView({block:'nearest'})}
+document.addEventListener('submit',fzStart,true);document.addEventListener('click',fzStart,true);
 // „Meine letzten Aktionen“: Rückgängig ohne Zeitlimit (Özkan 05.12.2026), je Person die letzten 10.
 // merke(Text, wie rückgängig, Zustand): Zustand zeigt beim Rückgängigmachen, ob inzwischen jemand etwas geändert hat.
 const HIST=[],WEGH=[];let hid=1;
@@ -265,7 +280,7 @@ function hinweise(){const me=S.me,h=[];
   if(!b.bezahlt&&isMem('fi',me))h.push({a,t:'Rechnung überweisen: '+pn(b.von)+', '+zahl(b.betrag)+' €',ziel:{v:'bereich',b:'fi',tab:'geld'}});
   if(b.bezahlt&&b.von===me)h.push({a,t:'Deine Rechnung „'+b.n+'“ ist bezahlt (überwiesen am '+b.bezahlt.am+')',ziel:{v:zg()==='projekt'||(b.hon&&machtProj())?'projekt':'start'}})});
  // Verwendungsnachweis in vier Wochen faellig: Hinweis an Finanzen (die Aufgabe selbst liegt bei Foerdermittel)
- if(isMem('fi',me))A.forEach(t=>{if(t.fproj&&open(t)&&t.frist&&tageZw(HEUTE,t.frist)<=28)h.push({a:{id:'fpf'+t.id},t:'Verwendungsnachweis „'+fpKurz(t.fproj)+'“ fällig am '+fd(t.frist)+': bitte die Belege des Projekts prüfen',ziel:{v:'bereich',b:'fm',tab:'fp'}})});
+ if(isMem('fi',me))A.forEach(t=>{if(t.fproj&&open(t)&&!(FP[t.fproj]||{}).ab&&t.frist&&tageZw(HEUTE,t.frist)<=28)h.push({a:{id:'fpf'+t.id},t:'Verwendungsnachweis „'+fpKurz(t.fproj)+'“ fällig am '+fd(t.frist)+': bitte die Belege des Projekts prüfen',ziel:{v:'bereich',b:'fm',tab:'fp'}})});
  // Foodtruck-Anfrage beantwortet: Hinweis an die Person, die angefragt hat
  E.forEach(e=>{if(e.b!=='ft'||e.anf==null||e.wer!==me||!e.antwVon||e.antwVon===me)return;const a=A.find(y=>y.id===e.anf);if(a&&(e.st==='fest'||e.st==='abgesagt'))h.push({a,t:pn(e.antwVon)+(e.st==='fest'?' hat den Foodtruck zugesagt: ':' hat den Foodtruck abgesagt: ')+a.t})});
  uebHinweise(me,h);h.forEach(x=>x.k=x.a.id+'|'+x.t+'|'+(x.z||''));return h}

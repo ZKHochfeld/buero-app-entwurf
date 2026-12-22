@@ -1,5 +1,5 @@
 // Zeichnen der Seite (render), Fokus, Rückfrage-Fenster
-function render(){let v;pflichtAufgaben();
+function render(){let v;render.n=(render.n||0)+1;pflichtAufgaben();
  // Fokus merken, damit er nach dem Neuaufbau wieder auf demselben Bedienelement liegt (Tastatur, Vorlese-Programme)
  const ae=document.activeElement,merk=ae&&ae!==document.body&&$('#app').contains(ae)?{tag:ae.tagName,id:ae.id,ds:Object.assign({},ae.dataset),txt:ae.tagName==='BUTTON'?ae.textContent.trim():null,leiste:!!ae.closest('.tabbar')}:null;
  if(!S.me)v='<main id="inhalt" tabindex="-1">'+vLogin()+'</main>';
