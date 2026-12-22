@@ -103,7 +103,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.
  {const ek=EK.filter(x=>x.aufgabe===a.id),bl=BEL.filter(x=>x.aufgabe===a.id);if(ek.length||bl.length)h+='<div class="box" style="margin-top:10px"><p><strong>Einkäufe für diese Aufgabe</strong></p><ul class="list">'+
   ek.map(x=>'<li><div class="main">'+esc(x.n)+' · '+x.m+' Stück</div><button class="small" data-act="nav" data-v="einkauf">Zur Einkaufsliste</button></li>').join('')+
   bl.map(x=>'<li><div class="main">'+esc(x.n)+' · '+eur(x.betrag)+'<div class="muted" style="font-size:.8125rem">gekauft von '+esc(pn(x.von))+', '+esc(x.am)+'</div></div><span class="chip'+(x.st==='geprüft'?' ok':' warn')+'">'+(x.st==='geprüft'?'bei Finanzen übernommen':'Finanzen prüft')+'</span></li>').join('')+'</ul></div>'}
- if(S.form==='absage')h+='<form class="inline" data-form="absage"><label class="grow">Grund (freiwillig, erscheint in der Runde)<input id="ab-g" placeholder="z. B. Aufwand zu groß, wir brauchen eine Pause"></label><button class="primary">Absagen</button></form>';
+ if(S.form==='absage')h+='<form class="inline" data-form="absage"><label class="grow">Grund (freiwillig, erscheint in der Runde)<input id="ab-g" placeholder="z. B. Aufwand zu groß, wir brauchen eine Pause"></label>'+absFolgenHtml(a)+'<button class="primary">Absagen</button></form>';
  h+='</section>';
  // rechts: Einsatz-Planung
  h+='<div style="display:flex;flex-direction:column;gap:14px;min-width:0">';
@@ -146,3 +146,12 @@ function vschRb(a){const r=rbVon(E[a.ev]);return r?[r]:[]}
 function vschKonf(a,nd){const e=E[a.ev],eig=vschRb(a);if(!e.o||!e.von)return [];return nvKonflikt({o:e.o,d:nd,von:e.von,bis:e.bis}).filter(x=>x!==e&&!eig.includes(x)&&!x.weg&&x.st!=='abgesagt')}
 function vschRbHtml(a,nd){const rb=vschRb(a),k=vschKonf(a,nd);return (rb.length?'<p>Die Raumbelegung ('+rb.map(x=>esc(x.o)).join(', ')+') wandert mit und steht danach auf „optioniert“, bis die Vermietung sie für den neuen Tag bestätigt.</p>':'')+
  (k.length?'<div class="box crit" style="margin:6px 0"><strong>Achtung, am '+fd(nd)+' ist '+esc(E[a.ev].o)+' schon belegt:</strong> '+k.map(x=>esc(x.t)+' ('+esc(x.von)+'–'+esc(x.bis||'')+')').join('; ')+'. Bitte mit der Vermietung klären.</div>':'')}
+// Nr. 22 (R2-VA-06, Özkan 20.12.2026, F6 b): beim Absagen Liste zum Abhaken – was soll mit abgesagt werden?
+function absFolgen(a){const r=[],e=a.ev!=null?E[a.ev]:null;
+ if(e&&e.st!=='abgesagt')r.push({k:'ev',t:'Termin „'+e.t+'“ am '+fd(e.d)+' im Kalender als abgesagt markieren'+(e.web?' (auch auf der Webseite)':'')});
+ const rb=e&&rbVon(e);if(rb)r.push({k:'rb',t:'Raumbelegung '+rb.o+' am '+fd(rb.d)+' freigeben'});
+ const k=A.filter(x=>x.parent===a.id&&open(x)),ez=k.filter(x=>x.datum&&(x.p||(x.mit||[]).length));
+ if(k.length)r.push({k:'kids',t:k.length+(k.length===1?' offene Teilaufgabe':' offene Teilaufgaben')+' mit absagen'+(ez.length?', '+ez.length+(ez.length===1?' Person bekommt':' Personen bekommen')+' eine Nachricht':'')});
+ const ft=E.filter(x=>x.b==='ft'&&x.anf===a.id&&!x.weg&&x.st!=='abgesagt');if(ft.length)r.push({k:'ft',t:'Foodtruck-Anfrage zurückziehen'});
+ return r}
+function absFolgenHtml(a){const r=absFolgen(a);return r.length?'<fieldset style="flex-basis:100%;margin:6px 0"><legend>Was soll mit abgesagt werden?</legend>'+r.map(x=>'<label class="check"><input type="checkbox" class="ab-x" value="'+x.k+'" checked> '+esc(x.t)+'</label>').join('')+'</fieldset>':''}

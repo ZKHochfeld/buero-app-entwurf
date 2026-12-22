@@ -196,7 +196,16 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
  else if(d.form==='abgeben'&&a)gebAb([a]);
  else if(d.form==='abgebenalle'&&a)gebAb(meineHier(a));
  else if(d.form==='stzende'){const a=A.find(x=>x.id===+d.id),t=val('se-'+d.id);if(!a||a.p!==S.me||!t)return;stempeln(a,'ab',t,true)}
- else if(d.form==='absage'){a.fs='abgesagt';a.grund=(val('ab-g')||'').trim();logA(a,a.grund?'Abgesagt: '+a.grund:'Abgesagt');S.form='';toast('Abgesagt. Steht jetzt in der Übersicht für die Runde.');render()}
+ else if(d.form==='absage'){const w=new Set([...document.querySelectorAll('.ab-x:checked')].map(x=>x.value)),e=a.ev!=null?E[a.ev]:null,rb=e&&rbVon(e),
+   kids=w.has('kids')?A.filter(x=>x.parent===a.id&&open(x)):[],ft=w.has('ft')?E.filter(x=>x.b==='ft'&&x.anf===a.id&&!x.weg&&x.st!=='abgesagt'):[],
+   alt={fs:a.fs,gr:a.grund,e:e&&e.st,rb:rb&&rb.st,k:kids.map(x=>[x,x.fs]),ft:ft.map(x=>[x,x.st])},na0=NA.length;
+  a.fs='abgesagt';a.grund=(val('ab-g')||'').trim();logA(a,a.grund?'Abgesagt: '+a.grund:'Abgesagt');const mit=[];
+  if(e&&w.has('ev')){e.st='abgesagt';mit.push('Termin')}if(rb&&w.has('rb')){rb.st='abgesagt';mit.push('Raum')}
+  if(kids.length){const ps=new Set();kids.forEach(x=>{x.fs='abgesagt';logA(x,'Abgesagt mit „'+a.t+'“');if(x.datum)[x.p].concat(x.mit||[]).filter(p=>p&&p!==S.me).forEach(p=>ps.add(p))});mit.push(kids.length+' Teilaufgaben');
+   if(ps.size)NA.unshift({id:++naNr,von:S.me,an:{alle:false,b:[],p:[...ps]},t:'Abgesagt: '+a.t,text:'„'+a.t+'“'+(e?' am '+fd(e.d):'')+' ist abgesagt'+(a.grund?' ('+a.grund+')':'')+'. Dein Einsatz dafür entfällt.',am:HEUTE,best:false,frist:'',datei:'',ges:{},gel:{}})}
+  if(ft.length){ft.forEach(x=>{x.st='abgesagt'});mit.push('Foodtruck-Anfrage')}
+  S.form='';merke('Abgesagt: '+a.t,()=>{a.fs=alt.fs;a.grund=alt.gr;if(e)e.st=alt.e;if(rb)rb.st=alt.rb;alt.k.forEach(([x,f])=>{x.fs=f});alt.ft.forEach(([x,s])=>{x.st=s});NA.splice(0,NA.length-na0);return true});
+  toastUndo('Abgesagt'+(mit.length?' (mit '+mit.join(', ')+')':'')+'. Steht jetzt in der Übersicht für die Runde.');render()}
  else if(d.form==='ftadd'){const k=ftk(vaName(E[S.ftv])),g=gg(val('ft-add'));if(!g)return;k.gs.push({g:g.id,preis:g.preis,port:val('ft-port')||'',verk:''});toast(g.n+' steht auf der Speisekarte.');render()}
  else if(d.form==='gk'){const p=d.id||'neu',o={n:(val('gk-n-'+p)||'').trim(),k:val('gk-k-'+p),m:(val('gk-m-'+p)||'').trim(),vk:+val('gk-vk-'+p)||0,b:(val('gk-b-'+p)||'').trim(),zub:(val('gk-zub-'+p)||'').trim(),hin:(val('gk-hin-'+p)||'').trim(),zs:(val('gk-zs-'+p)||'').replace(/\s/g,'')};if(!o.n)return;
   let g=d.id&&gkG(d.id);if(g)Object.assign(g,o);else{g=Object.assign({id:gkId++,z:[],von:S.me},o);GK.push(g)}if(BOHNE.includes(g.k)&&g.lag===undefined)g.lag=lagAuto(g.n);
