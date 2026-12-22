@@ -205,6 +205,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='azoffen')abendzettel(d.v);
  else if(act==='zettel')abendzettel(d.ev!=null?vaName(E[+d.ev]):VERANST[+d.va]);
  else if(act==='fincsv')finCsv();
+ else if(act==='ordnauf'||act==='ordnweg')ordnAkt(act,d);
  else if(['beiauf','beicsv','beidruck','beiweg'].includes(act))beiAkt(act,d);
  else if(act==='stbcsv'){if(isMem('fi',S.me))stbCsv(d.j)}
  else if(act==='gemacsv'){const rows=[['Datum','Veranstaltung','Ort','Eintritt (EUR)','Zahlende Gäste','Setlist']];const gm=gemaMon();gemaListe(gm).forEach(v=>{const x=VD[v],e=VA_E[v]||{};rows.push([fd(vaDatum(v)),v.replace(/ \(.*\)$/,''),e.o||'',zahl(x.preis),x.gaeste,SETL[x.setlist]])});csvDl('GEMA-Liste_'+gemaMonName(gm).replace(' ','_')+'.csv',rows)}

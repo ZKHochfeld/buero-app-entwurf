@@ -1,7 +1,7 @@
 // Pfad oben (Brotkrumen): woher man kam
 function evZiel(e){return e.b||({va:'va',rb:'vm'})[e.cal]||null}
 // Brotkrumen: erster Teil = woher man kam (eine Regel fuer alle Seiten, Fund Oezkan 07.12.2026: „Weg muss zum Klick passen“)
-const VON_N={nachrichten:'Nachrichten',start:'Aufgaben',kalender:'Kalender',bereiche:'Bereiche',cockpit:'Arbeitslage',einkauf:'Einkauf',runde:'Büro-Runde',kiprot:'KI-Protokoll',foodtruck:'Foodtruck',inventar:'Inventar',externe:'Externe und Ehrenamtliche',eapq:'Quittung Ehrenamtspauschale',einsaetze:'Meine Einsätze',zeiten:'Meine Zeiten',uebergabe:'Übergabe',projekt:'Mein Projekt',suche:'Suche',hilfe:'So geht’s'};
+const VON_N={nachrichten:'Nachrichten',start:'Aufgaben',kalender:'Kalender',bereiche:'Bereiche',cockpit:'Arbeitslage',einkauf:'Einkauf',runde:'Büro-Runde',kiprot:'KI-Protokoll',foodtruck:'Foodtruck',inventar:'Inventar',externe:'Externe und Ehrenamtliche',eapq:'Quittung Ehrenamtspauschale',einsaetze:'Meine Einsätze',zeiten:'Meine Zeiten',uebergabe:'Übergabe',projekt:'Mein Projekt',suche:'Suche',satzung:'Satzung und Beitragsordnung',hilfe:'So geht’s'};
 // Vertrag und Abrechnung: vom Deal aus "Deal und Vertrag", sonst woher man kam (z. B. Bereiche › Finanzen)
 function vtVonCrumb(e){return S.vertVon?vonCrumb(S.vertVon):'<button class="link" data-act="deal" data-ev="'+e.i+'">Deal und Vertrag</button>'}
 function vonCrumb(o,b){o=o||{};if(zg()==='einsatz'&&(o.v==='bereich'||o.v==='bereiche'))return '<button class="link" data-act="nav" data-v="theke">Bar und Gastronomie</button>';const bL=b?' › <button class="link" data-act="bereich" data-b="'+b+'">'+esc(bb(b).name)+'</button>':'',
