@@ -16,7 +16,9 @@ function render(){let v;render.n=(render.n||0)+1;pflichtAufgaben();
  // Aufklapp-Menüs am PC im Bild halten (rechts nicht über den Rand)
  document.querySelectorAll('.anker>.pop').forEach(p=>{if(getComputedStyle(p).position!=='absolute')return;const r=p.getBoundingClientRect(),zuweit=r.right-(document.documentElement.clientWidth-8);if(zuweit>0)p.style.left=(-zuweit)+'px'})}
 // Tabellen, die seitlich scrollen und nichts Bedienbares enthalten, mit der Tastatur erreichbar machen
-function scrollBereiche(){document.querySelectorAll('#inhalt .scroll').forEach(el=>{const sc=el.scrollWidth>el.clientWidth+1,fok=el.querySelector('a[href],button,input,select,textarea,summary,[tabindex]:not([tabindex="-1"])');
+function scrollBereiche(){document.querySelectorAll('#inhalt .scroll').forEach(el=>{const sc=el.scrollWidth>el.clientWidth+1,tb=el.querySelector('table:not(.stapel)'),z1=tb&&tb.querySelector('thead th'),fok=el.querySelector('a[href],button,input,select,textarea,summary,[tabindex]:not([tabindex="-1"])');
+ // Nr. 58 (R6-BED-08): breite Tabelle am Handy – die erste Spalte (Name) bleibt stehen
+ if(z1&&(sc||tb.classList.contains('fest1')))tb.classList.toggle('fest1',sc&&z1.offsetWidth<el.clientWidth*.5);
  if(sc&&!fok){el.tabIndex=0;el.setAttribute('role','region');const sec=el.closest('section'),h=(sec&&sec.querySelector('h2,h3'))||(sec&&sec.previousElementSibling&&/^H[23]$/.test(sec.previousElementSibling.tagName)?sec.previousElementSibling:null);
   let name='Tabelle'+(h?': '+h.textContent.trim():''),i=2;while([...document.querySelectorAll('#inhalt [role="region"]')].some(x=>x!==el&&x.getAttribute('aria-label')===name))name=name.replace(/ \(\d+\)$/,'')+' ('+(i++)+')';el.setAttribute('aria-label',name)}else if(el.getAttribute('role')==='region'&&!sc){el.removeAttribute('tabindex');el.removeAttribute('role');el.removeAttribute('aria-label')}})}
 // Überschriften ohne Sprünge (h1 → h3 wird für Vorlese-Programme zu Ebene 2); Aussehen bleibt gleich

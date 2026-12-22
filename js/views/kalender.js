@@ -93,7 +93,7 @@ const rbProj=()=>S.view==='projekt'||(S.view==='bereich'&&S.b==='kj');
 function raumFormHtml(){const x=S.rbDraft||{o:rbProj()?'Gruppenraum':'Saal',d:S.calTag||HEUTE,von:'18:00',bis:'22:00',t:'',st:'angefragt'},vm=isMem('vm',S.me),
   sts=['angefragt'].concat(vm?['optioniert']:[],canFg('vm')?['fest']:[],vm||isMem('ht',S.me)?['gesperrt']:[]),k=S.rbWarn?rbKonflikt(x):[],gesp=k.some(e=>e.st==='gesperrt');
  let h='<section class="panel" style="margin-top:10px"><h3 style="margin-top:0">'+(rbProj()?'Raum anfragen':'Raum belegen')+'</h3><p class="muted" style="font-size:.8125rem;margin-top:0">Für Vermietung, Probe, interne Nutzung oder Sperrung. Der Eintrag kommt in den Kalender „Raumbelegung“, nie auf die Webseite. Öffentliche Veranstaltungen gehören in „Veranstaltungen“.</p>';
- if(k.length)h+='<div class="box crit" style="margin-bottom:10px"><p><strong>'+(gesp?'Der Raum ist zu der Zeit gesperrt.':'Der Raum ist zu der Zeit schon belegt:')+'</strong></p>'+k.map(e=>'<p>'+fd(e.d)+' '+zeitE(e)+' · '+esc(e.t)+' · '+(e.cal==='va'?'Veranstaltung':ST[e.st])+'</p>').join('')+
+ if(k.length)h+='<div id="rb-warn" class="box crit" style="margin-bottom:10px"><p><strong>'+(gesp?'Der Raum ist zu der Zeit gesperrt.':'Der Raum ist zu der Zeit schon belegt:')+'</strong></p>'+k.map(e=>'<p>'+fd(e.d)+' '+zeitE(e)+' · '+esc(e.t)+' · '+(e.cal==='va'?'Veranstaltung':ST[e.st])+'</p>').join('')+
   (gesp?'':'<label style="display:block;margin:8px 0">Warum trotzdem? <span class="muted">(Pflicht. Steht danach im Kalender und in der Büro-Runde.)</span><input id="rb-grund" style="width:100%" placeholder="z. B. Mit dem Chor abgesprochen, sie brauchen nur die Bühne"></label>')+
   '<div class="row"><button class="primary" data-act="rbaendern">Zeit oder Raum ändern</button>'+(gesp?'':'<button data-act="rbok">Trotzdem eintragen</button>')+'</div></div>';
  h+='<form class="inline" data-form="raum"><label>Raum<select id="rb-o">'+RAEUME.map(r=>'<option'+(r===x.o?' selected':'')+'>'+r+'</option>').join('')+'</select></label>'+
@@ -102,6 +102,10 @@ function raumFormHtml(){const x=S.rbDraft||{o:rbProj()?'Gruppenraum':'Saal',d:S.
   '<label>Status<select id="rb-st">'+sts.map(s=>'<option value="'+s+'"'+(s===x.st?' selected':'')+'>'+ST[s]+'</option>').join('')+'</select></label><button class="primary">Eintragen</button></form>'+
   '<p class="muted" style="font-size:.8125rem;margin-bottom:0">'+(canFg('vm')?'Du darfst auch „fest gebucht“ eintragen.':'Du trägst „angefragt“ ein. Fest bucht, wer in Vermietung mitmacht.')+'</p>';
  return h+'</section>'}
+// Nr. 43 (R2-VA-12): Wer nach der Warnung etwas ändert, bekommt die Warnung weg und trägt neu ein (wird dann neu geprüft); gespeichert wird immer der sichtbare Stand
+document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('form[data-form="raum"]');if(!f||!S.rbWarn||!S.rbDraft)return;S.rbWarn=false;
+ const w=n=>(document.getElementById('rb-'+n)||{}).value;['o','d','von','bis','t','st'].forEach(n=>{if(w(n)!==undefined)S.rbDraft[n]=w(n)});if(w('va')!==undefined)S.rbDraft.va=w('va');S.rbDraft.pub=!!(document.getElementById('rb-pub')||{}).checked;
+ const k=document.getElementById('rb-warn');if(k)k.remove()});
 function rbSpeichern(x){const n={cal:'rb',d:x.d,von:x.von,bis:x.bis,t:x.o+': '+x.t,o:x.o,st:x.st,i:E.length,wer:S.me};
  if(S.view==='bereich'&&S.b==='kj')n.b='kj';if(S.view==='bereich'&&S.b==='vm'&&x.st!=='gesperrt')n.b='vm';if(S.view==='projekt')n.proj=(pp().proj||[])[0];if(x.ausn)n.ausn=x.ausn;if(x.va!==''&&x.va!=null&&E[+x.va]){n.va=+x.va;if(!n.b)n.b=E[+x.va].b}E.push(n);
  // 10.12.2026 (Rückmeldung Projektkraft): Öffentliche Projekttermine landen als Aufgabe bei „Veranstaltungen“ unter „Mitmachen“; das Team legt die Veranstaltung an und gibt sie für die Webseite frei

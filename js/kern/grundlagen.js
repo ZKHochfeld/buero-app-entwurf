@@ -178,7 +178,15 @@ const aZust=x=>()=>[x.fs,x.p||'',x.z||'',x.ext?1:0,JSON.stringify(x.done||{})].j
 const aStand=x=>({fs:x.fs,p:x.p,z:x.z,ext:x.ext,ueb:x.ueb,abg:x.abg,done:x.done?Object.assign({},x.done):x.done});
 function aZurueck(x,s,was){Object.assign(x,s);logA(x,'Rückgängig gemacht: '+was)}
 // Meldung mit „Rückgängig“ für die zuletzt gemerkte Aktion; danach bleibt sie unter „Rückgängig“ erreichbar
-function toastUndo(t){const el=$('#toast'),h=HIST.find(x=>x.p===S.me);el.innerHTML=esc(t)+(h?' <button type="button" data-act="hundo" data-h="'+h.id+'" class="small" style="margin-left:10px">Rückgängig</button>':'');el.hidden=false;toastOben(el);clearTimeout(toast.h);toast.h=setTimeout(()=>{el.hidden=true},10000)}
+function toastUndo(t){const el=$('#toast'),h=HIST.find(x=>x.p===S.me);el.innerHTML=esc(t)+(h?' <button type="button" data-act="hundo" data-h="'+h.id+'" class="small" style="margin-left:10px">Rückgängig</button>':'');el.hidden=false;toastOben(el);clearTimeout(toast.h);
+ // Nr. 57 (R6-BED-07): Meldung bleibt stehen, solange „Rückgängig“ den Fokus hat; wer mit der Tastatur arbeitet und dessen Fokus durch die Aktion verloren ging, landet auf „Rückgängig“
+ const zu=()=>{if(el.contains(document.activeElement)){toast.h=setTimeout(zu,2000);return}el.hidden=true};toast.h=setTimeout(zu,10000);
+ if(tastatur)setTimeout(()=>{const f=document.activeElement,b=el.querySelector('button');if(b&&!el.hidden&&(!f||f===document.body||f.id==='inhalt'||f.tagName==='H1'))b.focus({preventScroll:true})})}
+let tastatur=false;document.addEventListener('keydown',()=>{tastatur=true},true);document.addEventListener('pointerdown',()=>{tastatur=false},true);
+// Strg+Z (außerhalb von Eingabefeldern) = „Rückgängig“ in der gerade sichtbaren Meldung; Esc schließt sie
+document.addEventListener('keydown',e=>{const el=$('#toast'),b=el&&!el.hidden&&el.querySelector('[data-act="hundo"]');if(!b)return;
+ if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();b.click()}
+ else if(e.key==='Escape'&&el.contains(document.activeElement)){el.hidden=true;const m=$('#inhalt');if(m)m.focus({preventScroll:true})}});
 function vRueck(){const m=HIST.filter(h=>h.p===S.me);
  return '<div class="wrap"><h1>Rückgängig</h1><p class="sub">Deine letzten Aktionen, die man versehentlich auslösen kann: Erledigt, Übernehmen, Abgeben und Löschen. Ohne Zeitlimit. Es bleiben die letzten 10.</p>'+
   '<section class="panel">'+(m.length?'<ul class="list">'+m.map(h=>'<li class="row" style="justify-content:space-between;align-items:center"><span><span class="muted">'+esc(h.am)+'</span> · '+esc(h.txt)+'</span><button class="small" data-act="hundo" data-h="'+h.id+'">Rückgängig</button></li>').join('')+'</ul>':'<p class="muted">Noch nichts. Hier erscheint, was du erledigst, übernimmst, abgibst oder löschst.</p>')+

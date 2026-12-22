@@ -31,7 +31,7 @@ function vEapQ(){const b=BEL.find(x=>x.id===S.eapQ);if(!b||!b.eap||!isMem('fi',S
  '<p style="margin-top:28px">Ausgezahlt von '+esc(pn(b.von))+': '+li+'</p></div>'}
 // PayPal-Auszahlungen je Veranstaltung: Kartenumsatz, Gebuehr, erwartet, angekommen (Kritik 11.12.2026)
 const PPA={};
-function ppaHtml(p){const d=p.ist-p.erw;return '<div class="box'+(d===0?' ok':' crit')+'" style="margin-top:10px"><p style="margin:0"><strong>PayPal-Auszahlung:</strong> Karte '+cent(p.ka)+' − Gebühr '+cent(p.geb)+' = erwartet '+cent(p.erw)+' · angekommen '+cent(p.ist)+' am '+fd(p.am)+' · <strong>'+(d===0?'stimmt':'Abweichung '+(d<0?'−':'+')+cent(Math.abs(d)))+'</strong></p></div>'}
+function ppaHtml(p){const d=p.ist-p.erw;return '<div class="box'+(d===0?' ok':' crit')+'" style="margin-top:10px"><p style="margin:0"><strong>PayPal-Auszahlung:</strong> Karte '+cent(p.ka)+' − Gebühr '+cent(p.geb)+' = erwartet '+cent(p.erw)+' · angekommen '+cent(p.ist)+' am '+fd(p.am)+' · <strong>'+(d===0?'stimmt':'Abweichung '+(d<0?'−':'+')+cent(Math.abs(d)))+'</strong>'+(d!==0&&p.grund?' · Grund: '+esc(p.grund):'')+'</p></div>'}
 // Bar-Soll je Kasse: eingetragen (kk.soll) oder bei der Abendkasse vorgeschlagen aus zahlende Gaeste x Eintritt - Karte
 function kSoll(v,s){const k=KASSE[v],kk=k&&k[s];if(!kk)return null;if(kk.soll!=null)return {c:kk.soll,vor:false,t:kk.diffTxt};
  if(s==='abend'&&k.modus!=='kein'){const p=Math.round((+(VD[v]&&VD[v].preis)||0)*100),g=+k.gaeste||0;if(p>0&&g>0)return {c:g*p-(kk.karte||0),vor:true,txt:g+' zahlende Gäste × '+cent(p)+' − Karte '+cent(kk.karte||0),t:kk.diffTxt}}return null}

@@ -9,14 +9,6 @@
   .tabbar .tb-bell{overflow:visible}
   /* 08.12.2026: schmale Handys – Spalten nach Wortlänge statt gleich breit, damit nichts abgeschnitten wird */
   @media (max-width:420px){.tabbar{grid-auto-columns:auto;gap:0}.tabbar button{font-size:.78125rem;padding:4px 3px}}
-  /* Meine Einsätze: Kalender der Schichten (Rückmeldung Thekenkraft 08.12.2026) */
-  .einkal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-  .einkal .ekh{font-size:.75rem;text-align:center;color:var(--muted)}
-  .ekd{min-height:58px;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:3px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-size:.75rem;text-align:left;min-width:0}
-  .ekd.heute{border-color:var(--accent)}.ekd.sel{outline:2px solid var(--accent);outline-offset:-1px}
-  i.ek-z,i.ek-q,i.ek-f{font-style:normal;font-size:.65625rem;line-height:1.5;border-radius:4px;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ek-z{background:var(--ok-bg);color:var(--ok)}.ek-q{background:var(--warn-bg)}.ek-f{border:1px dashed var(--accent);color:var(--accent)}
-  .einsec.k-q{border-left:6px solid #d9a400}.einsec.k-z{border-left:6px solid var(--ok)}.einsec.k-f{border-left:6px dashed var(--accent)}
   /* 08.12.2026 (Özkan, Variante B): Bereichs-Kästen ohne Kürzel, am Handy zwei Spalten, Zahlen als ruhiger Text */
   .tile .n{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
   @media (max-width:600px){
@@ -68,3 +60,31 @@
 }
 @media print{.tabbar,.pop-mehr{display:none!important}}
 @media (max-width:640px){.stapel thead{display:none}.stapel,.stapel tbody,.stapel tr,.stapel td{display:block;width:100%}.stapel tr{padding:8px 0;border-bottom:1px solid var(--line)}.stapel td{border:0;padding:3px 0}.stapel td[data-l]::before{content:attr(data-l);display:block;font-size:.8125rem;color:var(--muted)}.stapel select{width:100%}}
+/* Meine Einsätze: Kalender der Schichten (Rückmeldung Thekenkraft 08.12.2026) */
+.einkal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.einkal .ekh{font-size:.75rem;text-align:center;color:var(--muted)}
+.ekd{min-height:58px;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:3px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-size:.75rem;text-align:left;min-width:0}
+.ekd.heute{border-color:var(--accent)}.ekd.sel{outline:2px solid var(--accent);outline-offset:-1px}
+i.ek-z,i.ek-q,i.ek-f{font-style:normal;font-size:.65625rem;line-height:1.5;border-radius:4px;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ek-z{background:var(--ok-bg);color:var(--ok)}.ek-q{background:var(--warn-bg)}.ek-f{border:1px dashed var(--accent);color:var(--accent)}
+.einsec.k-q{border-left:6px solid #d9a400}.einsec.k-z{border-left:6px solid var(--ok)}.einsec.k-f{border-left:6px dashed var(--accent)}
+.ekd.url{background:var(--surface-2);color:var(--muted)}i.ek-u{font-style:normal;font-size:.65625rem;line-height:1.5;border-radius:4px;padding:0 3px;background:var(--line);color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Nr. 55 (R6-BED-05): unter 16 px vergrößert das iPhone die Seite beim Antippen eines Feldes */
+@media (max-width:699.98px){html input:not([type=checkbox]):not([type=radio]),html select,html textarea{font-size:16px}
+ .fest1 tr>:first-child:not([colspan]){position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line);min-width:112px;max-width:42vw;overflow-wrap:break-word;hyphens:auto}
+ .panel .fest1 tr>:first-child:not([colspan]){background:var(--surface)}}
+@media (max-width:640px){.stapel .st-k{display:inline;width:auto;padding-right:8px}.stapel tfoot,.stapel th{display:block;width:100%;text-align:left}.stapel tfoot th:empty{display:none}
+ .stz td[data-l]{display:inline-block;width:auto;padding-right:14px;vertical-align:top}.stz tbody td:not([data-l]):not(.st-k){padding-top:4px}}
+/* Nr. 56 (R6-BED-06, F24 b): Tablet mit Finger – Tippflächen wie am Handy (44 px), Links mindestens 24 px, größere Kästchen */
+@media (pointer:coarse) and (min-width:700px){
+ button,.btn,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]){min-height:44px}
+ button.small{min-width:44px}
+ .mon button.nr{min-width:28px;min-height:28px}
+ .link,.evlink,.go,.iv-link,.minical button{min-height:24px;min-width:0}
+ .link,.evlink,.iv-link{padding-block:6px;margin-block:-6px}
+ .go{padding-block:10px;margin-block:-10px}
+ .mev .evlink{padding-block:4px;margin-block:0}
+ details>summary{padding-block:11px}
+ input[type=checkbox],input[type=radio]{width:22px;height:22px;flex:none}
+ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:36px;min-width:36px}
+}

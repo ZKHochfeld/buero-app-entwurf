@@ -174,8 +174,11 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='kausdel'){const L=KASSE[VERANST[+d.va]][d.ks].aus,x=L[+d.j];if(x)wegUndo(L,d.j,'Ausgabe aus der Kasse entfernt: '+x.p)}
  else if(act==='ppok'){const v=VERANST[+d.va],w=id=>(document.getElementById(id+d.va)||{}).value||'',geb=Math.round((+w('pp-')||0)*100),istS=w('pp-ist-'),am=w('pp-am-');
   if(istS===''||!am){toast('Bitte eintragen, wie viel auf dem Konto angekommen ist und wann (Kontoauszug).');return}
-  const ka=FIN[v].filter(x=>x.pp==='offen').reduce((s,x)=>s+Math.round(x.b*100),0),ist=Math.round((+istS||0)*100);const ppAlt=FIN[v].filter(x=>x.pp==='offen'),finA=FIN[v].slice(),ppaA=PPA[v];FIN[v].forEach(x=>{if(x.pp==='offen')x.pp='da'});
-  PPA[v]={ka,geb,erw:ka-geb,ist,am,von:S.me};if(geb>0)FIN[v].push({art:'Ausgabe',p:'PayPal-Gebühren',b:geb/100,q:'Auszahlung laut Kontoauszug'});merke('PayPal-Auszahlung abgehakt',()=>{FIN[v]=finA;ppAlt.forEach(x=>{x.pp='offen'});if(ppaA)PPA[v]=ppaA;else delete PPA[v];return true});toastUndo(ist===ka-geb?'Auszahlung abgehakt. Der Betrag stimmt.':'Auszahlung abgehakt. Achtung: '+cent(Math.abs(ist-(ka-geb)))+(ist<ka-geb?' weniger':' mehr')+' angekommen als erwartet.');render()}
+  const ka=FIN[v].filter(x=>x.pp==='offen').reduce((s,x)=>s+Math.round(x.b*100),0),ist=Math.round((+istS||0)*100),gr=w('pp-gr-').trim();
+  if(geb>ka){toast('Die Gebühr ist höher als der Kartenumsatz ('+cent(ka)+'). Bitte die Gebühr prüfen.');return}
+  if(ist!==ka-geb&&!gr){toast('Angekommen sind '+cent(Math.abs(ist-(ka-geb)))+(ist<ka-geb?' weniger':' mehr')+' als erwartet ('+cent(ka-geb)+'). Bitte Gebühr und Betrag prüfen oder den Grund eintragen.');return}
+  const ppAlt=FIN[v].filter(x=>x.pp==='offen'),finA=FIN[v].slice(),ppaA=PPA[v];FIN[v].forEach(x=>{if(x.pp==='offen')x.pp='da'});
+  PPA[v]={ka,geb,erw:ka-geb,ist,am,von:S.me,grund:ist!==ka-geb?gr:''};if(geb>0)FIN[v].push({art:'Ausgabe',p:'PayPal-Gebühren',b:geb/100,q:'Auszahlung laut Kontoauszug'});merke('PayPal-Auszahlung abgehakt',()=>{FIN[v]=finA;ppAlt.forEach(x=>{x.pp='offen'});if(ppaA)PPA[v]=ppaA;else delete PPA[v];return true});toastUndo(ist===ka-geb?'Auszahlung abgehakt. Der Betrag stimmt.':'Auszahlung abgehakt. Achtung: '+cent(Math.abs(ist-(ka-geb)))+(ist<ka-geb?' weniger':' mehr')+' angekommen als erwartet.');render()}
  else if(act==='kfertig')kFertig(+d.va);
  else if(act==='kwauf')kWiederAuf(+d.va);
  else if(act==='belabl'){const b=BEL.find(x=>x.id===+d.id);if(!b||!isMem('fi',S.me))return;S.belAbl=S.belAbl===b.id?null:b.id;S.belKl=null;render()}
@@ -204,7 +207,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='fincsv')finCsv();
  else if(act==='gemacsv'){const rows=[['Datum','Veranstaltung','Ort','Eintritt (EUR)','Zahlende Gäste','Setlist']];const gm=gemaMon();gemaListe(gm).forEach(v=>{const x=VD[v],e=VA_E[v]||{};rows.push([fd(vaDatum(v)),v.replace(/ \(.*\)$/,''),e.o||'',zahl(x.preis),x.gaeste,SETL[x.setlist]])});csvDl('GEMA-Liste_'+gemaMonName(gm).replace(' ','_')+'.csv',rows)}
  else if(act==='gemaM'){const m=gemaMon(),x=new Date(+m.slice(0,4),+m.slice(5,7)-1+(+d.n),1);S.gm=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');render()}
- else if(act==='kskcsv'){const rows=[['Veranstaltung am','Veranstaltung','Künstler*in','Gage-Art','Gage bezahlt am','Gage (EUR)']],kj=kskJahr();kskListe(kj).forEach(v=>{const x=VD[v];rows.push([fdJ(vaDatum(v)),v.replace(/ \(.*\)$/,''),x.kuenstler,GTYP[x.gtyp],x.gbez?fdJ(x.gbez):'noch offen',zahl(x.gage)])});csvDl('KSK-Liste_'+kj+'.csv',rows)}
+ else if(act==='kskcsv'){const rows=[['Veranstaltung am','Veranstaltung','Künstler*in','Gage-Art','Gage bezahlt am','Gage (EUR)']],kj=kskJahr();kskListe(kj).forEach(v=>{const x=VD[v];rows.push([fdJ(vaDatum(v)),v.replace(/ \(.*\)$/,''),x.kuenstler,GTYP[x.gtyp],x.gbez?fdJ(x.gbez):'noch offen',zahl(x.gage)])});kskHon(kj).forEach(x=>rows.push(['',x.was,x.wer,'Honorarvertrag',x.z?fdJ(x.z):'noch offen',zahl(x.b)]));csvDl('KSK-Liste_'+kj+'.csv',rows)}
  else if(act==='kskJ'){S.ky=String(+kskJahr()+(+d.n));render()}
  else if(act==='rep'){const x=INV.find(i=>i.id===+d.x);x.st=x.st==='reparatur'?'':'reparatur';S.invMeld=null;toast(x.st?x.n+' ist in Reparatur und kann nicht reserviert werden.':x.n+' ist wieder verfügbar.');render()}
  else if(act==='spwahl'){spInit(+d.i);render()}
@@ -231,8 +234,8 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   toastUndo('Entfernt: '+k.t);render()}
  else if(act==='hundo'){const i=HIST.findIndex(h=>h.id===+d.h&&h.p===S.me);if(i<0){toast('Das ist schon rückgängig gemacht.');render();return}const h=HIST[i];
   if(h.zust()!==h.z0&&!frag('Inzwischen hat jemand daran etwas geändert. Trotzdem rückgängig machen?'))return;
-  if(h.undo()===false)return;HIST.splice(i,1);$('#toast').hidden=true;toast('Rückgängig gemacht: '+h.txt);render()}
- else if(act==='ekok'){const e=EK.find(x=>x.id===+d.e);S.bel={key:'ek'+e.id,ekId:e.id,n:e.n+(e.m>1?' ('+e.m+' Stück)':''),betrag:'',bez:'',datei:'',aufgabe:e.aufgabe||null,teile:[{zweck:e.zweck||'',va:e.va||VERANST[VERANST.length-1],b:''}]};render()}
+  if(h.undo()===false)return;HIST.splice(i,1);const tf=$('#toast').contains(document.activeElement);$('#toast').hidden=true;toast('Rückgängig gemacht: '+h.txt);render();if(tf){const m=$('#inhalt');if(m)m.focus({preventScroll:true})}}
+ else if(act==='ekok'){const e=EK.find(x=>x.id===+d.e);S.bel={key:'ek'+e.id,ekId:e.id,n:e.n+(e.e?' ('+menge(e.m)+' '+(e.e==='Packung'&&e.m!==1?'Packungen':e.e)+')':e.m>1?' ('+e.m+' Stück)':''),betrag:'',bez:'',datei:'',aufgabe:e.aufgabe||null,teile:[{zweck:e.zweck||'',va:e.va||VERANST[VERANST.length-1],b:''}]};render()}
  else if(act==='eksel0'){S.ekSel=[];render()}
  else if(act==='ekzus'){const es=EK.filter(x=>(S.ekSel||[]).includes(x.id));if(es.length<2)return;const n={};es.forEach(e=>{const k=e.va||VERANST[VERANST.length-1];n[k]=(n[k]||0)+1});const va=Object.keys(n).sort((a,b)=>n[b]-n[a])[0],zw=es.every(e=>(e.zweck||'')===(es[0].zweck||''))?es[0].zweck||'':'';
   S.bel={key:'ekm',ekIds:es.map(e=>e.id),n:es.map(e=>e.n).join(', '),betrag:'',bez:'',datei:'',aufgabe:null,teile:[{zweck:zw,va,b:''}]};render()}
@@ -271,7 +274,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='belbez'){const b=BEL.find(x=>x.id===+d.id);if(!b||b.bezahlt||b.st!=='geprüft'||!isMem('fi',S.me))return;const iso=(document.getElementById('bbz-'+b.id)||{}).value||HEUTE;if(iso>HEUTE){toast('Das Datum liegt nach heute. Bitte prüfen.');return}
   b.bezahlt={von:S.me,am:fdJ(iso)};merke('Überwiesen: '+b.n,()=>{delete b.bezahlt;return true});toast('Als überwiesen vermerkt'+(b.hon?'. '+pn(b.von)+' bekommt einen Hinweis.':'.'));render()}
  else if(act==='fpplan'){if(!fpAnlDarf())return;S.fpPlan=d.k===''?null:fpListe()[+d.k];render();const x=document.getElementById('fpp-g');if(x&&S.fpPlan)x.closest('form').scrollIntoView({block:'center'})}
- else if(act==='fpdel'){if(!fpAnlDarf())return;const f=FP[fpListe()[+d.k]],p=f.pos[+d.j];if(!p)return;f.pos.splice(+d.j,1);merke('Position entfernt: '+p.n,()=>{f.pos.splice(+d.j,0,p);return true});toast('Position „'+p.n+'“ entfernt.');render()}
+ else if(act==='fpdel'){if(!fpAnlDarf())return;const f=FP[fpListe()[+d.k]],p=f.pos[+d.j];if(!p)return;{const w=fpPosFest(fpListe()[+d.k],p);if(w){toast('„'+p.n+'“ kann nicht entfernt werden: '+w+'.');return}}f.pos.splice(+d.j,1);merke('Position entfernt: '+p.n,()=>{f.pos.splice(+d.j,0,p);return true});toast('Position „'+p.n+'“ entfernt.');render()}
  else if(act==='cockk'){const k=d.k;if(k==='dok'||k==='ki'){const z=document.getElementById('cock-'+k);if(z){z.scrollIntoView({block:'start'});z.focus({preventScroll:true})}return}S.cock={bereich:'',event:'',status:'',person:'',risiko:'',sonder:k==='alle'?'':k};render()}
  else if(act==='vafilt'){S.vaF=d.v;render()}
  else if(act==='uebauf'){S.uebT={};S.uebPr=false;go('uebergabe',{uebEv:+d.ev})}
@@ -283,6 +286,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='fpk'){S.fpK=d.k==='ab'?'__ab':d.k==='ue'?'__ue':fpListe()[+d.k];S.fpAbK=null;S.fpNeu=false;S.fpEdit=null;S.fpAbs=null;render()}
  else if(act==='hvneu'){const k=d.k!=null?fpListe()[+d.k]:null;S.hvNeu=k&&S.hvNeu!==k?k:null;render()}
  else if(act==='hvsto'){const k=d.k!=null?fpListe()[+d.k]:null,v=k&&(FP[k].hv||[])[+d.j];S.hvSto=v&&S.hvSto!==v.id?v.id:null;render()}
+ else if(act==='hvkue'){const k=fpListe()[+d.k],f=FP[k],v=f&&(f.hv||[])[+d.j];if(!v||!fpAnlDarf())return;v.kuenst=!v.kuenst;(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Honorarvertrag '+pn(v.p)+', '+v.leist+': '+(v.kuenst?'künstlerisch, zählt für die KSK-Liste':'nicht künstlerisch, zählt nicht für die KSK-Liste')});toast(v.kuenst?'Geprüfte Rechnungen zu diesem Vertrag stehen jetzt in der KSK-Liste.':'Zählt nicht mehr für die KSK-Liste.');render()}
  else if(act==='hvdel'){const k=fpListe()[+d.k],f=FP[k],v=f&&(f.hv||[])[+d.j];if(!v||!fpAnlDarf())return;if(hvHatRe(v)){toast('Dieser Vertrag hat eine zugeordnete Rechnung und kann nicht entfernt werden.');return}if(!frag('Honorarvertrag „'+v.leist+'“ von '+pn(v.p)+' entfernen?'))return;f.hv.splice(+d.j,1);(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Honorarvertrag entfernt: '+pn(v.p)+', '+v.leist+', '+cent(hvSum(v))});toast('Honorarvertrag entfernt.');render()}
  else if(act==='fpabk'){S.fpK='__ab';S.fpAbK=d.k!=null?fpListe()[+d.k]:null;render()}
  else if(act==='fpabs'){const k=d.k!=null?fpListe()[+d.k]:null;S.fpAbs=k&&S.fpAbs!==k?k:null;render()}
@@ -355,6 +359,8 @@ else if(act==='hkproj'){const q=P.find(x=>x.id===d.p),k=fpListe()[+d.k];if(!q||!
  else if(act==='stempel'){const a=A.find(x=>x.id===+d.id);if(!a||a.p!==S.me)return;
   // 08.12.2026: mehr als 2 Stunden vor Beginn erst nachfragen, nicht sperren
   if(d.w!=='ab'&&a.von&&a.datum===HEUTE&&zMin(now().slice(-5))<zMin(a.von)-120&&!frag('Dein Einsatz beginnt erst um '+a.von+' Uhr. Trotzdem schon jetzt anfangen?'))return;
+  // Nr. 44 (R3-PERS-08): weniger als 5 Minuten nach dem Anfangen erst nachfragen
+  if(d.w==='ab'&&a.datum===HEUTE&&a.stz&&a.stz.an){const mi=(zMin(now().slice(-5))-zMin(a.stz.an)+1440)%1440;if(mi<5&&!frag('Du hast gerade erst um '+a.stz.an+' Uhr angefangen. Wirklich schon fertig?'))return}
   stempeln(a,d.w==='ab'?'ab':'an',now().slice(-5),false)}
  else if(act==='zusage'){const t=A.find(x=>x.id===+d.id);if(!t)return;
   if(d.z==='zugesagt'&&urlaubSperre(t)){toast('Am '+fd(t.datum)+' bist du laut Urlaubskalender abwesend. Zusagen geht nicht, bitte absagen.');return}

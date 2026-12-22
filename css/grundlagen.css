@@ -1,18 +1,18 @@
 /* Layout: Arbeitsoberfläche mit Kopfleiste, eine Spalte bis Tablet, Kachelraster für die Bereiche. Farben aus dem CD des Kulturzentrums. */
 :root{
   --bg:#fbf4e2; --surface:#fffdf7; --surface-2:#f4e8cb; --fg:#3a1c0c; --muted:#6b4a35; --line:#e3d2ab; --klick:#a84a00;
-  --accent:#c4271a; --accent-fill:#e63323; --on-accent:#140700; --hi:#f4b740;
+  --accent:#c4271a; --accent-fill:#e63323; --on-accent:#140700; --hi:#f4b740; --feld:#8f6c50;
   --ok:#2c6e45; --ok-bg:#e3f1e6; --warn-bg:#fdf0c9; --ora:#8a4a00; --ora-bg:#fde0c4; --crit:#b3261e; --crit-bg:#fbe1dc;
   --font:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --r:10px;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#1b0d05; --surface:#26140a; --surface-2:#33200f; --fg:#f4e8cb; --muted:#cdb58f; --line:#4a2e18; --klick:#ffad5c;
-  --accent:#ff7a66; --accent-fill:#e63323; --on-accent:#140700; --hi:#f4b740;
+  --accent:#ff7a66; --accent-fill:#e63323; --on-accent:#140700; --hi:#f4b740; --feld:#a88a62;
   --ok:#8fd6a6; --ok-bg:#16301f; --warn-bg:#3a2d0c; --ora:#ffb36b; --ora-bg:#3d2410; --crit:#ff8f80; --crit-bg:#3d1712; color-scheme:dark }}
 :root[data-theme="dark"]{
   --bg:#1b0d05; --surface:#26140a; --surface-2:#33200f; --fg:#f4e8cb; --muted:#cdb58f; --line:#4a2e18; --klick:#ffad5c;
-  --accent:#ff7a66; --accent-fill:#e63323; --on-accent:#140700; --hi:#f4b740;
+  --accent:#ff7a66; --accent-fill:#e63323; --on-accent:#140700; --hi:#f4b740; --feld:#a88a62;
   --ok:#8fd6a6; --ok-bg:#16301f; --warn-bg:#3a2d0c; --ora:#ffb36b; --ora-bg:#3d2410; --crit:#ff8f80; --crit-bg:#3d1712; color-scheme:dark }
 /* Farbschema B (entschieden 02.12.2026): Rot nur für Warnungen, Knöpfe und Reiter dunkelbraun (im Dunkelmodus creme). */
 :root[data-farbe="b"]{--accent:#3a1c0c;--btn-bg:#3a1c0c;--btn-fg:#fbf4e2;--sel:#3a1c0c;--on-sel:#fbf4e2;--tab-bg:#3a1c0c;--tab-fg:#fbf4e2}
@@ -42,7 +42,8 @@ nav{display:flex;flex-wrap:wrap;gap:4px}
 button,.btn{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:7px 12px}
 /* Maus-Effekte (hover) nur auf Geräten mit Maus: auf Handy und Tablet bleibt sonst nach dem Antippen ein Rahmen stehen – Özkan 10.12.2026 */
 @media (hover:hover){button:hover{border-color:var(--muted)}}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+/* Fokus: gelb mit dunklem Innenrand (Nr. 52, Özkan 20.12.2026, c) */
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--hi);outline-offset:2px;box-shadow:0 0 0 2px var(--fg)}
 nav button{border-color:transparent;background:transparent}
 nav button[aria-current="page"]{background:var(--surface-2);font-weight:600}
 /* Kopfleiste rechts (Suchen, So geht’s, Nachrichten, Name) ohne Rahmen wie die Navigation links – Özkan 10.12.2026 */
