@@ -7,3 +7,5 @@ const MG=[
   zahl:['01','02','03','04','05','06','07','08','09'].map(k=>({d:'2026-'+k+'-05',b:10,w:'Überweisung',j:'2026',von:'alex',am:'05.'+k+'.2026'}))},
  {id:5,g:'foerder',name:'Beispiel GmbH',adr:'Industriestraße 5, 47053 Duisburg',mail:'info@example.org',tel:'',seit:'2024-02-01',summe:250,iv:'jährlich',
   zahl:[{d:'2026-01-20',b:250,w:'Überweisung',j:'2026',von:'alex',am:'20.01.2026'}]}];
+// Die Beispiel-Zahlungen stehen auch unter Finanzen
+MG.forEach(m=>(m.zahl||[]).forEach(z=>beiBuch(m,z)));

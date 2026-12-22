@@ -14,7 +14,7 @@ function stbWo(v,x){const l=/laufender/.test(v),p=x.topf&&FP[x.topf]?fpKurz(x.to
 function stbAlle(){const L=[];VERANST.forEach((v,i)=>(FIN[v]||[]).forEach((x,j)=>{if(finPlan(x)||stbIntern(x))return;const z=zahlInfo(x);L.push({v,i,j,x,d:z.d,w:z.w,offen:z.offen,jahr:(z.d||vaDatum(v)||HEUTE).slice(0,4)})}));return L}
 const stbJahre=()=>[...new Set(stbAlle().map(r=>r.jahr).concat(HEUTE.slice(0,4)))].sort().reverse();
 function stbDaten(jahr){const L=stbAlle().filter(r=>r.jahr===jahr),drin=L.filter(r=>!r.offen).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));
- return {drin,offen:L.filter(r=>r.offen),luecke:drin.filter(r=>!r.x.stoVon&&(!r.d||!r.w)),ohneSph:drin.filter(r=>!sphVon(r.x)).length,ohneMw:drin.filter(r=>!r.x.stoVon&&!r.x.mw)}}
+ return {drin,offen:L.filter(r=>r.offen),luecke:drin.filter(r=>!r.x.stoVon&&(!r.d||!r.w)),ohneSph:drin.filter(r=>!sphVon(r.x)).length,ohneMw:drin.filter(r=>!r.x.stoVon&&!r.x.bei&&!r.x.mw)}}
 function stbHtml(){const jahre=stbJahre(),J=jahre.includes(S.stbJ)?S.stbJ:jahre[0],D=stbDaten(J),n=D.drin.length;
  let h='<h2 id="fi-z-stb">Export für die Steuerberatung'+(D.luecke.length?' <span class="chip warn">'+D.luecke.length+' unvollständig</span>':'')+'</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:.8125rem">Eine Zeile je Buchung, nur Geld, das wirklich geflossen ist. Geplantes, noch nicht Bezahltes und die internen Verbrauchsrechnungen sind nicht dabei.</p>'+
   '<div class="row" style="align-items:flex-end"><label>Jahr<select data-act="stbjahr" id="stb-j">'+jahre.map(j=>'<option'+(j===J?' selected':'')+'>'+j+'</option>').join('')+'</select></label><button class="primary" data-act="stbcsv" data-j="'+J+'"'+(n?'':' disabled')+'>Als Excel (CSV) herunterladen</button></div>'+

@@ -24,7 +24,7 @@ function finHtml(){
 // Was sich aus der Kategorie nicht sicher ergibt (z. B. Raummiete, Sponsoring, Strom, Lohn), bleibt „bitte wählen“. Belege aus einem Förderprojekt (x.topf): ideeller Bereich.
 const SPH=['Ideeller Bereich','Zweckbetrieb','Vermögensverwaltung','Wirtschaftlicher Geschäftsbetrieb'];
 const SPH_KAT=(()=>{const m={},s=(i,l)=>l.forEach(k=>m[k]=SPH[i]);
- s(0,['Einnahme|Zuschüsse']);
+ s(0,['Einnahme|Zuschüsse','Einnahme|Mitgliedsbeiträge']);
  s(1,['Einnahme|Eintritt Abendkasse','Einnahme|Eintritt Vorverkauf'].concat(['Gagen','Honorare','Reisekosten','Hotel / Unterkunft','Catering für Künstler*innen','Sonstige Künstlerkosten','GEMA','Künstlersozialabgabe','Werbung: Gestaltung','Werbung: Druck','Werbung: Plakatierung','Werbung: Flyerverteilung','Werbung sonstige','Pressearbeit','Deko','Veranstaltungstechnik'].map(k=>'Ausgabe|'+k)));
  s(3,['Einnahme|Getränke','Einnahme|Essen und Foodtruck','Einnahme|Catering (wir bieten an)','Einnahme|Werbung','Ausgabe|Wareneinsatz Getränke und Essen','Ausgabe|Getränke']);return m})();
 const sphVor=x=>x.art==='Ausgabe'&&x.topf&&FP[x.topf]?SPH[0]:SPH_KAT[x.art+'|'+katVon(x)]||'',sphVon=x=>x.sph||sphVor(x),sphStand=x=>x.sph?'festgelegt':sphVor(x)?'Vorschlag':'offen';
@@ -133,7 +133,7 @@ function finPlanHtml(v){const L=(FIN[v]||[]).filter(finPlan);if(!L.length)return
   return '<li><div class="main">'+esc(y.kat)+' <span class="muted" style="font-size:.8125rem">('+esc(y.n.join(', '))+')</span></div><span>geplant '+eur(y.pl)+' · bisher '+(y.art==='Ausgabe'?'belegt ':'eingenommen ')+eur(ist)+(ueber?' <span class="chip warn">'+eur(ist-y.pl)+' über Plan</span>':'')+'</span></li>'}).join('')+'</ul>'}
 // Nr. 15 (R1-GELD-04, Özkan 20.12.2026, a): falsche Einträge per Storno korrigieren – Gegenbuchung mit Grund, alte Zeile bleibt durchgestrichen sichtbar
 function finBetr(x){const neg=x.b<0,aus=x.art==='Ausgabe';return (aus!==neg?'– ':neg?'+ ':'')+eur(Math.abs(x.b))}
-function finStoKnopf(i,j,x){if(x.sto)return ' <span class="chip" style="text-decoration:none">storniert von '+esc(pn(x.sto.von))+': '+esc(x.sto.grund)+'</span>';if(x.stoZu||!isMem('fi',S.me))return '';
+function finStoKnopf(i,j,x){if(x.sto)return ' <span class="chip" style="text-decoration:none">storniert von '+esc(pn(x.sto.von))+': '+esc(x.sto.grund)+'</span>';if(x.bei&&!x.stoZu)return ' <span style="font-size:.8125rem">(ändern unter Mitglieder)</span>';if(x.stoZu||!isMem('fi',S.me))return '';
  if(S.sto&&S.sto.va===i&&S.sto.j===j)return '<div class="row" style="margin-top:6px;align-items:flex-end"><label class="grow">Grund für das Storno<input id="sto-g" placeholder="z. B. Tippfehler: 1000 statt 100"></label><button class="primary" data-act="finstook" data-va="'+i+'" data-j="'+j+'">Storno buchen</button><button data-act="finsto0">Abbrechen</button></div>';
  return ' <button class="small" data-act="finsto" data-va="'+i+'" data-j="'+j+'">Stornieren</button>'}
 // Nr. 16 (R1-GELD-05): Finanzen kann einen Beleg ablehnen (doppelt / nicht erstattungsfähig / Sonstiges), mit Grund, Nachricht und Rückgängig

@@ -40,7 +40,8 @@ function vFinanzCockpit(){const ungepr=BEL.filter(belOffen),erst=BEL.filter(b=>b
   '</div></section>';
  // Laufender Monat: Veranstaltungen dieses Monats und laufender Betrieb; nach heute = geplant (Schaetzung)
  const m=HEUTE.slice(0,7),imM=VERANST.filter(v=>{const d=vaDatum(v);return d?d.slice(0,7)===m:/laufender/.test(v)}),plan=imM.filter(v=>vaDatum(v)>HEUTE);
- const tot=(L,art)=>L.reduce((s,v)=>s+ckSum(v,art),0),ein=tot(imM,'Einnahme'),aus=tot(imM,'Ausgabe'),pE=imM.reduce((s,v)=>s+finPl(v,'Einnahme'),0),pA=imM.reduce((s,v)=>s+finPl(v,'Ausgabe'),0),max=Math.max(ein,aus,1),erg=ein-aus;
+ // Laufender Betrieb: Buchungen mit Zahlungsdatum in einem anderen Monat zählen hier nicht (22.12.2026, z. B. Förderbeiträge)
+ const nichtM=(v,art)=>/laufender/.test(v)?(FIN[v]||[]).filter(x=>{const d=x.art===art&&!finPlan(x)&&zahlInfo(x).d;return d&&d.slice(0,7)!==m}).reduce((s,x)=>s+(+x.b||0),0):0,tot=(L,art)=>L.reduce((s,v)=>s+ckSum(v,art)-nichtM(v,art),0),ein=tot(imM,'Einnahme'),aus=tot(imM,'Ausgabe'),pE=imM.reduce((s,v)=>s+finPl(v,'Einnahme'),0),pA=imM.reduce((s,v)=>s+finPl(v,'Ausgabe'),0),max=Math.max(ein,aus,1),erg=ein-aus;
  const bar=(l,w,cls)=>'<div class="ck-bar-z" title="'+l+': '+eur(w)+'"><span class="ck-bar-l">'+l+'</span><span class="ck-bar-s"><span class="ck-bar '+cls+'" style="width:'+Math.max(w?2:0,Math.round(w/max*100))+'%"></span></span><strong class="ck-bar-w">'+eur(w)+'</strong></div>';
  h+='<section class="panel"><h2>'+MONATE[+m.slice(5,7)-1]+' '+m.slice(0,4)+'</h2>'+bar('Einnahmen',ein,'ein')+bar('Ausgaben',aus,'aus')+
   '<p style="margin:8px 0 0"><strong>Ergebnis: <span class="chip '+(erg>=0?'ok':'crit')+'">'+eur(erg)+'</span></strong></p>'+

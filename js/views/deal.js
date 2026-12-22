@@ -20,7 +20,7 @@ const FOTO_V={nein:'Fotos, Ton- und Videoaufnahmen des Auftritts durch den Veran
 const FF=['Zuschauererwartung'];
 const KSA={satz:''};
 const DEAL={};let vnr=131;
-const KPOS={Einnahme:['Eintritt Abendkasse','Eintritt Vorverkauf','Getränke','Essen und Foodtruck','Catering (wir bieten an)','Raummiete','Werbung','Sponsoring','Zuschüsse','Sonstige Einnahmen'],
+const KPOS={Einnahme:['Eintritt Abendkasse','Eintritt Vorverkauf','Getränke','Essen und Foodtruck','Catering (wir bieten an)','Raummiete','Werbung','Sponsoring','Zuschüsse','Mitgliedsbeiträge','Sonstige Einnahmen'],
  Ausgabe:['Gagen','Honorare','Reisekosten','Hotel / Unterkunft','Catering für Künstler*innen','Sonstige Künstlerkosten','Wareneinsatz Getränke und Essen','Diesel','GEMA','Künstlersozialabgabe','Werbung: Gestaltung','Werbung: Druck','Werbung: Plakatierung','Werbung: Flyerverteilung','Pressearbeit','Post und Telefon','Werbung sonstige','Deko','Veranstaltungstechnik','Genehmigungen und Gebühren','Versicherung','Lohnkosten (nur Summe)','PayPal-Gebühren','Miete','Strom','Wasser','Nebenkosten','Fahrzeug: Reparatur','Fahrzeug: Tanken','Büromaterial','Verbrauchsmaterial','Ehrenamtspauschale','Anschaffungen','Sonstige Kosten']};
 // Erlaubt-Schalter Schritt 2: Beleg-Kategorie -> Art, die ein Geldgeber im Steckbrief ausschliessen kann (FP_NICHT, Oezkan 12./13.12.2026)
 const KAT_NICHT=(()=>{const g={'Honorare':['Gagen','Honorare','Sonstige Künstlerkosten'],'Personal / Lohn':['Lohnkosten (nur Summe)'],'Miete / Raumkosten':['Miete','Strom','Wasser','Nebenkosten','Veranstaltungstechnik'],'Bewirtung / Essen':['Wareneinsatz Getränke und Essen','Catering für Künstler*innen'],'Ehrenamtspauschale':['Ehrenamtspauschale'],'Sachkosten':['Deko','Verbrauchsmaterial'],'Anschaffungen':['Anschaffungen'],'Öffentlichkeitsarbeit':['Werbung: Gestaltung','Werbung: Druck','Werbung: Plakatierung','Werbung: Flyerverteilung','Werbung sonstige','Pressearbeit'],'Reise / Fahrt':['Reisekosten','Hotel / Unterkunft','Diesel','Fahrzeug: Reparatur','Fahrzeug: Tanken'],'Verwaltung / Sonstiges':['Post und Telefon','Büromaterial','GEMA','Künstlersozialabgabe','Genehmigungen und Gebühren','Versicherung','PayPal-Gebühren','Sonstige Kosten']},m={};for(const a in g)g[a].forEach(k=>m[k]=a);return m})();
@@ -54,7 +54,7 @@ function katVon(x){if(x.kat)return x.kat;const p=x.p||'';
  if(/Foodtruck/.test(p))return 'Essen und Foodtruck';if(/Tontechnik|Technik/.test(p))return 'Veranstaltungstechnik';
  return x.art==='Einnahme'?'Sonstige Einnahmen':'Sonstige Kosten'}
 function istW(v,pos){return (FIN[v]||[]).filter(x=>!finPlan(x)&&katVon(x)===pos).reduce((s,x)=>s+x.b,0)}
-function posFuer(d,art){return KPOS[art].filter(p=>d.art==='miete'?(art==='Ausgabe'||['Raummiete','Catering (wir bieten an)','Getränke','Sonstige Einnahmen'].includes(p)):p!=='Raummiete'&&(d.vvk||p!=='Eintritt Vorverkauf'))}
+function posFuer(d,art){return KPOS[art].filter(p=>p!=='Mitgliedsbeiträge').filter(p=>d.art==='miete'?(art==='Ausgabe'||['Raummiete','Catering (wir bieten an)','Getränke','Sonstige Einnahmen'].includes(p)):p!=='Raummiete'&&(d.vvk||p!=='Eintritt Vorverkauf'))}
 // Ab wie vielen zahlenden Gästen trägt sich der Abend? (Plan ohne Eintritt und ohne Gage, dann Gäste hochzählen)
 function breakEven(d,preis){preis=+preis||0;if(d.art==='miete')return null;
  const einOhne=posFuer(d,'Einnahme').filter(p=>!/^Eintritt/.test(p)).reduce((s,p)=>s+planW(d,p),0),
