@@ -355,8 +355,8 @@ else if(act==='hkproj'){const q=P.find(x=>x.id===d.p),k=fpListe()[+d.k];if(!q||!
   ZETTEL[key]={p:me,mon,zeilen:zl,am:now().slice(0,6),st:'eingereicht'};merke('Stundenzettel '+zMonN(mon)+' an Personal geschickt',()=>{if(alt)ZETTEL[key]=alt;else delete ZETTEL[key];return true});toast('Stundenzettel '+zMonN(mon)+' an Personal geschickt.');render()}
  else if(act==='lohnaus'){const z=ZETTEL[d.k];if(!z||z.st!=='bestaetigt'||z.aus||!isMem('fi',S.me)||zBetrag(z)==null)return;z.aus={von:S.me,am:now().slice(0,6),b:zRest(z)};
   merke('Ausgezahlt: '+pn(z.p)+', '+zMonN(z.mon),()=>{delete z.aus;return true});toast('Als ausgezahlt vermerkt. '+pn(z.p)+' bekommt einen Hinweis.');render()}
- else if(act==='stzok'){const z=ZETTEL[d.k];if(!z||z.st!=='eingereicht'||!isMem('pe',S.me)||z.p===S.me)return;z.st='bestaetigt';z.okVon=S.me;z.okAm=now().slice(0,6);z.lohn=zLohn(z);
-  merke('Stundenzettel bestätigt: '+pn(z.p)+', '+zMonN(z.mon),()=>{z.st='eingereicht';delete z.okVon;delete z.okAm;delete z.lohn;return true});toast('Bestätigt. '+pn(z.p)+' bekommt einen Hinweis.');render()}
+ else if(act==='stzok'){const z=ZETTEL[d.k];if(!z||z.st!=='eingereicht'||!isMem('pe',S.me))return;z.st='bestaetigt';z.okVon=S.me;z.okAm=now().slice(0,6);z.lohn=zLohn(z);
+  merke('Stundenzettel '+(z.p===S.me?'selbst ':'')+'bestätigt: '+pn(z.p)+', '+zMonN(z.mon),()=>{z.st='eingereicht';delete z.okVon;delete z.okAm;delete z.lohn;return true});toast(z.p===S.me?'Selbst bestätigt. Der Vermerk steht auf dem Zettel und bei der Auszahlung.':'Bestätigt. '+pn(z.p)+' bekommt einen Hinweis.');render()}
  else if(act==='blkweg'&&a){const g=a.blk?a.blk.grund:'';a.blk=null;a.fs='arbeit';logA(a,'Geht wieder weiter (war blockiert: '+g+')');toast('Weiter geht’s. „Blockiert“ ist weg.');render()}
  else if(act==='teams'){toast('In der echten App öffnet sich hier der Teams-Chat mit '+pn(d.p)+'.')}
  else if(act==='zmon'){const n=zMonPlus(S.zMon||HEUTE.slice(0,7),+d.d);if(n>HEUTE.slice(0,7))return;S.zMon=n;render()}
