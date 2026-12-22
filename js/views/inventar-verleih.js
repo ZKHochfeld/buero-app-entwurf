@@ -306,7 +306,12 @@ document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset||!/^vl/.te
   // weiter zur Rückgabe-Bestätigung für den Leiher (drucken oder als E-Mail)
   S.vlDruck={nr:v.nr,art:'rueck'};S.view='vldruck';toast(n+(n===1?' Gegenstand':' Gegenstände')+' zurück'+(melde.length?'. '+melde.join('. '):'')+'.');render();scrollTo(0,0)}
  else if(art==='vladr'&&v){v.adresse=(f.elements.adr.value||'').trim();toast('Anschrift gespeichert.');render()}
- else if(art==='vlverl'&&v){const b=f.elements.bis.value;if(b&&b>=v.ab){v.bis=b;S.vlVerl=null;toast('Verlängert bis '+fd(b)+'.');render()}}},true);
+ else if(art==='vlverl'&&v){const b=f.elements.bis.value;if(b&&b>=v.ab){
+   // Nr. 36 (R5-VL-01): für die zusätzlichen Tage prüfen, ob die Stücke schon vergeben oder reserviert sind
+   const ab=v.bis<HEUTE?HEUTE:dPlus(v.bis,1),zu=[];if(b>=ab)v.posten.forEach(p=>{if(p.zurueck)return;const x=INV.find(y=>y.assetId===p.aid);if(!x)return;let max=0;
+    vlTage2(ab,b).forEach(t=>{max=Math.max(max,vlLeihAmTag(x,t,v)+(x.res||[]).filter(r=>r.d===t).length)});if((+p.m||1)>Math.max(0,(+x.m||0)-max))zu.push(x.n+' ('+vlBelegtText(x,ab,b).join(', ').replace(/\.$/,'')+')')});
+   if(zu.length)fragForm=f;if(zu.length&&!frag('Nicht frei bis '+fd(b)+': '+zu.join('; ')+'. Trotzdem verlängern? Dann bitte mit den anderen absprechen.'))return;
+   const alt=v.bis;v.bis=b;S.vlVerl=null;merke('Verleih verlängert bis '+fd(b),()=>{v.bis=alt;return true});toastUndo('Verlängert bis '+fd(b));render()}}},true);
 
 // ---------- Verleih: Ausdrucke und Meldungen (11.12.2026, Wunsch Özkan) ----------
 // Leihschein mit Packliste, Rechnung bei Gebühr, Meldung an Finanzen bei Rückgabe, Rückgabe-Bestätigung für den Leiher.
