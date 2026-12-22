@@ -305,6 +305,14 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   if(am.length){toast(x.n+' ist am '+fd(e.d)+' schon reserviert für „'+am[0].z+'“. Sprich dich mit '+pn(am[0].p)+' ab.');return}
   x.res.push({d:e.d,z:v,p:S.me});toast('Reserviert: '+x.n+', '+fd(e.d)+'. Steht auch im Inventar.');render()}
  else if(d.form==='jnach'){const a2=A.find(x=>x.id===S.a),z=a2&&(a2.abs||[]).find(x=>x.nr===+d.n),t=(document.getElementById('jn-t').value||'').trim();if(!z||!t||!canFinJ())return;z.nach.push({am:now(),von:S.me,t});logA(a2,'Nachtrag zum Finanz-Journal '+z.nr);toast('Nachtrag gespeichert. Das Eingefrorene bleibt unverändert.');render()}
+ else if(d.form==='zgok'){const v=S.zgDraft,q=v&&P.find(x=>x.id===v.p);if(!q)return;
+  const alt={z:q.zugang,zEin:q.zEin,zProj:q.zProj,fach:q.fach,proj:q.proj&&q.proj.slice(),zVor:q.zVor},M0=M.map(m=>Object.assign({},m)),aAlt=[];let nA=0,nM=0;
+  q.zVor={zEin:q.zEin,zProj:q.zProj,fach:q.fach};q.zugang=v.z;if(v.z==='einsatz')q.fach=val('zg-fach')||q.fach||'Theke';if(v.z==='projekt'&&!q.proj)q.proj=[];
+  f.querySelectorAll('.zg-a').forEach(s=>{const a=A.find(x=>x.id===+s.dataset.id);if(!a)return;aAlt.push([a,a.p]);a.p=s.value||null;logA(a,s.value?'Übernommen von '+pn(s.value)+' (Zugang von '+q.name+' gewechselt)':'Zurück an den Bereich (Zugang von '+q.name+' gewechselt)');nA++});
+  const weg=[];f.querySelectorAll('.zg-m').forEach(s=>{const m=M[+s.dataset.i];if(!m)return;const x=s.value&&M.find(y=>y.b===m.b&&y.p===s.value&&y.status==='aktiv');if(x){if(m.r==='zuständig')x.r='zuständig';weg.push(m)}else if(s.value)m.p=s.value;else weg.push(m);nM++});
+  weg.forEach(m=>M.splice(M.indexOf(m),1));S.zgDraft=null;
+  merke(q.name+': Zugang '+ZUG[v.z],()=>{Object.assign(q,{zugang:alt.z,zEin:alt.zEin,zProj:alt.zProj,fach:alt.fach,proj:alt.proj,zVor:alt.zVor});M.splice(0,M.length,...M0);aAlt.forEach(([a,p])=>{a.p=p});return true});
+  toastUndo(q.name+': Zugang '+ZUG[v.z]+'.'+(nA?' '+nA+' Aufgaben abgegeben.':'')+(nM?' '+nM+' Zuständigkeiten neu geregelt.':''));render()}
  else if(d.form==='versch'){const nd=val('vs-d'),a=A.find(x=>x.id===+d.id);if(!nd||!a||a.ev==null)return;if(nd===E[a.ev].d){S.form='';render();return}if(nd<HEUTE){toast('Der neue Termin liegt in der Vergangenheit. Bitte ein Datum ab heute wählen.');return}S.vsDraft={id:a.id,nd};S.form='';render()}
  else if(d.form==='raum'){const x={o:val('rb-o'),d:val('rb-d'),von:val('rb-von'),bis:val('rb-bis'),t:(val('rb-t')||'').trim(),st:val('rb-st'),va:val('rb-va')||'',pub:!!(document.getElementById('rb-pub')||{}).checked};
   if(!x.t||!x.d){toast('Bitte Datum und „Wofür?“ eintragen.');return}if(!x.von||!x.bis||x.von===x.bis){toast('Beginn und Ende sind gleich. Bitte die Zeiten prüfen.');return}
