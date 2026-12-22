@@ -41,6 +41,9 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.act==='cal'){S.cals[d.c]=el.checked?1:0;render()}
  else if(d.act==='belzw'){BEL.find(x=>x.id===+d.id).teile[+d.j].zweck=el.value;render()}
  else if(d.act==='belkat'){BEL.find(x=>x.id===+d.id).teile[+d.j].kat=el.value;render()}
+ else if(d.act==='stbjahr'){S.stbJ=el.value;render()}
+ else if(d.act==='stbzd'||d.act==='stbzw'){const x=(FIN[VERANST[+d.va]]||[])[+d.j],f=d.act==='stbzd'?'zd':'zw';if(!x||!el.value||!isMem('fi',S.me))return;if(f==='zd'&&(el.value>HEUTE||el.value<'2000')){if(el.value>HEUTE)toast('Das Zahlungsdatum liegt nach heute. Bitte prüfen.');return}
+  const alt=x[f];x[f]=el.value;merke((f==='zd'?'Zahlungsdatum: ':'Zahlweg: ')+x.p,()=>{if(alt)x[f]=alt;else delete x[f];return true});toastUndo((f==='zd'?'Zahlungsdatum':'Zahlweg')+' gespeichert.');render()}
  else if(d.act==='finsph'){const x=(FIN[VERANST[+d.va]]||[])[+d.j];if(!x||x.sto||x.stoZu||!isMem('fi',S.me)){render();return}const alt=x.sph;if(el.value)x.sph=el.value;else delete x.sph;
   merke('Sphäre: '+x.p,()=>{if(alt)x.sph=alt;else delete x.sph;return true});toastUndo(x.sph?'Sphäre festgelegt: '+x.sph+'.':'Sphäre wieder auf Vorschlag.');render()}
  else if(d.act==='belpos'){BEL.find(x=>x.id===+d.id).teile[+d.j].fpos=el.value;render()}

@@ -129,7 +129,7 @@ const finPlan=x=>!!x.plan||x.q==='Gage laut GEMA und KSK'||/\((Schätzung|[^()]*
  finPl=(v,art)=>(FIN[v]||[]).filter(x=>x.art===art&&finPlan(x)).reduce((s,x)=>s+(+x.b||0),0),
  finTr=x=>finPlan(x)?'<tr style="opacity:.65" title="geplant, zählt nicht im Ergebnis">':'<tr>',
  finArt=x=>'<span class="chip'+(x.art==='Einnahme'?' ok':'')+'">'+x.art+'</span>'+(finPlan(x)?' <span class="chip">geplant</span>':''),
- finPlanKb=i=>'<label style="flex-direction:row;align-items:center;gap:6px;color:var(--fg)"><input type="checkbox" id="fi-pl-'+i+'"> nur geplant</label>';
+ finPlanKb=i=>'<label>Zahlungsdatum<input type="date" id="fi-zd-'+i+'" max="'+HEUTE+'"></label><label>Zahlweg<select id="fi-zw-'+i+'"><option value="">– bitte wählen –</option>'+ZAHLWEG.map(w=>'<option>'+w+'</option>').join('')+'</select></label><label style="flex-direction:row;align-items:center;gap:6px;color:var(--fg)"><input type="checkbox" id="fi-pl-'+i+'"> nur geplant</label>';
 const ksZu=k=>typeof FP!=='undefined'&&!!FP[k]&&!!FP[k].ab,projOffen=()=>(pp().proj||[]).filter(k=>!ksZu(k));
 const zg=id=>pp(id).zugang||'team';
 const ZUG={team:'Team',einsatz:'nur Einsatz',projekt:'nur Projekt'};

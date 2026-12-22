@@ -10,7 +10,7 @@ function finHtml(){
  h+=finKlapp('belege',belPruefHtml());
  h+=finKlapp('ausl',auslHtml());h+=finKlapp('rech',rechUebHtml());h+=finKlapp('eap',eapHtml());
  h+=finKlapp('lohn',lohnHtml());
- h+=finKlapp('tag',tagesberichtHtml());
+ h+=finKlapp('tag',tagesberichtHtml());h+=finKlapp('stb',stbHtml());
  h+='<h2 id="fi-z-va">Alle Veranstaltungen</h2><section class="panel scroll"><table><thead><tr><th>Veranstaltung</th><th>Einnahmen</th><th>Ausgaben</th><th>Ergebnis</th><th>Kasse</th></tr></thead><tbody>'+VERANST.map((v,i)=>{const e=sum(v,'Einnahme'),a=sum(v,'Ausgabe'),r=e-a;return '<tr><td><button class="go" data-act="finsprung" data-va="'+i+'">'+esc(v)+'</button></td><td>'+eur(e)+'</td><td>'+eur(a)+'</td><td><span class="chip'+(r>=0?' ok':' crit')+'">'+eur(r)+'</span></td><td>'+kst(v)+'</td></tr>'}).join('')+'</tbody></table></section><p class="muted" style="font-size:.8125rem;margin:4px 0 0">Namen antippen öffnet unten die Einzelheiten. Alle Abschnitte sind eingeklappt: Überschrift antippen klappt auf.</p>';
  h+='<div class="row" style="margin-top:8px"><button data-act="fincsv">Alles als Excel (CSV) herunterladen</button><button data-act="monat">Monatsübersicht</button><button data-act="barkalk">Getränke-Kalkulation</button></div>'+SPH_HILFE;
  VERANST.forEach((v,i)=>{const e=sum(v,'Einnahme'),a=sum(v,'Ausgabe');let g='';

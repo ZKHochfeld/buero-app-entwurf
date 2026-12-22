@@ -1,0 +1,27 @@
+// Ansicht: steuerexport – Tabelle für die Steuerberatung (Nr. 62, Özkan 22.12.2026), Abschnitt unter Finanzen › Geld
+// Eine Zeile je Buchung, nur echtes Geld: ohne Geplantes, ohne noch nicht Bezahltes, ohne interne Verbrauchsrechnungen (der Einkauf steht schon als Beleg drin).
+// Zahlungsdatum und Zahlweg: x.zd / x.zw an der Geldzeile, sonst aus dem Beleg. Eine Storno-Zeile folgt ihrer Buchung (x.stoVon), damit sich beide im selben Jahr aufheben.
+const ZAHLWEG=['bar','Karte des Vereins','Überweisung','Lastschrift','PayPal'];
+const stbIntern=x=>/^Verbrauchsrechnung/.test(x.q||'');
+function zahlInfo(x){if(x.stoVon)return zahlInfo(x.stoVon);const b=x.bel!=null&&BEL.find(y=>y.id===x.bel);
+ if(b){const d=x.zd||belZd(b),aus=b.bez.startsWith('Auslage'),sofort=b.bez==='Barkasse'||b.bez==='Karte des Vereins';
+  return {d,w:x.zw||(b.bez==='Barkasse'?'bar':sofort?b.bez:'Überweisung'+(aus?' (Auslage erstattet)':'')),offen:!d&&!sofort}}
+ return {d:x.zd||'',w:x.zw||'',offen:!x.zd&&(x.q==='Gage laut Deal'||/, noch offen$/.test(x.q||''))}}
+function stbNr(x){if(x.stoVon)return stbNr(x.stoVon);if(x.bel!=null)return String(x.bel);if(x.bnr)return x.bnr;const m=/^Rechnung (\S+?),/.exec(x.q||'');return m?m[1]:''}
+function stbText(x){const k=katVon(x)+': ';return x.p.indexOf(k)===0?x.p.slice(k.length):x.p}
+function stbWo(v,x){const l=/laufender/.test(v),p=x.topf&&FP[x.topf]?fpKurz(x.topf):'';return [l?(p?'':'laufender Betrieb'):v,p].filter(Boolean).join(' / ')}
+// Alle echten Buchungen mit Zahlungsdatum, Zahlweg und Jahr; ohne Datum zählt das Jahr der Veranstaltung, sonst das laufende
+function stbAlle(){const L=[];VERANST.forEach((v,i)=>(FIN[v]||[]).forEach((x,j)=>{if(finPlan(x)||stbIntern(x))return;const z=zahlInfo(x);L.push({v,i,j,x,d:z.d,w:z.w,offen:z.offen,jahr:(z.d||vaDatum(v)||HEUTE).slice(0,4)})}));return L}
+const stbJahre=()=>[...new Set(stbAlle().map(r=>r.jahr).concat(HEUTE.slice(0,4)))].sort().reverse();
+function stbDaten(jahr){const L=stbAlle().filter(r=>r.jahr===jahr),drin=L.filter(r=>!r.offen).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));
+ return {drin,offen:L.filter(r=>r.offen),luecke:drin.filter(r=>!r.x.stoVon&&(!r.d||!r.w)),ohneSph:drin.filter(r=>!sphVon(r.x)).length,ohneMw:drin.filter(r=>!r.x.mw).length}}
+function stbHtml(){const jahre=stbJahre(),J=jahre.includes(S.stbJ)?S.stbJ:jahre[0],D=stbDaten(J),n=D.drin.length;
+ let h='<h2 id="fi-z-stb">Export für die Steuerberatung'+(D.luecke.length?' <span class="chip warn">'+D.luecke.length+' unvollständig</span>':'')+'</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:.8125rem">Eine Zeile je Buchung, nur Geld, das wirklich geflossen ist. Geplantes, noch nicht Bezahltes und die internen Verbrauchsrechnungen sind nicht dabei.</p>'+
+  '<div class="row" style="align-items:flex-end"><label>Jahr<select data-act="stbjahr" id="stb-j">'+jahre.map(j=>'<option'+(j===J?' selected':'')+'>'+j+'</option>').join('')+'</select></label><button class="primary" data-act="stbcsv" data-j="'+J+'"'+(n?'':' disabled')+'>Als Excel (CSV) herunterladen</button></div>'+
+  '<p style="margin:10px 0 0">'+(n===1?'1 Buchung':n+' Buchungen')+' in der Tabelle'+(D.ohneSph?' · '+D.ohneSph+' ohne Sphäre':'')+(D.ohneMw?' · '+D.ohneMw+' ohne MwSt-Satz':'')+'</p>';
+ if(D.luecke.length)h+='<h3 style="margin-top:14px">Hier fehlt noch etwas</h3><p class="muted" style="font-size:.8125rem;margin-top:0">Die Zeilen stehen trotzdem in der Tabelle, das Feld bleibt dort leer.</p><ul class="list">'+D.luecke.map(r=>'<li><div class="main">'+esc(r.x.p)+' · '+finBetr(r.x)+'<div class="muted" style="font-size:.8125rem">'+esc(r.v)+'</div></div><div class="row" style="align-items:flex-end">'+
+  (r.d?'':'<label>Zahlungsdatum<input type="date" id="stb-d-'+r.i+'-'+r.j+'" data-act="stbzd" data-va="'+r.i+'" data-j="'+r.j+'" max="'+HEUTE+'"></label>')+(r.w?'':'<label>Zahlweg<select id="stb-w-'+r.i+'-'+r.j+'" data-act="stbzw" data-va="'+r.i+'" data-j="'+r.j+'"><option value="">– bitte wählen –</option>'+ZAHLWEG.map(w=>'<option>'+w+'</option>').join('')+'</select></label>')+'</div></li>').join('')+'</ul>';
+ if(D.offen.length)h+='<details style="margin-top:10px"><summary>Noch nicht bezahlt, deshalb nicht dabei ('+D.offen.length+')</summary><ul class="list">'+D.offen.map(r=>'<li><div class="main">'+esc(r.x.p)+'</div><span>'+finBetr(r.x)+'</span></li>').join('')+'</ul></details>';
+ return h+'</section>'}
+function stbCsv(J){const rows=[['Datum der Zahlung','Beleg-Nr.','Einnahme / Ausgabe','Kategorie','Text','Betrag brutto (EUR)','MwSt-Satz','Sphäre','Zahlweg','Veranstaltung / Projekt']];
+ stbDaten(J).drin.forEach(r=>rows.push([fdJ(r.d),stbNr(r.x),r.x.art,katVon(r.x),stbText(r.x),zahl(r.x.b),r.x.mw||'',sphVon(r.x)||'offen',r.w,stbWo(r.v,r.x)]));csvDl('Steuerberatung_'+J+'.csv',rows)}

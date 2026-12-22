@@ -323,7 +323,7 @@ const vlLaufend=()=>VERANST.find(v=>/laufender/.test(v))||VERANST[VERANST.length
 function vlRechnungAnlegen(v){if(!(+v.gebuehr>0)||v.rechnung)return;
  v.rechnung={nr:v.nr.replace(/^VL/,'RE-VL'),am:HEUTE,betrag:+v.gebuehr,bezahlt:''};
  const va=vlLaufend();if(FIN[va])FIN[va].push({art:'Einnahme',p:'Verleihgebühr '+v.nr+' ('+v.an+(v.org?', '+v.org:'')+')',b:+v.gebuehr,q:'Rechnung '+v.rechnung.nr+', noch offen'})}
-function vlFinGezahlt(v){const va=vlLaufend(),e=FIN[va]&&FIN[va].find(x=>x.p&&x.p.indexOf('Verleihgebühr '+v.nr+' ')===0);if(e)e.q='Rechnung '+v.rechnung.nr+', bezahlt am '+vlDatum(v.rechnung.bezahlt)}
+function vlFinGezahlt(v){const va=vlLaufend(),e=FIN[va]&&FIN[va].find(x=>x.p&&x.p.indexOf('Verleihgebühr '+v.nr+' ')===0);if(e){e.q='Rechnung '+v.rechnung.nr+', bezahlt am '+vlDatum(v.rechnung.bezahlt);e.zd=v.rechnung.bezahlt}}
 // Meldung an Finanzen, wenn alles zurück ist – nur bei Gebühr oder Schaden/Verlust
 function vlFinanzMeldung(v){if(v.finGemeldet||v.status!=='zurück')return;
  const schad=v.posten.filter(p=>p.zZur==='beschädigt'||p.zZur==='fehlt');if(!(+v.gebuehr>0)&&!schad.length)return;

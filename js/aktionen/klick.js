@@ -178,14 +178,14 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   if(geb>ka){toast('Die Gebühr ist höher als der Kartenumsatz ('+cent(ka)+'). Bitte die Gebühr prüfen.');return}
   if(ist!==ka-geb&&!gr){toast('Angekommen sind '+cent(Math.abs(ist-(ka-geb)))+(ist<ka-geb?' weniger':' mehr')+' als erwartet ('+cent(ka-geb)+'). Bitte Gebühr und Betrag prüfen oder den Grund eintragen.');return}
   const ppAlt=FIN[v].filter(x=>x.pp==='offen'),finA=FIN[v].slice(),ppaA=PPA[v];FIN[v].forEach(x=>{if(x.pp==='offen')x.pp='da'});
-  PPA[v]={ka,geb,erw:ka-geb,ist,am,von:S.me,grund:ist!==ka-geb?gr:''};if(geb>0)FIN[v].push({art:'Ausgabe',p:'PayPal-Gebühren',b:geb/100,q:'Auszahlung laut Kontoauszug'});merke('PayPal-Auszahlung abgehakt',()=>{FIN[v]=finA;ppAlt.forEach(x=>{x.pp='offen'});if(ppaA)PPA[v]=ppaA;else delete PPA[v];return true});toastUndo(ist===ka-geb?'Auszahlung abgehakt. Der Betrag stimmt.':'Auszahlung abgehakt. Achtung: '+cent(Math.abs(ist-(ka-geb)))+(ist<ka-geb?' weniger':' mehr')+' angekommen als erwartet.');render()}
+  PPA[v]={ka,geb,erw:ka-geb,ist,am,von:S.me,grund:ist!==ka-geb?gr:''};if(geb>0)FIN[v].push({art:'Ausgabe',p:'PayPal-Gebühren',b:geb/100,zd:am,zw:'PayPal (einbehalten)',q:'Auszahlung laut Kontoauszug'});merke('PayPal-Auszahlung abgehakt',()=>{FIN[v]=finA;ppAlt.forEach(x=>{x.pp='offen'});if(ppaA)PPA[v]=ppaA;else delete PPA[v];return true});toastUndo(ist===ka-geb?'Auszahlung abgehakt. Der Betrag stimmt.':'Auszahlung abgehakt. Achtung: '+cent(Math.abs(ist-(ka-geb)))+(ist<ka-geb?' weniger':' mehr')+' angekommen als erwartet.');render()}
  else if(act==='kfertig')kFertig(+d.va);
  else if(act==='kwauf')kWiederAuf(+d.va);
  else if(act==='belabl'){const b=BEL.find(x=>x.id===+d.id);if(!b||!isMem('fi',S.me))return;S.belAbl=S.belAbl===b.id?null:b.id;S.belKl=null;render()}
  else if(act==='finsto'){S.sto={va:+d.va,j:+d.j};render()}
  else if(act==='finsto0'){S.sto=null;render()}
  else if(act==='finstook'){const v=VERANST[+d.va],x=FIN[v]&&FIN[v][+d.j],g=((document.getElementById('sto-g')||{}).value||'').trim();if(!x||x.sto||x.stoZu)return;if(!isMem('fi',S.me)){toast('Stornieren darf nur Finanzen.');return}if(!g){toast('Bitte den Grund für das Storno eintragen.');return}
-  x.sto={von:S.me,am:now(),grund:g};const y={art:x.art,p:'Storno: '+x.p,b:-x.b,kat:katVon(x),q:'Gegenbuchung von '+pn(S.me)+', '+now()+', Grund: '+g,stoZu:true};if(x.mw)y.mw=x.mw;if(x.sph)y.sph=x.sph;if(x.topf)y.topf=x.topf;if(finPlan(x))y.plan=true;FIN[v].push(y);S.sto=null;
+  x.sto={von:S.me,am:now(),grund:g};const y={art:x.art,p:'Storno: '+x.p,b:-x.b,kat:katVon(x),q:'Gegenbuchung von '+pn(S.me)+', '+now()+', Grund: '+g,stoZu:true,stoVon:x};if(x.mw)y.mw=x.mw;if(x.sph)y.sph=x.sph;if(x.topf)y.topf=x.topf;if(finPlan(x))y.plan=true;FIN[v].push(y);S.sto=null;
   merke('Storno: '+x.p,()=>{const k=FIN[v].indexOf(y);if(k>=0)FIN[v].splice(k,1);delete x.sto;return true});toastUndo('Storniert: '+x.p+'. Die Gegenbuchung steht unten in der Liste.');render()}
  else if(act==='calview'){const t=S.calTag||HEUTE,mon=S.calM.y+'-'+String(S.calM.m+1).padStart(2,'0');
   if(d.v==='woche'&&S.calView!=='woche'&&t.slice(0,7)!==mon)S.calTag=HEUTE.slice(0,7)===mon?HEUTE:mon+'-01';
@@ -205,6 +205,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='azoffen')abendzettel(d.v);
  else if(act==='zettel')abendzettel(d.ev!=null?vaName(E[+d.ev]):VERANST[+d.va]);
  else if(act==='fincsv')finCsv();
+ else if(act==='stbcsv'){if(isMem('fi',S.me))stbCsv(d.j)}
  else if(act==='gemacsv'){const rows=[['Datum','Veranstaltung','Ort','Eintritt (EUR)','Zahlende Gäste','Setlist']];const gm=gemaMon();gemaListe(gm).forEach(v=>{const x=VD[v],e=VA_E[v]||{};rows.push([fd(vaDatum(v)),v.replace(/ \(.*\)$/,''),e.o||'',zahl(x.preis),x.gaeste,SETL[x.setlist]])});csvDl('GEMA-Liste_'+gemaMonName(gm).replace(' ','_')+'.csv',rows)}
  else if(act==='gemaM'){const m=gemaMon(),x=new Date(+m.slice(0,4),+m.slice(5,7)-1+(+d.n),1);S.gm=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');render()}
  else if(act==='kskcsv'){const rows=[['Veranstaltung am','Veranstaltung','Künstler*in','Gage-Art','Gage bezahlt am','Gage (EUR)']],kj=kskJahr();kskListe(kj).forEach(v=>{const x=VD[v];rows.push([fdJ(vaDatum(v)),v.replace(/ \(.*\)$/,''),x.kuenstler,GTYP[x.gtyp],x.gbez?fdJ(x.gbez):'noch offen',zahl(x.gage)])});kskHon(kj).forEach(x=>rows.push(['',x.was,x.wer,'Honorarvertrag',x.z?fdJ(x.z):'noch offen',zahl(x.b)]));csvDl('KSK-Liste_'+kj+'.csv',rows)}

@@ -105,6 +105,8 @@ function kFertig(i){const v=VERANST[i],k=KASSE[v],r=kAlle(k),akt=kAktiv(k);
  const dd=dealVon(v);if(dd&&dd.dtyp==='garantie'&&r.abend){FIN[v]=FIN[v].filter(f=>f.q!=='Gage laut GEMA und KSK'&&f.q!=='Gage laut Deal');const g=Math.round(bandAnteil(dd,r.abend.ges/100)*100)/100;FIN[v].push({art:'Ausgabe',p:'Gage '+dd.partner+' laut Deal (Garantie + Beteiligung)',b:g,q:'Gage laut Deal',kat:'Gagen'});if(VD[v])VD[v].gage=String(g)}
  if(VD[v]){if(k.gaeste)VD[v].gaeste=k.gaeste;if(k.modus==='band_aus'&&r.abend){VD[v].gtyp='eintritt';VD[v].gage=String(r.abend.ges/100)}}
  A.filter(t=>t.kasse&&t.kasse.va===v&&open(t)).forEach(t=>{t.fs='erledigt';logA(t,'Kasse abgerechnet: Einnahmen '+cent(r.ges))});
+ // Nr. 62: Zahlungsdatum = Tag der Veranstaltung, Zahlweg und Nummer der Kassenabrechnung; die Gage laut Deal gilt erst als bezahlt, wenn sie bar am Abend floss
+ FIN[v].filter(x=>!finVor.includes(x)).forEach(x=>{x.bnr='Kasse '+k.nr;if(x.q==='Gage laut Deal'&&!(dd&&dd.zweg==='bar'))return;x.zd=vaDatum(v);x.zw=/bar und Karte/.test(x.p)?(x.pp?'bar und Karte (PayPal)':'bar'):x.pp?'Karte (PayPal)':'bar'});
  k.auf={weg:finVor.filter(x=>!FIN[v].includes(x)),neu:FIN[v].filter(x=>!finVor.includes(x)),vd:vdVor,t:tVor};S.kasse=null;toast('Abgerechnet. Einnahmen '+cent(r.ges)+(ersetzt?' (Schätzung ersetzt)':'')+'.');render()}
 // Nr. 15 (R1-GELD-04): abgeschlossene Kassenabrechnung wieder öffnen (nur Finanzen). Nimmt die Buchungen daraus zurück und stellt Ersetztes (Schätzung, geplante Gage) wieder her; Nummer bleibt.
 function kWiederAuf(i){const v=VERANST[i],k=KASSE[v];if(!k||!k.fertig)return;if(!isMem('fi',S.me)){toast('Wieder öffnen darf nur Finanzen.');return}
