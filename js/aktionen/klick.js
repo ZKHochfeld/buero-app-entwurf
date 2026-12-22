@@ -77,8 +77,8 @@ else if(act==='fpmitdel'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP
 else if(act==='fpbelg'){S.fpBelG=S.fpBelG==='durch'?'':'durch';render()}
 else if(act==='fpbelxl'){const k=S.fpDr,D=k&&FP[k]&&fpBelDaten(k);if(!D)return;const st=D.f.st||{};
  const rows=[['Belegliste Ausgaben – Anlage zum Verwendungsnachweis'],['Projekt',fpKurz(k)],['Geldgeber',st.geber||''],['Aktenzeichen',st.az||''],['Stand',fdJ(HEUTE)],[],
-  ['1. Lfd. Nr. Beleg','2. Rechnungsdatum','3. Datum der Zahlung','4. Empfänger','5. Zahlungsgrund / Verwendungszweck','6. Betrag','7. davon Umsatzsteuer (sofern vorsteuerabzugsberechtigt)','Position im Finanzplan','Beleg-Nr. in der App']];
- D.rows.forEach(x=>rows.push([x.nr,fdJ(belRd(x.b)),fdJ(belZd(x.b)),belEm(x.b),belGrund(x),zahl(x.c/100),'',x.pos,x.b.id]));
+  ['1. Lfd. Nr. Beleg','2. Rechnungsdatum','3. Datum der Zahlung','4. Empfänger','5. Zahlungsgrund / Verwendungszweck','6. Betrag','7. davon Umsatzsteuer (sofern vorsteuerabzugsberechtigt)','Position im Finanzplan','Beleg-Nr. in der App','Sphäre']];
+ D.rows.forEach(x=>rows.push([x.nr,fdJ(belRd(x.b)),fdJ(belZd(x.b)),belEm(x.b),belGrund(x),zahl(x.c/100),'',x.pos,x.b.id,sphBel(x.b,x.j)||'offen']));
  rows.push([],['','','','','Gesamt',zahl(D.sum/100)]);csvDl('Belegliste_'+fpKurz(k).replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g,'_')+'_'+HEUTE+'.csv',rows)}
 else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK=d.fp}else S.fpK=d.fp;S.fpNeu=false}go('bereich',{b:d.b,tab:d.t||(d.b==='fi'?'cockpit':d.b==='va'?'termine':d.b==='vm'?'belegung':'aufgaben')})}
  else if(act==='aufgabe')go('aufgabe',{a:+d.id});
@@ -185,7 +185,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='finsto'){S.sto={va:+d.va,j:+d.j};render()}
  else if(act==='finsto0'){S.sto=null;render()}
  else if(act==='finstook'){const v=VERANST[+d.va],x=FIN[v]&&FIN[v][+d.j],g=((document.getElementById('sto-g')||{}).value||'').trim();if(!x||x.sto||x.stoZu)return;if(!isMem('fi',S.me)){toast('Stornieren darf nur Finanzen.');return}if(!g){toast('Bitte den Grund für das Storno eintragen.');return}
-  x.sto={von:S.me,am:now(),grund:g};const y={art:x.art,p:'Storno: '+x.p,b:-x.b,kat:katVon(x),q:'Gegenbuchung von '+pn(S.me)+', '+now()+', Grund: '+g,stoZu:true};if(x.mw)y.mw=x.mw;if(finPlan(x))y.plan=true;FIN[v].push(y);S.sto=null;
+  x.sto={von:S.me,am:now(),grund:g};const y={art:x.art,p:'Storno: '+x.p,b:-x.b,kat:katVon(x),q:'Gegenbuchung von '+pn(S.me)+', '+now()+', Grund: '+g,stoZu:true};if(x.mw)y.mw=x.mw;if(x.sph)y.sph=x.sph;if(x.topf)y.topf=x.topf;if(finPlan(x))y.plan=true;FIN[v].push(y);S.sto=null;
   merke('Storno: '+x.p,()=>{const k=FIN[v].indexOf(y);if(k>=0)FIN[v].splice(k,1);delete x.sto;return true});toastUndo('Storniert: '+x.p+'. Die Gegenbuchung steht unten in der Liste.');render()}
  else if(act==='calview'){const t=S.calTag||HEUTE,mon=S.calM.y+'-'+String(S.calM.m+1).padStart(2,'0');
   if(d.v==='woche'&&S.calView!=='woche'&&t.slice(0,7)!==mon)S.calTag=HEUTE.slice(0,7)===mon?HEUTE:mon+'-01';
@@ -265,7 +265,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   if(n>1){if(b.teile.some(t=>!(+t.b>0))){toast('Bitte bei jedem Teil einen Betrag eintragen.');render();return}const su=Math.round(b.teile.reduce((x,t)=>x+(+t.b),0)*100)/100;if(Math.abs(su-b.betrag)>=0.005){toast('Die Teile ergeben '+zahl(su)+' €, der Beleg hat '+zahl(b.betrag)+' €. Bitte die Beträge prüfen.');render();return}}
   const vas0=[...new Set(b.teile.map(t=>t.va))],finAlt=vas0.map(v=>[v,FIN[v].slice()]),bAlt={st:b.st,prVon:b.prVon,prAm:b.prAm,kat:b.kat},notA=[];
   b.teile.forEach(t=>{if(t.kat==='Gagen')FIN[t.va]=FIN[t.va].filter(f=>f.q!=='Gage laut GEMA und KSK'&&f.q!=='Gage laut Deal')});
-  b.teile.forEach((t,j)=>FIN[t.va].push({art:'Ausgabe',p:t.kat+': '+b.n+(n>1?' (Teil '+(j+1)+' von '+n+')':''),b:+t.b,bel:b.id,q:'Beleg Nr. '+b.id+(b.datei?' ('+b.datei+')':' (Quittung fehlt)')+(n>1?', Teil '+(j+1)+' von '+n:'')+', von '+pn(b.von)+', '+t.zweck+(b.bez.startsWith('Auslage')?', Auslagenerstattung an '+pn(b.von)+' offen':'')}));
+  b.teile.forEach((t,j)=>FIN[t.va].push({art:'Ausgabe',p:t.kat+': '+b.n+(n>1?' (Teil '+(j+1)+' von '+n+')':''),b:+t.b,bel:b.id,teil:j,topf:t.zweck,q:'Beleg Nr. '+b.id+(b.datei?' ('+b.datei+')':' (Quittung fehlt)')+(n>1?', Teil '+(j+1)+' von '+n:'')+', von '+pn(b.von)+', '+t.zweck+(b.bez.startsWith('Auslage')?', Auslagenerstattung an '+pn(b.von)+' offen':'')}));
   if(b.vertrag)A.filter(t=>open(t)&&/Gage.*überweisen/.test(t.t)&&t.ev!=null&&E[t.ev]&&b.teile.some(x=>x.va===vaName(E[t.ev]))).forEach(t=>{notA.push([t,t.notiz]);const pa=dl(E[t.ev]).partner;t.notiz='Rechnung ist geprüft und übernommen. Jetzt überweisen: '+zahl(b.betrag)+' €'+(pa?' an '+pa:'')+'. Die Bankverbindung steht auf der Rechnung.'});
   b.st='geprüft';b.prVon=S.me;b.prAm=now();b.kat=[...new Set(b.teile.map(t=>t.kat))].join(' + ');merke('Beleg übernommen: '+b.n,()=>{finAlt.forEach(([v,a])=>{FIN[v]=a});Object.assign(b,bAlt);notA.forEach(([t,n])=>{t.notiz=n});return true},()=>JSON.stringify(vas0.map(v=>FIN[v]))+b.st);toastUndo('Übernommen in Einnahmen und Ausgaben'+(n>1?' ('+n+' Teile, alle mit derselben Quittung)':'')+'.'+(b.vertrag?' Nächster Schritt: Aufgabe „Gage überweisen“ bei Finanzen.':b.bez.startsWith('Auslage')?' Nächster Schritt: an '+pn(b.von)+' überweisen und unter „Auslagenerstattung“ abhaken.':''));render()}
  else if(act==='auslaus'){const b=BEL.find(x=>x.id===+d.id);if(!b||b.erst||b.st!=='geprüft'||!isMem('fi',S.me))return;b.erst={von:S.me,am:now().slice(0,10)};const alt=[];
