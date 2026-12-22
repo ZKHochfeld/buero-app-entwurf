@@ -211,7 +211,9 @@ function konfliktOk(t){const x=einsatzKonflikt(S.me,t);if(!x)return true;
 function verfuegbar(p,a){
  if(abwesend(p,a.datum))return {ok:false,txt:'abwesend'};
  const k=einsatzKonflikt(p,a,true);if(k)return {ok:false,txt:(k.z==='angefragt'?'schon angefragt ':'hat schon Einsatz ')+k.von+'–'+k.bis+' ('+esc(k.t)+')'};
- const vs=V.filter(x=>x.p===p&&x.tag===wt(a.datum)&&x.von<=a.von&&x.bis>=a.bis);
+ // Nr. 28: in Minuten rechnen, Ende vor Beginn = über Mitternacht (+24 Std.)
+ const sp=(v,b)=>{const m=u=>+u.slice(0,2)*60+ +u.slice(3,5),x=m(v),y=m(b||'24:00');return [x,y<=x?y+1440:y]},az=sp(a.von,a.bis);
+ const vs=V.filter(x=>{if(x.p!==p||x.tag!==wt(a.datum))return false;const z=sp(x.von,x.bis);return z[0]<=az[0]&&z[1]>=az[1]});
  if(!vs.length)return {ok:false,txt:'keine Zeit eingetragen'};
  const v=vs.find(x=>!(x.b||[]).length||x.b.includes(a.b));
  if(!v)return {ok:false,txt:'möchte lieber: '+[...new Set(vs.flatMap(x=>x.b))].map(k=>bb(k).name).join(', ')};
