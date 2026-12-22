@@ -91,10 +91,10 @@ function auszHtml(me){const q=pp(me),w=q.ausw||'ueb',ed=S.form==='konto'||!q.iba
 function zFensterHtml(){return '<dialog class="zfenster" aria-label="Meine Zeiten"><button class="small zf-x" data-act="zfzu" aria-label="Meine Zeiten schließen">× Schließen</button>'+vZeiten()+'</dialog>'}
 // Uebergabe bei Urlaub (Oezkan 11.12.2026, Weg A): eigene Seite „Übergabe“. Zeigt die eigenen offenen Aufgaben mit Frist bis 3 Tage nach dem Urlaub
 // (auch ueberfaellige), je mit Vertretung, Frist, letztem Stand, Unterlagen und Feld „Nächster Schritt“. „Übergabe schicken“ speichert a.uebg und gibt jeder Vertretung einen Hinweis.
-function uebUrlaube(p){return E.filter(e=>e&&e.cal==='ur'&&e.p===p&&(e.ende||e.d)>=HEUTE).sort((x,y)=>x.d.localeCompare(y.d))}
+function uebUrlaube(p){return E.filter(e=>e&&e.cal==='ur'&&!e.weg&&e.p===p&&(e.ende||e.d)>=HEUTE).sort((x,y)=>x.d.localeCompare(y.d))}
 function uebU(){const u=uebUrlaube(S.me);return u.find(e=>E.indexOf(e)===S.uebEv)||u[0]||null}
 const uebZr=(d,e)=>e&&e!==d?fd(d)+' bis '+fd(e):fd(d);
-const uebAbw=(p,d,e)=>E.some(x=>x&&x.cal==='ur'&&x.p===p&&x.d<=e&&(x.ende||x.d)>=d);
+const uebAbw=(p,d,e)=>E.some(x=>x&&x.cal==='ur'&&!x.weg&&x.p===p&&x.d<=e&&(x.ende||x.d)>=d);
 function uebAufg(u,me){const e=u.ende||u.d,g=dPlus(e,3);return A.filter(a=>a.p===me&&open(a)&&!isEinsatz(a)&&a.frist&&a.frist<=g).sort((x,y)=>x.frist.localeCompare(y.frist))}
 function uebEins(u,me){const e=u.ende||u.d;return A.filter(a=>isEinsatz(a)&&a.p===me&&open(a)&&a.z!=='abgesagt'&&a.datum>=u.d&&a.datum<=e).sort((x,y)=>x.datum.localeCompare(y.datum))}
 const uebVok=(a,u,me)=>!!a.vert&&a.vert!==me&&!uebAbw(a.vert,u.d,u.ende||u.d);

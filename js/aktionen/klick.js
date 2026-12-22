@@ -330,6 +330,7 @@ else if(act==='hkproj'){const q=P.find(x=>x.id===d.p),k=fpListe()[+d.k];if(!q||!
   if(d.z==='team'){const zv=q.zVor||{};q.zEin=zv.zEin;q.zProj=zv.zProj;if(zv.fach!==undefined)q.fach=zv.fach;delete q.zVor}if(d.z==='einsatz'&&!q.fach)q.fach='Theke';if(d.z==='projekt'&&!q.proj)q.proj=[];
   merke(q.name+': Zugang '+ZUG[d.z],()=>{q.zugang=alt.z;q.zEin=alt.zEin;q.zProj=alt.zProj;q.fach=alt.fach;q.proj=alt.proj;return true});toastUndo(q.name+': Zugang '+ZUG[d.z]+'.');render()}
  else if(act==='zgab'){S.zgDraft=null;render()}
+ else if(act==='urweg'){const e=E[+d.ev];if(!e||e.cal!=='ur'||e.p!==S.me||e.weg)return;e.weg=true;const z=e.ende&&e.ende!==e.d?fd(e.d)+' bis '+fd(e.ende):fd(e.d);merke('Urlaub entfernt: '+z,()=>{e.weg=false;return true});toastUndo('Urlaub '+z+' entfernt.');render()} // Nr. 27
  else if(act==='zsend'){const me=S.me,mon=d.mon||HEUTE.slice(0,7),key=me+'|'+mon,alt=ZETTEL[key];
   // Nachtrag (Nr. 09): später fertige Einsätze als eigener Zettel; ein zurückgegebener Nachtrag wird ersetzt
   if(d.nt){if(!alt||alt.st==='zurueck')return;const zl=zNeu(me,mon);if(!zl.length)return;const ks=zNtKeys(me,mon),kz=ks.find(k=>ZETTEL[k].st==='zurueck'),nt=kz?ZETTEL[kz].nt:ks.length+1,k2=kz||key+'#'+nt,a0=ZETTEL[k2];

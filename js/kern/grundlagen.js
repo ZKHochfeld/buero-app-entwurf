@@ -56,7 +56,7 @@ const dLang=d=>d?d.split('-').reverse().join('.'):'–';
 const TAGE=['Mo','Di','Mi','Do','Fr','Sa','So'];
 // Wer ist an einem Tag da? (Rückmeldung Team 08.12.2026) Andere sehen nur da / abwesend / Einsatz, keine genauen Zeiten und keine Gründe.
 function zeitTag(pid,ds){const wt=TAGE[(new Date(ds+'T12:00').getDay()+6)%7];
- return {ur:E.some(e=>e.cal==='ur'&&e.p===pid&&e.d<=ds&&(e.ende||e.d)>=ds),ein:A.filter(a=>isEinsatz(a)&&a.datum===ds&&a.fs!=='abgesagt'&&a.z!=='abgesagt'&&(a.p===pid||(a.mit||[]).includes(pid))&&a.z!=='angefragt'),v:V.filter(x=>x.p===pid&&x.tag===wt)}}
+ return {ur:E.some(e=>e.cal==='ur'&&!e.weg&&e.p===pid&&e.d<=ds&&(e.ende||e.d)>=ds),ein:A.filter(a=>isEinsatz(a)&&a.datum===ds&&a.fs!=='abgesagt'&&a.z!=='abgesagt'&&(a.p===pid||(a.mit||[]).includes(pid))&&a.z!=='angefragt'),v:V.filter(x=>x.p===pid&&x.tag===wt)}}
 function zeitZelle(pid,ds,me){const z=zeitTag(pid,ds);if(z.ur)return '<span class="muted">abwesend</span>';
  // 10.12.2026 (Özkan, Variante A): „Einsatz“ antippbar → öffnet den Einsatz (nur wenn man ihn öffnen darf; sonst Schildchen wie bisher)
  if(z.ein.length)return z.ein.map(a=>{const t='Einsatz'+(pid===me&&a.von?' '+esc(a.von):''),zz=zg(),darf=zz==='team'?canSee(a.b):zz==='einsatz'?barTheke()&&a.b==='bg':ownTask(a);
@@ -191,7 +191,7 @@ const meineAbs=(a,me)=>!a.p&&!a.ext&&!!a.abg&&!!a.abg.abs&&a.abg.von===me;
 
 // Kalendereintrag liegt an Tag d (Urlaub kann über mehrere Tage gehen: e.ende = letzter Tag)
 const eAn=(e,d)=>e.d===d||(!!e.ende&&e.d<d&&d<=e.ende);
-function abwesend(p,d){return !!d&&E.some(e=>e.cal==='ur'&&e.p===p&&eAn(e,d))}
+function abwesend(p,d){return !!d&&E.some(e=>e.cal==='ur'&&!e.weg&&e.p===p&&eAn(e,d))}
 // Urlaub: Einsätze an Urlaubstagen sind gesperrt, bei Fristen im Urlaub kommt eine Rückfrage
 const urlaubSperre=t=>isEinsatz(t)&&abwesend(S.me,t.datum),URL_CHIP='<span class="chip warn">Du bist an dem Tag abwesend</span>';
 function urlaubOk(t){if(urlaubSperre(t)){toast('Am '+fd(t.datum)+' bist du laut Urlaubskalender abwesend. Diesen Einsatz kannst du nicht übernehmen.');return false}

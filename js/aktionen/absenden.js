@@ -285,9 +285,13 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   const an=[...new Set(auf.map(a=>pn(a.vert)))];merke('Übergabe geschickt ('+auf.length+' Aufgaben)',()=>alt.forEach(x=>{x.a.uebg=x.g;x.a.log.shift()}));S.uebT={};S.uebPr=false;
   toast('Übergabe geschickt an '+an.join(', ')+' ('+auf.length+(auf.length===1?' Aufgabe':' Aufgaben')+'). Die Aufgaben bleiben bei dir.');render()}
  else if(d.form==='urlaub'){const von=val('ur-von'),bis=val('ur-bis');if(!von||!bis)return;if(bis<von){toast('„Bis“ darf nicht vor „Von“ liegen.');return}
-  const x={cal:'ur',d:von,t:pn(S.me)+' – abwesend',p:S.me,i:E.length};if(bis!==von)x.ende=bis;E.push(x);S.form='';
+  // Nr. 27 (R3-PERS-06): Überschneidung mit vorhandenem Urlaub – zusammenlegen statt doppelt eintragen
+  const ue=E.filter(e=>e.cal==='ur'&&!e.weg&&e.p===S.me&&e.d<=bis&&(e.ende||e.d)>=von);
+  if(ue.length){const alt=ue.map(e=>[e,e.d,e.ende]),nv=ue.reduce((m,e)=>e.d<m?e.d:m,von),nb=ue.reduce((m,e)=>(e.ende||e.d)>m?(e.ende||e.d):m,bis),h=ue[0];h.d=nv;if(nb!==nv)h.ende=nb;else delete h.ende;ue.slice(1).forEach(e=>{e.weg=true});S.form='';
+   merke('Urlaub zusammengelegt',()=>{alt.forEach(([e,d,en])=>{e.d=d;if(en)e.ende=en;else delete e.ende;e.weg=false});return true});toastUndo((ue.length===1&&alt[0][1]<=von&&(alt[0][2]||alt[0][1])>=bis?'Für diese Tage ist schon Urlaub eingetragen: '+(nb!==nv?fd(nv)+' bis '+fd(nb):fd(nv))+'.':'Mit vorhandenem Urlaub zusammengelegt: '+(nb!==nv?fd(nv)+' bis '+fd(nb):fd(nv))+'.').replace(/\.\.$/,'.'));render();return}
+  const x={cal:'ur',d:von,t:pn(S.me)+' – abwesend',p:S.me,i:E.length};if(bis!==von)x.ende=bis;E.push(x);S.form='';merke('Urlaub eingetragen',()=>{x.weg=true;return true});
   const ein=A.filter(a=>isEinsatz(a)&&a.p===S.me&&a.z==='zugesagt'&&a.fs!=='abgesagt'&&a.datum>=von&&a.datum<=bis).length;
-  toast('Urlaub eingetragen: '+(bis!==von?fd(von)+' bis '+fd(bis):fd(von))+(ein?' Du hast in der Zeit '+ein+(ein===1?' Einsatz':' Einsätze')+' zugesagt, bitte abgeben.':''));render()}
+  toastUndo('Urlaub eingetragen: '+(bis!==von?fd(von)+' bis '+fd(bis):fd(von))+(ein?' Du hast in der Zeit '+ein+(ein===1?' Einsatz':' Einsätze')+' zugesagt, bitte abgeben.':''));render()}
  // Aufbau einer Projekt-Honorarkraft: aus dem Inventar reservieren / von außen ausleihen (Özkan 20.12.2026)
  else if(d.form==='afres'){const t=A.find(i=>i.id===+d.a),x=INV.find(i=>i.id===+val('ar-x'));if(!t||!x||!t.datum)return;const dd=t.datum;
   if(x.st==='reparatur'){toast(x.n+' ist gerade in Reparatur.');return}x.res=x.res||[];const am=x.res.filter(z=>z.d===dd&&z.z!==t.t);
