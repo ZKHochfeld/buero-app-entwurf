@@ -246,6 +246,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   if(cb&&cb.checked&&v){const vn=neu.filter(t=>!v.items.some(i=>i.typ==='Packliste'&&i.t===t));vn.forEach(t=>v.items.push({typ:'Packliste',t,von:S.me}));if(vn.length)m=(neu.length>1?neu.length+' Sachen hinzugefügt':'Hinzugefügt')+', auch im Ablauf „'+v.name+'“.'}
   toast(m);render()}
  else if(d.form==='bei')beiSpeichern(d);
+ else if(['prneu','prbe','prtask','prwieder'].includes(d.form))prSenden(d);
  else if(d.form==='ordn')ordnSpeichern(d);
  else if(d.form==='mg'){let m=MG.find(x=>x.id===S.mgEdit);const neu=!m;if(neu){m={id:Math.max(0,...MG.map(x=>x.id))+1,g:d.g};MG.push(m)}
   const aus=document.getElementById('mg-aus')?val('mg-aus'):(m.aus||'');if(aus&&aus<val('mg-seit')){if(neu)MG.pop();toast('Der Austritt liegt vor dem Beitritt. Bitte das Datum prüfen.');return}

@@ -205,6 +205,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='azoffen')abendzettel(d.v);
  else if(act==='zettel')abendzettel(d.ev!=null?vaName(E[+d.ev]):VERANST[+d.va]);
  else if(act==='fincsv')finCsv();
+ else if(['prrunde','prauf','prdruck','prtask','prbeweg','prweg','prfertig'].includes(act))prKlick(act,d);
  else if(act==='ordnauf'||act==='ordnweg')ordnAkt(act,d);
  else if(['beiauf','beicsv','beidruck','beiweg'].includes(act))beiAkt(act,d);
  else if(act==='stbcsv'){if(isMem('fi',S.me))stbCsv(d.j)}

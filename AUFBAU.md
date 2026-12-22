@@ -54,6 +54,7 @@ Jede Datei in `js/data/beispiel/` legt Datensammlungen an:
 | `externe.js` | `RIDER`, `EX` |
 | `ablauf-vorlagen.js` | `VL` |
 | `mitglieder.js` | `MG` |
+| `protokolle.js` | füllt `PROT` (Protokolle und Beschlüsse, angelegt in `js/views/protokoll.js`) |
 | `arbeitszeiten.js` | `V`, `vid` |
 | `termine.js` | `E` (nimmt echte Termine aus dem Anschluss, sonst die Beispiele) |
 | `foerderprojekte.js` | `FP` |
