@@ -36,14 +36,21 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='ftgdel'){const k=ftk(vaName(E[S.ftv]));wegUndo(k.gs,d.j,'Gericht aus dem Einsatz entfernt')}
  else if(act==='ftzdel'){wegUndo(gg(d.g).zut,d.j)}
  else if(act==='ftidel'){wegUndo(gg(d.g).inv,d.j)}
- else if(act==='ftek'){const e=E[S.ftv],v=vaName(e),k=ftk(v);for(let x=EK.length-1;x>=0;x--)if(EK[x].quelle==='Foodtruck'&&EK[x].va===v)EK.splice(x,1);
-  const z=ftZut(k);z.forEach(t=>EK.push({id:ekId++,n:t.n,m:t.kauf?t.kauf.m:Math.round(t.q*100)/100,e:t.kauf?t.kauf.e:t.u,grund:'Foodtruck: '+v+(t.kosten!=null?' · ca. '+eur(t.kosten)+((ZP[t.n]||{}).tag?' (Tagespreis)':''):''),quelle:'Foodtruck',va:v,o:'',von:S.me,am:now().split(',')[0]}));
-  (k.extra||[]).forEach(x=>EK.push({id:ekId++,n:x.n,m:x.m,e:x.e,grund:'Foodtruck: '+v+' · Extra'+(x.k!==''&&x.k!=null?' · ca. '+eur(+x.k):''),quelle:'Foodtruck',va:v,o:'',von:S.me,am:now().split(',')[0]}));
-  const neu=!k.ek;k.ek=now();toast((neu?'Auf die Einkaufsliste: ':'Einkaufsliste aktualisiert: ')+(z.length+(k.extra||[]).length)+' Einträge.');render()}
+ else if(act==='ftek'){const e=E[S.ftv],v=vaName(e),k=ftk(v);
+  // Nr. 33 (R5-FT-04): was seit dem letzten Mal von der Liste verschwunden ist (gekauft/abgehakt), als gekauft merken und abziehen
+  const r2=x=>Math.round(x*100)/100,prev=k.ekListe||{},cur={};EK.forEach(x=>{if(x.quelle==='Foodtruck'&&x.va===v)cur[x.n]=r2((cur[x.n]||0)+(+x.m||0))});k.gek=k.gek||{};Object.keys(prev).forEach(n=>{const d0=r2((prev[n]||0)-(cur[n]||0));if(d0>0)k.gek[n]=r2((k.gek[n]||0)+d0)});
+  const nl={},rest=Object.assign({},k.gek);let weg=0;const ekPush=o=>{const m=r2((+o.m||0)-(rest[o.n]||0));if(rest[o.n])rest[o.n]=Math.max(0,r2(rest[o.n]-(+o.m||0)));if(m<=0){weg++;return}o.m=m;EK.push(o);nl[o.n]=r2((nl[o.n]||0)+m)};
+  for(let x=EK.length-1;x>=0;x--)if(EK[x].quelle==='Foodtruck'&&EK[x].va===v)EK.splice(x,1);
+  const z=ftZut(k);z.forEach(t=>ekPush({id:ekId++,n:t.n,m:t.kauf?t.kauf.m:Math.round(t.q*100)/100,e:t.kauf?t.kauf.e:t.u,grund:'Foodtruck: '+v+(t.kosten!=null?' · ca. '+eur(t.kosten)+((ZP[t.n]||{}).tag?' (Tagespreis)':''):''),quelle:'Foodtruck',va:v,o:'',von:S.me,am:now().split(',')[0]}));
+  (k.extra||[]).forEach(x=>ekPush({id:ekId++,n:x.n,m:x.m,e:x.e,grund:'Foodtruck: '+v+' · Extra'+(x.k!==''&&x.k!=null?' · ca. '+eur(+x.k):''),quelle:'Foodtruck',va:v,o:'',von:S.me,am:now().split(',')[0]}));
+  const neu=!k.ek;k.ek=now();k.ekListe=nl;toast((neu?'Auf die Einkaufsliste: ':'Einkaufsliste aktualisiert: ')+Object.keys(nl).length+' Einträge.'+(weg?' '+weg+(weg===1?' ist':' sind')+' schon gekauft und bleibt weg.':''));render()}
  else if(act==='ftres'){const e=E[S.ftv],v=vaName(e),k=ftk(v),inv=ftInv(k);let r=0,pk=0;
-  inv.forEach(o=>{if(!o.x.res.some(z=>z.d===e.d&&z.z===v)){o.x.res.push({d:e.d,z:v,p:S.me});r++}});
-  A.filter(t=>t.b==='ft'&&t.pack&&t.frist===e.d).forEach(t=>inv.forEach(o=>{if(!t.pack.some(q=>q.t===o.x.n)){t.pack.push({t:o.x.n+(o.n>1?' × '+o.n:''),ok:false});pk++}}));
-  k.res=now();toast(r+' reserviert, '+pk+' in die Packliste.');render()}
+  // Nr. 32 (R5-FT-03): wie das Inventar-Formular prüfen (Reparatur, Verleih, andere Reservierungen), Menge mitzählen, Packliste nicht doppelt
+  const fehlt=[];inv.forEach(o=>{o.x.res=o.x.res||[];const eig=o.x.res.filter(z=>z.d===e.d&&z.z===v).length;if(eig>=o.n)return;if(o.x.st==='reparatur'){fehlt.push(o.x.n+' (in Reparatur)');return}
+   const and=o.x.res.filter(z=>z.d===e.d&&z.z!==v).length,vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(o.x,e.d):0,frei=Math.max(0,(+o.x.m||1)-and-vl-eig),dazu=Math.min(o.n-eig,frei);
+   for(let i=0;i<dazu;i++){o.x.res.push({d:e.d,z:v,p:S.me});r++}if(eig+dazu<o.n)fehlt.push(o.x.n+' (nur '+(eig+dazu)+' von '+o.n+' frei)')});
+  A.filter(t=>t.b==='ft'&&t.pack&&t.frist===e.d).forEach(t=>inv.forEach(o=>{if(!o.x.res.some(z=>z.d===e.d&&z.z===v))return;if(!t.pack.some(q=>q.t===o.x.n||q.t.indexOf(o.x.n+' × ')===0)){t.pack.push({t:o.x.n+(o.n>1?' × '+o.n:''),ok:false});pk++}}));
+  k.res=now();toast(r+' reserviert, '+pk+' in die Packliste.'+(fehlt.length?' Nicht verfügbar: '+fehlt.join(', ')+'.':''));render()}
  else if(act==='bell'){S.bell=!S.bell;S.mehr=false;S.ichMenu=false;render();if(S.bell)fokusIn('.pop-h')}
  else if(act==='pfgo'){const {v,...o}=JSON.parse(d.ziel);go(v,o)}
  else if(act==='hinweis'){hMark(d.k);if(d.ziel){const {v,...o}=JSON.parse(d.ziel);go(v,o)}else go('aufgabe',{a:+d.id})}
