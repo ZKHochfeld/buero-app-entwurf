@@ -2,10 +2,17 @@
 function bstZeit(key,e){const v=e&&e.von||'18:00',b=e&&e.bis||'22:00',z=(e&&DEAL[e.i])||{},zl=z.zl||{};
  return {theke:[v,b],kasse:[z.einlass||tPlus(v,-30),tPlus(v,60)],aufbau:[zl.aufbau||tPlus(v,-120),tPlus(v,-30)],abbau:[zl.abbau?tPlus(zl.abbau,-60):b,zl.abbau||tPlus(b,60)],technik:[zl.soundcheck||tPlus(v,-60),b],betreuung:[tPlus(v,-60),b]}[key]||[v,b]}
 function bstAdd(par,keys,weg){weg=weg||(()=>false);const e=par.ev!=null?E[par.ev]:par.zt||null,dd=e?e.d:(par.frist||HEUTE),fr=n=>{const x=dPlus(dd,n);return x<HEUTE?HEUTE:x};let n=0;
+ // Nr. 23 (R2-VA-07): Regeln auch gegen schon vorhandene Bausteine prüfen; passende offene Aufgabe zusammenlegen statt doppelt anlegen
+ const alt=(par.bst||[]).filter(y=>!keys.includes(y)),alle=keys.concat(alt),skip=new Set(),bn=k=>(BAUST.find(x=>x.k===k)||{}).n||k;let zus=0;
+ A.filter(x=>x.parent===par.id&&open(x)&&alt.includes(x.bst)).forEach(x=>{const B1=BAUST.find(y=>y.k===x.bst),src=B1&&B1.i.find(i=>i[0]==='S'&&i[4]&&(i[1]===x.t||i[4].t===x.t));if(!src)return;const rg=src[4];
+  if(rg.mit&&keys.includes(rg.mit)){x.t=rg.t;logA(x,'Zusammengelegt mit Baustein „'+bn(rg.mit)+'“');zus++;const B2=BAUST.find(y=>y.k===rg.mit);(B2?B2.i:[]).forEach(i=>{if(i[4]&&i[4].ohne===x.bst)skip.add(rg.mit+'|'+i[1])})}
+  else if(rg.ohne&&keys.includes(rg.ohne)){const B2=BAUST.find(y=>y.k===rg.ohne),gem=B2&&B2.i.find(i=>i[4]&&i[4].mit===x.bst);
+   if(gem){x.t=gem[4].t;logA(x,'Zusammengelegt mit Baustein „'+bn(rg.ohne)+'“');zus++;skip.add(rg.ohne+'|'+gem[1])}else{x.fs='abgesagt';x.grund='Entfällt, wird vom Baustein „'+bn(rg.ohne)+'“ abgedeckt';logA(x,x.grund)}}});
+ if(zus)toast(zus+(zus===1?' vorhandene Aufgabe wurde':' vorhandene Aufgaben wurden')+' zusammengelegt.');
  keys.forEach(k=>{const B0=BAUST.find(x=>x.k===k);if(!B0)return;const neu={};B0.i.forEach((i,ix)=>{
-  if((i[0]==='S'||i[0]==='A')&&weg(i[1]))return;
+  if((i[0]==='S'||i[0]==='A')&&weg(i[1]))return;if(skip.has(k+'|'+i[1]))return;
   // Entdoppeln: {ohne:'K'} entfällt, wenn Baustein K mit angehakt ist; {mit:'E',t:…} wird dann zur gemeinsamen Aufgabe
-  const rg=i[0]==='S'&&i[4];if(rg&&rg.ohne&&keys.includes(rg.ohne))return;const txt=rg&&rg.mit&&keys.includes(rg.mit)?rg.t:i[1];
+  const rg=i[0]==='S'&&i[4];if(rg&&rg.ohne&&alle.includes(rg.ohne))return;const txt=rg&&rg.mit&&alle.includes(rg.mit)?rg.t:i[1];
   if(i[0]==='S'||i[0]==='A'){neu[ix]=T({ersteller:S.me,t:(i[0]==='A'?'Klären: ':'')+txt,b:i[2],parent:par.id,frist:fr(i[3]),bst:k});n++}
   else if(i[0]==='E'){const z=bstZeit(i[3],e);neu[ix]=T({ersteller:S.me,t:i[1],b:i[2],parent:par.id,art:i[4]||'Einsatz',fach:i[5]||'',datum:dd,von:z[0],bis:z[1],frist:dd,bst:k,notiz:'Uhrzeit ist ein Vorschlag. Bitte nach der Zeitleiste anpassen.'});n++}
   else if(i[0]==='P'){par.pack=par.pack||[];if(!par.pack.some(x=>x.t===i[1]))par.pack.push({t:i[1],ok:false})}});
