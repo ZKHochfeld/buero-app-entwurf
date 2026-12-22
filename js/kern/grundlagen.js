@@ -104,7 +104,7 @@ function gageAufg(e){const d=dl(e);if(d.art!=='band'||d.dtyp==='ohne'||d.zweg!==
  if(A.some(x=>x.gageUeb===e.i))return;
  const t=T({t:'Gage überweisen: '+(d.partner||'Band'),b:'fi',frist:bis,ks:'Eigenveranstaltung',ev:e.i,gageUeb:e.i,notiz:nz()});
  t.log=[{p:'auto',t:'Von selbst angelegt, weil die Rechnung der Band eingegangen ist',am:now()}];toast('Aufgabe „Gage überweisen“ für Finanzen angelegt.')}
-const ST={angefragt:'angefragt',optioniert:'optioniert (vorgemerkt)',fest:'fest gebucht',gesperrt:'gesperrt'};
+const ST={angefragt:'angefragt',optioniert:'optioniert (vorgemerkt)',fest:'fest gebucht',gesperrt:'gesperrt',abgesagt:'abgesagt'};
 
 const S={me:null,view:'login',b:null,a:null,tab:'aufgaben',cals:{va:1,te:1,ur:1,rb:1,th:1,fr:0},form:'',bell:false,vorlage:null,calView:'monat',calM:{y:2026,m:10},calTag:'',calBer:'monat',cf:{raum:'',st:''},finM:{y:2026,m:10},finTag:''};
 
@@ -223,7 +223,7 @@ function verfuegbar(p,a){
 const ohneRaum=e=>e.o&&e.t.indexOf(e.o+': ')===0?e.t.slice(e.o.length+2):e.t;
 // Doppelbelegung mit Begründung („Trotzdem eintragen“): wer und warum
 function ausnHtml(p){const a=p[0].ausn||p[1].ausn;return a?'<br><span class="muted" style="font-size:.8125rem">Bewusst so eingetragen von '+esc(pn(a.wer))+', '+esc(a.am)+': „'+esc(a.grund)+'“</span>':''}
-function konflikte(){const r=[],rb=E.filter(e=>e.cal==='rb'&&e.von);
+function konflikte(){const r=[],rb=E.filter(e=>e.von&&e.o&&rbAktiv(e)&&(e.cal==='rb'||(e.cal==='va'&&!rbVon(e))));
  for(let i=0;i<rb.length;i++)for(let j=i+1;j<rb.length;j++){const x=rb[i],y=rb[j];
   if(x.o===y.o&&ueberlapp(x,y))r.push([x,y])}return r}
 function hinweise(){const me=S.me,h=[];

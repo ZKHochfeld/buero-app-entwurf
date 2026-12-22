@@ -142,7 +142,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.
  h+='<h2>Verlauf</h2><section class="panel">'+(a.log.length?'<ul class="list">'+a.log.map(l=>'<li><div class="main"><span class="muted" style="font-size:.8125rem">'+esc(l.am)+' · '+esc(pn(l.p))+'</span><div>'+esc(l.t)+'</div></div></li>').join('')+'</ul>':'<p class="muted">Noch keine Einträge.</p>')+'<p class="muted" style="font-size:.8125rem">Die App schreibt hier von selbst mit, wer was geändert hat. Das hilft bei der Übergabe.</p></section>';
  return h+'</div>'}
 // Nr. 19 (R2-VA-03, Özkan 20.12.2026, F7 b): eigene Raumbelegung wandert mit und fällt auf „optioniert“; Belegung am neuen Tag wird angezeigt
-function vschRb(a){const e=E[a.ev];return E.filter(x=>x.cal==='rb'&&!x.weg&&x.st!=='abgesagt'&&x.d===e.d&&(x.va===e.i||(e.o&&x.o===e.o&&x.t===e.o+': '+e.t)))}
+function vschRb(a){const r=rbVon(E[a.ev]);return r?[r]:[]}
 function vschKonf(a,nd){const e=E[a.ev],eig=vschRb(a);if(!e.o||!e.von)return [];return nvKonflikt({o:e.o,d:nd,von:e.von,bis:e.bis}).filter(x=>x!==e&&!eig.includes(x)&&!x.weg&&x.st!=='abgesagt')}
 function vschRbHtml(a,nd){const rb=vschRb(a),k=vschKonf(a,nd);return (rb.length?'<p>Die Raumbelegung ('+rb.map(x=>esc(x.o)).join(', ')+') wandert mit und steht danach auf „optioniert“, bis die Vermietung sie für den neuen Tag bestätigt.</p>':'')+
  (k.length?'<div class="box crit" style="margin:6px 0"><strong>Achtung, am '+fd(nd)+' ist '+esc(E[a.ev].o)+' schon belegt:</strong> '+k.map(x=>esc(x.t)+' ('+esc(x.von)+'–'+esc(x.bis||'')+')').join('; ')+'. Bitte mit der Vermietung klären.</div>':'')}
