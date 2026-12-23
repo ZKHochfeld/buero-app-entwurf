@@ -1,7 +1,7 @@
 // Kleine Ereignis-Wächter (Tastatur, Zurück-Taste, Fenstergröße). Reihenfolge wie im Original
 window.addEventListener('popstate',e=>{const n=e.state&&e.state.bueroNav;if(!n)return;
  if(S.tagFenster&&!n.tagFenster&&n.view==='kalender'&&!nachZurueck)nachZurueck=tagKnopf(S.tagFenster);
- Object.assign(S,{zFenster:false,tagFenster:null,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null,_fokus:nachZurueck?null:'h1'},n);render();
+ Object.assign(S,{zFenster:false,tagFenster:null,reId:null,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null,_fokus:nachZurueck?null:'h1'},n);render();
  if(nachZurueck){const b=[...document.querySelectorAll(nachZurueck)].find(x=>x.offsetWidth>0);nachZurueck=null;if(b)b.focus({preventScroll:true})}else window.scrollTo(0,0)});
 document.addEventListener('input',ev=>{const m=(ev.target.id||'').match(/^(nv|rb|vt)-(d|von|bis)$/);if(!m)return;const g=k=>(document.getElementById(m[1]+'-'+k)||{}).value||'',el=document.getElementById(m[1]+'-nacht');if(el)el.textContent=nachtTxt({d:g('d'),von:g('von'),bis:g('bis')})});
 document.addEventListener('cancel',e=>{if(e.target.classList&&e.target.classList.contains('zfenster'))e.preventDefault()},true);

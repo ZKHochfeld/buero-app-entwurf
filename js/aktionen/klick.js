@@ -89,7 +89,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='suche'){go('suche');const f=$('#such-q');if(f)f.focus()}
  else if(act==='suchtermin'){S.cals[d.c]=1;go('kalender',{calView:'woche',calTag:d.d,calM:{y:+d.d.slice(0,4),m:+d.d.slice(5,7)-1}})}
  else if(act==='suchziel'){go(d.v);suchZeige(d.k)}
- else if(act==='tab'){S.tab=d.t;S.form='';render();verlauf('push')} // Reiter kommen in den Browser-Verlauf: Zurueck fuehrt zum vorherigen Reiter (Oezkan 20.12.2026)
+ else if(act==='tab'){S.tab=d.t;S.form='';S.reId=null;render();verlauf('push')} // Reiter kommen in den Browser-Verlauf: Zurueck fuehrt zum vorherigen Reiter (Oezkan 20.12.2026)
  else if(act==='fzok'){const f=FZ.find(x=>x.p===d.p);f.am=HEUTE;f.von=S.me;toast('Eingesehen am '+fd(HEUTE)+HEUTE.slice(0,4)+'. Gespeichert ist nur das Datum.');render()}
  else if(act==='fzende'){const f=FZ.find(x=>x.p===d.p&&!x.ende);if(!f)return;f.ende=HEUTE;merke('Tätigkeit beendet: '+pn(d.p),()=>{delete f.ende;return true});toastUndo(pn(d.p)+': Tätigkeit beendet. Der Eintrag bleibt bei Personal, löschen bis '+fzD(fzLoesch(HEUTE))+'.');render()}
  else if(act==='fzweg'){const j=FZ.findIndex(x=>x.p===d.p&&x.ende);if(j<0)return;if(!frag('Eintrag für '+pn(d.p)+' endgültig löschen? Das Datum „eingesehen am“ ist dann weg.'))return;const f=FZ.splice(j,1)[0];merke('Gelöscht: Führungszeugnis-Eintrag '+pn(d.p),()=>{FZ.splice(j,0,f);return true});toastUndo('Eintrag für '+pn(d.p)+' gelöscht.');render()}
