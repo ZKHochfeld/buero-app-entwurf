@@ -152,7 +152,10 @@ const FS={offen:'Nicht begonnen',arbeit:'In Arbeit',erledigt:'Erledigt',abgesagt
 const ARTEN=['Büro','Einsatz','Theke','Einkauf','Putzen','Küche','Sonstiges'];
 const isEinsatz=a=>!!a.datum;
 // Lohn-Auszahlung: Standard je Person (ueb = Ueberweisung, bar = bar am Abend aus der Einnahmekasse), am Einsatztag aenderbar (a.ausw)
-const auswA=a=>a.ausw||pp(a.p).ausw||'ueb',einsVa=a=>{const par=a.parent&&A.find(x=>x.id===a.parent),e=par&&par.ev!=null?E[par.ev]:E.find(e=>e.cal==='va'&&e.d===a.datum&&!e.weg);return e?vaName(e):null},einsKasse=a=>a.b==='ft'?'ft':a.art==='Theke'?'theke':'abend';
+// M04, CL-006, CL-007 (23.12.2026): Termin einer Aufgabe über die Verknüpfung (selbst oder übergeordnete Aufgabe), nie über Wörter im Titel.
+// Ohne Verknüpfung gilt beim Barlohn nur der Tag, und nur wenn es dort genau eine Veranstaltung gibt.
+function aufgEv(a){for(let x=a,n=0;x&&n<5;x=x.parent&&A.find(y=>y.id===x.parent),n++)if(x.ev!=null)return E[x.ev]||null;return null}
+const auswA=a=>a.ausw||pp(a.p).ausw||'ueb',einsVa=a=>{const e=aufgEv(a);if(e)return e.cal==='va'?vaName(e):null;const L=E.filter(e=>e.cal==='va'&&e.d===a.datum&&!e.weg&&e.st!=='abgesagt');return L.length===1?vaName(L[0]):null},einsKasse=a=>a.b==='ft'?'ft':a.art==='Theke'?'theke':'abend';
 const now=()=>{const d=new Date();return '19.11.2026, '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 // Meldungen als Popover: so liegen sie auch über dem Fenster „Meine Zeiten“ (10.12.2026)
 function toastOben(el){if(el.showPopover){try{el.hidePopover()}catch(e){}try{el.showPopover()}catch(e){}}}
