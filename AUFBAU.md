@@ -81,3 +81,8 @@ Der ist noch nicht gebaut.
 `pruefung/wege-pruefen.js`: `index.html` im Browser öffnen, die Datei in die Konsole einfügen.
 Sie klickt als Alex, Mira und Nele alle Wege durch.
 `pruefung/breite-pruefen.js`: öffnet jede Seite bei sechs Breiten (320 bis 1280) und meldet, was rechts herausragt.
+
+## Feste Nummern und Eingabeschutz (23.12.2026)
+- **Veranstaltungen:** Jede hat eine feste Nummer (`vid`, z. B. `VA-0007`). Alles, was dazugehört (Finanzen, Kasse, GEMA, Speiseplan, Einkauf, Reservierungen), hängt daran. `vaId(e)` zum Speichern und Vergleichen, `vaT(k)` zum Anzeigen. Den Namen nie als Schlüssel benutzen.
+- **Rechte:** `darfIn(bereich)` fragt, ob jemand darf (Mitglied oder Admin). `isMem` heißt nur „macht dort mit“.
+- **Eingaben:** `js/kern/eingaben.js` rettet Getipptes, Tab-Sprung und Klicks über den Neuaufbau in `render()`. Felder brauchen dafür eine `id` oder stehen in einem `form` mit `data-form`.

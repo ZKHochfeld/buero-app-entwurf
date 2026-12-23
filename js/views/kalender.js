@@ -43,7 +43,7 @@ const EVFEHLT=[['einsatz','Einsätze noch frei'],['web','Noch nicht auf der Webs
 function evFehlt(e,k){if(e.cal==='th')return false;
  if(k==='einsatz'){const vo=vorgangEv(e);return !!vo&&evKommt(e)&&A.some(x=>x.parent===vo.id&&isEinsatz(x)&&ohneP(x)&&x.fs!=='abgesagt')}
  if(k==='web')return e.cal==='va'&&evKommt(e)&&!e.web;
- if(k==='gema'){const g=e.cal==='va'&&VD[vaName(e)];return !!g&&!!g.gema&&g.setlist!=='eingereicht'}
+ if(k==='gema'){const g=e.cal==='va'&&VD[vaId(e)];return !!g&&!!g.gema&&g.setlist!=='eingereicht'}
  if(k==='vertrag'){if(!canDeal(e)||!(e.cal==='va'||e.cal==='rb')||!evKommt(e))return false;const d=DEAL[e.i];return !d||d.vstat!=='unterschrieben'}
  return true}
 function monatHtml(){const y=S.calM.y,m=S.calM.m,erster=new Date(y,m,1),off=(erster.getDay()+6)%7,tage=new Date(y,m+1,0).getDate();
@@ -86,7 +86,7 @@ function kalAnsichtHtml(){const a=['liste','woche','monat'].includes(S.calView)?
 const RAEUME=['Saal','Gruppenraum','Hof','Küche','Büro'];
 // Nr. 21/24 (R2-VA-05/-08): Prüfung nimmt auch Veranstaltungen mit Raum ohne eigene Raumbelegung mit; Abgesagtes zählt nicht
 const rbAktiv=e=>!e.weg&&e.st!=='abgesagt';
-function rbVon(v){return v.cal==='va'&&v.o?E.find(r=>r.cal==='rb'&&rbAktiv(r)&&r.o===v.o&&r.d===v.d&&(r.va===v.i||r.t===v.o+': '+v.t||(r.t.indexOf(v.o+': '+v.t.split(':')[0].trim())===0&&ueberlapp(r,v)))):null} // auch „Saal: Lesung (Aufbau …)“ zu „Lesung: …“
+function rbVon(v){return v.cal==='va'&&v.o?E.find(r=>r.cal==='rb'&&rbAktiv(r)&&r.o===v.o&&r.d===v.d&&(r.va===v.i||(r.t===v.o+': '+v.t&&(ueberlapp(r,v)||!vaDoppelt(v.t,v.d,v)))||(r.t.indexOf(v.o+': '+v.t.split(':')[0].trim())===0&&ueberlapp(r,v)))):null} // auch „Saal: Lesung (Aufbau …)“ zu „Lesung: …“
 const rbVerkn=(a,b)=>(a.cal==='rb'&&b.cal==='va'&&rbVon(b)===a)||(b.cal==='rb'&&a.cal==='va'&&rbVon(a)===b);
 const rbKonflikt=x=>E.filter(e=>e!==x&&rbAktiv(e)&&e.o&&e.o===x.o&&(e.cal==='rb'||(e.cal==='va'&&!rbVon(e)))&&!rbVerkn(e,x)&&ueberlapp(e,x));
 const rbProj=()=>S.view==='projekt'||(S.view==='bereich'&&S.b==='kj');

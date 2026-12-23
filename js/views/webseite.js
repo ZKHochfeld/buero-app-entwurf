@@ -8,7 +8,7 @@ function webWb(e){return e.wb||(e.wb={foto:'',bn:'',recht:false,txt:'',kat:'',ei
 // 10.12.2026 (Vorschlag „Termine verlässlich veröffentlichen“): Eintritt/Anmeldung und Barrierefreiheit als eigene Pflichtfelder.
 // Eintritt kommt als Vorschlag aus dem Deal, Barrierefreiheit wird je Ort gemerkt (gleicher Raum, gleiche Angabe).
 const BF_ORT={};
-function webEinVorschlag(e){const d=VD[vaName(e)];if(!d||!d.preis)return '';
+function webEinVorschlag(e){const d=VD[vaId(e)];if(!d||!d.preis)return '';
  if(!+d.preis)return 'Eintritt frei';return 'Eintritt '+d.preis+' €'+(d.erm?', ermäßigt '+d.erm+' €':'')+(d.vvk&&d.vvkPreis?', Vorverkauf '+d.vvkPreis+' €':'')}
 function webFehlt(e){const w=webWb(e),f=[];if(!w.txt)f.push('Infotext');if(!(w.ein||'').trim())f.push('Eintritt / Anmeldung');if(!(w.bf||'').trim())f.push('Barrierefreiheit');
  if(!e.o)f.push('Ort (im Termin)');if(w.foto&&!w.recht)f.push('Bildrechte für das Foto');return f}

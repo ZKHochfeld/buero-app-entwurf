@@ -60,7 +60,7 @@ function invKopfHtml(PR){
   '<p style="margin:0 0 4px"><strong>'+x.m+'</strong> Stück · '+esc(x.o||'Standort offen')+'</p><p style="margin:0 0 4px">Zustand: '+esc(x.zustand||'offen')+(x.st==='reparatur'?' · <span class="chip crit">in Reparatur</span>':'')+'</p>'+
   (x.code?'<p class="muted" style="margin:0 0 4px">Code: '+esc(x.code)+'</p>':'')+
   (vlRaus(x)?'<p style="margin:0 0 4px">Verliehen: '+vlOffen().filter(v=>v.posten.some(p=>p.aid===x.assetId&&!p.zurueck)).map(v=>esc(v.an)+' bis '+fd(v.bis)).join(', ')+'</p>':'')+
-  (x.res&&x.res.length?'<p style="margin:0 0 4px">Reserviert: '+x.res.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(r=>fd(r.d)+' '+esc(r.z)).join(', ')+'</p>':'<p class="muted" style="margin:0 0 4px">Zurzeit frei.</p>')+
+  (x.res&&x.res.length?'<p style="margin:0 0 4px">Reserviert: '+x.res.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(r=>fd(r.d)+' '+esc(vaT(r.z))).join(', ')+'</p>':'<p class="muted" style="margin:0 0 4px">Zurzeit frei.</p>')+
   '<div class="row" style="margin-top:10px"><label class="btn iv-datei">'+(x.fotoKlein?'Neues Foto':'Foto aufnehmen')+'<input type="file" accept="image/*" capture="environment" data-iinput="foto" data-x="'+x.id+'" class="sr-only"></label>'+
   (PR?'':(x.st!=='reparatur'?'<button type="button" class="primary" data-iact="vlgeben" data-x="'+x.id+'">Verleihen</button>':'')+'<button type="button" data-iact="etikett1" data-x="'+x.id+'">Etikett drucken</button>')+'<button type="button" data-iact="zu">Schließen</button></div></div>'+
   '<div class="iv-qr" title="QR-Code dieses Gegenstands">'+ivQr(ivLink(x),x.assetId)+'<span class="muted">'+esc(x.assetId)+'</span></div></div></section>';

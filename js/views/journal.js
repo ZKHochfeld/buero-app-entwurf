@@ -7,7 +7,7 @@ function jPre(a){return a&&a.ev!=null&&a.t.indexOf(':')>0?a.t.split(':')[0]+':':
 function jVorgang(x){const ev=x.ev!=null?x.ev:x.kasse&&VA_E[x.kasse.va]?VA_E[x.kasse.va].i:null;
  if(ev!=null&&E[ev]){const v=A.find(a=>!a.parent&&a.ev===ev&&A.some(k=>k.parent===a.id))||vorgangEv(E[ev]);return v&&v!==x?v:null}
  const p=x.t.indexOf(':')>0?x.t.split(':')[0]+':':null;return p?A.find(a=>!a.parent&&a!==x&&a.ev!=null&&jPre(a)===p&&A.some(k=>k.parent===a.id))||null:null}
-function jWeitere(a){if(a.parent||a.ev==null||!E[a.ev])return [];const v=vaName(E[a.ev]),p=jPre(a);
+function jWeitere(a){if(a.parent||a.ev==null||!E[a.ev])return [];const v=vaId(E[a.ev]),p=jPre(a);
  return A.filter(y=>!y.parent&&y!==a&&canSee(y.b)&&(y.ev===a.ev||(y.kasse&&y.kasse.va===v)||(p&&y.ev==null&&y.t.startsWith(p))))}
 function jTeamInhalt(a){
  const kids=A.filter(x=>x.parent===a.id),auf=kids.filter(x=>!isEinsatz(x)),ein=kids.filter(isEinsatz),e=a.ev!=null?E[a.ev]:null,
@@ -32,7 +32,7 @@ function jTeamInhalt(a){
 // Finanz-Journal (Wunsch Özkan 10.12.2026): nur Finanzen und Sonderwerkzeuge. Nachweis-Mappe für Steuerberatung und Finanzamt, keine Buchhaltung.
 const canFinJ=()=>darfIn('fi')||wz();
 function jFinRelevant(a){const e=a.ev!=null?E[a.ev]:null;return !!(e&&(e.cal==='va'||DEAL[e.i]))}
-function jFinInhalt(a){const e=a.ev!=null?E[a.ev]:null,v=e&&e.cal==='va'?vaName(e):null,kids=A.filter(x=>x.parent===a.id);
+function jFinInhalt(a){const e=a.ev!=null?E[a.ev]:null,v=e&&e.cal==='va'?vaId(e):null,kids=A.filter(x=>x.parent===a.id);
  const td=t=>'<td>'+t+'</td>',tab=(kopf,zeilen)=>'<div class="scroll"><table><thead><tr>'+kopf.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+zeilen.join('')+'</tbody></table></div>';
  let h='<h1>Finanz-Journal: '+esc(a.t)+'</h1><p class="muted" style="margin:0 0 10px">Stand '+esc(now())+' · erstellt von '+esc(pn(S.me))+' · nur für Finanzen. Nachweis-Mappe für Steuerberatung und Finanzamt, keine Buchhaltung.</p>'+
   (e?'<p style="margin:6px 0"><strong>Termin:</strong> '+fd(e.d)+e.d.slice(0,4)+(e.von?', '+zeitE(e):'')+(e.o?' · '+esc(e.o):'')+'</p>':'');
@@ -72,7 +72,7 @@ function vZettel(){const v=S.zettel,e=VA_E[v]||{},x=VD[v]||{};if(!v)return vStar
   rows=STUECK.map(c=>'<tr><td>'+stLbl(c)+'</td>'+vor('abend',c)+leer+vor('theke',c)+leer+'</tr>').join('');
  const strich=Array.from({length:12},()=>'<span class="sb"></span>').join('');
  return '<div class="wrap zettel"><div class="row noprint" style="margin-bottom:12px"><button class="primary" onclick="window.print()">Drucken</button><button data-act="nav" data-v="'+(S.zurueck||'start')+'">Zurück</button><span class="muted" style="font-size:.8125rem">'+(zg()==='einsatz'?'Auf Papier für den Abend. Am Ende ausgefüllt fotografieren und das Foto unter „Meine Einsätze“ hochladen.':'Auf Papier für den Abend. Danach in der App unter Finanzen › Kasse abrechnen eintragen.')+'</span></div>'+
-  '<h1>Abendzettel: '+esc(v)+'</h1><p class="k">ZK Hochfeld · SGDV e.V. · Ort: '+esc(e.o||'')+' · Eintritt: '+(x.preis&&+x.preis?esc(x.preis)+' €':'frei / ohne')+' · GEMA: '+(x.gema?'ja':'nein')+'</p>'+
+  '<h1>Abendzettel: '+esc(vaT(v))+'</h1><p class="k">ZK Hochfeld · SGDV e.V. · Ort: '+esc(e.o||'')+' · Eintritt: '+(x.preis&&+x.preis?esc(x.preis)+' €':'frei / ohne')+' · GEMA: '+(x.gema?'ja':'nein')+'</p>'+
   '<h2>Ablauf</h2><table><tr><th>Aufbau</th><th>Soundcheck</th><th>Einlass</th><th>Beginn</th><th>Ende</th><th>Abbau bis</th></tr><tr>'+(()=>{const dz=dealVon(v)||{zl:{}},zc=u=>u?'<td>'+esc(u)+'</td>':leer;return zc(dz.zl.aufbau)+zc(dz.zl.soundcheck)+zc(dz.einlass)+zc(e.von)+zc(dz.ende||e.bis)+zc(dz.zl.abbau)})()+'</tr></table>'+
   // 08.12.2026: was im Deal schon steht, auch auf den Abendzettel – ohne Geldbeträge
   (()=>{const dz=dealVon(v)||{},z=[];if((dz.zx||[]).length)z.push('<strong>Weitere Zeiten:</strong> '+dz.zx.slice().sort((p,q)=>(p.u||'').localeCompare(q.u||'')).map(x=>esc(x.u)+' '+esc(x.t)).join(' · '));
@@ -88,5 +88,5 @@ function vZettel(){const v=S.zettel,e=VA_E[v]||{},x=VD[v]||{};if(!v)return vStar
   '<h2>Besondere Vorkommnisse</h2><div class="l"></div><div class="l"></div>'+
   '<p class="k">Die Barkasse geht ins Büro.</p></div>'}
 function finCsv(){const rows=[['Veranstaltung','Datum','Art','Posten','MwSt','Betrag (EUR)','Sphäre','Sphäre: Stand','Herkunft','PayPal-Auszahlung']];
- VERANST.forEach(v=>FIN[v].forEach(x=>rows.push([v,fd(vaDatum(v)),x.art+(finPlan(x)?' (geplant)':''),x.p,x.mw||'',(x.art==='Ausgabe'?'-':'')+zahl(x.b),sphVon(x),sphStand(x),x.q,x.pp==='offen'?'offen':x.pp==='da'?'angekommen':''])));
+ VERANST.forEach(v=>FIN[v].forEach(x=>rows.push([vaT(v),fd(vaDatum(v)),x.art+(finPlan(x)?' (geplant)':''),x.p,x.mw||'',(x.art==='Ausgabe'?'-':'')+zahl(x.b),sphVon(x),sphStand(x),x.q,x.pp==='offen'?'offen':x.pp==='da'?'angekommen':''])));
  csvDl('Einnahmen_Ausgaben_je_Veranstaltung.csv',rows)}

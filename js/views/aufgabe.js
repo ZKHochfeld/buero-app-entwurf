@@ -14,7 +14,7 @@ function gebAb(liste){const g=(document.getElementById('ag-g')||{}).value||'',gr
 // Seite des Abends: Kasten "Auf einen Blick" (Termin, Raum, Webseite, Deal, Einsaetze, Aufgaben, Belege)
 function blickHtml(a){const e=E[a.ev];if(!e)return '';
  const kids=A.filter(x=>x.parent===a.id&&x.fs!=='abgesagt'),ein=kids.filter(isEinsatz),auf=kids.filter(x=>!isEinsatz(x)&&open(x)),
-  dl=canDeal(e),d=DEAL[e.i],va=e.cal==='va',g=va?VD[vaName(e)]:null,
+  dl=canDeal(e),d=DEAL[e.i],va=e.cal==='va',g=va?VD[vaId(e)]:null,
   kf=e.von?konflikte().filter(p=>p.some(x=>x.o===e.o&&ueberlapp(x,e))):[];
  let c='';
  if(va)c+=webChip(e);
@@ -27,7 +27,7 @@ function blickHtml(a){const e=E[a.ev];if(!e)return '';
  r+=li('Einsätze',ein.length?ein.length+' geplant: '+mitP+' zugesagt'+(ang?', '+ang+' angefragt':'')+(off?', <strong>'+off+' noch frei</strong>':''):'keine Einsätze eingeplant');
  const oP=auf.filter(ohneP).length,bl=auf.filter(x=>x.blk).length;
  r+=li('Aufgaben (ohne Einsätze)',auf.length?auf.length+' offen'+(oP?', <strong>'+oP+' frei</strong>':'')+(bl?', '+bl+' blockiert':''):'alles erledigt');
- if(dl&&va){const bel=BEL.filter(b=>b.st!=='ersetzt'&&b.teile.some(t=>t.va===vaName(e))),zp=bel.filter(belOffen).length;
+ if(dl&&va){const bel=BEL.filter(b=>b.st!=='ersetzt'&&b.teile.some(t=>t.va===vaId(e))),zp=bel.filter(belOffen).length;
   r+=li('Belege',bel.length?bel.length+(bel.length===1?' Beleg':' Belege')+(zp?', '+zp+' noch offen':', alle geprüft'):'noch keine Belege')}
  return '<section class="panel" style="margin-bottom:14px"><h2 style="margin-top:0">Auf einen Blick</h2>'+(c?'<div class="chips" style="margin-bottom:8px">'+c+'</div>':'')+'<ul style="margin:0;padding-left:18px;line-height:1.7">'+r+'</ul>'+(va?webForm(e):'')+'</section>'}
 // Seite des Abends: Teilaufgaben nach vorher / am Abend / danach, jeweils zum Aufklappen (offen, solange etwas offen ist)
@@ -36,7 +36,7 @@ function phasenHtml(kids,d){const of=k=>{const t=k.datum||k.frist;return !t||t<d
   const l=kids.filter(k=>of(k)===id).sort((p,q)=>dt(p).localeCompare(dt(q)));if(!l.length)return '';const o=l.filter(open).length;
   return '<details'+(o?' open':'')+' style="margin:4px 0"><summary style="cursor:pointer;padding:6px 0"><strong>'+n+'</strong> <span class="muted">· '+(o?o+' offen von '+l.length:'alles erledigt')+' · '+h+'</span></summary><ul class="list">'+l.map(aItemHub).join('')+'</ul></details>'}).join('')}
 // Seite des Abends: Abschnitte "Abendzettel und Kasse" und "Einkauf und Belege" zum Aufklappen
-function abendExtraHtml(a){const e=E[a.ev],v=vaName(e),kids=A.filter(x=>x.parent===a.id),ids=new Set([a.id,...kids.map(x=>x.id)]),
+function abendExtraHtml(a){const e=E[a.ev],v=vaId(e),kids=A.filter(x=>x.parent===a.id),ids=new Set([a.id,...kids.map(x=>x.id)]),
   kt=A.find(x=>x.kasse&&x.kasse.va===v),k=KASSE[v],dl=canDeal(e),
   ek=EK.filter(x=>ids.has(x.aufgabe)||x.va===v),bel=BEL.filter(x=>x.st!=='ersetzt'&&(ids.has(x.aufgabe)||(dl&&x.teile.some(t=>t.va===v))));
  const sum=(t,z)=>'<summary style="cursor:pointer;padding:6px 0"><strong>'+t+'</strong> <span class="muted">· '+z+'</span></summary>';
@@ -63,9 +63,9 @@ function abendExtraHtml(a){const e=E[a.ev],v=vaName(e),kids=A.filter(x=>x.parent
 function vschKids(a){return A.filter(x=>x.parent===a.id&&open(x))}
 function vschFt(a){return E.filter(x=>x.b==='ft'&&x.anf===a.id&&!x.weg&&x.st!=='abgesagt')}
 // F-04, CL-001: Verschieben (auch zurück) auf den Tag einer gleichnamigen Veranstaltung ablehnen
-function vaVschDoppelt(e,nd){const x=e.cal==='va'&&vaDoppelt(e.t,nd,e);if(x)toast('„'+x.t+'“ gibt es am '+fd(x.d)+' schon. Bitte einen anderen Tag wählen, sonst vermischen sich Einnahmen und Ausgaben.');return !!x}
+function vaVschDoppelt(e,nd){const x=e.cal==='va'&&vaDoppelt(e.t,nd,e);return !!x&&!frag(vaDoppeltFrage(x))}
 // F-01 (23.12.2026): Reservierte Geräte (Veranstaltung und Foodtruck), die am neuen Tag nicht mehr frei sind
-function vschResKonf(a,nd){const e=E[a.ev],dd=Math.round((new Date(nd)-new Date(e.d))/864e5),aus=[],eig=[e,...vschFt(a)].map(x=>({v:vaName(x),d:x.d,n:dPlus(x.d,dd)}));
+function vschResKonf(a,nd){const e=E[a.ev],dd=Math.round((new Date(nd)-new Date(e.d))/864e5),aus=[],eig=[e,...vschFt(a)].map(x=>({v:vaId(x),d:x.d,n:dPlus(x.d,dd)}));
  INV.forEach(o=>eig.forEach(q=>{const n=(o.res||[]).filter(z=>z.z===q.v&&z.d===q.d).length;if(!n)return;
   const and=o.res.filter(z=>z.d===q.n&&!eig.some(y=>y.v===z.z)).length,vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(o,q.n):0,fr=Math.max(0,(+o.m||1)-and-vl);
   if(o.st==='reparatur')aus.push(o.n+' (in Reparatur)');else if(n>fr)aus.push(o.n+' ('+fr+' von '+n+' frei)')}));return aus}

@@ -12,7 +12,7 @@ function eapHtml(){const L=eapLeute(),fps=Object.keys(FP);
  return h+'<form data-form="eap"><div class="row" style="flex-wrap:wrap;align-items:flex-end">'+
   '<label>Person<select id="eap-p">'+L.map(({k,x})=>'<option value="'+esc(k)+'">'+esc(eapName(x))+(x.eapErk===eapJahr()?'':' (Erklärung '+eapJahr()+' fehlt)')+'</option>').join('')+'</select></label>'+
   '<label>Betrag in €<input id="eap-b" type="number" step="0.01" min="0.01" required style="width:110px"></label>'+
-  '<label>Veranstaltung<select id="eap-va">'+Object.keys(FIN).map(v=>'<option'+(/laufender/.test(v)?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>'+
+  '<label>Veranstaltung<select id="eap-va">'+Object.keys(FIN).map(v=>'<option value="'+esc(v)+'"'+(/laufender/.test(v)?' selected':'')+'>'+esc(vaT(v))+'</option>').join('')+'</select></label>'+
   '<label>Topf<select id="eap-zw" data-act="eapzw">'+KS.filter(k=>k!=='–'&&!ksZu(k)).map(k=>'<option'+(k==='Verein allgemein'?' selected':'')+'>'+esc(k)+'</option>').join('')+'</select></label>'+
   fps.map((k,i)=>'<label data-eapfp="'+i+'" style="display:none">Position im Finanzplan<select id="eap-pos-'+i+'"><option value="">ohne Position (Eigenanteil des Vereins)</option>'+FP[k].pos.map(p=>'<option'+(/ehrenamt/i.test(p.n)?' selected':'')+'>'+esc(p.n)+'</option>').join('')+'</select></label>').join('')+
   '<label>Wie?<select id="eap-w"><option value="bar">bar</option><option value="ueb">Überweisung</option></select></label>'+
@@ -25,7 +25,7 @@ function vEapQ(){const b=BEL.find(x=>x.id===S.eapQ);if(!b||!b.eap||!darfIn('fi')
  '<p><strong>'+esc(VEREIN.name)+'</strong><br>'+esc(VEREIN.anschrift)+'</p>'+
  '<p>Ich, <strong>'+esc(b.empf)+'</strong>, habe vom Verein eine Aufwandsentschädigung für meine ehrenamtliche Tätigkeit (Ehrenamtspauschale nach § 3 Nr. 26a EStG) in Höhe von</p>'+
  '<p style="font-size:1.25rem"><strong>'+eur(b.betrag)+'</strong> bar erhalten.</p>'+
- '<p>Wofür: '+esc(/laufender/.test(t.va)?'laufender Betrieb':t.va)+' · '+esc(t.zweck)+'</p>'+
+ '<p>Wofür: '+esc(/laufender/.test(t.va)?'laufender Betrieb':vaT(t.va))+' · '+esc(t.zweck)+'</p>'+
  '<p style="margin-top:18px">Anschrift: '+li+'</p>'+
  '<p style="margin-top:28px">Ort, Datum: '+li+' &nbsp; Unterschrift: '+li+'</p>'+
  '<p style="margin-top:28px">Ausgezahlt von '+esc(pn(b.von))+': '+li+'</p></div>'}
@@ -54,7 +54,7 @@ function kTeil(k,s,i){const kk=k[s],r=kCalc(kk);
  (s==='ft'?'<label style="margin-top:10px;max-width:320px">Davon Getränke (19 %), bar und Karte zusammen (€)<input type="number" step="0.01" min="0" data-kk="getr" data-ks="'+s+'" data-va="'+i+'" value="'+(kk.getr!=null?kk.getr/100:'')+'" placeholder="aus dem Tagesbericht"></label>':'')+
  '<p class="muted" style="font-size:.8125rem;margin:4px 0 0">Den Tagesbericht aus PayPal POS als PDF in die Aufgabe hängen. Nur den Kartenanteil eintragen, damit Bargeld nicht doppelt zählt.</p>'+
  '<div class="box ok" id="kz-'+i+'-'+s+'-erg" style="margin-top:10px">'+ergHtml(r,s,kSoll(VERANST[i],s))+'</div></div>'}
-function ftVa(v){return /Foodtruck/.test(v)||(VA_E[v]&&VA_E[v].b==='ft')}
+function ftVa(v){return /Foodtruck/.test(vaT(v))||(VA_E[v]&&VA_E[v].b==='ft')}
 function kAnlegen(v){const neu=()=>({a:{},e:{},aus:[],karte:0});return KASSE[v]||(KASSE[v]={abend:neu(),theke:neu(),ft:ftVa(v)?neu():null,modus:ftVa(v)?'kein':'verein',mw:{abend:'',theke:'19 %',ft:''},von:S.me,fertig:null})}
 // 20.12.2026 (Özkan): Wechselgeld VOR dem Abend zählen und in die App eintragen, dann den Abendzettel drucken –
 // auf dem Papier ist die Spalte „vorher“ schon ausgefüllt, beim „Kasse abrechnen“ steht „vorher“ schon drin.
@@ -68,15 +68,15 @@ function kVorherHtml(v){if(KKEINE[v])return '';const k=KASSE[v];if(k&&k.fertig)r
  '<p class="muted" style="font-size:.8125rem;margin:4px 0 0" data-kvwer="1">'+kVorWer(k)+'</p></div>'}
 function kasseHtml(v){const h=kasseHtml0(v);return (darfIn('fi')||(ftVa(v)&&darfIn('ft'))?azFotoHtml(v):'')+h}
 function kasseHtml0(v){if(!(darfIn('fi')||(ftVa(v)&&darfIn('ft'))))return '<div class="box"><p>Die Kassenabrechnung sehen nur die Personen, die Finanzen machen.</p></div>';
- if(KKEINE[v])return '<section class="panel"><h3>Keine Kasse: '+esc(v)+'</h3><p>An diesem Abend gab es keine Kasse. Vermerkt von '+esc(pn(KKEINE[v].von))+' am '+esc(KKEINE[v].am)+'.</p><button class="small" data-act="kkeinweg" data-vn="'+esc(v)+'">Doch eine Kasse abrechnen</button></section>';
+ if(KKEINE[v])return '<section class="panel"><h3>Keine Kasse: '+esc(vaT(v))+'</h3><p>An diesem Abend gab es keine Kasse. Vermerkt von '+esc(pn(KKEINE[v].von))+' am '+esc(KKEINE[v].am)+'.</p><button class="small" data-act="kkeinweg" data-vn="'+esc(v)+'">Doch eine Kasse abrechnen</button></section>';
  const i=VERANST.indexOf(v),k=kAnlegen(v);
  // Lohn bar am Abend (Stundenzettel): kommt von selbst als Barausgabe in die passende Kasse
  if(!k.fertig)A.forEach(a=>{const b=a.barAus;if(b&&!b.drin&&b.va===v){const s=k[b.kasse]?b.kasse:'abend';k[s].aus.push({p:'Lohn bar: '+pn(a.p)+' ('+a.t+')',c:b.c,beleg:'Quittung '+pn(a.p)});b.drin=true}});
- if(k.fertig){const r=kAlle(k);return '<section class="panel"><h3>Kasse abgerechnet: '+esc(v)+(k.nr?' · Kassenbericht Nr. '+esc(k.nr):'')+'</h3><p>'+esc(MODUS[k.modus])+'.</p>'+kAktiv(k).map(s=>'<div class="box ok" style="margin-top:8px"><p><strong>'+KS2[s]+'</strong> (Mehrwertsteuer '+esc(s==='ft'?'Essen 7 %, Getränke 19 %':k.mw[s]||'nicht gewählt')+')</p>'+ergHtml(r[s],s,kSoll(v,s))+'</div>').join('')+
+ if(k.fertig){const r=kAlle(k);return '<section class="panel"><h3>Kasse abgerechnet: '+esc(vaT(v))+(k.nr?' · Kassenbericht Nr. '+esc(k.nr):'')+'</h3><p>'+esc(MODUS[k.modus])+'.</p>'+kAktiv(k).map(s=>'<div class="box ok" style="margin-top:8px"><p><strong>'+KS2[s]+'</strong> (Mehrwertsteuer '+esc(s==='ft'?'Essen 7 %, Getränke 19 %':k.mw[s]||'nicht gewählt')+')</p>'+ergHtml(r[s],s,kSoll(v,s))+'</div>').join('')+
   '<p class="muted" style="font-size:.8125rem">Gezählt von '+esc(pn(k.fertig.von))+(k.fertig.um?' um '+esc(k.fertig.um)+' Uhr':'')+', abgeschlossen am '+esc(k.fertig.am)+'. Papierzettel und Belege 10 Jahre aufbewahren.</p>'+(darfIn('fi')?'<p class="row"><button data-act="kwauf" data-va="'+VERANST.indexOf(v)+'">Abrechnung wieder öffnen</button></p>':'')+
   kAktiv(k).map(s=>'<details open><summary>Zählprotokoll '+KS2[s]+'</summary>'+kProtokoll(k[s],false,i,s)+(k[s].aus.length?'<ul>'+k[s].aus.map(x=>'<li>'+esc(x.p)+': '+cent(x.c)+' (Beleg '+esc(x.beleg||'fehlt')+')</li>').join('')+'</ul>':'')+'</details>').join('')+'</section>'}
  const opt=(sel,leer)=>(leer?'<option value="">niemand</option>':'')+P.filter(p=>planbar(p.id)).map(p=>'<option value="'+p.id+'"'+(p.id===sel?' selected':'')+'>'+esc(p.name)+'</option>').join('');
- return '<section class="panel" id="kasse"><h3>Kasse abrechnen: '+esc(v)+'</h3>'+(k.ft?'':'<p class="muted" style="font-size:.8125rem">')+(k.ft?'':'Zwei Kassen: Abendkasse für den Eintritt, Thekenkasse für Getränke. Je Kasse ein Zählprotokoll, dazu die Kartenzahlungen aus PayPal POS. Die App rechnet die Einnahmen aus.</p>')+
+ return '<section class="panel" id="kasse"><h3>Kasse abrechnen: '+esc(vaT(v))+'</h3>'+(k.ft?'':'<p class="muted" style="font-size:.8125rem">')+(k.ft?'':'Zwei Kassen: Abendkasse für den Eintritt, Thekenkasse für Getränke. Je Kasse ein Zählprotokoll, dazu die Kartenzahlungen aus PayPal POS. Die App rechnet die Einnahmen aus.</p>')+
  (k.ft?'<p class="muted" style="font-size:.8125rem">Foodtruck: Verkauft wird aus dem Wagen heraus. Eine Barkasse mit Zählprotokoll, dazu die Kartenzahlungen aus PayPal POS.</p>':'')+
  '<form data-form="kasse" data-va="'+i+'">'+(k.ft?'':'<label style="max-width:520px">Eintritt bei dieser Veranstaltung<select data-act="kmodus" data-va="'+i+'">'+Object.keys(MODUS).map(m=>'<option value="'+m+'"'+(m===k.modus?' selected':'')+'>'+MODUS[m]+'</option>').join('')+'</select></label>')+
  (k.modus!=='kein'?'<label style="max-width:320px;margin-top:8px">Zahlende Gäste laut Strichliste (für die GEMA)<input type="number" min="0" data-kg="1" data-va="'+i+'" value="'+(k.gaeste||'')+'"></label>':'')+kAktiv(k).map(s=>kTeil(k,s,i)).join('')+

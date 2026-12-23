@@ -84,25 +84,32 @@ function kSum(o){return STUECK.reduce((s,c)=>s+c*(+o[c]||0),0)}
 function kCalc(k){const a=kSum(k.a),e=kSum(k.e),aus=k.aus.reduce((s,x)=>s+x.c,0),karte=k.karte||0,rein=k.rein||0,raus=k.raus||0,ein=e-a+aus-rein+raus;return {a,e,aus,karte,rein,raus,ein,ges:ein+karte,getr:k.getr}}
 // Nach jeder Veranstaltung: Übersicht bei Finanzen und Aufgabe „Kasse abrechnen“ von selbst anlegen
 function vaName(e){const dt=new Date(e.d+'T12:00:00');return e.t+' ('+TAGE[(dt.getDay()+6)%7]+' '+e.d.slice(8)+'.'+e.d.slice(5,7)+'.)'}
-// F-04, CL-001 (23.12.2026): Bis es feste Kennungen gibt, darf es keine zwei Veranstaltungen mit gleichem Namen am selben Tag geben, sonst vermischen sich Geld, GEMA und Deal.
-// Der zweite Vergleich fängt gleiche Tage in anderen Jahren ab, weil in vaName das Jahr fehlt. Abgesagte zählen mit, denn ihre Beträge bleiben stehen.
+// F-04 (23.12.2026): Jede Veranstaltung hat eine feste Nummer (e.vid, z. B. „VA-0007“), die beim Verschieben und Umbenennen gleich bleibt.
+// Finanzen, Kasse, GEMA, Speiseplan, Einkauf, Reservierungen hängen an dieser Nummer, nicht mehr am Namen. In VERANST stehen die Nummern.
+//   vaId(e)  = Schlüssel zum Speichern und Vergleichen      vaT(k) = Name zum Anzeigen, auch für Einträge ohne Termin („laufender Betrieb“)
+// Während des Starts (Beispieldaten mit Namen) liefert vaId noch den Namen; vaNummern() stellt danach alles einmal um.
+const VA_NR={};let vaFest=false,vaZahl=0;
+function vaId(e){if(!vaFest)return vaName(e);if(!e.vid||VA_NR[e.vid]!==e){e.vid='VA-'+String(++vaZahl).padStart(4,'0');VA_NR[e.vid]=e}return e.vid}
+function vaT(k){const e=VA_NR[k];if(!e)return k;const n=vaName(e),gl=E.filter(x=>x!==e&&x.cal==='va'&&vaName(x)===n);if(!gl.length)return n;
+ // Gleicher Name am gleichen Tag: Uhrzeit dazu, notfalls eine Zählnummer. Gleicher Tag in einem anderen Jahr: das Jahr dazu
+ const tag=gl.filter(x=>x.d===e.d);let z=tag.length?'':e.d.slice(0,4);if(tag.length){if(e.von)z=', '+e.von+' Uhr';if(!e.von||tag.some(x=>x.von===e.von))z+=', Nr. '+(tag.filter(x=>x.i<e.i).length+1)}
+ return n.replace(/\)$/,z+')')}
 const vaGleich=t=>String(t||'').trim().replace(/\s+/g,' ').toLowerCase();
-function vaDoppelt(t,d,ohne){return E.find(x=>x.cal==='va'&&x!==ohne&&vaGleich(x.t)===vaGleich(t)&&(x.d===d||vaName(x).slice(-11)===vaName({t,d}).slice(-11)))}
-const vaDoppeltTxt=x=>'„'+x.t+'“ gibt es am '+fd(x.d)+' schon. Bitte einen eindeutigen Titel wählen, zum Beispiel mit Raum oder Uhrzeit.';
-// Nr. 04: Veranstaltungen hängen in vielen Listen am Namen samt Datum. Nach dem Verschieben überall auf den neuen Namen umschreiben (Schlüssel und Felder mit genau diesem Wert).
-const VA_SPEICHER=['VERANST','FIN','VD','VA_E','KASSE','FTK','BEL','EK','INV','IV','ZM','A','DEAL','SETL','KB','VL','VERL','PM','ZETTEL','GASTRO_BEWEGUNGEN','PPA','KKEINE','AZFOTO'];
-function vaUmbenennen(alt,neu){if(!alt||!neu||alt===neu)return;const seen=new Set();
- const geh=o=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);
-  if(Array.isArray(o)){o.forEach((x,i)=>{if(x===alt)o[i]=neu;else geh(x)});return}
-  Object.keys(o).forEach(k=>{let w=o[k];if(w===alt){o[k]=neu;w=neu}else geh(w);
-   if(k===alt){if(Array.isArray(o[neu])&&Array.isArray(w))o[neu]=o[neu].concat(w);else if(!(neu in o))o[neu]=w;delete o[k]}})};
- // F-01: ein leerer Speiseplan am neuen Tag darf den mitgebrachten nicht verdrängen; der Grund auf der Einkaufsliste nennt den Namen im Text
- const f=FTK[neu];if(f&&!f.gs.length&&!(f.extra||[]).length&&!f.anf&&!f.wunsch)delete FTK[neu];
- VA_SPEICHER.forEach(n=>{let st;try{st=(0,eval)(n)}catch(_){return}geh(st)});
- EK.forEach(x=>{if(typeof x.grund==='string')x.grund=x.grund.split(alt).join(neu)})}
-function nachVeranstaltung(){E.filter(e=>e.cal==='va'&&evVorbei(e)).forEach(e=>{const v=vaName(e);if(VERANST.includes(v)||(e.st==='abgesagt'&&!(FIN[v]||[]).length))return;
+function vaDoppelt(t,d,ohne){return E.find(x=>x.cal==='va'&&x!==ohne&&!x.weg&&x.d===d&&vaGleich(x.t)===vaGleich(t))}
+const vaDoppeltFrage=x=>'„'+x.t+'“ gibt es am '+fd(x.d)+' schon'+(x.von?' (um '+x.von+' Uhr)':'')+'. Wirklich eine zweite Veranstaltung mit gleichem Namen? Geld, Kasse und GEMA laufen dann getrennt.';
+// Alle Speicher, in denen Veranstaltungen als Schlüssel oder Wert vorkommen. Neue Speicher hier eintragen, solange Beispieldaten mit Namen angelegt werden.
+const VA_SPEICHER=['VERANST','FIN','VD','VA_E','KASSE','FTK','BEL','EK','INV','IV','ZM','A','DEAL','SETL','KB','VL','VERL','PM','ZETTEL','GASTRO_BEWEGUNGEN','PPA','KKEINE','AZFOTO','AUSG','VB'];
+// Läuft einmal beim Start: ersetzt in allen Speichern den Namen durch die feste Nummer (Schlüssel und Felder mit genau diesem Wert, Titel t bleiben Text)
+function vaNummern(){const um=new Map();E.filter(e=>e.cal==='va').forEach(e=>{const n=vaName(e);vaFest=true;if(!um.has(n))um.set(n,vaId(e));else vaId(e);vaFest=false});vaFest=true;const seen=new Set();
+ const geh=o=>{if(!o||typeof o!=='object'||seen.has(o)||E.includes(o))return;seen.add(o);
+  if(Array.isArray(o)){o.forEach((x,i)=>{if(um.has(x))o[i]=um.get(x);else geh(x)});return}
+  const ks=Object.keys(o),neuK=ks.some(k=>um.has(k));ks.forEach(k=>{let w=o[k];if(k!=='t'&&um.has(w))w=o[k]=um.get(w);else geh(w);if(neuK){delete o[k];o[um.get(k)||k]=w}})}; // Reihenfolge bleibt
+ VA_SPEICHER.forEach(n=>{let st;try{st=(0,eval)(n)}catch(_){return}geh(st)});E.forEach(e=>{if(e.cal==='va')VA_E[vaId(e)]=e})}
+// Verschieben: Die Daten hängen fest an der Nummer, nur der Grund auf der Einkaufsliste nennt den Tag im Text
+function vaEkText(alt,neu,id){if(alt===neu)return;EK.forEach(x=>{if(x.va===id&&typeof x.grund==='string')x.grund=x.grund.split(alt).join(neu)})}
+function nachVeranstaltung(){E.filter(e=>e.cal==='va'&&evVorbei(e)).forEach(e=>{const v=vaId(e);if(VERANST.includes(v)||(e.st==='abgesagt'&&!(FIN[v]||[]).length))return;
  VERANST.unshift(v);FIN[v]=[];
- const t=T({t:'Kasse abrechnen: '+v,b:'fi',frist:new Date(Date.parse(e.d)+7*864e5).toISOString().slice(0,10),ks:/Foodtruck/.test(v)?'Foodtruck':'Eigenveranstaltung',kasse:{va:v},
+ const t=T({t:'Kasse abrechnen: '+vaT(v),b:'fi',frist:new Date(Date.parse(e.d)+7*864e5).toISOString().slice(0,10),ks:/Foodtruck/.test(vaT(v))?'Foodtruck':'Eigenveranstaltung',kasse:{va:v},
   notiz:'Von selbst angelegt, weil die Veranstaltung vorbei ist. Die Übersicht „Einnahmen und Ausgaben“ ist auch schon angelegt. Bitte das Zählprotokoll ausfüllen.'});
  t.log=[{p:'auto',t:'Nach der Veranstaltung von selbst angelegt',am:e.d.slice(8)+'.'+e.d.slice(5,7)+'., 23:00'}]})}
 // Rechnung der Band eingegangen (Überweisung): Aufgabe „Gage überweisen“ für Finanzen, Frist 14 Tage laut Vertrag. Ändert sich das Datum, wandert die Frist mit.
@@ -162,7 +169,7 @@ const isEinsatz=a=>!!a.datum;
 // M04, CL-006, CL-007 (23.12.2026): Termin einer Aufgabe über die Verknüpfung (selbst oder übergeordnete Aufgabe), nie über Wörter im Titel.
 // Ohne Verknüpfung gilt beim Barlohn nur der Tag, und nur wenn es dort genau eine Veranstaltung gibt.
 function aufgEv(a){for(let x=a,n=0;x&&n<5;x=x.parent&&A.find(y=>y.id===x.parent),n++)if(x.ev!=null)return E[x.ev]||null;return null}
-const auswA=a=>a.ausw||pp(a.p).ausw||'ueb',einsVa=a=>{const e=aufgEv(a);if(e)return e.cal==='va'?vaName(e):null;const L=E.filter(e=>e.cal==='va'&&e.d===a.datum&&!e.weg&&e.st!=='abgesagt');return L.length===1?vaName(L[0]):null},einsKasse=a=>a.b==='ft'?'ft':a.art==='Theke'?'theke':'abend';
+const auswA=a=>a.ausw||pp(a.p).ausw||'ueb',einsVa=a=>{const e=aufgEv(a);if(e)return e.cal==='va'?vaId(e):null;const L=E.filter(e=>e.cal==='va'&&e.d===a.datum&&!e.weg&&e.st!=='abgesagt');return L.length===1?vaId(L[0]):null},einsKasse=a=>a.b==='ft'?'ft':a.art==='Theke'?'theke':'abend';
 const now=()=>{const d=new Date();return '19.11.2026, '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 // Meldungen als Popover: so liegen sie auch über dem Fenster „Meine Zeiten“ (10.12.2026)
 // M08, CL-003 (23.12.2026): Die Meldung darf keinen Knopf dauerhaft verdecken. Die Seite bekommt unten so viel Platz, wie die Meldung hoch ist (bis zum nächsten Neuzeichnen),

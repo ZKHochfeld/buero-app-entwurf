@@ -22,7 +22,7 @@ function ftZut(k){const m={};k.gs.forEach(x=>{const g=gg(x.g),por=+x.port||0;if(
   return Object.assign(z,{kauf,kosten,warn})})}
 function ftInv(k){const m={};k.gs.forEach(x=>{const g=gg(x.g);if(!g)return;g.inv.forEach(([id,n])=>{m[id]=Math.max(m[id]||0,n)})});return Object.keys(m).map(id=>({x:INV.find(i=>i.id===+id),n:m[id]})).filter(o=>o.x)}
 function ftPlan(k){const um=k.gs.reduce((s,x)=>s+(+x.preis||0)*(+x.port||0),0),we=ftZut(k).reduce((s,z)=>s+(z.kosten||0),0)+(k.extra||[]).reduce((s,x)=>s+(+x.k||0),0);return {um,we,die:+k.diesel||0}}
-function ftNeuVa(e){const v=vaName(e);if(!FIN[v]){FIN[v]=[];VERANST.splice(Math.max(0,VERANST.length-1),0,v)}return v}
+function ftNeuVa(e){const v=vaId(e);if(!FIN[v]){FIN[v]=[];VERANST.splice(Math.max(0,VERANST.length-1),0,v)}return v}
 function zpForm(n,key){const p=ZP[n]||{pe:'kg',preis:'',inh:'',inhE:'kg'},o=(arr,sel)=>arr.map(x=>'<option'+(x===sel?' selected':'')+'>'+x+'</option>').join('');
  return '<form class="inline" data-form="zp" data-n="'+esc(n)+'" data-k="'+key+'" style="margin:6px 0 10px"><label>Einkaufspreis netto (€)<input id="zp-p-'+key+'" type="number" step="0.01" min="0" required style="width:100px" value="'+esc(p.preis)+'"></label>'+
  '<label>je<select id="zp-e-'+key+'" data-act="zpe" data-k="'+key+'">'+o(['kg','l','Stück','Packung'],p.pe)+'</select></label>'+
@@ -48,7 +48,7 @@ function vFtAlle(){const evs=ftEvents().filter(evKommt),vg=e=>A.find(x=>!x.paren
  frei=e=>{const p=vg(e);return A.filter(x=>isEinsatz(x)&&open(x)&&!x.p&&(x.ev===e.i||(p&&x.parent===p.id)))};
  let h='<div class="wrap"><h1>Foodtruck</h1><p class="sub">Wann und wo der Foodtruck unterwegs ist, was es gibt und wo noch Leute fehlen.</p>'+(wz()?'<p><button data-act="nav" data-v="gerichte">Unsere Gerichte (Rezepte)</button></p>':'')+'';
  if(!evs.length)return h+'<div class="box"><p>Gerade ist kein Einsatz geplant.</p></div></div>';
- h+=evs.map(e=>{const k=FTK[vaName(e)],gs=k?k.gs.map(x=>gg(x.g)).filter(Boolean).map(g=>g.n):[],fr=frei(e);
+ h+=evs.map(e=>{const k=FTK[vaId(e)],gs=k?k.gs.map(x=>gg(x.g)).filter(Boolean).map(g=>g.n):[],fr=frei(e);
   return '<section class="panel" style="margin-bottom:12px"><h2 style="margin-top:0">'+esc(e.t)+'</h2><p class="muted" style="margin:0 0 8px">'+fd(e.d)+(e.von?', '+zeitE(e)+' Uhr':'')+(e.o?' · '+esc(e.o):'')+' · '+(e.cal==='va'||e.pub?'öffentlich':'privat')+(e.st==='angefragt'?' <span class="chip warn">angefragt</span>':'')+'</p>'+
   '<p style="margin:0 0 8px"><strong>Speisekarte:</strong> '+(gs.length?esc(gs.join(', ')):'<span class="muted">noch nicht geplant</span>')+'</p>'+
   '<p style="margin:0 0 4px"><strong>Freie Schichten</strong></p>'+(fr.length?'<ul class="list">'+fr.map(a=>'<li class="row" style="justify-content:space-between"><span>'+esc(a.t)+' · '+a.von+'–'+a.bis+' Uhr</span>'+(urlaubSperre(a)?URL_CHIP:'<button class="small primary" data-act="nehmeId" data-id="'+a.id+'">Ich mach das</button>')+'</li>').join('')+'</ul>':'<p class="muted" style="margin:0">Gerade fehlt niemand.</p>')+'</section>'}).join('');
@@ -60,7 +60,7 @@ function vFoodtruck(){if(!canFt())return vFtAlle();
  let h='<div class="wrap"><div class="crumb"><button class="link" data-act="bereich" data-b="ft">Foodtruck</button> › Einsätze</div><h1>Foodtruck: Einsatz planen und abrechnen</h1>'+
   '<p class="sub">Aus dem Foodtruck heraus wird verkauft. Je Einsatz: Speisekarte mit Preisen, Einkaufsliste und Inventar aus den Gerichten, Kalkulation, Einnahmen und Ausgaben, Kasse (Barkasse und PayPal POS). Sehen alle im Bereich Foodtruck und Finanzen. <span class="nurentw">Nur im Entwurf</span> Alle Zahlen sind erfunden.</p>'+
   ftAnfHtml()+'<p class="row"><button class="primary" data-act="neu" data-b="ft">+ Neuer Einsatz</button><button data-act="nav" data-v="gerichte">Unsere Gerichte</button></p>'+
-  '<label style="max-width:460px">Einsatz<select data-act="ftwahl">'+evs.map(x=>'<option value="'+x.i+'"'+(x.i===e.i?' selected':'')+'>'+esc(vaName(x))+(evVorbei(x)?' · vorbei':'')+(x.st==='angefragt'?' · angefragt':'')+'</option>').join('')+'</select></label>';
+  '<label style="max-width:460px">Einsatz<select data-act="ftwahl">'+evs.map(x=>'<option value="'+x.i+'"'+(x.i===e.i?' selected':'')+'>'+esc(vaT(vaId(x)))+(evVorbei(x)?' · vorbei':'')+(x.st==='angefragt'?' · angefragt':'')+'</option>').join('')+'</select></label>';
  // Speisekarte
  const frei=GER.filter(g=>!k.gs.some(x=>+x.g===g.id));
  h+='<h2>Anfrage, Stellplatz, Strom und Wasser</h2>'+ftAnfFeld(e);h+='<h2>Speisekarte</h2><section class="panel">'+(k.wunsch?'<div class="box" style="margin:0 0 10px"><strong>Wunsch der Kundschaft:</strong> '+esc(k.wunsch)+'</div>':'')+'<p class="muted" style="font-size:.8125rem;margin-top:0">Die Preise gelten nur für diesen Einsatz. Der übliche Preis steht unter „Unsere Gerichte“. „Verkauft“ nach dem Einsatz laut Strichliste eintragen, dann lässt sich die Menge beim nächsten Mal besser planen.</p>'+

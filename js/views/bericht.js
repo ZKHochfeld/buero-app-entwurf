@@ -21,10 +21,10 @@ function vorgangAus(v,titel,dd){const par=T({ersteller:S.me,t:titel+': '+v.name,
  v.items.filter(i=>i.typ==='Schritt'||i.typ==='Anforderung').forEach(i=>T({t:(i.typ==='Anforderung'?'Klären: ':'')+i.t,b:v.b,parent:par.id,frist:vlFrist(i,dd)}));
  v.items.filter(i=>i.typ==='Einsatz').forEach(i=>T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',datum:dd,von:'14:00',bis:'18:00',frist:dd}));return par}
 function kopiere(e,dates,mitRaum,vl){let n=0;
- dates.forEach(dd=>{if(e.cal==='va'?vaDoppelt(e.t,dd):E.some(x=>x.cal===e.cal&&x.d===dd&&x.t===e.t))return;const ne=Object.assign({},e,{d:dd,web:false,i:E.length});if(e.cal==='rb')ne.st='angefragt';else if(ne.st)ne.st='optioniert';if(e.ende)ne.ende=dPlus(e.ende,Math.round((new Date(dd)-new Date(e.d))/864e5));E.push(ne);n++;
+ dates.forEach(dd=>{if(e.cal!=='va'&&E.some(x=>x.cal===e.cal&&x.d===dd&&x.t===e.t))return;const ne=Object.assign({},e,{d:dd,web:false,vid:'',i:E.length});if(e.cal==='rb')ne.st='angefragt';else if(ne.st)ne.st='optioniert';if(e.ende)ne.ende=dPlus(e.ende,Math.round((new Date(dd)-new Date(e.d))/864e5));E.push(ne);n++;
   const nd=JSON.parse(JSON.stringify(dl(e)));Object.assign(nd,{vstat:'keiner',vnr:'',vdat:'',hin:{}});DEAL[ne.i]=nd;
-  if(e.cal==='va'){const v=vaName(ne),x=VD[vaName(e)];VA_E[v]=ne;if(!VERANST.includes(v)){VERANST.splice(VERANST.length-1,0,v);FIN[v]=[];VD[v]=Object.assign({},x||{},{gaeste:'',setlist:x&&x.gema?'offen':'nicht'})}
-   if(mitRaum&&e.o)E.push({cal:'rb',d:dd,von:e.von,bis:e.bis,t:e.o+': '+e.t,o:e.o,st:'optioniert',i:E.length})}
+  if(e.cal==='va'){const v=vaId(ne),x=VD[vaId(e)];VA_E[v]=ne;if(!VERANST.includes(v)){VERANST.splice(VERANST.length-1,0,v);FIN[v]=[];VD[v]=Object.assign({},x||{},{gaeste:'',setlist:x&&x.gema?'offen':'nicht'})}
+   if(mitRaum&&e.o)E.push({cal:'rb',d:dd,von:e.von,bis:e.bis,t:e.o+': '+e.t,o:e.o,st:'optioniert',va:ne.i,i:E.length})}
   if(vl)vorgangAus(vl,e.t+' '+dd.slice(8)+'.'+dd.slice(5,7)+'.',dd)});return n}
 function kopHtml(e){const vls=VL.filter(v=>v.b===(e.cal==='va'?'va':'vm'));
  return '<section class="panel"><h3>Termin kopieren oder als Serie anlegen</h3><form class="inline" data-form="kopie" data-ev="'+e.i+'"><label>Wie oft<select id="ko-a"><option value="einmal">einmal</option><option value="woche">jede Woche</option><option value="2wochen">alle 2 Wochen</option><option value="monat">jeden Monat, gleicher Wochentag</option></select></label>'+
@@ -35,11 +35,11 @@ function kopHtml(e){const vls=VL.filter(v=>v.b===(e.cal==='va'?'va':'vm'));
 // Berichte
 const BT={technik:'Technik-Blatt',info:'Infoblatt Band / Veranstalter',nach:'Nachbericht'};
 function berHtml(e){return '<section class="panel"><h3>Berichte</h3><div class="row">'+Object.keys(BT).map(b=>'<button data-act="bericht" data-ev="'+e.i+'" data-bt="'+b+'">'+BT[b]+'</button>').join('')+'</div><p class="muted" style="font-size:.8125rem">Jeder Bericht zeigt nur, was der Empfänger braucht. Das Technik-Blatt und das Infoblatt enthalten keine Beträge der Kalkulation.</p></section>'}
-function salden(e){const d=dl(e),v=vaName(e),isVa=e.cal==='va'&&FIN[v],s=(art,f)=>posFuer(d,art).reduce((t,p)=>t+f(p),0);
+function salden(e){const d=dl(e),v=vaId(e),isVa=e.cal==='va'&&FIN[v],s=(art,f)=>posFuer(d,art).reduce((t,p)=>t+f(p),0);
  return {pE:s('Einnahme',p=>planW(d,p)),pA:s('Ausgabe',p=>planW(d,p)),iE:isVa?s('Einnahme',p=>istW(v,p)):0,iA:isVa?s('Ausgabe',p=>istW(v,p)):0}}
 function vBericht(){const bt=S.bt;
  if(bt==='monat')return vMonat();
- const e=E[S.ev];if(!e||!canDeal(e))return vStart();const d=dl(e),v=e.cal==='va'?vaName(e):e.t,x=VD[v]||{},adr=VEREIN.haus+(VEREIN.anschrift?', '+VEREIN.anschrift:' (Anschrift in der Platzhalter-Liste eintragen)'),hin=d.hin[bt]||'';
+ const e=E[S.ev];if(!e||!canDeal(e))return vStart();const d=dl(e),v=e.cal==='va'?vaId(e):e.t,x=VD[v]||{},adr=VEREIN.haus+(VEREIN.anschrift?', '+VEREIN.anschrift:' (Anschrift in der Platzhalter-Liste eintragen)'),hin=d.hin[bt]||'';
  let h='<div class="wrap zettel"><div class="noprint"><div class="crumb">'+vtVonCrumb(e)+' › '+BT[bt]+'</div>'+
   '<div class="row" style="margin-bottom:10px"><button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="bmail" data-ev="'+e.i+'">Per Mail senden</button></div>'+
   '<label class="grow" style="margin-bottom:10px">Hinweis für diesen Empfänger'+(bt==='nach'?' (Was lief gut, was nicht?)':'')+'<textarea data-bh="'+bt+'" data-ev="'+e.i+'" rows="2" placeholder="'+(bt==='technik'?'z. B. Bühne erst ab 16 Uhr frei':bt==='info'?'z. B. Die Kasse ist 30 Minuten vor Beginn besetzt':'z. B. Einlass war zu knapp, nächstes Mal früher')+'">'+esc(hin)+'</textarea></label></div>';
@@ -63,7 +63,7 @@ function vBericht(){const bt=S.bt;
  return h+'</div>'}
 function vMonat(){if(!(darfIn('va')||darfIn('fi')))return '<div class="wrap"><h1>Monatsübersicht</h1><div class="box"><p>Diese Seite sehen Veranstaltungen und Finanzen.</p></div></div>';
  const m=S.bm||'2026-11',evs=E.filter(e=>isDealEv(e)&&e.d.slice(0,7)===m).sort((p,q)=>p.d.localeCompare(q.d)),ms=[...new Set(E.filter(isDealEv).map(e=>e.d.slice(0,7)))].sort();let su={pE:0,pA:0,iE:0,iA:0,g:0};
- const rows=evs.map(e=>{const s=salden(e),d=dl(e),x=VD[vaName(e)]||{};Object.keys(s).forEach(k=>su[k]+=s[k]);su.g+=+x.gaeste||0;
+ const rows=evs.map(e=>{const s=salden(e),d=dl(e),x=VD[vaId(e)]||{};Object.keys(s).forEach(k=>su[k]+=s[k]);su.g+=+x.gaeste||0;
   return '<tr><td>'+fd(e.d)+'</td><td>'+esc(e.t.replace(/^Saal: /,''))+(e.cal==='rb'?' <span class="chip">Vermietung</span>':'')+'</td><td>'+esc(x.gaeste||'–')+'</td><td>'+eur(s.pE-s.pA)+'</td><td>'+(s.iE||s.iA?eur(s.iE-s.iA):'–')+'</td><td>'+(x.gema?SETL[x.setlist]:'–')+'</td><td>'+VSTAT[d.vstat]+'</td></tr>'}).join('');
  return '<div class="wrap zettel"><div class="noprint row" style="margin-bottom:10px;align-items:flex-end"><label>Monat<select data-bm="1">'+ms.map(x=>'<option value="'+x+'"'+(x===m?' selected':'')+'>'+x.slice(5)+'/'+x.slice(0,4)+'</option>').join('')+'</select></label><button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="nav" data-v="finanzen">Zurück</button></div>'+
   '<h1>Monatsübersicht '+m.slice(5)+'/'+m.slice(0,4)+'</h1><p class="k">Für die Büro-Runde. Ergebnis = Einnahmen minus Ausgaben, Ist aus Finanzen und Kasse.</p>'+

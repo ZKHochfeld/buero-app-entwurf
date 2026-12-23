@@ -25,7 +25,7 @@ function ftAnfrage(par,e,dd){const ev={cal:'te',d:dd,von:(e&&e.von)||'18:00',bis
 // gezeigt auf der Foodtruck-Seite und in den Teilaufgaben. Alle sehen das Feld (eintragen erst nach „Ich mach das“), den Kontakt der Kundschaft nur Foodtruck und Finanzen (canFt).
 const FTA_ZAHL={'':'– bitte wählen –',vor:'wir verkaufen vor Ort',pausch:'Pauschale vom Veranstalter',beides:'beides'},FTA_GRUND={'':'– bitte wählen –',fest:'fest (Asphalt, Pflaster)',wiese:'Wiese',schotter:'Schotter'},
  FTA_DA={'':'unklar',ja:'vorhanden',nein:'nicht vorhanden'},FTA_DOSE={'':'– bitte wählen –','230':'normale Steckdose (230 V)','400':'Starkstrom (400 V)'};
-function ftAnfFeld(e,teil){if(!e)return '';const kt=canFt();const k=ftk(vaName(e)),x=k.anf||(k.anf={}),i=e.i,
+function ftAnfFeld(e,teil){if(!e)return '';const kt=canFt();const k=ftk(vaId(e)),x=k.anf||(k.anf={}),i=e.i,
   inp=(f,l,t,w)=>'<label'+(w?'':' class="grow"')+'>'+l+'<input data-fta="'+f+'" data-ftv="'+i+'" value="'+esc(x[f]||'')+'" '+(t||'')+(w?' style="width:'+w+'px"':'')+'></label>',
   sel=(f,l,o)=>'<label>'+l+'<select data-fta="'+f+'" data-ftv="'+i+'">'+Object.keys(o).map(v=>'<option value="'+v+'"'+((x[f]||'')===v?' selected':'')+'>'+o[v]+'</option>').join('')+'</select></label>',
   zahl='type="number" min="0" step="0.5"',row=c=>'<div class="row" style="align-items:flex-end;flex-wrap:wrap">'+c+'</div>',T={};

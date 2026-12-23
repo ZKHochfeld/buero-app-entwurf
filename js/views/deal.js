@@ -30,7 +30,7 @@ function dealNeu(e){return {art:e.cal==='rb'?'miete':'band',partner:'',firma:'',
  miete:'',pa:'',techniker:'',ordner:'',mcat:'',licht:'',msonst:'',mw:'',mStart:e.von||'',mEnde:e.bis||'',pVer:'',mart:'fest',vereinb:'',vstat:'keiner',vnr:'',vdat:'',ff:{},plan:{},erw:'',zl:{aufbau:'',soundcheck:'',abbau:''},zx:[],hin:{},abend:'',technik:''}}
 const isDealEv=e=>e.cal==='va'||(e.cal==='rb'&&e.miete);
 function canDeal(e){return darfIn('va')||darfIn('fi')||(e.cal==='rb'&&darfIn('vm'))}
-function dealVon(v){const e=E.find(x=>x.cal==='va'&&vaName(x)===v);return e?dl(e):null}
+function dealVon(v){const e=E.find(x=>x.cal==='va'&&vaId(x)===v);return e?dl(e):null}
 function dl(e){if(!DEAL[e.i])DEAL[e.i]=dealNeu(e);return DEAL[e.i]}
 // Was die Band bei einer bestimmten Eintrittssumme bekommt
 function bandAnteil(d,eintritt){const p=(+d.pBand||0)/100;
@@ -65,7 +65,7 @@ function breakEven(d,preis){preis=+preis||0;if(d.art==='miete')return null;
 function gageIstDa(v){return (FIN[v]||[]).some(f=>f.q==='Gage laut Deal'||(f.bel!=null&&((typeof BEL!=='undefined'?BEL:[]).find(b=>b.id===f.bel)||{teile:[]}).teile.some(t=>t.va===v&&t.kat==='Gagen')))}
 // Geplante Gage („Gage laut GEMA und KSK“) neu setzen – aber nur, solange die echte Gage noch fehlt. Sonst würde sie doppelt zählen.
 function gagePlan(v,text,betrag){if(!FIN[v])return;FIN[v]=FIN[v].filter(f=>f.q!=='Gage laut GEMA und KSK');if(gageIstDa(v)||!(+betrag))return;FIN[v].push({art:'Ausgabe',p:text,b:+betrag,q:'Gage laut GEMA und KSK',kat:'Gagen'})}
-function syncVD(e){if(e.cal!=='va')return;const v=vaName(e),x=VD[v],d=dl(e);if(!x)return;
+function syncVD(e){if(e.cal!=='va')return;const v=vaId(e),x=VD[v],d=dl(e);if(!x)return;
  x.kuenstler=d.partner;x.preis=d.preis;x.gtyp={fest:'fest',garantie:'anteil',tuer:'eintritt',ohne:'ohne'}[d.dtyp];if(d.dtyp==='fest')x.gage=d.gage;else if(d.dtyp==='garantie'&&!(FIN[v]||[]).some(f=>f.q==='Gage laut Deal'))x.gage=d.sockel;
  if(d.dtyp==='fest'||d.dtyp==='garantie')gagePlan(v,'Gage '+(x.kuenstler||'')+(d.dtyp==='garantie'?' (Garantie, Plan)':''),x.gage)}
 function dInp(i,k,lbl,t,extra){const d=DEAL[i];return '<label'+(extra&&/grow/.test(extra)?' class="grow"':'')+'>'+lbl+'<input data-dl="'+k+'" data-ev="'+i+'" value="'+esc(d[k])+'" '+(t||'')+'></label>'}
@@ -74,9 +74,9 @@ function dChk(i,k,lbl){return '<label style="flex-direction:row;gap:6px;align-it
 const NUM='type="number" min="0" step="0.01" style="width:110px"';
 function vDeal(){const e=E[S.ev];if(!e)return vStart();
  if(!canDeal(e))return '<div class="wrap"><h1>Deal und Vertrag</h1><div class="box"><p>Diese Seite sehen Veranstaltungen und Finanzen (bei Vermietungen auch Vermietung).</p></div></div>';
- const i=e.i,d=dl(e),v=e.cal==='va'?vaName(e):e.t,band=d.art!=='miete',bv=d.art==='band';
+ const i=e.i,d=dl(e),v=e.cal==='va'?vaId(e):e.t,band=d.art!=='miete',bv=d.art==='band';
  // Brotkrumen zeigen, woher man kommt (Bereich, Aufgabe oder Kalender), damit der Weg nicht springt (Fund Oezkan 07.12.2026)
- let h='<div class="wrap"><div class="crumb">'+vonCrumb(S.dealVon)+' › '+esc(v)+'</div><h1>Deal und Vertrag</h1>'+vtAufg(e)+'<p class="sub">'+fd(e.d)+(e.von?', '+zeitE(e)+' Uhr':'')+(e.o?' · '+esc(e.o):'')+'. Was hier steht, landet in der Kalkulation, an der Kasse, bei GEMA &amp; KSK und als Platzhalter im Vertrag. Beträge sehen nur Veranstaltungen und Finanzen. '+(darfIn('fi')?'Für Finanzen ist alles aufgeklappt.':'Abschnitte, in denen für den Vertrag noch etwas fehlt, sind offen; die anderen zum Aufklappen.')+'</p>';
+ let h='<div class="wrap"><div class="crumb">'+vonCrumb(S.dealVon)+' › '+esc(vaT(v))+'</div><h1>Deal und Vertrag</h1>'+vtAufg(e)+'<p class="sub">'+fd(e.d)+(e.von?', '+zeitE(e)+' Uhr':'')+(e.o?' · '+esc(e.o):'')+'. Was hier steht, landet in der Kalkulation, an der Kasse, bei GEMA &amp; KSK und als Platzhalter im Vertrag. Beträge sehen nur Veranstaltungen und Finanzen. '+(darfIn('fi')?'Für Finanzen ist alles aufgeklappt.':'Abschnitte, in denen für den Vertrag noch etwas fehlt, sind offen; die anderen zum Aufklappen.')+'</p>';
  // Webseite auch hier, weil der Kalender auf diese Seite fuehrt (Wunsch Oezkan 07.12.2026)
  if(e.cal==='va')h+='<section class="panel"><h3>Webseite</h3><div class="chips">'+webChip(e)+'</div>'+webForm(e)+'</section>';
  h+=unterlagenHtml(e);
@@ -111,7 +111,7 @@ function vDeal(){const e=E[S.ev];if(!e)return vStart();
  h+=berHtml(e)+kopHtml(e);
  return dGliedern(h,e,d)+'</div>'}
 // Deal und Vertrag: alle Unterlagen zum Termin an einer Stelle (Tech-Rider, Vertrag, Belege nur für Finanzen, Pressematerial, GEMA)
-function unterlagenHtml(e){const d=dl(e),v=e.cal==='va'?vaName(e):'',x=VD[v]||{},fi=darfIn('fi'),rows=[];
+function unterlagenHtml(e){const d=dl(e),v=e.cal==='va'?vaId(e):'',x=VD[v]||{},fi=darfIn('fi'),rows=[];
  const z=(titel,text,knopf)=>rows.push('<li><div class="main"><strong>'+titel+'</strong><div class="muted" style="font-size:.8125rem">'+text+'</div></div><div class="row">'+knopf+'</div></li>');
  if(d.technik&&d.technik.trim())z('Technik',esc(d.technik.trim().length>90?d.technik.trim().slice(0,90)+' …':d.technik.trim()),'');
  evAufg(e).filter(a=>a.rider).forEach(a=>z('Tech-Rider',esc(a.rider.datei)+' · '+(a.rider.ok?'geprüft':'noch nicht geprüft'),'<button class="small" data-act="aufgabe" data-id="'+a.id+'">Ansehen</button>'));

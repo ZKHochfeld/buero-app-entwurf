@@ -4,7 +4,7 @@ const A=[];
 T({t:'Raumanfrage Geburtstagsfeier am 12.12. beantworten',b:'vm',p:'deniz',hilfe:[{von:'deniz',an:'mira',t:'Kannst du die Antwort heute rausschicken? Ich liege krank im Bett.',am:'19.11.2026, 18:40',st:'offen'}],frist:'2026-11-21',fs:'arbeit',notiz:'Anfrage kam über das Formular auf der Webseite: Gruppenraum, 14 bis 19 Uhr, etwa 25 Gäste. Vortreffen am Telefon hat stattgefunden.',ks:'Vermietung',wv:'2026-11-19',wvText:'Rückruf: Gästezahl und Ende der Feier klären'});
 T({t:'Mietvertrag Chorprobe (Januar) vorbereiten',b:'vm',p:'deniz',frist:'2026-11-17',fs:'arbeit',blk:{grund:'Warte auf Rückmeldung vom Chor, welche Probentage gelten',von:'deniz',am:'18.11.2026, 09:15'}});
 T({t:'Anfrage Firmenfeier am 05.12.',b:'vm',p:'deniz',fs:'abgesagt',grund:'Saal an dem Tag schon belegt',frist:'2026-11-17'});
-const lesung=T({t:'Lesung am 27.11.: Plakat fertigstellen',b:'va',p:'mira',frist:'2026-11-20',fs:'arbeit',wv:'Lesung: Geschichten aus Hochfeld (Fr 27.11.)'});
+const lesung=T({t:'Lesung am 27.11.: Plakat fertigstellen',b:'va',p:'mira',frist:'2026-11-20',fs:'arbeit',wbVa:'Lesung: Geschichten aus Hochfeld (Fr 27.11.)'});
 T({t:'Lesung am 27.11.: Stühle stellen',b:'va',art:'Einsatz',p:'jona',z:'angefragt',datum:'2026-11-27',von:'17:00',bis:'18:00',frist:'2026-11-27'});
 T({t:'Lesung am 27.11.: Tontechnik',b:'va',art:'Einsatz',datum:'2026-11-27',von:'17:30',bis:'20:30',frist:'2026-11-27',fach:'Ton',notiz:'Im Team kann niemand die Tontechnik übernehmen. Bitte extern anfragen.'});
 const rid=T({t:'Lesung am 27.11.: Tech-Rider prüfen',b:'va',frist:'2026-11-23',ks:'Eigenveranstaltung',notiz:'Von selbst angelegt: Mail an kontakt@ mit Anhang „TechRider_Lesung.pdf“ am 18.11. um 21:14. Die Datei liegt im Ordner Tech-Rider › 2026-11-27 Lesung.',rider:{datei:'TechRider_Lesung.pdf',von:'booking@example.org',ki:false,ok:false}});
@@ -25,7 +25,7 @@ T({t:'Einsätze im Dezember abstimmen',b:'pe',p:'alex',frist:'2026-11-26',notiz:
 T({t:'Neue Beitrittsformulare ablegen',b:'mi',p:'alex',frist:'2026-11-18'});
 T({t:'Verwendungsnachweis Projekt Nachbarschaft',b:'fm',frist:'2026-11-28',fproj:'Projekt Nachbarschaft (Fördermittel)',ks:'Projekt Nachbarschaft (Fördermittel)'});
 T({t:'Sharepic: Kiezabend 22.11.',b:'oe',p:'jona',frist:'2026-11-20',notiz:'Bild und Text der Band liegen unter „Sharepics“. Text schlägt die KI vor, du entscheidest.'});
-T({t:'Lesung auf Instagram ankündigen',b:'oe',p:'jona',frist:'2026-11-20',wv:'Lesung: Geschichten aus Hochfeld (Fr 27.11.)'});
+T({t:'Lesung auf Instagram ankündigen',b:'oe',p:'jona',frist:'2026-11-20',wbVa:'Lesung: Geschichten aus Hochfeld (Fr 27.11.)'});
 
 T({t:'Küche: Grundreinigung',b:'ht',art:'Putzen',p:'sam',frist:'2026-11-21'});
 T({t:'Licht im Saal prüfen lassen (Elektrofachkraft beauftragen)',b:'ht',p:'jona',frist:'2026-11-14',prf:'h1'});

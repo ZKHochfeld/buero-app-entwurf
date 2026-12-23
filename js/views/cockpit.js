@@ -50,7 +50,7 @@ function vFinanzCockpit(){const ungepr=BEL.filter(belOffen),erst=BEL.filter(b=>b
  // Veranstaltungen: offene Kassen zuerst, dann die letzten drei, dann die naechsten 14 Tage
  const vas=VERANST.map((v,i)=>({v,i,d:vaDatum(v),k:ckKasse(v)})).filter(y=>y.d),offen=vas.filter(y=>y.k&&y.k[0]==='Kasse offen'),
   vorbei=vas.filter(y=>y.d<=HEUTE&&!offen.includes(y)).sort((p,q)=>q.d.localeCompare(p.d)).slice(0,3),bald=vas.filter(y=>y.d>HEUTE&&y.d<=dPlus(HEUTE,14)).sort((p,q)=>p.d.localeCompare(q.d));
- const zeile=y=>{const pl=y.d>HEUTE,r=ckSum(y.v,'Einnahme')-ckSum(y.v,'Ausgabe')+(pl?finPl(y.v,'Einnahme')-finPl(y.v,'Ausgabe'):0);return '<button type="button" class="ck-va" data-act="fiva" data-va="'+y.i+'"><span class="ck-va-n">'+esc(y.v)+'</span>'+(y.k?'<span class="chip '+y.k[1]+'">'+y.k[0]+'</span>':'')+'<span class="chip'+(pl?'':r>=0?' ok':' crit')+'">'+(pl?'geplant ':'')+eur(r)+'</span></button>'};
+ const zeile=y=>{const pl=y.d>HEUTE,r=ckSum(y.v,'Einnahme')-ckSum(y.v,'Ausgabe')+(pl?finPl(y.v,'Einnahme')-finPl(y.v,'Ausgabe'):0);return '<button type="button" class="ck-va" data-act="fiva" data-va="'+y.i+'"><span class="ck-va-n">'+esc(vaT(y.v))+'</span>'+(y.k?'<span class="chip '+y.k[1]+'">'+y.k[0]+'</span>':'')+'<span class="chip'+(pl?'':r>=0?' ok':' crit')+'">'+(pl?'geplant ':'')+eur(r)+'</span></button>'};
  const gruppe=(t,L)=>L.length?'<h3 class="ck-h3">'+t+'</h3>'+L.map(zeile).join(''):'';
  h+='<section class="panel"><h2>Veranstaltungen</h2>'+(gruppe('Kasse offen',offen)+gruppe('Zuletzt',vorbei)+gruppe('Nächste 14 Tage',bald)||'<p class="muted">Keine Veranstaltungen.</p>')+'<p class="muted" style="font-size:.8125rem;margin:6px 0 0">Antippen führt zu den Einzelheiten im Reiter Geld.</p></section>';
  return h}

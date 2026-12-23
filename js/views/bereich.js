@@ -12,7 +12,7 @@ function vaPrivZeile(e){const c=CAL.find(x=>x.id===e.cal)||{c:'var(--line)'},vo=
  return '<div class="ev" style="--c:'+c.c+'"><time>'+fd(e.d)+(e.von?' '+e.von:'')+'</time><span class="main" style="min-width:0;flex:1">'+(vo?'<button class="go" data-act="aufgabe" data-id="'+vo.id+'">'+n+'</button>':dl?'<button class="go" data-act="deal" data-ev="'+e.i+'">'+n+'</button>':n)+(e.cal==='te'&&e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span>'+x+'</div>'}
 function vaTermineHtml(){const c=CAL.find(x=>x.id==='va'),alle=E.filter(vaFilt).sort((p,q)=>(p.d+(p.von||'')).localeCompare(q.d+(q.von||''))),
  kommt=alle.filter(evKommt),vorbei=alle.filter(evVorbei).reverse();
- const zeile=e=>{if(e.cal!=='va')return vaPrivZeile(e);let x='';const dl=canDeal(e),d=DEAL[e.i],g=VD[vaName(e)],vo=vorgangEv(e);
+ const zeile=e=>{if(e.cal!=='va')return vaPrivZeile(e);let x='';const dl=canDeal(e),d=DEAL[e.i],g=VD[vaId(e)],vo=vorgangEv(e);
   x+=webChip(e);
   if(dl)x+=!d?'<span class="chip warn">Deal fehlt</span>':'<span class="chip'+(d.vstat==='unterschrieben'?' ok':' warn')+'">Vertrag: '+VSTAT[d.vstat]+'</span>'+vtAendChip(e,d);
   if(g&&g.gema)x+='<span class="chip'+(g.setlist==='eingereicht'?' ok':' warn')+'">Setlist: '+SETL[g.setlist]+'</span>';

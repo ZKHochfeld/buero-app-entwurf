@@ -33,7 +33,7 @@ function bhFeld(a){const e=afEv(a),vs=/Versammlung/.test(a.t),o=a.bh||{},w=(f,d)
  h+=(o.bescheid?'<p style="margin:8px 0 0">📄 Bescheid: '+esc(o.bescheid.name)+'</p>':'')+row('<label>'+(o.bescheid?'Bescheid ersetzen':'Bescheid hochladen')+' (PDF oder Bild)<input type="file" accept="application/pdf,image/*"'+q('bescheid')+' data-bhfile="1"></label>');
  return h+'</section>'}
 const afPar=a=>a.parent?A.find(x=>x.id===a.parent):null;
-const afVa=(a,e)=>e&&e.cal==='va'?vaName(e):(VERANST.find(v=>a.t.indexOf(v.replace(/ \(.*\)$/,''))===0)||'');
+const afVa=(a,e)=>e&&e.cal==='va'?vaId(e):(VERANST.find(v=>a.t.indexOf(vaT(v).replace(/ \(.*\)$/,''))===0)||'');
 // Aufgabe „Einsätze im <Monat> abstimmen“ (Özkan 20.12.2026, war eine Sackgasse): alle Einsätze des Monats in der Aufgabe, offene zuerst
 function einsMonHtml(a){const mi=MONATE.findIndex(m=>a.t.includes(' '+m));if(mi<0)return '';const y=+HEUTE.slice(0,4)+(mi<+HEUTE.slice(5,7)-1?1:0),ym=y+'-'+String(mi+1).padStart(2,'0'),mn=MONATE[mi]+' '+y;
  const es=A.filter(x=>isEinsatz(x)&&x.fs!=='abgesagt'&&x.datum.startsWith(ym)).sort((p,q)=>(p.datum+p.von).localeCompare(q.datum+q.von));
@@ -62,7 +62,7 @@ function aufbauHtml(a){if(!a.datum||!a.p||planbar(a.p))return '';const d=a.datum
 const afPack=(a,p)=>{const z=a.pack?a:p&&p.pack?p:null;if(!z)return '';return '<section class="panel">'+z.pack.map((x,i)=>'<label class="check" style="color:var(--fg);font-size:.9375rem;flex-direction:row"><input type="checkbox" data-act="pack" data-pa="'+z.id+'" data-i="'+i+'"'+(x.ok?' checked':'')+'><span class="'+(x.ok?'done':'')+'">'+esc(x.t)+'</span></label>').join('')+'</section>'};
 const AF=[[/^Absprache mit den Künstler/,['Band / Veranstalter','Deal','Betreuung']],[/Tech-Rider anfordern|^Technik klären/,['Technik']],[/^Eintritt klären/,['Eintritt']],[/^Bekommt die Künstler\*in den Eintritt/,['Eintritt','Deal']],
  [/^Essen und Getränke für Künstler/,['Betreuung']],[/^Ankündigungstext/,['Webseite']],[/^Zeitleiste des Tages/,['Zeitleiste']],[/Infoblatt|Technik-Blatt|Nachbericht/,['Berichte']],[/^Ort festlegen/,['Termin']],
- [/GEMA|Setlist/,(a,e)=>{if(!(darfIn('va')||darfIn('fi')))return '';const v=afVa(a,e),t=document.createElement('div');t.innerHTML=gemaHtml();const d=[...t.querySelectorAll('details[data-gemaauf]')].filter(x=>!v||((x.querySelector('summary strong')||{}).textContent||'')===v);d.forEach(x=>x.open=true);return d.map(x=>x.outerHTML).join('')}],
+ [/GEMA|Setlist/,(a,e)=>{if(!(darfIn('va')||darfIn('fi')))return '';const v=afVa(a,e),t=document.createElement('div');t.innerHTML=gemaHtml();const d=[...t.querySelectorAll('details[data-gemaauf]')].filter(x=>!v||((x.querySelector('summary strong')||{}).textContent||'')===vaT(v));d.forEach(x=>x.open=true);return d.map(x=>x.outerHTML).join('')}],
  [/Künstlersozialabgabe|Künstlersozialkasse/,()=>{if(!darfIn('fi'))return '';const t=document.createElement('div');t.innerHTML=gemaHtml();const h=[...t.querySelectorAll('h2')].find(x=>/^KSK-Liste/.test(x.textContent)),r=h&&h.nextElementSibling,s=r&&r.nextElementSibling;return h&&s?'<section class="panel"><h3>'+esc(h.textContent)+'</h3>'+r.outerHTML+s.innerHTML+'</section>':''},'Diese Liste steht auch auf der Seite „GEMA & KSK“.'],
  [/Plakat (gestalten|fertigstellen)/,a=>wbFeld(a,'plakat')],[/(Plakat|Flyer).*drucken/,a=>wbFeld(a,'druck')],[/Instagram|Sharepic posten/,a=>wbFeld(a,'insta')],
  [/Sharepic/,()=>wz()?presseHtml():''],

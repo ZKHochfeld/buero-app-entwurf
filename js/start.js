@@ -11,4 +11,5 @@ if(typeof dealSeed==='function')dealSeed();
 GK.forEach(g=>{if(BOHNE.includes(g.k)){if(g.lag===undefined)g.lag=lagAuto(g.n)}else g.z.forEach(z=>{if(z.lag===undefined)z.lag=lagAutoZ(z.n)})});
 if(typeof musterabend==='function')musterabend();
 upgradeBureau();
+vaNummern();
 render();verlauf('replace');

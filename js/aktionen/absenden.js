@@ -17,6 +17,7 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
   if(ds.some(x=>x<HEUTE)){toast('Der neue Termin liegt in der Vergangenheit. Bitte ein Datum ab heute wählen.');return}
   if(e.o&&e.von&&(e.cal==='rb'||(r&&r.checked))){const K=ds.flatMap(x=>nvKonflikt({o:e.o,d:x,von:e.von,bis:e.bis}).filter(y=>y.st!=='abgesagt'&&!y.weg)),kt=K.map(y=>fd(y.d)+' '+y.von+'–'+(y.bis||'')+' '+y.t).join('; '),zu=K.some(y=>y.st==='gesperrt');
    if(zu){toast(e.o+' ist gesperrt, bitte einen anderen Tag wählen: '+kt+'.');return}if(K.length&&!frag(e.o+' ist schon belegt: '+kt+'. Trotzdem kopieren?'))return}
+  if(e.cal==='va'){const x=ds.map(y=>vaDoppelt(e.t,y)).find(Boolean);if(x&&!frag(vaDoppeltFrage(x)))return}
   const da=E.length,k=kopiere(e,ds,r?r.checked:false,vl),neu=E.slice(da).filter(x=>x.cal===e.cal&&x.t===e.t).map(x=>x.d),weg=ds.filter(x=>!neu.includes(x));toast(k?k+' Termin'+(k>1?'e':'')+' angelegt: '+neu.map(fd).join(', ')+(vl?' Aufgaben aus „'+vl.name+'“ sind dabei.':'')+(weg.length?' Nicht angelegt, weil es dort schon einen gleichnamigen Termin gibt: '+weg.map(fd).join(', '):''):'Diese Termine gibt es schon.');render()}
  else if(d.form==='ffneu'){const n=(val('ff-n')||'').trim();if(n&&!FF.includes(n))FF.push(n);toast('Freifeld „'+n+'“ gibt es jetzt bei allen Terminen und als Platzhalter im Vertrag.');render()}
  else if(d.form==='vorl'){const vo=VORL[d.k],alt=vo&&vo.t,neu=val('vo-t');if(!vo)return;if(vtLeer(neu)){toast('Die Vorlage ist leer oder viel zu kurz. Bitte den Vertragstext eintragen, sie wurde nicht gespeichert.');return}
@@ -62,7 +63,7 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
   if(betr.length&&!frag(x.n+' ist noch eingeplant: '+betr.join('; ')+'. Trotzdem '+n+' × austragen? Reservierungen bleiben beim Gegenstand gespeichert und kommen mit „Wieder ins Inventar“ zurück.'))return;
   const m0=x.m,idx=INV.indexOf(x),neuVB=[],neuEK=[];let ausE=null;
   x.m-=n;let msg=n+' × '+x.n+' ausgetragen';
-  if(x.mb&&g==='verbraucht'){const va=val('id-va');neuVB.push({inv:x.id,n:x.n,m:n,va,von:S.me,am:'19.11.',gemeldet:false});msg+=' für „'+va+'“'}
+  if(x.mb&&g==='verbraucht'){const va=val('id-va');neuVB.push({inv:x.id,n:x.n,m:n,va,von:S.me,am:'19.11.',gemeldet:false});msg+=' für „'+vaT(va)+'“'}
   else{ausE={x,m:n,g,no,von:S.me,am:now(),betr};AUSG.push(ausE);if(x.m<=0)INV.splice(idx,1)}
   if(x.mb){if(x.m<x.mb&&!EK.some(e=>e.n===x.n)){neuEK.push({id:ekId++,n:x.n,m:x.mb-x.m,grund:'unter Mindestbestand ('+x.m+' da, mindestens '+x.mb+')',quelle:'Inventar',o:x.o,von:S.me,am:'19.11.'});msg+='. Bestand unter Minimum, steht jetzt auf der Einkaufsliste.'}else msg+='.'}
   else if(ek){neuEK.push({id:ekId++,n:x.n,m:n,grund:g,quelle:'Inventar',o:x.o,von:S.me,am:'19.11.'});msg+=', steht auf der Einkaufsliste.'}else msg+='.';
@@ -71,8 +72,8 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
   S.invDel=null;S.invMeld=null;toastUndo(msg);render()}
  else if(d.form==='rem'){a.rem=val('rem-d');a.remAn=val('rem-an');logA(a,'Erinnerung am '+fd(a.rem)+' an '+REMAN[a.remAn]);S.form='';toast('Erinnerung gesetzt.');render()}
  else if(d.form==='zumiet'){const n=val('zm-n'),m=Math.max(1,+val('zm-m')||1),bei=val('zm-bei'),va=val('zm-va'),e=VA_E[va]||{};ZM.push({n,m,bei,va});
-  T({ersteller:S.me,t:'Zumieten: '+m+' × '+n+' für '+va.replace(/ \(.*\)$/,''),b:'va',art:'Einkauf',p:S.me,frist:e.d||'',wv:e.d?new Date(Date.parse(e.d)-7*864e5).toISOString().slice(0,10):'',wvText:'Bestätigung vom Verleiher da?',
-   notiz:'Bestell-Mail (Entwurf) an '+bei+': Hallo, wir möchten für unsere Veranstaltung „'+va+'“ '+m+' × '+n+' mieten. Bitte schickt uns ein Angebot mit Preis, Abholung und Rückgabe. Viele Grüße, '+pn(S.me)+' (SGDV e.V.)'});
+  T({ersteller:S.me,t:'Zumieten: '+m+' × '+n+' für '+vaT(va).replace(/ \(.*\)$/,''),b:'va',art:'Einkauf',p:S.me,frist:e.d||'',wv:e.d?new Date(Date.parse(e.d)-7*864e5).toISOString().slice(0,10):'',wvText:'Bestätigung vom Verleiher da?',
+   notiz:'Bestell-Mail (Entwurf) an '+bei+': Hallo, wir möchten für unsere Veranstaltung „'+vaT(va)+'“ '+m+' × '+n+' mieten. Bitte schickt uns ein Angebot mit Preis, Abholung und Rückgabe. Viele Grüße, '+pn(S.me)+' (SGDV e.V.)'});
   toast('Aufgabe zum Zumieten angelegt, mit Bestell-Mail.');render()}
  else if(d.form==='kasse'){/* Enter in einem Zählfeld schließt nicht ab, nur der Knopf */}
  else if(d.form==='fin'){const i=+d.va,v=VERANST[i];if(!(Math.round((+val('fi-b-'+i)||0)*100)>0)){toast('Bitte einen Betrag größer als 0 eintragen.');return}const pl0=(document.getElementById('fi-pl-'+i)||{}).checked,zd=val('fi-zd-'+i)||'',zw=val('fi-zw-'+i)||'';if(!pl0){if(!zd){toast('Bitte das Zahlungsdatum eintragen (oder „nur geplant“ ankreuzen).');return}if(zd>HEUTE){toast('Das Zahlungsdatum liegt nach heute. Bitte prüfen oder „nur geplant“ ankreuzen.');return}if(!zw){toast('Bitte den Zahlweg wählen (oder „nur geplant“ ankreuzen).');return}}
@@ -225,7 +226,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   if(ft.length){ft.forEach(x=>{x.st='abgesagt'});mit.push('Foodtruck-Anfrage')}
   S.form='';merke('Abgesagt: '+a.t,()=>{a.fs=alt.fs;a.grund=alt.gr;if(e)e.st=alt.e;if(rb)rb.st=alt.rb;alt.k.forEach(([x,f])=>{if(x.fs==='abgesagt')x.fs=f});alt.ft.forEach(([x,s])=>{if(x.st==='abgesagt')x.st=s});ausListe(NA,naNeu);return true});
   toastUndo('Abgesagt'+(mit.length?' (mit '+mit.join(', ')+')':'')+'. Steht jetzt in der Übersicht für die Runde.');render()}
- else if(d.form==='ftadd'){const k=ftk(vaName(E[S.ftv])),g=gg(val('ft-add'));if(!g)return;k.gs.push({g:g.id,preis:g.preis,port:val('ft-port')||'',verk:''});toast(g.n+' steht auf der Speisekarte.');render()}
+ else if(d.form==='ftadd'){const k=ftk(vaId(E[S.ftv])),g=gg(val('ft-add'));if(!g)return;k.gs.push({g:g.id,preis:g.preis,port:val('ft-port')||'',verk:''});toast(g.n+' steht auf der Speisekarte.');render()}
  else if(d.form==='gk'){const p=d.id||'neu',o={n:(val('gk-n-'+p)||'').trim(),k:val('gk-k-'+p),m:(val('gk-m-'+p)||'').trim(),vk:+val('gk-vk-'+p)||0,b:(val('gk-b-'+p)||'').trim(),zub:(val('gk-zub-'+p)||'').trim(),hin:(val('gk-hin-'+p)||'').trim(),zs:(val('gk-zs-'+p)||'').replace(/\s/g,'')};if(!o.n)return;
   let g=d.id&&gkG(d.id);if(g)Object.assign(g,o);else{g=Object.assign({id:gkId++,z:[],von:S.me},o);GK.push(g)}if(BOHNE.includes(g.k)&&g.lag===undefined)g.lag=lagAuto(g.n);
   S.form='';S.gkOffen=g.id;toast(d.id?'Gespeichert.':'„'+g.n+'“ steht auf der Karte.'+(BOHNE.includes(g.k)?'':' Jetzt die Zutaten eintragen.'));render();const el=document.querySelector('details[open]');if(el)el.scrollIntoView({block:'center'})}
@@ -233,9 +234,9 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
  else if(d.form==='lagfrei'){const n=(val('lf-n')||'').trim();if(!n)return;EK.push({id:ekId++,n,m:Math.max(1,+val('lf-m')||1),grund:'für die Bar',b:'bg',quelle:'eingetragen',o:'',von:S.me,am:now().split(',')[0]});toast('„'+n+'“ steht auf der Einkaufsliste.');render()}
  else if(d.form==='lag'){const n=(val('lag-n')||'').trim();if(!n)return;LAG.push({id:lagId++,n,pfand:0,mhd:'',charge:'',geb:(val('lag-g')||'').trim(),lf:(val('lag-l')||'').trim(),soll:val('lag-s')===''?'':+val('lag-s'),ist:'',e:val('lag-e'),ek:val('lag-ek')===''?'':+val('lag-ek'),st:val('lag-st')||'brutto',pst:'',stand:val('lag-ek')===''?'':now().split(',')[0]});toast(n+' steht in der Lagerliste.');render()}
  else if(d.form==='ftg'){const n=(val('ftg-n')||'').trim();if(!n)return;const g={id:gid++,n,preis:+val('ftg-p')||0,zut:[],inv:[]};GER.push(g);
-  S.gOffen=g.id;const auf=document.getElementById('ftg-auf');if(auf&&auf.checked&&E[S.ftv])ftk(vaName(E[S.ftv])).gs.push({g:g.id,preis:g.preis,port:'',verk:''});
+  S.gOffen=g.id;const auf=document.getElementById('ftg-auf');if(auf&&auf.checked&&E[S.ftv])ftk(vaId(E[S.ftv])).gs.push({g:g.id,preis:g.preis,port:'',verk:''});
   toast('Gericht angelegt. Jetzt die Zutaten je Portion und das Inventar eintragen.');render();const el=[...document.querySelectorAll('details')].pop();if(el)el.open=true}
- else if(d.form==='ftx'){const k=ftk(vaName(E[S.ftv])),n=(val('ftx-n')||'').trim(),m=+val('ftx-m')||0;if(!n||!m)return;if(!k.extra)k.extra=[];k.extra.push({n,m,e:val('ftx-e'),k:val('ftx-k')});toast('„'+n+'“ steht als Extra auf der Einkaufsliste.');render()}
+ else if(d.form==='ftx'){const k=ftk(vaId(E[S.ftv])),n=(val('ftx-n')||'').trim(),m=+val('ftx-m')||0;if(!n||!m)return;if(!k.extra)k.extra=[];k.extra.push({n,m,e:val('ftx-e'),k:val('ftx-k')});toast('„'+n+'“ steht als Extra auf der Einkaufsliste.');render()}
  else if(d.form==='ftzub'){const g=gg(d.g);g.zub=val('ftzub-'+g.id);S.gOffen=g.id;toast('Zubereitung gespeichert.');render()}
  else if(d.form==='ftze'){const g=gg(d.g),j=+d.j,ppp=+val('ftze-ppp')||0,m=+val('ftze-m')||0;if(!ppp&&!m){toast('Bitte die Menge je Portion oder die Portionen je Packung eintragen.');return}const n=g.zut[j].n;g.zut[j]=ppp?{n,ppp}:{n,m,e:val('ftze-e')};if(ppp&&!ZP[n])ZP[n]={pe:'Packung',preis:'',inh:'',inhE:'kg'};S.form='';S.gOffen=g.id;toast('Zutat geändert.');render()}
  else if(d.form==='ftgn'){const g=gg(d.g),n=(val('ftgn-n-'+g.id)||'').trim();if(!n)return;g.n=n;g.preis=+val('ftgn-p-'+g.id)||0;S.gOffen=g.id;toast('Name und Preis gespeichert.');render()}
@@ -249,10 +250,10 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   const alt=ZP[n]||{},tg=!!(document.getElementById('zp-t-'+key)||{}).checked;ZP[n]={pe,preis,inh:pe==='Packung'?inh:'',inhE:pe==='Packung'?val('zp-ie-'+key):''};if(tg){ZP[n].tag=true;ZP[n].hist=alt.tag&&alt.preis===preis&&alt.hist?alt.hist:[preis]}S.form='';toast('Einkaufspreis gespeichert: '+zpTxt(n)+'. Gilt für alle Gerichte.');render()}
  else if(d.form==='vtwahl'&&a){const e=E[+val('vt-ev')];if(!e)return;a.ev=e.i;logA(a,'Mit Termin verknüpft: '+fd(e.d)+' '+e.t);toast('Verknüpft. Hier Mieter*in, Mietzins und Vertrag eintragen.');go('deal',{ev:e.i})}
  else if(d.form==='vtneu'&&a){const va=a.b==='va',o=val('vt-o'),t=(val('vt-t')||'').trim();if(!t)return;
-  if(va){const x=vaDoppelt(t,val('vt-d'));if(x){toast(vaDoppeltTxt(x));const el=document.getElementById('vt-t');if(el)el.focus();return}}
+  if(va){const x=vaDoppelt(t,val('vt-d'));if(x&&!frag(vaDoppeltFrage(x)))return}
   const e={cal:va?'va':'rb',d:val('vt-d'),von:val('vt-von')||'',bis:val('vt-bis')||'',t:va?t:(o?o+': ':'')+t,o,b:a.b,i:E.length};
   if(va)e.web=false;else{e.st='angefragt';e.miete=true}
-  E.push(e);if(va)VA_E[vaName(e)]=e;a.ev=e.i;logA(a,'Termin angelegt und verknüpft: '+fd(e.d)+' '+e.t);
+  E.push(e);if(va)VA_E[vaId(e)]=e;a.ev=e.i;logA(a,'Termin angelegt und verknüpft: '+fd(e.d)+' '+e.t);
   toast('Termin im Kalender angelegt ('+(va?'Veranstaltungen':'Raumbelegung, angefragt')+') und mit der Aufgabe verknüpft.');go('deal',{ev:e.i})}
  else if(d.form==='packneu'&&a){const neu=(val('pk-t')||'').split(';').map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean).filter((t,i,l)=>l.findIndex(y=>y.toLowerCase()===t.toLowerCase())===i).filter(t=>!a.pack.some(p=>p.t.toLowerCase()===t.toLowerCase()));if(!neu.length){toast('Steht schon auf der Packliste.');return}neu.forEach(t=>a.pack.push({t,ok:false}));logA(a,'Packliste ergänzt: '+neu.join(', '));
   const cb=document.getElementById('pk-v'),v=a.vl&&VL.find(y=>y.id===a.vl);let m=neu.length>1?neu.length+' Sachen zur Packliste hinzugefügt.':'Zur Packliste hinzugefügt.';
@@ -283,11 +284,11 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   const andr=o==='anderer Ort'?[(val('nv-on')||'').trim(),(val('nv-ow')||'').trim()]:null;
   if(andr&&!andr[1]){toast('Bitte bei „Wo genau?“ eintragen, wo der Ort ist.');const x=document.getElementById('nv-ow');if(x)x.focus();return}
   const oA=andr?andr.filter(Boolean).join(', '):o;
-  if(rg.kal==='va'){const x=vaDoppelt(name,dd);if(x){toast(vaDoppeltTxt(x));const el=document.getElementById('nv-t');if(el)el.focus();return}}
+  if(rg.kal==='va'){const x=vaDoppelt(name,dd);if(x&&!frag(vaDoppeltFrage(x)))return}
   if(raum&&!f.dataset.trotz){const k=nvKonflikt({d:dd,o,von,bis});if(k.length){const w=document.getElementById('nv-warn');w.innerHTML=nvWarnHtml(k);w.scrollIntoView({block:'center'});return}}
   // Kalendereintrag nach Regel: Öffentlich → „Veranstaltungen“ (nicht auf der Webseite, bis freigegeben) + Raum vormerken; Privat → „Raumbelegung“, ohne Raum „Allgemein“
   let ev=null,kal='';const rbSt=v.b==='vm'?'angefragt':'optioniert',rbE=()=>{const x={cal:'rb',d:dd,von,bis,t:o+': '+name,o,st:rbSt,b:v.b,i:E.length,wer:S.me};if(v.b==='vm')x.miete=true;if(f.dataset.trotz&&f.dataset.grund)x.ausn={grund:f.dataset.grund,wer:S.me,am:now()};E.push(x);return x};
-  if(rg.kal==='va'){ev={cal:'va',d:dd,von,bis,t:name,o:oA,web:false,b:v.b,i:E.length,wer:S.me};E.push(ev);VA_E[vaName(ev)]=ev;kal='„Veranstaltungen“';
+  if(rg.kal==='va'){ev={cal:'va',d:dd,von,bis,t:name,o:oA,web:false,b:v.b,i:E.length,wer:S.me};E.push(ev);VA_E[vaId(ev)]=ev;kal='„Veranstaltungen“';
    if(raum){const r0=rbE();if(ev)r0.va=ev.i;kal+=' und „Raumbelegung“ – '+ST[rbSt]}}
   else if(raum){ev=rbE();kal='„Raumbelegung“ – '+ST[rbSt]}
   else{ev={cal:'te',d:dd,von,bis,t:name,b:v.b,i:E.length,wer:S.me};if(oA)ev.o=oA;E.push(ev);kal='„Allgemein“'}
@@ -298,8 +299,8 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   v.items.filter(i=>i.typ==='Einsatz').forEach(i=>T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',datum:dd,von,bis,frist:dd,notiz:'Uhrzeit ist die Zeit der Veranstaltung. Bitte nach der Zeitleiste anpassen.'}));
   {const ks=[...f.querySelectorAll('input[name=bst]:checked')].map(x=>x.value);if(o)par.notiz+=' Ort: '+o+'.';if(ks.length)bstAdd(par,ks,weg);
    // Neue Veranstaltung gleich in GEMA & KSK und Finanzen fuehren, sonst hat „Bei der GEMA anmelden“ kein Arbeitsfeld (Fund Oezkan 13.12.2026)
-   if(ev&&ev.cal==='va'){const vn=vaName(ev);if(!VERANST.includes(vn)){VERANST.splice(Math.max(0,VERANST.length-1),0,vn);FIN[vn]=FIN[vn]||[]}if(!VD[vn])VD[vn]={gema:ks.includes('M'),setlist:ks.includes('M')?'offen':'nicht',gaeste:'',preis:'',ksk:ks.includes('Ü'),gtyp:'ohne',gage:'',kuenstler:''}}}
-  if(v.b==='ft'){const w=((f.querySelector('#nv-ftw')||{}).value||'').trim();if(w){par.notiz+=' Wunsch der Kundschaft: '+w+'.';if(ev)ftk(vaName(ev)).wunsch=w}}
+   if(ev&&ev.cal==='va'){const vn=vaId(ev);if(!VERANST.includes(vn)){VERANST.splice(Math.max(0,VERANST.length-1),0,vn);FIN[vn]=FIN[vn]||[]}if(!VD[vn])VD[vn]={gema:ks.includes('M'),setlist:ks.includes('M')?'offen':'nicht',gaeste:'',preis:'',ksk:ks.includes('Ü'),gtyp:'ohne',gage:'',kuenstler:''}}}
+  if(v.b==='ft'){const w=((f.querySelector('#nv-ftw')||{}).value||'').trim();if(w){par.notiz+=' Wunsch der Kundschaft: '+w+'.';if(ev)ftk(vaId(ev)).wunsch=w}}
   toast((ev?'Termin eingetragen in '+kal+'. ':'')+A.filter(x=>x.parent===par.id).length+' Teilaufgaben angelegt – mit gestaffelten Fristen, Zuständigkeit und Vertretung.');if(v.b==='ft'&&ev&&canFt())go('foodtruck',{ftv:ev.i});else go('aufgabe',{a:par.id})}
  else if(d.form==='bst'){const par=A.find(x=>x.id===+d.id),ks=[...f.querySelectorAll('input[name=bst]:checked:not(:disabled)')].map(x=>x.value);if(!ks.length){toast('Bitte mindestens einen Baustein anhaken.');return}const n=bstAdd(par,ks);S.form='';toast(n+' Teilaufgaben angelegt.');render()}
  else if(d.form==='naschreiben'){const an={alle:!!(document.getElementById('na-alle')||{}).checked,b:[...f.querySelectorAll('[name=na-b]:checked')].map(x=>x.value),p:[...f.querySelectorAll('[name=na-p]:checked')].map(x=>x.value)};
@@ -331,7 +332,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   const nt=T({ersteller:S.me,t:'Zumieten: '+m+' × '+n+' für '+wof,b:'ht',art:'Einkauf',frist:t.datum?dPlus(t.datum,-7)<HEUTE?HEUTE:dPlus(t.datum,-7):'',
    notiz:'Angefragt von '+pn(S.me)+' für „'+t.t+'“. Bestell-Mail (Entwurf) an '+bei+': Hallo, wir möchten '+(t.datum?'für den '+fd(t.datum)+' ':'')+m+' × '+n+' mieten. Bitte schickt uns ein Angebot mit Preis, Abholung und Rückgabe. Viele Grüße, SGDV e.V.'});
   nt.parent=null;logA(t,'Von außen ausleihen angefragt: '+m+' × '+n+' (bei '+bei+')');toast('Angefragt: '+m+' × '+n+'. Haus und Technik kümmert sich darum.');render()}
- else if(d.form==='evres'){const e=E[+d.ev],v=vaName(e),x=INV.find(i=>i.id===+val('er-x'));if(!e||!x)return;
+ else if(d.form==='evres'){const e=E[+d.ev],v=vaId(e),x=INV.find(i=>i.id===+val('er-x'));if(!e||!x)return;
   if(x.st==='reparatur'){toast(x.n+' ist gerade in Reparatur.');return}const am=(x.res=x.res||[]).filter(z=>z.d===e.d);
   {const vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(x,e.d):0;if(vl&&am.length+vl>=(+x.m||1)){toast((x.n+' ist am '+fd(e.d)+' '+vlBelegtText(x,e.d,e.d).join(', ')).replace(/\.?$/,'.'));return}}
   if(am.length>=(+x.m||1)){toast(x.n+' ist am '+fd(e.d)+' schon reserviert für „'+am[0].z+'“. Sprich dich mit '+pn(am[0].p)+' ab.');return}

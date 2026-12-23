@@ -25,7 +25,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
    const r=new FileReader();r.onerror=()=>toast('Die Datei konnte nicht gelesen werden.');r.onload=()=>{o.url=r.result;o.name=fl.name;toast('Hochgeladen: '+fl.name);render()};r.readAsDataURL(fl);return}
   if(d.wf==='link'&&el.value.trim()&&!/^https?:\/\//.test(el.value.trim())){toast('Der Link muss mit https:// beginnen.');return}
   o[d.wf]=el.value.trim();toast('Gespeichert.');if(d.wf==='bild'||d.wf==='st')render();return}
- if(d.fta){const e=E[+d.ftv];if(!e||!(canFt()||A.some(t=>open(t)&&t.p===S.me&&afEv(t)===e))||(d.fta==='kontakt'&&!canFt()))return;const k=ftk(vaName(e));if(d.fta==='wunsch')k.wunsch=el.value.trim();else (k.anf||(k.anf={}))[d.fta]=el.value.trim();toast('Gespeichert.');return}
+ if(d.fta){const e=E[+d.ftv];if(!e||!(canFt()||A.some(t=>open(t)&&t.p===S.me&&afEv(t)===e))||(d.fta==='kontakt'&&!canFt()))return;const k=ftk(vaId(e));if(d.fta==='wunsch')k.wunsch=el.value.trim();else (k.anf||(k.anf={}))[d.fta]=el.value.trim();toast('Gespeichert.');return}
  if(d.act==='eapkto'){const x=eapObj(d.q,d.id);if(!x||!darfIn('fi'))return;let v=el.value.trim();if(d.f==='iban'){v=v.toUpperCase().replace(/\s+/g,'');if(v&&!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(v)){toast('Die IBAN sieht nicht richtig aus. Bitte prüfen.');return}el.value=v}x[d.f]=v;toast(eapName(x)+': '+(d.f==='iban'?'IBAN':'Kontoinhaber*in')+' gespeichert.');return}
  if(d.act==='exeap'||d.act==='exerk'){const x=eapObj(d.q,d.id);if(!x||!darfIn('fi'))return;if(d.act==='exeap')x.eap=el.checked;else x.eapErk=el.checked?eapJahr():'';toast(eapName(x)+': '+(d.act==='exeap'?(el.checked?'bekommt die Ehrenamtspauschale.':'bekommt keine Ehrenamtspauschale mehr.'):(el.checked?'Erklärung '+eapJahr()+' liegt vor.':'Erklärung '+eapJahr()+' fehlt.')));render();return}
  if(d.prf||d.prda){prAendern(el,d);return}
@@ -35,7 +35,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  if(d.gklag){const g=gkG(d.id),v=el.value===''?null:+el.value;if(d.j==='')g.lag=v;else g.z[+d.j].lag=v;S.form='';S.gkOffen=g.id;toast(v?'Verbunden mit „'+LAG.find(x=>x.id===v).n+'“.':v===0?'Gemerkt: kommt nicht aus dem Lager.':'Zuordnung entfernt.');render();return}
  if(d.lag){const l=LAG.find(x=>x.id===+d.id);l[d.lag]=d.lag==='st'?el.value:el.value===''?'':Math.max(0,+el.value);if(d.lag==='ek'){l.pst='';l.stand=now().split(',')[0]}if(d.lag==='ist'||d.lag==='soll')lagSync(l,S.me);if(d.lag==='ist')lagGez=now()+' ('+pn(S.me)+')';
   const a=document.activeElement,q=a&&a.dataset&&a.dataset.lag?'[data-lag="'+a.dataset.lag+'"][data-id="'+a.dataset.id+'"]':null;render();if(q){const n=document.querySelector(q);if(n)n.focus()}return}
- if(d.ftk){const k=ftk(vaName(E[S.ftv]));if(d.ftk==='diesel')k.diesel=el.value;else k.gs[+d.j][d.ftk]=el.value;render();return}
+ if(d.ftk){const k=ftk(vaId(E[S.ftv]));if(d.ftk==='diesel')k.diesel=el.value;else k.gs[+d.j][d.ftk]=el.value;render();return}
  if(d.act==='kriterium'&&a){a.kriterien=a.kriterien||[];if(a.kriterien[+d.i])a.kriterien[+d.i].ok=el.checked;logA(a,(el.checked?'Checkliste abgehakt: ':'Checkliste wieder offen: ')+(a.kriterien[+d.i]||{}).t);render()}
  else if(d.act==='fs'&&a){if(el.value==='erledigt'&&a.erl==='autor'&&S.me!==(a.ersteller||a.p)&&!ADMINS.includes(S.me)){toast('Abhaken darf nur '+pn(a.ersteller||a.p)+'.');render();return}if(el.value==='erledigt'&&a.erl==='jeder'){toast('Hier hakt jede Person für sich ab, siehe unten.');render();return}if(el.value==='erledigt'){render();const b=document.createElement('button');b.type='button';b.hidden=true;b.dataset.act='fserledigt';b.dataset.id=a.id;document.body.appendChild(b);b.click();b.remove();return}a.fs=el.value;logA(a,'Fortschritt: '+FS[el.value]);toast('Fortschritt: '+FS[el.value]);render()}
  else if(d.act==='ks'&&a){a.ks=el.value==='–'?'':el.value;logA(a,'Kostenstelle: '+el.value);toast('Kostenstelle gespeichert.');render()}
@@ -73,7 +73,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.dlf){dl(E[+d.ev]).ff[d.dlf]=el.value}
  else if(d.ksa){KSA.satz=el.value;render()}
  else if(d.vo){S.vo=el.value;S.form='';render()}
- else if(d.vd){const v=VERANST[+d.va],x=VD[v];{const dd=dealVon(v);if(dd)vtFass(VA_E[v]||E.find(z=>z.cal==='va'&&vaName(z)===v),dd)}x[d.vd]=el.type==='checkbox'?el.checked:el.value;{const dd=dealVon(v);if(dd){if(d.vd==='preis')dd.preis=el.value;if(d.vd==='kuenstler')dd.partner=el.value}}if(d.vd==='gema'&&x.gema&&x.setlist==='nicht')x.setlist='offen';
+ else if(d.vd){const v=VERANST[+d.va],x=VD[v];{const dd=dealVon(v);if(dd)vtFass(VA_E[v]||E.find(z=>z.cal==='va'&&vaId(z)===v),dd)}x[d.vd]=el.type==='checkbox'?el.checked:el.value;{const dd=dealVon(v);if(dd){if(d.vd==='preis')dd.preis=el.value;if(d.vd==='kuenstler')dd.partner=el.value}}if(d.vd==='gema'&&x.gema&&x.setlist==='nicht')x.setlist='offen';
   if((d.vd==='gage'||d.vd==='gtyp')&&(x.gtyp==='fest'||x.gtyp==='anteil'))gagePlan(v,'Gage '+(x.kuenstler||''),x.gage);render()}
  else if(d.act==='erl'&&a){a.erl=el.value;logA(a,'Abhaken: '+ERL[a.erl]);render()}
  else if(d.act==='mitadd'&&a&&el.value){a.mit.push(el.value);logA(a,pn(el.value)+' dazugenommen');render()}

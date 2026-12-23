@@ -18,13 +18,13 @@ function hyFeld(a,typ){const alt=a.hy!=null?HYGIENE.find(x=>x.id===a.hy):null;le
 // Werbung je Veranstaltung (Oezkan 13.12.2026): Plakat, Druck, Instagram. Einmal gespeichert in WB[key], jede Aufgabe zeigt ihren Teil.
 // Alle sehen es; eintragen kann, wer eine passende Aufgabe uebernommen hat (oder wz). Der Sharepic-Generator bleibt Sonderwerkzeug.
 const WB={};
-function wbKey(a){if(a.wv)return a.wv;const e=afEv(a);if(e&&e.cal==='va')return vaName(e);return afVa(a,null)||('a'+(a.parent||a.id))}
+function wbKey(a){if(a.wbVa)return a.wbVa;const e=afEv(a);if(e&&e.cal==='va')return vaId(e);return afVa(a,null)||('a'+(a.parent||a.id))}
 function wbObj(k){return WB[k]||(WB[k]={plakat:{},druck:{},insta:{}})}
 function wbDarf(k){return wz()||A.some(t=>open(t)&&t.p===S.me&&wbKey(t)===k)}
 function wbBild(o,alt){return o&&o.url?(/^data:image\//.test(o.url)?'<img src="'+o.url+'" alt="'+esc(alt)+'" style="max-width:220px;max-height:300px;border:1px solid var(--line);border-radius:6px;display:block;margin:6px 0">':'<p style="margin:6px 0">📄 '+esc(o.name||'Datei')+'</p>'):''}
 function wbFeld(a,teil){const k=wbKey(a),w=wbObj(k),q=s=>' data-wb="'+teil+'" data-wk="'+esc(k)+'"',
   inp=(f,l,t,ph,wd)=>'<label'+(wd?'':' class="grow"')+'>'+l+'<input'+q()+' data-wf="'+f+'" value="'+esc(w[teil][f]||'')+'"'+(t?' type="'+t+'"':'')+(ph?' placeholder="'+esc(ph)+'"':'')+(wd?' style="width:'+wd+'px"':'')+'></label>',
-  row=c=>'<div class="row" style="align-items:flex-end;flex-wrap:wrap">'+c+'</div>',datei=(l,acc)=>'<label>'+l+'<input type="file" accept="'+acc+'"'+q()+' data-wbfile="1"></label>',ti='<p class="muted" style="margin:0 0 6px;font-size:.875rem">Werbung für: '+esc(k.charAt(0)==='a'&&/^a\d+$/.test(k)?a.t:k)+'</p>';
+  row=c=>'<div class="row" style="align-items:flex-end;flex-wrap:wrap">'+c+'</div>',datei=(l,acc)=>'<label>'+l+'<input type="file" accept="'+acc+'"'+q()+' data-wbfile="1"></label>',ti='<p class="muted" style="margin:0 0 6px;font-size:.875rem">Werbung für: '+esc(k.charAt(0)==='a'&&/^a\d+$/.test(k)?a.t:vaT(k))+'</p>';
  if(teil==='plakat'){const x=w.plakat;return '<section class="panel"><h3>Plakat</h3>'+ti+wbBild(x,'Plakat')+row(datei(x.url?'Plakat ersetzen (PDF oder Bild)':'Plakat hochladen (PDF oder Bild)','application/pdf,image/*'))+
   row(inp('gegen','Text gegengelesen von (freiwillig)','','z. B. Deniz')+'<label>Stand<select'+q()+' data-wf="st"><option value="">Entwurf</option><option value="fertig"'+(x.st==='fertig'?' selected':'')+'>fertig</option></select></label>')+'</section>'}
  if(teil==='druck'){const x=w.druck,pl=w.plakat;return '<section class="panel"><h3>Druck</h3>'+ti+(pl.url?'<p class="muted" style="margin:0">Plakat'+(pl.st==='fertig'?' (fertig)':' (Entwurf)')+':</p>'+wbBild(pl,'Plakat'):'<p class="muted">Noch kein Plakat hochgeladen.</p>')+
