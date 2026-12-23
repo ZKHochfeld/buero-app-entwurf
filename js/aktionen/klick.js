@@ -1,7 +1,7 @@
 // Was beim Klicken passiert (alle Knöpfe mit data-act)
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.tagName==='SELECT'||el.type==='checkbox')return;
  if(el.dataset.act==='fragja'||el.dataset.act==='fragnein'){fragZu(el.dataset.act==='fragja');return}
- if(!fragNochmal){JA.clear();if(KLICK_SCHUTZ.includes(el.dataset.act)&&Date.now()-renderZeit<400)return}
+ if(!fragNochmal){JA.clear();if(KLICK_SCHUTZ.includes(el.dataset.act)&&Date.now()-renderZeit<400&&!klickNachholen)return}
  fragQuelle=Object.assign({},el.dataset);setTimeout(()=>{fragQuelle=null});
  perPfad=!!el.closest('.crumb');const d=el.dataset,act=d.act,a=S.a&&A.find(x=>x.id===S.a);if(act&&act!=='vgneu'&&act!=='vganlegen')S.vgFrage=null;
  {const mf=(d.f||'').match(/^gk(?:del|l)?(\d+)(?:-\d+)?$/);if(act==='form'&&mf)S.gkOffen=+mf[1]}

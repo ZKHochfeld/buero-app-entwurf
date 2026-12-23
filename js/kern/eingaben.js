@@ -1,0 +1,42 @@
+// Eingaben und Bedienung über den Neuaufbau der Seite retten (CL-011, CL-012, 23.12.2026).
+// render() baut die Seite bei jeder Änderung neu. Was in einem Formular getippt, aber noch nicht abgeschickt ist, steht nur im Feld
+// und wäre danach weg. Hier wird es vorher eingesammelt und danach wieder eingesetzt, aber nur auf derselben Seite,
+// nur bei unverändertem Ausgangswert und nie im Formular, das gerade abgeschickt wurde.
+let eingSeite='',eingKlick='',eingAendert=false,eingZiel=null,klickNachholen=false;
+// Knöpfe ohne Formular, die Felder auslesen: deren Felder sind danach erledigt
+const EING_FERTIG={kontoset:/^ck-konto/,kaus:/^k-/,ppok:/^pp-/,finstook:/^sto-/,rbok:/^rb-/,belbez:/^bbz-/,spok:/^sp-text/};
+const eingOrt=()=>JSON.stringify([S.me,navSnap()]);
+const eingFest=el=>el.type==='checkbox'||el.type==='radio';
+const eingWert=el=>eingFest(el)?el.checked:el.value;
+const eingStart=el=>eingFest(el)?el.defaultChecked:el.tagName==='SELECT'?((([...el.options].find(o=>o.defaultSelected)||el.options[0])||{}).value||''):el.defaultValue;
+// Alle freien Felder mit einem Namen, unter dem sie nach dem Neuaufbau wiederzufinden sind. Felder mit data-… speichern selbst.
+function eingFelder(){const n={},r=[],kf=new Map();
+ document.querySelectorAll('#app form[data-form]').forEach(f=>{const ds=Object.assign({},f.dataset);delete ds.trotz;delete ds.grund;const k=JSON.stringify(ds);n[k]=(n[k]||0)+1;kf.set(f,k+n[k])});
+ document.querySelectorAll('#app input,#app select,#app textarea').forEach(el=>{if(Object.keys(el.dataset).length||['hidden','submit','button'].includes(el.type))return;
+  const f=el.closest('form[data-form]');if(!f&&!el.id)return;const k=(f?kf.get(f):'')+'|'+(el.id||(el.name||el.type)+(eingFest(el)?el.value:''));n[k]=(n[k]||0)+1;r.push({k:k+'|'+n[k],el,f})});return r}
+function eingMerken(){if(!S.me||eingSeite!==eingOrt())return [];const weg=EING_FERTIG[eingKlick];
+ return eingFelder().filter(x=>!(fragForm&&x.f===fragForm)&&!(weg&&weg.test(x.el.id))&&(x.el.type==='file'?x.el.files.length:eingWert(x.el)!==eingStart(x.el)))
+  .map(x=>({k:x.k,el:x.el,w:eingWert(x.el),s:eingStart(x.el),akt:x.el===document.activeElement&&/^(text|search|tel|url|password|textarea)$/.test(x.el.type)?[x.el.selectionStart,x.el.selectionEnd]:null}))}
+function eingZurueck(alt){eingSeite=S.me?eingOrt():'';if(!alt.length)return;const neu=new Map(eingFelder().map(x=>[x.k,x.el])),da=[];
+ alt.forEach(a=>{const el=neu.get(a.k);if(!el||el.type!==a.el.type)return;if(el.type==='file'){el.replaceWith(a.el);return}
+  if(eingStart(el)!==a.s||(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===a.w)))return;da.push([el,a])});
+ const setz=()=>da.forEach(([el,a])=>{if(eingFest(el))el.checked=a.w;else el.value=a.w});setz();
+ // Felder, die beim Ändern andere ein- oder ausblenden, das noch einmal tun lassen; danach die Werte erneut setzen
+ da.forEach(([el])=>{if(el.onchange)el.onchange(new Event('change'))});setz();
+ da.forEach(([el,a])=>{if(a.akt)try{el.setSelectionRange(a.akt[0],a.akt[1])}catch(e){}})}
+
+// Ein Bedienelement beschreiben und nach dem Neuaufbau wiederfinden
+const elMerk=el=>({tag:el.tagName,id:el.id,ds:Object.assign({},el.dataset),txt:el.tagName==='BUTTON'?el.textContent.trim():null,leiste:!!el.closest('.tabbar')});
+function elFinde(m){const p=[...document.querySelectorAll('#app '+m.tag.toLowerCase())].filter(el=>(!m.id||el.id===m.id)&&!!el.closest('.tabbar')===m.leiste&&Object.keys(m.ds).every(k=>el.dataset[k]===m.ds[k])&&Object.keys(el.dataset).length===Object.keys(m.ds).length);
+ return p.find(x=>m.txt===null||x.textContent.trim()===m.txt)||p[0]}
+// Wer ein Feld ändert und dann Tab drückt oder woanders hinklickt, löst zuerst „change“ aus. Baut das die Seite neu, liefe der Sprung oder Klick ins Leere.
+document.addEventListener('change',()=>{eingAendert=true;setTimeout(()=>{eingAendert=false})},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');eingKlick=b?b.dataset.act:'';setTimeout(()=>{eingKlick=''});if(e.isTrusted)eingZiel=null},true);
+document.addEventListener('keydown',e=>{const el=document.activeElement;eingZiel=e.key==='Tab'&&!e.altKey&&!e.ctrlKey&&el&&$('#app').contains(el)?{tab:e.shiftKey?-1:1,el,m:elMerk(el)}:null},true);
+document.addEventListener('mousedown',e=>{const el=e.button===0&&e.target.closest&&e.target.closest('#app button,#app a,#app input,#app select,#app textarea');eingZiel=el?{el,m:elMerk(el),x:e.clientX,y:e.clientY}:null},true);
+document.addEventListener('mouseup',e=>{const z=eingZiel;if(!z||!z.weg||z.tab)return;const nah=Math.abs(e.clientX-z.x)<10&&Math.abs(e.clientY-z.y)<10;
+ setTimeout(()=>{if(eingZiel!==z)return;eingZiel=null;const el=nah&&elFinde(z.m);if(!el||el.disabled)return;if(/^(BUTTON|A)$/.test(el.tagName)||eingFest(el)){klickNachholen=true;try{el.click()}finally{klickNachholen=false}}})},true);
+function eingWeiter(){const z=eingZiel;if(!z||!eingAendert||z.el.isConnected)return;z.weg=true;
+ setTimeout(()=>{if(z.tab){eingZiel=null;const da=elFinde(z.m);if(!da)return;
+   const l=[...document.querySelectorAll('#app button,#app a[href],#app input,#app select,#app textarea,#app summary,#app [tabindex]')].filter(x=>!x.disabled&&x.tabIndex>=0&&x.getClientRects().length),n=l[l.indexOf(da)+z.tab];if(n&&l.includes(da)){n.focus();if(n.select&&n.tagName==='INPUT')n.select()}}
+  else{const el=elFinde(z.m);if(el&&/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)&&!eingFest(el))el.focus({preventScroll:true})}})}

@@ -1,18 +1,18 @@
 // Zeichnen der Seite (render), Fokus, Rückfrage-Fenster
 function render(){let v;render.n=(render.n||0)+1;if($('#toast').hidden)document.documentElement.style.removeProperty('--meldung');pflichtAufgaben();
  // Fokus merken, damit er nach dem Neuaufbau wieder auf demselben Bedienelement liegt (Tastatur, Vorlese-Programme)
- const ae=document.activeElement,merk=ae&&ae!==document.body&&$('#app').contains(ae)?{tag:ae.tagName,id:ae.id,ds:Object.assign({},ae.dataset),txt:ae.tagName==='BUTTON'?ae.textContent.trim():null,leiste:!!ae.closest('.tabbar')}:null;
+ const ae=document.activeElement,merk=ae&&ae!==document.body&&$('#app').contains(ae)?elMerk(ae):null;
  if(!S.me)v='<main id="inhalt" tabindex="-1">'+vLogin()+'</main>';
  else{const z=zg();if(z!=='team'){const ok=z==='einsatz'?['einsaetze','zeiten','hilfe','rueck','zdruck','zettel','nachrichten','nachricht'].concat(barTheke()?['bar','bardruck','bereich','aufgabe','journal']:[]):['projekt','einkauf','hilfe','aufgabe','journal','rueck','suche','nachrichten','nachricht'].concat(['inventar']);const aa=A.find(x=>x.id===S.a);
   // Thekenkräfte: nur der Bereich Bar und Gastronomie und dessen Aufgaben
   if(!ok.includes(S.view)||((S.view==='aufgabe'||S.view==='journal')&&!(z==='einsatz'?!!aa&&aa.b==='bg':ownTask(aa)))||(z==='einsatz'&&S.view==='bereich'&&S.b!=='bg'))S.view=ok[0]}
  // Kopf (mit Leiste, Mehr, Nachrichten) vor dem Inhalt; Inhalt in <main>, davor ein Sprunglink für die Tastatur
  v='<a class="skip" href="#inhalt">Zum Inhalt springen</a>'+header()+'<main id="inhalt" tabindex="-1">'+(S.vgFrage!=null?vgFrageHtml():'')+({start:vStart,bereich:vBereich,aufgabe:vAufgabe,neu:vNeu,kalender:vKalender,inventar:vInventar,etiketten:()=>vEtiketten(),verleih:()=>vVerleih(),vldruck:()=>vVlDruck(),einkauf:vEinkauf,zettel:vZettel,journal:vJournal,deal:vDeal,vertrag:vVertrag,bericht:vBericht,externe:vExterne,zeiten:vZeiten,uebergabe:vUebergabe,runde:vRunde,kiprot:vKiProt,hilfe:vHilfe,foodtruck:vFoodtruck,gerichte:vGerichte,bereiche:vBereiche,bereichverwaltung:vBereichVerwaltung,dokumente:vDokumente,cockpit:vCockpit,bar:vBar,bardruck:vBarDruck,ekdruck:vEkDruck,eapq:vEapQ,beidruck:()=>vBeiDruck(),satzung:()=>vSatzung(),protokolle:()=>vProtokolle(),protokoll:()=>vProtokoll(),protdruck:()=>vProtDruck(),fpdruck:vFpDruck,fpbel:vFpBel,fpue:vFpUe,zdruck:vZDruck,einsaetze:vEinsaetze,projekt:vProjekt,rueck:vRueck,suche:vSuche,nachrichten:vNachrichten,nachricht:vNachricht}[S.view]||vStart)().replace(['einsaetze','projekt'].includes(S.view)?'</h1>':'\u0000','</h1>'+naBox())+'</main>'+(S.view==='kalender'&&S.zFenster?zFensterHtml():'')}
- const zfTop=($('.zfenster')||{}).scrollTop||0;$('#app').innerHTML=v;const zfd=$('dialog.zfenster');if(zfd){try{zfd.showModal()}catch(e){}zfd.scrollTop=zfTop}
+ const zfTop=($('.zfenster')||{}).scrollTop||0;const eing=eingMerken();$('#app').innerHTML=v;eingZurueck(eing);const zfd=$('dialog.zfenster');if(zfd){try{zfd.showModal()}catch(e){}zfd.scrollTop=zfTop}
  // 10.12.2026: Seitentitel im Browser-Tab nennt die Seite (Screenreader sagen ihn an)
  {const h=(zfd&&zfd.querySelector('h1'))||$('#inhalt h1');document.title=(h&&S.me?h.textContent.trim()+' – ':'')+'Büro-App Kulturzentrum'}
  reiterTastatur();renderZeit=Date.now();kopfAbstand();if(S.view==='bereich'&&S.b==='va'&&S.tab==='presse')spDraw();
- ueberschriften();scrollBereiche();fokusNachRender(merk);
+ ueberschriften();scrollBereiche();fokusNachRender(merk);eingWeiter();
  // Aufklapp-Menüs am PC im Bild halten (rechts nicht über den Rand)
  document.querySelectorAll('.anker>.pop').forEach(p=>{if(getComputedStyle(p).position!=='absolute')return;const r=p.getBoundingClientRect(),zuweit=r.right-(document.documentElement.clientWidth-8);if(zuweit>0)p.style.left=(-zuweit)+'px'})}
 // Tabellen, die seitlich scrollen und nichts Bedienbares enthalten, mit der Tastatur erreichbar machen
@@ -29,8 +29,7 @@ function reiterTastatur(){document.querySelectorAll('[role="tablist"]').forEach(
 function fokusNachRender(merk){const fx=el=>{try{el.focus({preventScroll:true})}catch(e){}};
  if(S._fokus==='h1'){S._fokus=null;const h=document.querySelector('#inhalt h1');if(h){h.setAttribute('tabindex','-1');fx(h)}else{const m=$('#inhalt');if(m)fx(m)}return}
  if(!merk)return;
- const passt=[...document.querySelectorAll('#app '+merk.tag.toLowerCase())].filter(el=>(!merk.id||el.id===merk.id)&&!!el.closest('.tabbar')===merk.leiste&&Object.keys(merk.ds).every(k=>el.dataset[k]===merk.ds[k])&&Object.keys(el.dataset).length===Object.keys(merk.ds).length);
- const el=passt.find(x=>merk.txt===null||x.textContent.trim()===merk.txt)||passt[0];
+ const el=elFinde(merk);
  if(el)fx(el);else{const m=$('#inhalt');if(m)fx(m)}}
 // Aufgeklapptes Menü: Fokus auf den ersten Eintrag (Tastatur)
 function fokusIn(sel){const p=document.querySelector(sel);const b=p&&[...p.querySelectorAll('button,a[href]')].find(x=>x.offsetWidth>0);if(b)b.focus({preventScroll:true})}
