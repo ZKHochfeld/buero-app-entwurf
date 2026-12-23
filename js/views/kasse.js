@@ -21,7 +21,7 @@ function eapHtml(){const L=eapLeute(),fps=Object.keys(FP);
 function vEapQ(){const b=BEL.find(x=>x.id===S.eapQ);if(!b||!b.eap||!darfIn('fi'))return '<div class="wrap"><p class="muted">Keine Quittung gewählt.</p></div>';
  const t=b.teile[0],li='<span style="display:inline-block;min-width:220px;border-bottom:1px solid currentColor">&nbsp;</span>';
  return '<div class="wrap zettel"><div class="row noprint" style="margin-bottom:12px;flex-wrap:wrap"><button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="bereich" data-b="fi">Zurück zu Finanzen</button><span class="muted" style="font-size:.8125rem">Zweimal drucken: eine für die Person, eine unterschrieben in die Kasse bzw. zu den Belegen.</span></div>'+
- '<h1>Quittung Ehrenamtspauschale</h1><p class="k">Beleg Nr. '+b.id+' · '+fd(b.rdat)+'</p>'+
+ '<h1>Quittung Ehrenamtspauschale</h1><p class="k">Einreichung '+b.id+' · '+fd(b.rdat)+'</p>'+
  '<p><strong>'+esc(VEREIN.name)+'</strong><br>'+esc(VEREIN.anschrift)+'</p>'+
  '<p>Ich, <strong>'+esc(b.empf)+'</strong>, habe vom Verein eine Aufwandsentschädigung für meine ehrenamtliche Tätigkeit (Ehrenamtspauschale nach § 3 Nr. 26a EStG) in Höhe von</p>'+
  '<p style="font-size:1.25rem"><strong>'+eur(b.betrag)+'</strong> bar erhalten.</p>'+
