@@ -10,7 +10,7 @@ function einladung(a,e){return 'Betreff: Anfrage '+e.f+' – '+a.t+', '+fd(a.dat
 function extHtml(a){const e=a.ext&&EX.find(x=>x.id===a.ext);
  if(e)return '<section class="panel"><h3>Extern angefragt: '+esc(e.n)+' ('+esc(e.f)+')</h3>'+
   '<p>Antwort: <span class="chip'+(a.z==='zugesagt'?' ok':a.z==='abgesagt'?' crit':' warn')+'">'+(a.z==='angefragt'?'noch offen':a.z)+'</span></p>'+
-  '<p class="muted" style="font-size:.8125rem">Die Anfrage geht als Termineinladung aus Outlook an '+esc(e.k)+'. Die Antwort tragt ihr hier ein. In der echten App könnte das später von selbst passieren.</p>'+
+  '<p class="muted" style="font-size:.8125rem">Die Anfrage geht als Termineinladung per E-Mail an '+esc(e.k)+'. Die Antwort tragt ihr hier ein. In der echten App könnte das später von selbst passieren.</p>'+
   '<details><summary>Entwurf der Einladung ansehen</summary><p style="font-size:.8125rem;background:var(--surface-2);padding:8px;border-radius:8px;white-space:pre-line">'+esc(einladung(a,e))+'</p></details>'+
   '<div class="row" style="margin-top:8px">'+(a.z==='angefragt'?'<button class="small primary" data-act="extz" data-z="zugesagt">Zusage eingegangen</button><button class="small" data-act="extz" data-z="abgesagt">Absage eingegangen</button>':'')+'<button class="small" data-act="extweg">Andere Person wählen</button></div></section>';
  const pa=EX.filter(x=>!a.fach||x.f===a.fach),gest=!!(a.p&&a.stz&&a.stz.an);if(gest)return ''; // Nr. 06: wer gestempelt hat, bleibt drin

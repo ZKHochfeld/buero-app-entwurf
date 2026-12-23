@@ -77,7 +77,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
   if((d.vd==='gage'||d.vd==='gtyp')&&(x.gtyp==='fest'||x.gtyp==='anteil'))gagePlan(v,'Gage '+(x.kuenstler||''),x.gage);render()}
  else if(d.act==='erl'&&a){a.erl=el.value;logA(a,'Abhaken: '+ERL[a.erl]);render()}
  else if(d.act==='mitadd'&&a&&el.value){a.mit.push(el.value);logA(a,pn(el.value)+' dazugenommen');render()}
- else if(d.act==='extrow'&&el.value){const t=A.find(y=>y.id===+d.id),e2=EX.find(x=>x.id===+el.value);if(t&&e2){t.ext=e2.id;t.p='';t.z='angefragt';logA(t,e2.n+' (extern) per Outlook-Einladung angefragt');toast(e2.n+' angefragt.');render()}}
+ else if(d.act==='extrow'&&el.value){const t=A.find(y=>y.id===+d.id),e2=EX.find(x=>x.id===+el.value);if(t&&e2){t.ext=e2.id;t.p='';t.z='angefragt';logA(t,e2.n+' (extern) per Termineinladung angefragt');toast(e2.n+' angefragt.');render()}}
  else if(d.act==='done'&&a){a.done[d.p]=el.checked;const alle=[a.p].concat(a.mit).filter(Boolean);if(alle.every(x=>a.done[x])){a.fs='erledigt';logA(a,'Alle haben abgehakt')}else if(a.fs==='erledigt')a.fs='arbeit';logA(a,pn(d.p)+(el.checked?' hat abgehakt':' hat Haken entfernt'));render()}
  else if(d.azfoto&&el.files&&el.files[0]){const fl=el.files[0],v=d.azfoto;
   if(!/^image\//.test(fl.type)){toast('Bitte ein Foto wählen.');el.value='';return}

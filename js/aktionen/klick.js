@@ -145,7 +145,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   A.forEach(a=>{if(a.b===d.b&&a.p===S.me&&open(a)){a.p='';a.z='';logA(a,'Frei geworden, weil '+pn(S.me)+' den Bereich verlassen hat')}});S.form='';toast('Du hast den Bereich verlassen.');render()}
  else if(act==='bestaetigen'){const m=M.find(x=>x.b===d.b&&x.p===d.p&&x.status==='angefragt');if(m)m.status='aktiv';toast('Bestätigt. In echt bekommt die Person jetzt Zugang zu den geschützten Daten des Bereichs.');render()}
  else if(act==='exta'){const e=EX.find(x=>x.id===+d.x),st=aStand(a),er=ersatzOk(a,e.n+' (extern)');if(!er)return;
-  if(er.p)a.ueb={von:er.p,an:'',anN:e.n+' (extern)',durch:S.me,am:now(),anfrage:true};a.ext=e.id;a.p='';a.z='angefragt';logA(a,e.n+' (extern) per Outlook-Einladung angefragt'+(er.vor?' (statt '+er.vor+', hatte zugesagt)':''));
+  if(er.p)a.ueb={von:er.p,an:'',anN:e.n+' (extern)',durch:S.me,am:now(),anfrage:true};a.ext=e.id;a.p='';a.z='angefragt';logA(a,e.n+' (extern) per Termineinladung angefragt'+(er.vor?' (statt '+er.vor+', hatte zugesagt)':''));
   merke(e.n+' (extern) angefragt: „'+a.t+'“'+(er.vor?' (vorher '+er.vor+')':''),()=>aZurueck(a,st,'Anfrage an '+e.n+' zurückgenommen'),aZust(a));toastUndo('Einladung an '+e.n+' vorbereitet.'+(er.p?' '+er.vor+' bekommt einen Hinweis.':''));render()}
  else if(act==='extz'){a.z=d.z;logA(a,(d.z==='zugesagt'?'Zusage':'Absage')+' von '+exN(a.ext)+' eingetragen');toast('Eingetragen.');render()}
  else if(act==='extweg'){logA(a,'Externe Person entfernt: '+exN(a.ext));a.ext=null;a.z='';render()}
@@ -308,7 +308,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='bericht')go('bericht',{ev:+d.ev,bt:d.bt});
  else if(act==='monat')go('bericht',{bt:'monat',bm:S.gm||S.bm||'2026-11'});
  else if(act==='zxdel'){wegUndo(dl(E[+d.ev]).zx,d.k)}
- else if(act==='bmail'){const x=dl(E[+d.ev]);toast('Nur im Entwurf: Es wird nichts gesendet. In echt macht Power Automate ein PDF und schickt es erst nach deiner Freigabe'+(S.bt==='info'&&x.mail?' an '+x.mail:S.bt==='technik'?' an die Tontechnik':'')+'.')}
+ else if(act==='bmail'){const x=dl(E[+d.ev]);toast('Nur im Entwurf: Es wird nichts gesendet. In der echten App wird daraus ein PDF. Es geht erst nach deiner Freigabe'+(S.bt==='info'&&x.mail?' an '+x.mail:S.bt==='technik'?' an die Tontechnik':'')+' raus.')}
  else if(act==='vertrag'){S.vfass=null;const x=dl(E[+d.ev]);if(!x.vnr){x.vnr=String(++vnr).padStart(5,'0');x.vdat=HEUTE}if(x.vstat==='keiner')x.vstat='entwurf';go('vertrag',{ev:+d.ev,vo:''})}
  else if(act==='hilfe'){const t=A.find(y=>y.id===+d.id),x=t&&t.hilfe[+d.i];if(!x)return;x.st=d.z;
   if(d.z==='hilft'){if(t.p!==S.me&&!t.mit.includes(S.me))t.mit.push(S.me);logA(t,pn(S.me)+' hilft');toast('Danke! '+pn(x.von)+' bekommt sofort Bescheid. Du stehst jetzt bei „Weitere Personen“.')}
