@@ -80,3 +80,4 @@ Der ist noch nicht gebaut.
 
 `pruefung/wege-pruefen.js`: `index.html` im Browser öffnen, die Datei in die Konsole einfügen.
 Sie klickt als Alex, Mira und Nele alle Wege durch.
+`pruefung/breite-pruefen.js`: öffnet jede Seite bei sechs Breiten (320 bis 1280) und meldet, was rechts herausragt.

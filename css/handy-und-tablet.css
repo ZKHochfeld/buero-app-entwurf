@@ -88,3 +88,8 @@ i.ek-z,i.ek-q,i.ek-f{font-style:normal;font-size:.65625rem;line-height:1.5;borde
  input[type=checkbox],input[type=radio]{width:22px;height:22px;flex:none}
  label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:36px;min-width:36px}
 }
+/* M07 (23.12.2026, B-01, B-02, D-03, D-04, CL-018): Nichts darf breiter sein als der Bildschirm. Felder und Zeilen dürfen schrumpfen, lange Schildchen umbrechen. Prüfen mit pruefung/breite-pruefen.js */
+@media (max-width:1023px){
+ label,.row,.panel{min-width:0;max-width:100%}
+ .chip{white-space:normal;max-width:100%}
+}
