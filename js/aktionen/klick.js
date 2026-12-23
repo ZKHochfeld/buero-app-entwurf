@@ -195,7 +195,10 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   if(d.v==='woche'&&S.calView!=='woche'&&t.slice(0,7)!==mon)S.calTag=HEUTE.slice(0,7)===mon?HEUTE:mon+'-01';
   if(d.v!=='woche'&&S.calView==='woche')S.calM={y:+t.slice(0,4),m:+t.slice(5,7)-1};
   S.calView=d.v;render()}
- else if(act==='calheute'){S.calTag=HEUTE;S.calM={y:+HEUTE.slice(0,4),m:+HEUTE.slice(5,7)-1};render()}
+ else if(act==='calheute'){S.calTag=HEUTE;S.calM={y:+HEUTE.slice(0,4),m:+HEUTE.slice(5,7)-1};const mo=!['liste','woche'].includes(S.calView);if(mo)S.monTag=HEUTE;render();
+  // Sichtbar hinspringen: im Monat zum Tagesfeld (Termine stehen darunter), sonst zum heutigen oder nächsten Tag mit Terminen
+  const z=mo?document.querySelector('.mon .tag.heute'):[...document.querySelectorAll('.day[data-tag]')].find(x=>x.dataset.tag>=HEUTE);if(z)z.scrollIntoView({block:mo?'center':'start'});
+  if(!mo&&(!z||z.dataset.tag!==HEUTE))toast('Heute steht nichts in den eingeblendeten Kalendern.'+(z?' Der nächste Termin ist am '+fd(z.dataset.tag):''))}
  else if(act==='caltag'){S.calTag=d.d;S.calBer='tag';S.calM={y:+d.d.slice(0,4),m:+d.d.slice(5,7)-1};render()}
  else if(act==='rbok'){const g=((document.getElementById('rb-grund')||{}).value||'').trim();if(!g){toast('Bitte kurz begründen, warum trotzdem.');const x=document.getElementById('rb-grund');if(x)x.focus();return}S.rbDraft.ausn={grund:g,wer:S.me,am:now()};rbSpeichern(S.rbDraft)}
  else if(act==='rbaendern'){S.rbWarn=false;render()}

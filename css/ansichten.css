@@ -127,9 +127,13 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mu
 .mev{border-left:3px solid var(--c);padding-left:4px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mev .evlink{font-size:.75rem;text-decoration:none}
 @media (max-width:640px){.mon{gap:2px}.mon .tag{min-height:58px;padding:2px}.mev .evlink{font-size:.625rem}.mev{border-left-width:2px;padding-left:2px}}
-/* Handy: Termine im Monatsblatt nur als Farbstrich, das ganze Tagesfeld ist der Knopf (Özkan 10.12.2026, Variante A) */
+/* Handy: Termine im Monatsblatt als kurzer Text (Özkan 23.12.2026, vorher nur Farbstrich), das ganze Tagesfeld ist der Knopf */
+.mk,.mplus{display:none}
 @media (max-width:640px){.mon .tag{position:relative}.mon button.nr::after{content:"";position:absolute;inset:0}
- .mev{height:4px;margin-top:3px;padding:0;border:0;border-radius:2px;background:var(--c);font-size:0;pointer-events:none}.mev>*{display:none}
+ .mon{margin-inline:-10px}.mev{white-space:normal;pointer-events:none;padding:0 0 0 3px;border-left-width:3px}.mev>*{display:none}.mev.mweg{display:none}
+ .mev .mk{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:.6875rem;line-height:1.2;hyphens:auto;overflow-wrap:break-word}.mev.solo .mk{-webkit-line-clamp:5}
+ .mon button.nr{min-height:22px;height:22px;padding:0 3px}
+ .mplus{display:block;font-size:.6875rem;color:var(--muted);padding-left:3px;margin-top:2px}
  .mon-hint{display:block;font-size:.8125rem;margin-top:6px}}
 .zettel h2{font-size:.9375rem;margin:14px 0 4px;border-bottom:2px solid var(--accent)}
 .zettel table td,.zettel table th{border:1px solid var(--line)}

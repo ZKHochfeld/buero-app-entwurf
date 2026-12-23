@@ -46,11 +46,12 @@ function evFehlt(e,k){if(e.cal==='th')return false;
  if(k==='gema'){const g=e.cal==='va'&&VD[vaId(e)];return !!g&&!!g.gema&&g.setlist!=='eingereicht'}
  if(k==='vertrag'){if(!canDeal(e)||!(e.cal==='va'||e.cal==='rb')||!evKommt(e))return false;const d=DEAL[e.i];return !d||d.vstat!=='unterschrieben'}
  return true}
+// Handy (Özkan 23.12.2026): im Tagesfeld steht der Titel als Text (.mk) statt nur ein Farbstrich; ab vier Terminen zwei und „+ n“
 function monatHtml(){const y=S.calM.y,m=S.calM.m,erster=new Date(y,m,1),off=(erster.getDay()+6)%7,tage=new Date(y,m+1,0).getDate();
  let h='<div class="mon">'+
  TAGE.map(t=>'<div class="kopf">'+t+'</div>').join('')+'<div class="leer"></div>'.repeat(off);
  for(let d=1;d<=tage;d++){const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),ev=kalE().filter(e=>eAn(e,iso)&&evFilter(e)).sort((a,b)=>(a.von||'').localeCompare(b.von||''));
-  h+='<div class="tag'+(iso===HEUTE?' heute':'')+(iso===S.monTag?' sel':'')+'"><button type="button" class="nr" data-act="montag" data-d="'+iso+'" aria-label="'+d+'. '+MONATE[m]+', '+(ev.length?ev.length+' Termin'+(ev.length>1?'e':''):'kein Termin')+'">'+d+'</button>'+ev.map(e=>{const c=CAL.find(x=>x.id===e.cal);return '<div class="mev" style="--c:'+c.c+'" title="'+esc((e.von?e.von+' ':'')+e.t)+'">'+(e.von?'<span class="mz">'+esc(e.von)+'</span> ':'')+evTitel(e)+'</div>'}).join('')+'</div>'}
+  h+='<div class="tag'+(iso===HEUTE?' heute':'')+(iso===S.monTag?' sel':'')+'"><button type="button" class="nr" data-act="montag" data-d="'+iso+'" aria-label="'+d+'. '+MONATE[m]+', '+(ev.length?ev.length+' Termin'+(ev.length>1?'e':''):'kein Termin')+'">'+d+'</button>'+ev.map((e,n)=>{const c=CAL.find(x=>x.id===e.cal);return '<div class="mev'+(ev.length===1?' solo':ev.length>3&&n>1?' mweg':'')+'" style="--c:'+c.c+'" title="'+esc((e.von?e.von+' ':'')+e.t)+'">'+(e.von?'<span class="mz">'+esc(e.von)+'</span> ':'')+'<span class="mt">'+evTitel(e)+'</span><span class="mk" aria-hidden="true">'+esc(e.cal==='rb'?ohneRaum(e):e.t)+'</span></div>'}).join('')+(ev.length>3?'<div class="mplus" aria-hidden="true">+ '+(ev.length-2)+'</div>':'')+'</div>'}
  h+='</div>';
  // 10.12.2026 (Özkan, Variante A): Tag antippen → Termine dieses Tages lesbar unter dem Monatsblatt
  const sel=S.monTag&&S.monTag.slice(0,7)===y+'-'+String(m+1).padStart(2,'0')?S.monTag:null;
@@ -80,7 +81,7 @@ function kalAnsichtHtml(){const a=['liste','woche','monat'].includes(S.calView)?
   '<h3 style="margin:0;text-align:center">'+titel+' · '+(ev.length?ev.length+' Termin'+(ev.length>1?'e':''):'kein Termin')+'</h3><button class="small" data-act="calsh" data-d="1" aria-label="'+(a==='woche'?'Nächste Woche':'Nächster Monat')+'">&#8250;</button></div>';
  if(a==='monat')return h+monatHtml();
  if(!ev.length)return h+'<p class="muted">In diesem Zeitraum steht nichts in den eingeblendeten Kalendern.</p>';
- [...new Set(ev.map(e=>e.d<von?von:e.d))].forEach(d=>{h+='<div class="day"><h3>'+fd(d)+(d===HEUTE?' · heute':'')+'</h3>'+ev.filter(e=>(e.d<von?von:e.d)===d).map(evHtml).join('')+'</div>'});
+ [...new Set(ev.map(e=>e.d<von?von:e.d))].forEach(d=>{h+='<div class="day" data-tag="'+d+'"><h3>'+fd(d)+(d===HEUTE?' · heute':'')+'</h3>'+ev.filter(e=>(e.d<von?von:e.d)===d).map(evHtml).join('')+'</div>'});
  return h}
 // Kalender: „Raum belegen“ – direkt in den Kalender „Raumbelegung“, mit Prüfung auf Doppelbelegung
 const RAEUME=['Saal','Gruppenraum','Hof','Küche','Büro'];
