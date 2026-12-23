@@ -29,7 +29,7 @@ function vmBelegHtml(){const c=CAL.find(x=>x.id==='rb'),alle=E.filter(e=>e.cal==
   if(e.miete)x+='<span class="chip">Vermietung</span>';else if(e.b&&e.b!=='vm'&&!modAus(e.b))x+='<span class="chip">'+esc(bb(e.b).name)+'</span>';
   const dl=e.miete&&canDeal(e),d=DEAL[e.i],vo=vorgangEv(e);
   if(dl)x+=!d?'<span class="chip warn">Deal fehlt</span>':'<span class="chip'+(d.vstat==='unterschrieben'?' ok':' warn')+'">Mietvertrag: '+VSTAT[d.vstat]+'</span>'+vtAendChip(e,d);
-  if(evKommt(e)&&(e.st==='optioniert'||e.st==='angefragt')&&canFg('vm'))x+='<button class="small" data-act="fest" data-i="'+e.i+'">Fest buchen</button>';
+  if(evKommt(e)&&(e.st==='optioniert'||e.st==='angefragt')&&raumDarf())x+='<button class="small" data-act="fest" data-i="'+e.i+'">Fest buchen</button>';
   return '<div class="ev" style="--c:'+c.c+'"><time>'+fd(e.d)+(e.von?' '+zeitE(e):'')+'</time><span class="main" style="min-width:0;flex:1">'+evNameLink(e,'<strong>'+esc(ohneRaum(e))+'</strong>')+(e.o?' <span class="muted">· '+esc(e.o)+'</span>':'')+'</span>'+x+'</div>'};
  let h='';
  if(k.length)h+='<div class="box crit" style="margin-bottom:10px">'+k.map(p=>'<p><strong>Mögliche Doppelbelegung:</strong> '+fd(p[0].d)+', '+esc(p[0].o)+': „'+esc(ohneRaum(p[0]))+'“ ('+p[0].von+'–'+p[0].bis+') und „'+esc(ohneRaum(p[1]))+'“ ('+p[1].von+'–'+p[1].bis+')'+ausnHtml(p)+'</p>').join('')+'</div>';
@@ -62,14 +62,14 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
  const vaB=b.id==='va',vmB=b.id==='vm',az=fin||vaB||vmB;
  if(fin)h+='<div class="box '+(z.some(m=>m.r==='Vertretung')?'':'crit')+'" style="margin:10px 0"><strong>Finanzen: Admin und Mitglied sind getrennt.</strong><br><span class="muted">Aktive Finanzmitglieder erhalten automatisch Adminrechte. Alex ist unabhängig davon Admin.</span>'+(!z.some(m=>m.r==='Vertretung')?'<br><strong>Risiko: Für Finanzen fehlt eine Vertretung.</strong>':'')+'</div>';
  if(!az)h+=k;
- h+='<div class="tabs" role="tablist">'+(fin?[['cockpit','Cockpit'],['geld','Geld'],['fp','Förderprojekte'],['aufgaben','Aufgaben im Bereich'],['ablaeufe','Abläufe'],['gema','GEMA & KSK'],['leute','Team']]:vaB?[['termine','Termine'],['aufgaben','Aufgaben im Bereich'],['ablaeufe','Abläufe']].concat(darfIn('va')||darfIn('fi')?[['gema','GEMA & KSK']]:[]).concat(wz()?[['presse','Sharepics']]:[]).concat([['leute','Team']]):vmB?[['belegung','Belegungen'],['aufgaben','Aufgaben im Bereich'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben im Bereich']].concat(b.id==='fm'&&fpDarf()?[['fp','Projekte & Budget']]:[]).concat(b.id==='mi'?[['verein','Vereinsmitglieder']].concat(wz()?[['foerder','Fördermitglieder']]:[]):b.id==='pe'?(wz()?[['fz','Führungszeugnisse']]:[]).concat([['stz','Stundenzettel']]).concat(isAdm(S.me)?[['zugang','Zugänge']]:[]):b.id==='kj'&&wz()?[['anw','Anwesenheit']]:b.id==='ht'?[['prf','Prüfungen']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map((t,_,TL)=>'<button role="tab" aria-selected="'+(t[0]===(TL.some(x=>x[0]===S.tab)?S.tab:TL[TL.length-1][0]))+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+ h+='<div class="tabs" role="tablist">'+(fin?[['cockpit','Cockpit'],['geld','Geld']].concat(modAus('fm')?[]:[['fp','Förderprojekte']]).concat([['aufgaben','Aufgaben im Bereich'],['ablaeufe','Abläufe'],['gema','GEMA & KSK'],['leute','Team']]):vaB?[['termine','Termine']].concat(modAus('vm')?[['belegung','Belegungen']]:[]).concat([['aufgaben','Aufgaben im Bereich'],['ablaeufe','Abläufe']]).concat(darfIn('va')||darfIn('fi')?[['gema','GEMA & KSK']]:[]).concat(wz()&&!modAus('oe')?[['presse','Sharepics']]:[]).concat([['leute','Team']]):vmB?[['belegung','Belegungen'],['aufgaben','Aufgaben im Bereich'],['ablaeufe','Abläufe'],['leute','Team']]:[['aufgaben','Aufgaben im Bereich']].concat(b.id==='fm'&&fpDarf()?[['fp','Projekte & Budget']]:[]).concat(b.id==='mi'?[['verein','Vereinsmitglieder']].concat(wz()?[['foerder','Fördermitglieder']]:[]):b.id==='pe'?(wz()?[['fz','Führungszeugnisse']]:[]).concat([['stz','Stundenzettel']]).concat(isAdm(S.me)?[['zugang','Zugänge']]:[]):b.id==='kj'&&wz()?[['anw','Anwesenheit']]:b.id==='ht'?[['prf','Prüfungen']]:[]).concat([['ablaeufe','Abläufe und Checklisten'],['leute','Mitwirkende']])).map((t,_,TL)=>'<button role="tab" aria-selected="'+(t[0]===(TL.some(x=>x[0]===S.tab)?S.tab:TL[TL.length-1][0]))+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
  if(fin&&S.tab==='cockpit'){h+=vFinanzCockpit();
  }else if(fin&&S.tab==='geld'){h+=finHtml();
  }else if(vaB&&S.tab==='termine'){h+=vaTermineHtml();
- }else if(vmB&&S.tab==='belegung'){h+=vmBelegHtml();
+ }else if((vmB||(vaB&&modAus('vm')))&&S.tab==='belegung'){h+=vmBelegHtml();
  }else if((fin||vaB)&&S.tab==='gema'){h+=gemaHtml();
  }else if(b.id==='pe'&&S.tab==='zugang'&&isAdm(S.me)){h+=zugangHtml();
- }else if(vaB&&S.tab==='presse'&&wz()){h+=presseHtml();
+ }else if(vaB&&S.tab==='presse'&&wz()&&!modAus('oe')){h+=presseHtml();
  }else if((b.id==='fm'||fin)&&S.tab==='fp'&&fpDarf()){h+=fpHtml();
  }else if(b.id==='ht'&&S.tab==='prf'){h+=prfListeHtml();
  }else if(S.tab==='aufgaben'){

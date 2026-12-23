@@ -26,7 +26,7 @@ function kopiere(e,dates,mitRaum,vl){let n=0;
   if(e.cal==='va'){const v=vaId(ne),x=VD[vaId(e)];VA_E[v]=ne;if(!VERANST.includes(v)){VERANST.splice(VERANST.length-1,0,v);FIN[v]=[];VD[v]=Object.assign({},x||{},{gaeste:'',setlist:x&&x.gema?'offen':'nicht'})}
    if(mitRaum&&e.o)E.push({cal:'rb',d:dd,von:e.von,bis:e.bis,t:e.o+': '+e.t,o:e.o,st:'optioniert',va:ne.i,i:E.length})}
   if(vl)vorgangAus(vl,e.t+' '+dd.slice(8)+'.'+dd.slice(5,7)+'.',dd)});return n}
-function kopHtml(e){const vls=VL.filter(v=>v.b===(e.cal==='va'?'va':'vm'));
+function kopHtml(e){const vls=VL.filter(v=>v.b===(e.cal==='va'?'va':'vm')&&!modAus(v.b));
  return '<section class="panel"><h3>Termin kopieren oder als Serie anlegen</h3><form class="inline" data-form="kopie" data-ev="'+e.i+'"><label>Wie oft<select id="ko-a"><option value="einmal">einmal</option><option value="woche">jede Woche</option><option value="2wochen">alle 2 Wochen</option><option value="monat">jeden Monat, gleicher Wochentag</option></select></label>'+
   '<label>Erster neuer Termin<input id="ko-d" type="date" required></label><label>Anzahl<input id="ko-n" type="number" min="1" max="12" value="1" style="width:80px"></label>'+
   '<label>Aufgaben aus Ablauf<select id="ko-v"><option value="">keine</option>'+vls.map(v=>'<option value="'+v.id+'">'+esc(v.name)+'</option>').join('')+'</select></label>'+

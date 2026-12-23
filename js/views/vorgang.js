@@ -65,7 +65,7 @@ const AF=[[/^Absprache mit den Künstler/,['Band / Veranstalter','Deal','Betreuu
  [/GEMA|Setlist/,(a,e)=>{if(!(darfIn('va')||darfIn('fi')))return '';const v=afVa(a,e),t=document.createElement('div');t.innerHTML=gemaHtml();const d=[...t.querySelectorAll('details[data-gemaauf]')].filter(x=>!v||((x.querySelector('summary strong')||{}).textContent||'')===vaT(v));d.forEach(x=>x.open=true);return d.map(x=>x.outerHTML).join('')}],
  [/Künstlersozialabgabe|Künstlersozialkasse/,()=>{if(!darfIn('fi'))return '';const t=document.createElement('div');t.innerHTML=gemaHtml();const h=[...t.querySelectorAll('h2')].find(x=>/^KSK-Liste/.test(x.textContent)),r=h&&h.nextElementSibling,s=r&&r.nextElementSibling;return h&&s?'<section class="panel"><h3>'+esc(h.textContent)+'</h3>'+r.outerHTML+s.innerHTML+'</section>':''},'Diese Liste steht auch auf der Seite „GEMA & KSK“.'],
  [/Plakat (gestalten|fertigstellen)/,a=>wbFeld(a,'plakat')],[/(Plakat|Flyer).*drucken/,a=>wbFeld(a,'druck')],[/Instagram|Sharepic posten/,a=>wbFeld(a,'insta')],
- [/Sharepic/,()=>wz()?presseHtml():''],
+ [/Sharepic/,()=>wz()&&!modAus('oe')?presseHtml():''],
  [/Packliste/,(a,e,p)=>afPack(a,p)],
  [/Einkauf|einkaufen|bestellen/,()=>vEinkauf()],
  [/^Abendzettel drucken|kasse mit Wechselgeld/,(a,e,p)=>{if(!p||!e||e.cal!=='va')return '';const t=document.createElement('div');t.innerHTML=abendExtraHtml(p);const d=[...t.querySelectorAll('details')].find(x=>/Abendzettel und Kasse/.test((x.querySelector('summary')||{}).textContent||''));if(!d)return '';d.open=true;return '<section class="panel">'+d.outerHTML+'</section>'}],
@@ -73,7 +73,7 @@ const AF=[[/^Absprache mit den Künstler/,['Band / Veranstalter','Deal','Betreuu
  [/^Aufbau/,a=>aufbauHtml(a),'Was du hier reservierst, steht auch im Inventar. Was du ausleihen willst, geht an Haus und Technik.'],
  [/^(Raum|Saal|Gruppenraum|Hof|Küche|Büro)\b.*vormerken$/,(a,e,p)=>raumAfHtml(a,p),'Was du hier einträgst, steht auch im Kalender unter Raumbelegung.'],
  [/^Helfer\*innen ansprechen|^Offene Einsätze/,(a,e,p)=>{const es=p?A.filter(x=>x.parent===p.id&&isEinsatz(x)):[];return es.length?'<section class="panel"><ul class="list">'+es.map(aItemHub).join('')+'</ul></section>':''}],
- [/Beitrittsformular/,()=>darfIn('mi')||isAdm(S.me)?mgHtml('verein'):''],
+ [/Beitrittsformular/,()=>modAus('mi')?'':darfIn('mi')||isAdm(S.me)?mgHtml('verein'):''],
  [/^Verwendungsnachweis/,()=>fpHtml()],
  [/^Anfrage aufnehmen: wer/,(a,e)=>e&&e.b==='ft'?ftAnfFeld(e,'anfrage'):''],[/^Stellplatz klären/,(a,e)=>e&&e.b==='ft'?ftAnfFeld(e,'stellplatz'):''],[/^Strom- und Wasseranschluss/,(a,e)=>e&&e.b==='ft'?ftAnfFeld(e,'strom'):''],
  [/^Kühlschrank .*prüfen/,a=>hyFeld(a,'kuehl')],[/^Küche: Grundreinigung/,a=>hyFeld(a,'rein')],
@@ -84,7 +84,7 @@ const AF=[[/^Absprache mit den Künstler/,['Band / Veranstalter','Deal','Betreuu
  [/^Raumanfrage|^Anfrage .*am \d/,()=>darfIn('vm')||isAdm(S.me)?vmBelegHtml():'']];
 function afEv(a){if(a.ev!=null)return E[a.ev];const par=afPar(a);return par&&par.ev!=null?E[par.ev]:null}
 // Von selbst angelegte Aufgaben mit Ziel-Reiter (z. B. Stundenzettel pruefen): den Reiter selbst zeigen, mit den Rechten des Reiters
-const AF_TAB={stz:()=>darfIn('pe')||isAdm(S.me)?stzHtml():'',fz:()=>wz()?fzHtml():'',anw:()=>wz()?anwHtml():'',zugang:()=>zugangHtml(),gema:()=>darfIn('va')||darfIn('fi')?gemaHtml():'',fp:()=>fpDarf()?fpHtml():'',verein:()=>darfIn('mi')||isAdm(S.me)?mgHtml('verein'):'',foerder:()=>wz()?mgHtml('foerder'):'',belegung:()=>darfIn('vm')||isAdm(S.me)?vmBelegHtml():'',termine:()=>vaTermineHtml()};
+const AF_TAB={stz:()=>darfIn('pe')||isAdm(S.me)?stzHtml():'',fz:()=>wz()?fzHtml():'',anw:()=>wz()?anwHtml():'',zugang:()=>zugangHtml(),gema:()=>darfIn('va')||darfIn('fi')?gemaHtml():'',fp:()=>fpDarf()?fpHtml():'',verein:()=>modAus('mi')?'':darfIn('mi')||isAdm(S.me)?mgHtml('verein'):'',foerder:()=>wz()&&!modAus('mi')?mgHtml('foerder'):'',belegung:()=>raumDarf()||isAdm(S.me)?vmBelegHtml():'',termine:()=>vaTermineHtml()};
 function afHtml(a){const zl=a.ziel||(a.pflicht&&a.pflicht.ziel),z=zl&&zl.v==='bereich'&&AF_TAB[zl.tab],m=z?[null,()=>z()]:AF.find(x=>x[0].test(a.t));if(!m)return '';const e=afEv(a),p=afPar(a);let html='',sel;
  if(Array.isArray(m[1])){if(!e||!canDeal(e))return '';const alt={ev:S.ev,dv:S.dealVon};S.ev=e.i;try{html=vDeal()}finally{S.ev=alt.ev;S.dealVon=alt.dv}
   sel=t=>[...t.querySelectorAll('section.panel,details[data-dealauf]')].filter(s=>{const n0=s.dataset.dealauf?s.dataset.dealauf.split('|')[1]:((s.querySelector('h3')||{}).textContent||'');return m[1].some(n=>n0.trim().startsWith(n))})}

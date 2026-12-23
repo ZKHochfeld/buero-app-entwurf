@@ -9,7 +9,9 @@ function bstAdd(par,keys,weg){weg=weg||(()=>false);const e=par.ev!=null?E[par.ev
   else if(rg.ohne&&keys.includes(rg.ohne)){const B2=BAUST.find(y=>y.k===rg.ohne),gem=B2&&B2.i.find(i=>i[4]&&i[4].mit===x.bst);
    if(gem){x.t=gem[4].t;logA(x,'Zusammengelegt mit Baustein „'+bn(rg.ohne)+'“');zus++;skip.add(rg.ohne+'|'+gem[1])}else{x.fs='abgesagt';x.grund='Entfällt, wird vom Baustein „'+bn(rg.ohne)+'“ abgedeckt';logA(x,x.grund)}}});
  if(zus)toast(zus+(zus===1?' vorhandene Aufgabe wurde':' vorhandene Aufgaben wurden')+' zusammengelegt.');
- keys.forEach(k=>{const B0=BAUST.find(x=>x.k===k);if(!B0)return;const neu={};B0.i.forEach((i,ix)=>{
+ keys.forEach(k=>{const B0=BAUST.find(x=>x.k===k);if(!B0)return;const neu={};B0.i.forEach((i0,ix)=>{
+  // Ohne das Modul Öffentlichkeitsarbeit: kein Sharepic, die Ankündigung für die Webseite macht Veranstaltungen
+  let i=i0;if(i[2]==='oe'&&modAus('oe')){if(!/^Ankündigungstext/.test(i[1]))return;i=i.slice();i[2]='va'}
   if((i[0]==='S'||i[0]==='A')&&weg(i[1]))return;if(skip.has(k+'|'+i[1]))return;
   // Entdoppeln: {ohne:'K'} entfällt, wenn Baustein K mit angehakt ist; {mit:'E',t:…} wird dann zur gemeinsamen Aufgabe
   const rg=i[0]==='S'&&i[4];if(rg&&rg.ohne&&alle.includes(rg.ohne))return;const txt=rg&&rg.mit&&alle.includes(rg.mit)?rg.t:i[1];
@@ -39,7 +41,8 @@ function ftAnfHtml(){const an=E.filter(e=>e.b==='ft'&&e.anf!=null&&e.st==='angef
  return '<div class="box" style="margin:10px 0"><p style="margin-top:0"><strong>Offene Anfragen</strong></p>'+an.map(e=>{const par=A.find(x=>x.id===e.anf);return '<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><span>'+esc(par?par.t:e.t)+' · '+fd(e.d)+(e.von?', '+zeitE(e)+' Uhr':'')+(e.o?' · '+esc(e.o):'')+' <span class="muted">· angefragt von '+esc(pn(e.wer))+'</span></span><span class="row"><button class="small primary" data-act="ftanf" data-ev="'+e.i+'" data-z="ja">Zusagen</button><button class="small" data-act="ftanf" data-ev="'+e.i+'" data-z="nein">Absagen</button></span></div>'}).join('')+'</div>'}
 // Saal = immer mit Theke
 const SAAL_BST=o=>/Saal/i.test(o||'')?['K']:[];
-function bstRows(vor,hat){vor=vor||[];hat=hat||[];return BAUST.filter(x=>x.k!=='FT'||!modAus('ft')).map(x=>{const da=hat.includes(x.k),an=da||vor.includes(x.k);return '<label class="check" style="flex-direction:row;align-items:center;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:.875rem;line-height:1.35;color:var(--fg)"><input type="checkbox" name="bst" value="'+x.k+'" style="flex-shrink:0;margin:0"'+(an?' checked':'')+(da?' disabled':'')+'><span><strong>'+esc(x.n)+'</strong> <span class="muted">· '+esc(x.h)+(da?' · <em>schon hinzugefügt</em>':'')+'</span></span></label>'}).join('')}
+const ohneSp=t=>modAus('oe')?t.replace('Ankündigung, Sharepic und','Ankündigung und').replace('Sharepic, ','').replace('kein Sharepic, ',''):t;
+function bstRows(vor,hat){vor=vor||[];hat=hat||[];return BAUST.filter(x=>x.k!=='FT'||!modAus('ft')).map(x=>{const da=hat.includes(x.k),an=da||vor.includes(x.k);return '<label class="check" style="flex-direction:row;align-items:center;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:.875rem;line-height:1.35;color:var(--fg)"><input type="checkbox" name="bst" value="'+x.k+'" style="flex-shrink:0;margin:0"'+(an?' checked':'')+(da?' disabled':'')+'><span><strong>'+esc(x.n)+'</strong> <span class="muted">· '+esc(ohneSp(x.h))+(da?' · <em>schon hinzugefügt</em>':'')+'</span></span></label>'}).join('')}
 // Bausteine passen nur zu Abenden: Veranstaltung, Vermietung, Aufgabe mit Termin – oder wenn schon Bausteine dran sind
 const bstPasst=a=>a.ev!=null||!!a.zt||a.b==='va'||a.b==='vm'||!!(a.bst&&a.bst.length);
 function bstForm(a){const hat=a.bst||[],par=a.parent&&A.find(x=>x.id===a.parent),ev=a.ev!=null?E[a.ev]:par&&par.ev!=null?E[par.ev]:null;return '<form class="panel" data-form="bst" data-id="'+a.id+'" style="width:100%"><h3 style="margin-top:0">Bausteine hinzufügen</h3>'+
@@ -51,7 +54,7 @@ function bstForm(a){const hat=a.bst||[],par=a.parent&&A.find(x=>x.id===a.parent)
 function nvKonflikt(x){return rbKonflikt(x)} // rbKonflikt nimmt seit Nr. 21 die Veranstaltungen schon mit
 function nvNeuPruefen(){const f=document.querySelector('form[data-form="neu"]');if(!f)return;delete f.dataset.trotz;delete f.dataset.grund;const w=document.getElementById('nv-warn');if(w)w.innerHTML=''}
 function nvWarnHtml(k){const gesp=k.some(e=>e.st==='gesperrt');return '<div class="box crit"><p><strong>'+(gesp?'Der Raum ist zu der Zeit gesperrt.':'Der Raum ist zu der Zeit schon belegt:')+'</strong></p>'+k.map(e=>'<p>'+fd(e.d)+' '+zeitE(e)+' · '+esc(e.t)+' · '+(e.cal==='va'?'Veranstaltung':ST[e.st])+'</p>').join('')+
- (gesp?'':'<label style="display:block;margin:8px 0">Warum trotzdem? <span class="muted">(Pflicht. Steht danach im Kalender und in der Büro-Runde.)</span><input id="nv-grund" style="width:100%" placeholder="z. B. Mit Vermietung abgesprochen, die Probe endet früher"></label>')+'<div class="row"><button type="button" class="primary" data-act="nvaendern">Zeit oder Raum ändern</button>'+(gesp?'':'<button type="button" data-act="nvtrotz">Trotzdem anlegen</button>')+'</div></div>'}
+ (gesp?'':'<label style="display:block;margin:8px 0">Warum trotzdem? <span class="muted">(Pflicht. Steht danach im Kalender und in der Büro-Runde.)</span><input id="nv-grund" style="width:100%" placeholder="z. B. Mit '+raumWer()+' abgesprochen, die Probe endet früher"></label>')+'<div class="row"><button type="button" class="primary" data-act="nvaendern">Zeit oder Raum ändern</button>'+(gesp?'':'<button type="button" data-act="nvtrotz">Trotzdem anlegen</button>')+'</div></div>'}
 // Neuer Vorgang: Häkchen nach Vorlage und Ort setzen
 // Regeln „Öffentlich / Privat“ an einer Stelle (Wenn → Dann). In der echten App später auf einer Einstellungsseite „Regeln“.
 const NV_REGEL={
@@ -61,7 +64,7 @@ const NV_REGEL={
   info:'Kommt nie auf die Webseite: mit Raum in „Raumbelegung“, ohne Raum in „Allgemein“. Keine Ankündigung, kein Sharepic, kein Nachbericht; Eintritt und Versammlung anzeigen sind nicht vorab angehakt.'}};
 const nvPub=()=>{const x=document.querySelector('form[data-form="neu"] input[name=nv-pub]:checked');return x?x.value:''};
 function nvBst(){const g=id=>(document.getElementById(id)||{}).value,v=VL.find(x=>x.id===+g('nv-v')),o=g('nv-o'),rg=NV_REGEL[nvPub()],soll=(v?v.bst:[]).concat(SAAL_BST(o)).filter(k=>!rg||!rg.nichtAnhaken.includes(k));
- const inf=document.getElementById('nv-pub-info');if(inf)inf.textContent=rg?rg.info:'Bitte wählen. Davon hängt ab, welcher Kalender und welche Aufgaben entstehen.';document.querySelectorAll('form[data-form="neu"] input[name=bst]').forEach(c=>c.checked=soll.includes(c.value));
+ const inf=document.getElementById('nv-pub-info');if(inf)inf.textContent=rg?ohneSp(rg.info):'Bitte wählen. Davon hängt ab, welcher Kalender und welche Aufgaben entstehen.';document.querySelectorAll('form[data-form="neu"] input[name=bst]').forEach(c=>c.checked=soll.includes(c.value));
  const ft=document.getElementById('nv-ft');if(ft){ft.style.display=v&&v.b==='ft'?'':'none';nvFtEk()}}
 // Foodtruck: beim Anlegen nur der Wunsch der Kundschaft als Text. Gerichte und Portionen plant das Foodtruck-Team später auf der Foodtruck-Seite.
 function nvFtHtml(){return '<label style="max-width:560px">Was wünscht sich die Kundschaft? (freiwillig)<textarea id="nv-ftw" rows="3" placeholder="z. B. vegetarisch, ca. 80 Leute, gern etwas Warmes"></textarea></label><p class="muted" style="margin:4px 0 0;font-size:.8125rem">Gerichte und Portionen trägt das Foodtruck-Team später selbst ein. Daraus rechnet die App dann Einkaufsliste und Kalkulation.</p>'}

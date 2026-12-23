@@ -1,5 +1,5 @@
 // Pfad oben (Brotkrumen): woher man kam
-function evZiel(e){return (modAus(e.b)?null:e.b)||({va:'va',rb:'vm'})[e.cal]||null}
+function evZiel(e){return (modAus(e.b)?null:e.b)||({va:'va',rb:modAus('vm')?'va':'vm'})[e.cal]||null}
 // Brotkrumen: erster Teil = woher man kam (eine Regel fuer alle Seiten, Fund Oezkan 07.12.2026: „Weg muss zum Klick passen“)
 const VON_N={nachrichten:'Nachrichten',start:'Aufgaben',kalender:'Kalender',bereiche:'Bereiche',module:'Module',cockpit:'Arbeitslage',einkauf:'Einkauf',runde:'Büro-Runde',kiprot:'KI-Protokoll',foodtruck:'Foodtruck',inventar:'Inventar',externe:'Externe und Ehrenamtliche',eapq:'Quittung Ehrenamtspauschale',einsaetze:'Meine Einsätze',zeiten:'Meine Zeiten',uebergabe:'Übergabe',projekt:'Mein Projekt',suche:'Suche',satzung:'Satzung und Beitragsordnung',protokolle:'Protokolle und Beschlüsse',protokoll:'Protokoll',hilfe:'So geht’s'};
 // Vertrag und Abrechnung: vom Deal aus "Deal und Vertrag", sonst woher man kam (z. B. Bereiche › Finanzen)

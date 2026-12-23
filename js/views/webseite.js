@@ -31,7 +31,7 @@ function webForm(e){if(S.webEd!==e.i||!canWeb())return '';const w=webWb(e),k='wb
    (w.foto?'<div><img src="'+w.foto+'" alt="Foto für die Webseite" style="max-width:220px;max-height:160px;border-radius:6px;display:block"><button type="button" class="small" data-act="webfotoweg" data-i="'+e.i+'" style="margin-top:6px">Foto entfernen</button></div>':'')+
    '<div style="flex:1;min-width:240px">'+
     '<label>Foto ohne Schrift (JPG oder PNG)'+(w.foto?' ersetzen':' (freiwillig)')+'<input type="file" accept="image/jpeg,image/png" data-webfoto="'+e.i+'"></label>'+
-    '<p class="muted" style="font-size:.8125rem;margin:2px 0 8px">Ohne Text im Bild: Die Webseite schreibt Titel und Uhrzeit selbst daneben. Das Sharepic mit Schrift bleibt für Social Media.</p>'+
+    '<p class="muted" style="font-size:.8125rem;margin:2px 0 8px">Ohne Text im Bild: Die Webseite schreibt Titel und Uhrzeit selbst daneben.'+(modAus('oe')?'':' Das Sharepic mit Schrift bleibt für Social Media.')+'</p>'+
     '<label>Bildnachweis<input id="'+k+'-bn" value="'+esc(w.bn)+'" placeholder="z. B. Foto: Name der Fotografin"></label>'+
     '<label class="check" style="flex-direction:row;color:var(--fg);margin-top:6px"><input id="'+k+'-recht" type="checkbox"'+(w.recht?' checked':'')+'> Bildrechte geklärt: Wir dürfen das Foto auf der Webseite zeigen.</label>'+
    '</div></div>'+

@@ -73,7 +73,7 @@ function dSel(i,k,lbl,obj){const d=DEAL[i];return '<label>'+lbl+'<select data-dl
 function dChk(i,k,lbl){return '<label style="flex-direction:row;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" data-dl="'+k+'" data-ev="'+i+'"'+(DEAL[i][k]?' checked':'')+'> '+lbl+'</label>'}
 const NUM='type="number" min="0" step="0.01" style="width:110px"';
 function vDeal(){const e=E[S.ev];if(!e)return vStart();
- if(!canDeal(e))return '<div class="wrap"><h1>Deal und Vertrag</h1><div class="box"><p>Diese Seite sehen Veranstaltungen und Finanzen (bei Vermietungen auch Vermietung).</p></div></div>';
+ if(!canDeal(e))return '<div class="wrap"><h1>Deal und Vertrag</h1><div class="box"><p>Diese Seite sehen Veranstaltungen und Finanzen '+(modAus('vm')?'':'(bei Vermietungen auch Vermietung)')+'.</p></div></div>';
  const i=e.i,d=dl(e),v=e.cal==='va'?vaId(e):e.t,band=d.art!=='miete',bv=d.art==='band';
  // Brotkrumen zeigen, woher man kommt (Bereich, Aufgabe oder Kalender), damit der Weg nicht springt (Fund Oezkan 07.12.2026)
  let h='<div class="wrap"><div class="crumb">'+vonCrumb(S.dealVon)+' › '+esc(vaT(v))+'</div><h1>Deal und Vertrag</h1>'+vtAufg(e)+'<p class="sub">'+fd(e.d)+(e.von?', '+zeitE(e)+' Uhr':'')+(e.o?' · '+esc(e.o):'')+'. Was hier steht, landet in der Kalkulation, an der Kasse, bei GEMA &amp; KSK und als Platzhalter im Vertrag. Beträge sehen nur Veranstaltungen und Finanzen. '+(darfIn('fi')?'Für Finanzen ist alles aufgeklappt.':'Abschnitte, in denen für den Vertrag noch etwas fehlt, sind offen; die anderen zum Aufklappen.')+'</p>';
@@ -118,7 +118,7 @@ function unterlagenHtml(e){const d=dl(e),v=e.cal==='va'?vaId(e):'',x=VD[v]||{},f
  if(d.vstat&&d.vstat!=='keiner')z('Vertrag'+(d.vnr?' Nr. '+esc(d.vnr):''),VSTAT[d.vstat]+(d.vdat?' · vom '+fd(d.vdat)+d.vdat.slice(0,4):''),'<button class="small" data-act="vertrag" data-ev="'+e.i+'">Ansehen</button>');
  const bel=v&&fi?BEL.filter(b=>b.st!=='ersetzt'&&b.datei&&b.teile.some(t=>t.va===v)):[];
  bel.forEach(b=>z(esc(b.n),esc(b.datei)+' · '+eur(b.betrag),'<button class="small" data-act="belzeig" data-id="'+b.id+'">'+(S.belZeig===b.id?'Schließen':'Ansehen')+'</button>'));
- if(v&&wz())PM.filter(p=>p.va===v).forEach(p=>z('Pressematerial',esc(p.titel),'<button class="small" data-act="nav" data-v="presse">Sharepics</button>'));
+ if(v&&wz()&&!modAus('oe'))PM.filter(p=>p.va===v).forEach(p=>z('Pressematerial',esc(p.titel),'<button class="small" data-act="nav" data-v="presse">Sharepics</button>'));
  if(x.gema)z('GEMA-Setlist',SETL[x.setlist]||'offen','<button class="small" data-act="nav" data-v="gema">GEMA &amp; KSK</button>');
  const zb=bel.find(b=>b.id===S.belZeig);
  return '<details class="panel" open><summary style="cursor:pointer"><strong>Unterlagen</strong> <span class="chip">'+rows.length+'</span></summary>'+(rows.length?'<ul class="list" style="margin-top:8px">'+rows.join('')+'</ul>':'<p class="muted" style="margin:8px 0 0">Noch keine Unterlagen.</p>')+(zb?quittungHtml(zb):'')+'</details>'}

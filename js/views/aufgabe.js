@@ -153,8 +153,8 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.
 // Nr. 19 (R2-VA-03, Özkan 20.12.2026, F7 b): eigene Raumbelegung wandert mit und fällt auf „optioniert“; Belegung am neuen Tag wird angezeigt
 function vschRb(a){const r=rbVon(E[a.ev]);return r?[r]:[]}
 function vschKonf(a,nd){const e=E[a.ev],eig=vschRb(a);if(!e.o||!e.von)return [];return nvKonflikt({o:e.o,d:nd,von:e.von,bis:e.bis}).filter(x=>x!==e&&!eig.includes(x)&&!x.weg&&x.st!=='abgesagt')}
-function vschRbHtml(a,nd){const rb=vschRb(a),k=vschKonf(a,nd);return (rb.length?'<p>Die Raumbelegung ('+rb.map(x=>esc(x.o)).join(', ')+') wandert mit und steht danach auf „optioniert“, bis die Vermietung sie für den neuen Tag bestätigt.</p>':'')+
- (k.length?'<div class="box crit" style="margin:6px 0"><strong>Achtung, am '+fd(nd)+' ist '+esc(E[a.ev].o)+' schon belegt:</strong> '+k.map(x=>esc(x.t)+' ('+esc(x.von)+'–'+esc(x.bis||'')+')').join('; ')+'. Bitte mit der Vermietung klären.</div>':'')}
+function vschRbHtml(a,nd){const rb=vschRb(a),k=vschKonf(a,nd);return (rb.length?'<p>Die Raumbelegung ('+rb.map(x=>esc(x.o)).join(', ')+') wandert mit und steht danach auf „optioniert“, bis '+raumWer()+' sie für den neuen Tag bestätigt.</p>':'')+
+ (k.length?'<div class="box crit" style="margin:6px 0"><strong>Achtung, am '+fd(nd)+' ist '+esc(E[a.ev].o)+' schon belegt:</strong> '+k.map(x=>esc(x.t)+' ('+esc(x.von)+'–'+esc(x.bis||'')+')').join('; ')+'. Bitte mit '+raumWer()+' klären.</div>':'')}
 // Nr. 22 (R2-VA-06, Özkan 20.12.2026, F6 b): beim Absagen Liste zum Abhaken – was soll mit abgesagt werden?
 function absFolgen(a){const r=[],e=a.ev!=null?E[a.ev]:null;
  if(e&&e.st!=='abgesagt')r.push({k:'ev',t:'Termin „'+e.t+'“ am '+fd(e.d)+' im Kalender als abgesagt markieren'+(e.web?' (auch auf der Webseite)':'')});
