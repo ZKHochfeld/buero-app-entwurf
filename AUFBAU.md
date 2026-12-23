@@ -88,7 +88,7 @@ Sie klickt als Alex, Mira und Nele alle Wege durch. Bei Modulen einmal mit Modul
 - **Eingaben:** `js/kern/eingaben.js` rettet Getipptes, Tab-Sprung und Klicks über den Neuaufbau in `render()`. Felder brauchen dafür eine `id` oder stehen in einem `form` mit `data-form`.
 
 ## Module (23.12.2026)
-Admins schalten unter Bereiche › „Module“ Teile der App für alle an und aus. Bisher: Foodtruck, Inventar und Verleih. Code: `js/kern/module.js`.
+Admins schalten unter Bereiche › „Module“ Teile der App für alle an und aus. Bisher: Foodtruck, Inventar und Verleih, Kinder und Jugend. Code: `js/kern/module.js`.
 - **Aus heißt beiseitegelegt, nicht gelöscht:** Aufgaben, Einkaufsposten, Daueraufgaben, Bereich und Mitgliedschaften wandern nach `MODBEI` (`modRaeumen`, läuft bei jedem `render()`). Beim Einschalten legt `modHolen` alles an die alte Stelle zurück.
 - **Termine (`E`) bleiben stehen,** weil sie über ihre Position angesprochen werden. Anfragen und private Einsätze (`cal:'te'`) werden nur ausgeblendet (`e.weg` und `e.modAus`). Echte Veranstaltungen und Raumbelegungen bleiben im Kalender.
 - **Immer sichtbar** (`modBleibt`): gestempelte und gearbeitete Zeiten, Kasse, Rechnungen. Gebuchte Beträge in `FIN` werden nie angefasst.
@@ -96,6 +96,7 @@ Admins schalten unter Bereiche › „Module“ Teile der App für alle an und a
 - **Abfragen:** `modAus('ft')` fragt, ob ein Modul aus ist. `canSee` und `canFt` berücksichtigen das schon. `modWaechter` lenkt Aufrufe ausgeschalteter Seiten um, auch bei der Zurück-Taste.
 - **Aktionen, die Beiseitegelegtes mitändern** (Rückgängig, Termin verschieben, Absagen), rufen vorher `modHolen` oder `modMitAllem` auf.
 - **Inventar und Verleih** (`inv`) ist kein Bereich: `INV` und `VLG` bleiben unverändert stehen, nur die Wege dorthin verschwinden. Neue Knöpfe oder Texte zum Inventar deshalb immer an `invAn()` hängen. Beiseitegelegt werden nur Einkaufsposten mit `quelle:'Inventar'`. Prüftermine und Reparaturaufgaben bleiben bei Haus und Technik.
-- **Rundnachricht:** Beim Ausschalten geht eine Nachricht an alle (`modRund`). Hat ein Modul `bericht`, steht in der Rückfrage, was noch offen ist. Beim Inventar bekommt Haus und Technik die ausführliche Liste mit Kontakten (`modInvBericht`, `modInvMelden`). Namen von Leihenden nie in die Rundnachricht.
+- **Kinder und Jugend** (`kj`) ist ein eigener Bereich ohne eigene Seiten. Beim Ausschalten verschwinden Bereich, Aufgaben, Abläufe (`nvErlaubt` über `canSee`), Anwesenheit und Einkaufsposten. Raumbelegungen bleiben im Kalender, dort aber ohne Link, wenn kein anderer Vorgang oder Deal dazugehört (`evModAus`). Die Anwesenheitszahlen (`e.anw`) stehen am Termin und bleiben unverändert. Führungszeugnisse (Personal) und Fördermittel (Finanzen) gehören nicht zum Modul. `modKjBericht` nennt in der Rückfrage die offenen Aufgaben und kommenden Termine.
+- **Rundnachricht:** Beim Ausschalten geht eine Nachricht an alle (`modRund`). Hat ein Modul `bericht`, steht in der Rückfrage, was noch offen ist (`kurz`). Nur ein gefülltes `lang` geht an Haus und Technik. Beim Inventar bekommt Haus und Technik die ausführliche Liste mit Kontakten (`modInvBericht`, `modInvMelden`). Namen von Leihenden nie in die Rundnachricht.
 - **Neues Modul:** Eintrag in `MODULE` (id = Bereich, Name, Seiten), dann die Stellen suchen, die nicht über den Bereich laufen (Menü, Hilfe, Bausteine, Querverweise).
 - Nicht verwechseln mit „Bereiche verwalten“ › Archivieren (`b.archiviert`). Im Entwurf setzt Neuladen die Schalter zurück.
