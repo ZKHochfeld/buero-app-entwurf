@@ -24,7 +24,7 @@ function csvDl(name,rows){const s='﻿'+rows.map(r=>r.map(c=>{c=c==null?'':Strin
  const u=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Excel-Datei (CSV) wird gespeichert.')}
 const zahl=x=>(Math.round((+x||0)*100)/100).toFixed(2).replace('.',',');
 // Reiter „GEMA & KSK“ in den Bereichen Finanzen und Veranstaltungen (kein eigener Menüpunkt mehr)
-function gemaHtml(){const fin=isMem('fi',S.me);if(!(isMem('va',S.me)||fin))return '<div class="box"><p>Diesen Reiter sehen Veranstaltungen und Finanzen.</p></div>';
+function gemaHtml(){const fin=darfIn('fi');if(!(darfIn('va')||fin))return '<div class="box"><p>Diesen Reiter sehen Veranstaltungen und Finanzen.</p></div>';
  const vs=VERANST.filter(v=>VD[v]).sort((p,q)=>vaDatum(p).localeCompare(vaDatum(q)));
  let h='<p class="sub">Je Veranstaltung: Ist sie GEMA-pflichtig, wie viele zahlende Gäste, wo steht die Setlist? Gibt es eine Gage, die für die Künstlersozialkasse (KSK) zählt? Veranstaltungen kümmert sich um die GEMA, Finanzen um Gagen und Zahlung. Beträge sieht nur Finanzen.</p>';
  vs.forEach(v=>{const x=VD[v],i=VERANST.indexOf(v),inp=(k,t,extra)=>'<input data-vd="'+k+'" data-va="'+i+'" value="'+esc(x[k]||'')+'" '+(t||'')+' '+(extra||'')+'>';

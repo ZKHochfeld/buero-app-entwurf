@@ -30,7 +30,7 @@ function jTeamInhalt(a){
  h+='<h2>Kommentare ('+a.k.length+')</h2>'+(a.k.length?tab(['Wann','Wer','Kommentar'],a.k.map(k=>'<tr>'+td(esc(k.am))+td(esc(pn(k.p)))+td(esc(k.t))+'</tr>')):'<p class="muted">Keine.</p>');
  return h}
 // Finanz-Journal (Wunsch Özkan 10.12.2026): nur Finanzen und Sonderwerkzeuge. Nachweis-Mappe für Steuerberatung und Finanzamt, keine Buchhaltung.
-const canFinJ=()=>isMem('fi',S.me)||wz();
+const canFinJ=()=>darfIn('fi')||wz();
 function jFinRelevant(a){const e=a.ev!=null?E[a.ev]:null;return !!(e&&(e.cal==='va'||DEAL[e.i]))}
 function jFinInhalt(a){const e=a.ev!=null?E[a.ev]:null,v=e&&e.cal==='va'?vaName(e):null,kids=A.filter(x=>x.parent===a.id);
  const td=t=>'<td>'+t+'</td>',tab=(kopf,zeilen)=>'<div class="scroll"><table><thead><tr>'+kopf.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+zeilen.join('')+'</tbody></table></div>';

@@ -5,7 +5,7 @@
 const beiNr=m=>'FM-'+String(m.id).padStart(3,'0'),beiVa=()=>VERANST.find(v=>/laufender/.test(v));
 function beiBuch(m,z){const v=beiVa(),x={art:'Einnahme',kat:'Mitgliedsbeiträge',p:'Förderbeitrag '+beiNr(m)+' für '+z.j,b:z.b,zd:z.d,zw:z.w,bnr:beiNr(m),q:'Mitglieder, erfasst von '+pn(z.von)+', '+z.am,bei:true};if(v){FIN[v].push(x);z.fin=x}}
 function beiBuchWeg(z){const v=beiVa(),x=z.fin;if(!v||!x)return()=>{};x.sto={von:S.me,am:now(),grund:'Zahlung unter Mitglieder entfernt'};const y={art:x.art,kat:x.kat,p:'Storno: '+x.p,b:-x.b,q:'Gegenbuchung von '+pn(S.me)+', '+now(),stoZu:true,stoVon:x,bei:true};if(x.sph)y.sph=x.sph;FIN[v].push(y);return()=>{FIN[v]=FIN[v].filter(f=>f!==y);delete x.sto}}
-const beiDarf=()=>isMem('mi',S.me)||isMem('fi',S.me),beiGilt=(m,d)=>(m.vor||[]).find(v=>d<v.bis)||m;
+const beiDarf=()=>darfIn('mi')||darfIn('fi'),beiGilt=(m,d)=>(m.vor||[]).find(v=>d<v.bis)||m;
 function beiFaellig(m,j){const L=[];for(let k=1;k<=12;k++){const a=j+'-'+String(k).padStart(2,'0')+'-01',beitr=m.seit.slice(0,7)===a.slice(0,7);
   if((m.seit>a&&!beitr)||(m.aus&&m.aus<a))continue;const g=beiGilt(m,a),n=12/(IV[g.iv]||12);if((k-1)%n===0||beitr)L.push({d:beitr?m.seit:a,b:+g.summe||0})}return L}
 const beiZahl=(m,j)=>(m.zahl||[]).filter(z=>z.j===j&&!z.weg);
@@ -36,7 +36,7 @@ function beiAkt(act,d){if(act==='beiauf'){S.bei=S.bei===+d.id?null:+d.id;render(
   rows.push(['Gesamt','','','','','',zahl(beiSum(L,'soll')),zahl(beiSum(L,'ist')),zahl(beiSum(L,'off'))]);csvDl('Beitragsliste_'+j+'.csv',rows)}
  else if(act==='beidruck'){S.beiN=!!d.n;go('beidruck')}
  else if(act==='beiweg'){const m=MG.find(x=>x.id===+d.id),z=m&&(m.zahl||[])[+d.k];if(!z||z.weg||!beiDarf())return;z.weg={von:S.me,am:now()};const zur=beiBuchWeg(z);merke('Zahlung entfernt: '+m.name,()=>{delete z.weg;zur();return true});toastUndo('Zahlung entfernt. Sie bleibt durchgestrichen sichtbar.');render()}}
-function vBeiDruck(){if(!isMem('mi',S.me)&&!wz())return '<div class="wrap"><p class="muted">Keine Berechtigung.</p></div>';
+function vBeiDruck(){if(!darfIn('mi')&&!wz())return '<div class="wrap"><p class="muted">Keine Berechtigung.</p></div>';
  const j=beiJ(),L=beiListe(j),n=f=>L.filter(f).length;
  return '<div class="wrap zettel"><div class="row noprint" style="margin-bottom:12px;flex-wrap:wrap"><button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="bereich" data-b="mi" data-t="foerder">Zurück</button><span class="muted" style="font-size:.8125rem">Als PDF: im Druckfenster als Drucker „Als PDF speichern“ wählen.</span></div>'+
   '<h1>Beiträge der Fördermitglieder '+j+'</h1><p class="k">'+esc(VEREIN.name)+' · Stand '+fdJ(HEUTE)+' · '+(S.beiN?'für die Kassenprüfung':'für die Mitgliederversammlung, ohne Namen')+'</p>'+

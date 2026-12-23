@@ -27,7 +27,7 @@ function KIPL(){if(!KIP.ok){KIP.ok=1;const f=re=>A.find(a=>!a.parent&&re.test(a.
  return KIP}
 function kiLog(o){KIPL();const x=Object.assign({id:kipId++,am:now(),von:S.me,stand:'zu prüfen'},o);KIP.unshift(x);return x}
 function kiDone(m,st){const x=KIPL().find(k=>k.stand==='zu prüfen'&&Object.keys(m).every(q=>k[q]===m[q]));if(x){x.stand=st;x.pv=S.me;x.pam=now()}}
-const WZ=['alex'],wz=()=>!!S.me&&(WZ.includes(S.me)||M.some(m=>m.b==='fi'&&m.p===S.me&&m.status==='aktiv'));
+const WZ=['alex'],wz=()=>!!S.me&&(WZ.includes(S.me)||ADMINS.includes(S.me)||M.some(m=>m.b==='fi'&&m.p===S.me&&m.status==='aktiv'));
 function T(o){const a=Object.assign({id:++nid,seit:HEUTE,blk:null,parent:null,p:'',frist:'',fs:'offen',art:'Büro',z:'',grund:'',k:[],pack:null,datum:'',von:'',bis:'',notiz:'',wv:'',wvText:'',ks:'',log:[],ext:null,fach:'',rider:null,rechnung:null,kasse:null,mit:[],erl:'einer',done:{},rem:'',remAn:'zust',ersteller:'',inv:null,hilfe:[],pflicht:null},o);A.push(a);return a}
 const KS=['–','Eigenveranstaltung','Vermietung','Projekt Nachbarschaft (Fördermittel)','Kinder und Jugend (Fördermittel)','Bar und Gastronomie','Foodtruck','Verein allgemein'];
 // Getränkekarte und Lager der Bar, übernommen aus „Kalkulation Getränke“ (Stand 29.10.2026). Gerechnet wird jetzt in der App (Reiter „Kalkulation“).
@@ -127,7 +127,10 @@ const open=a=>a.fs!=='erledigt'&&a.fs!=='abgesagt';
 const over=a=>open(a)&&a.frist&&a.frist<HEUTE;
 const isMem=(b,p)=>M.some(m=>m.b===b&&m.p===p&&m.status==='aktiv');
 // Sensible Bereiche: Mitglieder und eingetragene Admins (Özkan 23.12.2026). Bewusst ADMINS statt isAdm, sonst sähe jedes Finanzen-Mitglied auch Personal.
-const canSee=b=>!bb(b).s||isMem(b,S.me)||ADMINS.includes(S.me);
+const canSee=b=>!bb(b).s||darfIn(b);
+// Rechte in einem Bereich: Mitglieder und eingetragene Admins, damit Admins überall helfen können (Özkan 23.12.2026).
+// isMem dagegen heißt „macht dort mit“ und steuert nur Anzeige und Hinweise.
+const darfIn=b=>!!S.me&&(isMem(b,S.me)||ADMINS.includes(S.me));
 // Zugangsarten: team (wie bisher), einsatz (nur eigene Einsätze), projekt (nur eigenes Projekt + Einkauf)
 const pp=id=>P.find(p=>p.id===(id||S.me))||{};
 // Abgeschlossenes Förderprojekt (Verwendungsnachweis eingereicht): kein Topf mehr für neue Belege, Rechnungen, Kostenstellen (R4-FP-01, 20.12.2026)
@@ -151,7 +154,7 @@ const planbar=id=>zg(id)!=='projekt';
 const hOk=a=>zg()==='team'||(zg()==='einsatz'?isEinsatz(a)&&a.p===S.me:ownTask(a));
 const oder=l=>l.length>1?l.slice(0,-1).join(', ')+' oder '+l[l.length-1]:(l[0]||'');
 // Wer im Bereich mitmacht, darf dort alles (kein Sonderrecht mehr, Entscheidung Oezkan 07.12.2026)
-const canFg=b=>!!S.me&&isMem(b,S.me);
+const canFg=b=>!!S.me&&darfIn(b);
 const FS={offen:'Nicht begonnen',arbeit:'In Arbeit',erledigt:'Erledigt',abgesagt:'Abgesagt'};
 const ARTEN=['Büro','Einsatz','Theke','Einkauf','Putzen','Küche','Sonstiges'];
 const isEinsatz=a=>!!a.datum;
@@ -214,7 +217,7 @@ function vRueck(){const m=HIST.filter(h=>h.p===S.me);
 const daWer=x=>[...new Set(M.filter(m=>(m.b===x.b||m.b==='fi')&&m.status==='aktiv').map(m=>m.p))],canDa=x=>canFg(x.b)||canFg('fi');
 let perPfad=false;
 // Herkunft merken. Klick im Pfad oben = zurueck: dann bleibt die Herkunft der Zielseite, wie sie im Pfad stand (Fund Wege-Pruefung 08.12.2026)
-function go(view,o){const pf=perPfad;perPfad=false;const von={v:S.view,b:S.b,a:S.a,ev:S.ev,zf:S.zFenster},hier={aufgabe:S.aufVon,deal:S.dealVon,vertrag:S.vertVon,bericht:S.vertVon}[S.view];if(view==='deal'&&!['deal','vertrag','bericht'].includes(S.view)&&!pf)S.dealVon=von;if(view==='aufgabe'&&S.view!=='aufgabe'&&!pf)S.aufVon=von;if(view==='bereich'&&S.view!=='bereich')S.berVon=pf&&hier?hier:von;if((view==='vertrag'||view==='bericht')&&!['vertrag','bericht'].includes(S.view)&&!pf)S.vertVon=S.view==='deal'?null:von;if(view==='finanzen'){view='bereich';o=Object.assign({b:'fi',tab:'geld'},o)}if(view==='gema'){view='bereich';o=Object.assign({b:isMem('fi',S.me)?'fi':'va',tab:'gema'},o)}if(view==='zugang'){view='bereich';o=Object.assign({b:'pe',tab:'zugang'},o)}if(view==='presse'){view='bereich';o=Object.assign({b:'va',tab:'presse'},o)}if(view==='theke'){view='bereich';o=Object.assign({b:'bg',tab:'aufgaben'},o)}if(view==='zeiten'&&zg()==='team'){view='kalender';o=Object.assign({zFenster:true},o)}if(S.stTab==='ber')S.stTab=null;if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,zFenster:false,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null,_fokus:'h1'},o||{});render();window.scrollTo(0,0);verlauf('push')}
+function go(view,o){const pf=perPfad;perPfad=false;const von={v:S.view,b:S.b,a:S.a,ev:S.ev,zf:S.zFenster},hier={aufgabe:S.aufVon,deal:S.dealVon,vertrag:S.vertVon,bericht:S.vertVon}[S.view];if(view==='deal'&&!['deal','vertrag','bericht'].includes(S.view)&&!pf)S.dealVon=von;if(view==='aufgabe'&&S.view!=='aufgabe'&&!pf)S.aufVon=von;if(view==='bereich'&&S.view!=='bereich')S.berVon=pf&&hier?hier:von;if((view==='vertrag'||view==='bericht')&&!['vertrag','bericht'].includes(S.view)&&!pf)S.vertVon=S.view==='deal'?null:von;if(view==='finanzen'){view='bereich';o=Object.assign({b:'fi',tab:'geld'},o)}if(view==='gema'){view='bereich';o=Object.assign({b:darfIn('fi')?'fi':'va',tab:'gema'},o)}if(view==='zugang'){view='bereich';o=Object.assign({b:'pe',tab:'zugang'},o)}if(view==='presse'){view='bereich';o=Object.assign({b:'va',tab:'presse'},o)}if(view==='theke'){view='bereich';o=Object.assign({b:'bg',tab:'aufgaben'},o)}if(view==='zeiten'&&zg()==='team'){view='kalender';o=Object.assign({zFenster:true},o)}if(S.stTab==='ber')S.stTab=null;if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,zFenster:false,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null,_fokus:'h1'},o||{});render();window.scrollTo(0,0);verlauf('push')}
 // Zurück-/Vor-Taste des Browsers und Zurück-Geste am Handy (Özkan 10.12.2026, Video „Tastatur, Fokus und Navigation“ Kap. 6/10):
 // Jeder Seitenwechsel kommt in den Browser-Verlauf. Gemerkt wird nur, WELCHE Seite offen ist – keine Daten. In der echten App (Google Apps Script) dasselbe mit google.script.history.
 const NAVK=['prot','view','b','tab','a','ev','zFenster','calView','calM','calTag','bd','bm','bt','ftv','m','na','vo','vorlage','y','v','aufVon','dealVon','vertVon','berVon','jVon','jAbs','jArt','stTab'];

@@ -18,7 +18,7 @@ function vKalender(){const k=konflikte();let h='<div class="wrap"><h1>Kalender</
  '<div class="kf2"><label>Raum / Ort<select data-cf="raum"><option value="">alle</option>'+[...new Set(E.map(e=>e.o).filter(Boolean))].map(o=>'<option'+(S.cf.raum===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'+
  '<label>Status<select data-cf="st"><option value="">alle</option>'+Object.keys(ST).map(x=>'<option value="'+x+'"'+(S.cf.st===x?' selected':'')+'>'+ST[x]+'</option>').join('')+'<option value="ohne"'+(S.cf.st==='ohne'?' selected':'')+'>ohne Status</option></select></label>'+
   // 08.12.2026: „Was fehlt noch?“ filtern, ohne Personen
-  '<label>Was fehlt noch?<select data-cf="fehlt"><option value="">nichts filtern</option>'+EVFEHLT.filter(x=>x[0]!=='vertrag'||isMem('va',S.me)||isMem('fi',S.me)||isMem('vm',S.me)).map(x=>'<option value="'+x[0]+'"'+(S.cf.fehlt===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></label></div></div>';
+  '<label>Was fehlt noch?<select data-cf="fehlt"><option value="">nichts filtern</option>'+EVFEHLT.filter(x=>x[0]!=='vertrag'||darfIn('va')||darfIn('fi')||darfIn('vm')).map(x=>'<option value="'+x[0]+'"'+(S.cf.fehlt===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></label></div></div>';
  // Kalenderauswahl ueber dem Kalenderblatt (Wunsch Oezkan 07.12.2026); Knoepfe bleiben darunter
  h+='<div class="row" style="margin-top:12px">'+CAL.map(c=>'<label class="chip" style="--c:'+c.c+';cursor:pointer;flex-direction:row;color:var(--fg)"><input type="checkbox" data-act="cal" data-c="'+c.id+'"'+(S.cals[c.id]?' checked':'')+'> <span class="dot"></span> '+esc(c.name)+'</label>').join('')+'</div>';
  h+=kalAnsichtHtml();
@@ -90,8 +90,8 @@ function rbVon(v){return v.cal==='va'&&v.o?E.find(r=>r.cal==='rb'&&rbAktiv(r)&&r
 const rbVerkn=(a,b)=>(a.cal==='rb'&&b.cal==='va'&&rbVon(b)===a)||(b.cal==='rb'&&a.cal==='va'&&rbVon(a)===b);
 const rbKonflikt=x=>E.filter(e=>e!==x&&rbAktiv(e)&&e.o&&e.o===x.o&&(e.cal==='rb'||(e.cal==='va'&&!rbVon(e)))&&!rbVerkn(e,x)&&ueberlapp(e,x));
 const rbProj=()=>S.view==='projekt'||(S.view==='bereich'&&S.b==='kj');
-function raumFormHtml(){const x=S.rbDraft||{o:rbProj()?'Gruppenraum':'Saal',d:S.calTag||HEUTE,von:'18:00',bis:'22:00',t:'',st:'angefragt'},vm=isMem('vm',S.me),
-  sts=['angefragt'].concat(vm?['optioniert']:[],canFg('vm')?['fest']:[],vm||isMem('ht',S.me)?['gesperrt']:[]),k=S.rbWarn?rbKonflikt(x):[],gesp=k.some(e=>e.st==='gesperrt');
+function raumFormHtml(){const x=S.rbDraft||{o:rbProj()?'Gruppenraum':'Saal',d:S.calTag||HEUTE,von:'18:00',bis:'22:00',t:'',st:'angefragt'},vm=darfIn('vm'),
+  sts=['angefragt'].concat(vm?['optioniert']:[],canFg('vm')?['fest']:[],vm||darfIn('ht')?['gesperrt']:[]),k=S.rbWarn?rbKonflikt(x):[],gesp=k.some(e=>e.st==='gesperrt');
  let h='<section class="panel" style="margin-top:10px"><h3 style="margin-top:0">'+(rbProj()?'Raum anfragen':'Raum belegen')+'</h3><p class="muted" style="font-size:.8125rem;margin-top:0">Für Vermietung, Probe, interne Nutzung oder Sperrung. Der Eintrag kommt in den Kalender „Raumbelegung“, nie auf die Webseite. Öffentliche Veranstaltungen gehören in „Veranstaltungen“.</p>';
  if(k.length)h+='<div id="rb-warn" class="box crit" style="margin-bottom:10px"><p><strong>'+(gesp?'Der Raum ist zu der Zeit gesperrt.':'Der Raum ist zu der Zeit schon belegt:')+'</strong></p>'+k.map(e=>'<p>'+fd(e.d)+' '+zeitE(e)+' · '+esc(e.t)+' · '+(e.cal==='va'?'Veranstaltung':ST[e.st])+'</p>').join('')+
   (gesp?'':'<label style="display:block;margin:8px 0">Warum trotzdem? <span class="muted">(Pflicht. Steht danach im Kalender und in der Büro-Runde.)</span><input id="rb-grund" style="width:100%" placeholder="z. B. Mit dem Chor abgesprochen, sie brauchen nur die Bühne"></label>')+

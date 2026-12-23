@@ -1,7 +1,7 @@
 // Ansicht: foerderprojekte
-const fpListe=()=>KS.filter(k=>FP[k]||/Fördermittel/.test(k)).map(k=>(FP[k]=FP[k]||{pos:[],vnw:''},k)),fpDarf=()=>isMem('fm',S.me)||isMem('fi',S.me)||!!pp().fpAnl,fpKurz=k=>k.replace(/ \(Fördermittel\)$/,'');
+const fpListe=()=>KS.filter(k=>FP[k]||/Fördermittel/.test(k)).map(k=>(FP[k]=FP[k]||{pos:[],vnw:''},k)),fpDarf=()=>darfIn('fm')||darfIn('fi')||!!pp().fpAnl,fpKurz=k=>k.replace(/ \(Fördermittel\)$/,'');
 // Förderprojekt anlegen: eigenes Recht (fpAnl an der Person), Finanzen hat es immer (Entscheidung Oezkan 11.12.2026)
-const fpAnlDarf=()=>isMem('fi',S.me)||!!pp().fpAnl;
+const fpAnlDarf=()=>darfIn('fi')||!!pp().fpAnl;
 // Ausgabenarten fuer den Erlaubt-Schalter: nur Ausnahmen werden angekreuzt, alles andere ist erlaubt
 const FP_NICHT=['Honorare','Personal / Lohn','Miete / Raumkosten','Bewirtung / Essen','Ehrenamtspauschale','Sachkosten','Anschaffungen','Öffentlichkeitsarbeit','Reise / Fahrt','Verwaltung / Sonstiges'];
 // Erlaubt-Schalter Schritt 3 (Oezkan 13.12.2026, Fund: Position „Honorar“ liess sich trotz „zahlt keine Honorare“ anlegen): jede Position hat eine Art,

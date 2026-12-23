@@ -29,7 +29,7 @@ function dealNeu(e){return {art:e.cal==='rb'?'miete':'band',partner:'',firma:'',
  dtyp:'ohne',gage:'',sockel:'',pBand:'',kosten:'',gtext:'',unterk:'keine',unterkBem:'',cat:'nein',catPreis:'',reise:'',rkart:'pausch',vertr:'',ausl:false,eintr:'',dauer:'',sets:'',riderBis:'',besetz:'',fotos:'nein',ust:'',brutto:'brutto',zweg:'ueber',kinh:'',iban:'',rdat:'',vorsch:'',vsdat:'',ausfall:'',abendAp:'',catWir:false,catWirPreis:'',
  miete:'',pa:'',techniker:'',ordner:'',mcat:'',licht:'',msonst:'',mw:'',mStart:e.von||'',mEnde:e.bis||'',pVer:'',mart:'fest',vereinb:'',vstat:'keiner',vnr:'',vdat:'',ff:{},plan:{},erw:'',zl:{aufbau:'',soundcheck:'',abbau:''},zx:[],hin:{},abend:'',technik:''}}
 const isDealEv=e=>e.cal==='va'||(e.cal==='rb'&&e.miete);
-function canDeal(e){return isMem('va',S.me)||isMem('fi',S.me)||(e.cal==='rb'&&isMem('vm',S.me))}
+function canDeal(e){return darfIn('va')||darfIn('fi')||(e.cal==='rb'&&darfIn('vm'))}
 function dealVon(v){const e=E.find(x=>x.cal==='va'&&vaName(x)===v);return e?dl(e):null}
 function dl(e){if(!DEAL[e.i])DEAL[e.i]=dealNeu(e);return DEAL[e.i]}
 // Was die Band bei einer bestimmten Eintrittssumme bekommt
@@ -76,7 +76,7 @@ function vDeal(){const e=E[S.ev];if(!e)return vStart();
  if(!canDeal(e))return '<div class="wrap"><h1>Deal und Vertrag</h1><div class="box"><p>Diese Seite sehen Veranstaltungen und Finanzen (bei Vermietungen auch Vermietung).</p></div></div>';
  const i=e.i,d=dl(e),v=e.cal==='va'?vaName(e):e.t,band=d.art!=='miete',bv=d.art==='band';
  // Brotkrumen zeigen, woher man kommt (Bereich, Aufgabe oder Kalender), damit der Weg nicht springt (Fund Oezkan 07.12.2026)
- let h='<div class="wrap"><div class="crumb">'+vonCrumb(S.dealVon)+' › '+esc(v)+'</div><h1>Deal und Vertrag</h1>'+vtAufg(e)+'<p class="sub">'+fd(e.d)+(e.von?', '+zeitE(e)+' Uhr':'')+(e.o?' · '+esc(e.o):'')+'. Was hier steht, landet in der Kalkulation, an der Kasse, bei GEMA &amp; KSK und als Platzhalter im Vertrag. Beträge sehen nur Veranstaltungen und Finanzen. '+(isMem('fi',S.me)?'Für Finanzen ist alles aufgeklappt.':'Abschnitte, in denen für den Vertrag noch etwas fehlt, sind offen; die anderen zum Aufklappen.')+'</p>';
+ let h='<div class="wrap"><div class="crumb">'+vonCrumb(S.dealVon)+' › '+esc(v)+'</div><h1>Deal und Vertrag</h1>'+vtAufg(e)+'<p class="sub">'+fd(e.d)+(e.von?', '+zeitE(e)+' Uhr':'')+(e.o?' · '+esc(e.o):'')+'. Was hier steht, landet in der Kalkulation, an der Kasse, bei GEMA &amp; KSK und als Platzhalter im Vertrag. Beträge sehen nur Veranstaltungen und Finanzen. '+(darfIn('fi')?'Für Finanzen ist alles aufgeklappt.':'Abschnitte, in denen für den Vertrag noch etwas fehlt, sind offen; die anderen zum Aufklappen.')+'</p>';
  // Webseite auch hier, weil der Kalender auf diese Seite fuehrt (Wunsch Oezkan 07.12.2026)
  if(e.cal==='va')h+='<section class="panel"><h3>Webseite</h3><div class="chips">'+webChip(e)+'</div>'+webForm(e)+'</section>';
  h+=unterlagenHtml(e);
@@ -111,7 +111,7 @@ function vDeal(){const e=E[S.ev];if(!e)return vStart();
  h+=berHtml(e)+kopHtml(e);
  return dGliedern(h,e,d)+'</div>'}
 // Deal und Vertrag: alle Unterlagen zum Termin an einer Stelle (Tech-Rider, Vertrag, Belege nur für Finanzen, Pressematerial, GEMA)
-function unterlagenHtml(e){const d=dl(e),v=e.cal==='va'?vaName(e):'',x=VD[v]||{},fi=isMem('fi',S.me),rows=[];
+function unterlagenHtml(e){const d=dl(e),v=e.cal==='va'?vaName(e):'',x=VD[v]||{},fi=darfIn('fi'),rows=[];
  const z=(titel,text,knopf)=>rows.push('<li><div class="main"><strong>'+titel+'</strong><div class="muted" style="font-size:.8125rem">'+text+'</div></div><div class="row">'+knopf+'</div></li>');
  if(d.technik&&d.technik.trim())z('Technik',esc(d.technik.trim().length>90?d.technik.trim().slice(0,90)+' …':d.technik.trim()),'');
  evAufg(e).filter(a=>a.rider).forEach(a=>z('Tech-Rider',esc(a.rider.datei)+' · '+(a.rider.ok?'geprüft':'noch nicht geprüft'),'<button class="small" data-act="aufgabe" data-id="'+a.id+'">Ansehen</button>'));
@@ -127,7 +127,7 @@ function kalkHtml(e,d,v){const isVa=e.cal==='va'&&FIN[v],row=(art,p)=>{const pl=
  const sum=(art,f)=>posFuer(d,art).reduce((s,p)=>s+f(p),0),pE=sum('Einnahme',p=>planW(d,p)),pA=sum('Ausgabe',p=>planW(d,p)),iE=isVa?sum('Einnahme',p=>istW(v,p)):0,iA=isVa?sum('Ausgabe',p=>istW(v,p)):0;
  const be=breakEven(d,d.preis),beV=d.vvk?breakEven(d,d.vvkPreis):null;
  let h='<section class="panel"><h3>Kalkulation (Plan und Ist)</h3><div class="row" style="align-items:flex-end">'+(d.art!=='miete'?dInp(e.i,'erw','Erwartete zahlende Gäste','type="number" min="0" style="width:110px"'):'')+
-  (isMem('fi',S.me)?'<label>Satz Künstlersozialabgabe (%)<input data-ksa="1" type="number" step="0.1" min="0" style="width:90px" value="'+esc(KSA.satz)+'" placeholder="jährlich"></label>':'<span class="muted" style="font-size:.8125rem">Satz Künstlersozialabgabe: '+(KSA.satz?KSA.satz+' %':'trägt Finanzen ein')+'</span>')+'</div>';
+  (darfIn('fi')?'<label>Satz Künstlersozialabgabe (%)<input data-ksa="1" type="number" step="0.1" min="0" style="width:90px" value="'+esc(KSA.satz)+'" placeholder="jährlich"></label>':'<span class="muted" style="font-size:.8125rem">Satz Künstlersozialabgabe: '+(KSA.satz?KSA.satz+' %':'trägt Finanzen ein')+'</span>')+'</div>';
  if(be!==null)h+='<div class="box" style="margin-top:10px"><p><strong>Break-Even:</strong> '+(d.dtyp==='tuer'?'Der Eintritt geht an die Band. Der Abend trägt sich über Getränke und Essen: Plan-Ergebnis ohne Eintritt '+eur(pE-pA):!(+d.preis)?'Ohne Eintritt. Plan-Ergebnis: '+eur(pE-pA):be<0?'Mit diesem Plan trägt sich der Abend auch mit 3000 Gästen nicht.':'Ab <strong>'+be+' zahlenden Gästen</strong> an der Abendkasse ('+eur(+d.preis)+')'+(beV!==null&&beV>=0?' oder ab <strong>'+beV+'</strong> im Vorverkauf ('+eur(+d.vvkPreis)+')':'')+' trägt sich der Abend.')+'</p></div>';
  const tab=(art,titel,sP,sI)=>{const alle=posFuer(d,art),voll=alle.filter(p=>planW(d,p)||(isVa&&istW(v,p))),leer=alle.filter(p=>!voll.includes(p));
   return '<div class="scroll" style="margin-top:10px"><table><thead><tr><th>'+titel+'</th><th>Plan (€)</th><th>'+(isVa?'Ist':'')+'</th></tr></thead><tbody>'+voll.map(p=>row(art,p)).join('')+'<tr><th>Summe</th><th>'+eur(sP)+'</th><th>'+(isVa?eur(sI):'')+'</th></tr></tbody></table></div>'+

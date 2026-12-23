@@ -65,7 +65,7 @@ function vBereiche(){const mine=B.filter(b=>isMem(b.id,S.me)),rest=B.filter(b=>!
  h+='<h2>'+(mine.length?'Weitere Bereiche':'Alle Bereiche')+'</h2><div class="tiles">'+rest.map(tile).join('')+'</div>';
  return h+(isAdm(S.me)?'<p style="margin-top:12px"><button class="small" data-act="nav" data-v="bereichverwaltung">Bereiche verwalten</button></p>':'')+'<p class="muted" style="font-size:.8125rem;margin-top:10px">Neue Bereiche bespricht das Team in der Büro-Runde. Ist ein Bereich beschlossen, wird er angelegt, und die Kachel erscheint von selbst.</p></div>'}
 // 08.12.2026: KI-Protokoll (Seite). Sichtbar ist nur, was zu Bereichen gehört, die man sehen darf.
-function kpDarf(k){return isMem(k.b,S.me)||isMem('fi',S.me)}
+function kpDarf(k){return darfIn(k.b)||darfIn('fi')}
 function vKiProt(){const f=S.kpf||(S.kpf={b:'',st:''}),vis=KIPL().filter(k=>canSee(k.b)),list=vis.filter(k=>(!f.b||k.b===f.b)&&(!f.st||k.stand===f.st)),offen=vis.filter(k=>k.stand==='zu prüfen').length;
  let h='<div class="wrap"><h1>KI-Protokoll</h1><p class="sub">Hier steht, was die Büro-KI vorbereitet oder vorgeschlagen hat, und was ein Mensch daraus gemacht hat. Die KI versendet nichts, zahlt nichts und entscheidet nichts.</p>';
  h+='<div class="row" style="align-items:flex-end;margin:10px 0"><label>Bereich<select data-kpf="b"><option value="">alle</option>'+[...new Set(vis.map(k=>k.b))].map(b=>'<option value="'+b+'"'+(f.b===b?' selected':'')+'>'+esc(bb(b).name)+'</option>').join('')+'</select></label>'+

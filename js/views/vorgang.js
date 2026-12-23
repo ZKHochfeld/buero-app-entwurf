@@ -1,6 +1,6 @@
 // Ansicht: vorgang
 // Vertrag aus der Aufgabe: Aufgabe mit einem Termin verknüpfen, dann Deal und Vertrag
-function vtDarf(){return isMem('vm',S.me)||isMem('va',S.me)||isMem('fi',S.me)}
+function vtDarf(){return darfIn('vm')||darfIn('va')||darfIn('fi')}
 function vorgangEv(e){return A.find(x=>!x.parent&&x.ev===e.i)}
 function evNameLink(e,inner){const vo=vorgangEv(e);if(vo)return '<button class="go" data-act="aufgabe" data-id="'+vo.id+'">'+inner+'</button>';if((e.cal==='va'||(e.cal==='rb'&&e.miete))&&canDeal(e))return '<button class="go" data-act="deal" data-ev="'+e.i+'">'+inner+'</button>';if(e.cal==='rb'){const m=(e.va!=null&&E[e.va])||E.find(x=>x.cal==='va'&&x.d===e.d);if(m){const mv=vorgangEv(m);if(mv)return '<button class="go" data-act="aufgabe" data-id="'+mv.id+'">'+inner+'</button>';if(canDeal(m))return '<button class="go" data-act="deal" data-ev="'+m.i+'">'+inner+'</button>'}}return (e.cal==='va'||e.cal==='rb')&&S.me?'<button class="go" data-act="vgneu" data-ev="'+e.i+'">'+inner+'</button>':inner}
 // Eintrag ohne Vorgang: erst fragen, dann Vorgang anlegen. Er gehört niemandem; wer ihn angelegt hat, steht im Verlauf.
@@ -62,8 +62,8 @@ function aufbauHtml(a){if(!a.datum||!a.p||planbar(a.p))return '';const d=a.datum
 const afPack=(a,p)=>{const z=a.pack?a:p&&p.pack?p:null;if(!z)return '';return '<section class="panel">'+z.pack.map((x,i)=>'<label class="check" style="color:var(--fg);font-size:.9375rem;flex-direction:row"><input type="checkbox" data-act="pack" data-pa="'+z.id+'" data-i="'+i+'"'+(x.ok?' checked':'')+'><span class="'+(x.ok?'done':'')+'">'+esc(x.t)+'</span></label>').join('')+'</section>'};
 const AF=[[/^Absprache mit den Künstler/,['Band / Veranstalter','Deal','Betreuung']],[/Tech-Rider anfordern|^Technik klären/,['Technik']],[/^Eintritt klären/,['Eintritt']],[/^Bekommt die Künstler\*in den Eintritt/,['Eintritt','Deal']],
  [/^Essen und Getränke für Künstler/,['Betreuung']],[/^Ankündigungstext/,['Webseite']],[/^Zeitleiste des Tages/,['Zeitleiste']],[/Infoblatt|Technik-Blatt|Nachbericht/,['Berichte']],[/^Ort festlegen/,['Termin']],
- [/GEMA|Setlist/,(a,e)=>{if(!(isMem('va',S.me)||isMem('fi',S.me)))return '';const v=afVa(a,e),t=document.createElement('div');t.innerHTML=gemaHtml();const d=[...t.querySelectorAll('details[data-gemaauf]')].filter(x=>!v||((x.querySelector('summary strong')||{}).textContent||'')===v);d.forEach(x=>x.open=true);return d.map(x=>x.outerHTML).join('')}],
- [/Künstlersozialabgabe|Künstlersozialkasse/,()=>{if(!isMem('fi',S.me))return '';const t=document.createElement('div');t.innerHTML=gemaHtml();const h=[...t.querySelectorAll('h2')].find(x=>/^KSK-Liste/.test(x.textContent)),r=h&&h.nextElementSibling,s=r&&r.nextElementSibling;return h&&s?'<section class="panel"><h3>'+esc(h.textContent)+'</h3>'+r.outerHTML+s.innerHTML+'</section>':''},'Diese Liste steht auch auf der Seite „GEMA & KSK“.'],
+ [/GEMA|Setlist/,(a,e)=>{if(!(darfIn('va')||darfIn('fi')))return '';const v=afVa(a,e),t=document.createElement('div');t.innerHTML=gemaHtml();const d=[...t.querySelectorAll('details[data-gemaauf]')].filter(x=>!v||((x.querySelector('summary strong')||{}).textContent||'')===v);d.forEach(x=>x.open=true);return d.map(x=>x.outerHTML).join('')}],
+ [/Künstlersozialabgabe|Künstlersozialkasse/,()=>{if(!darfIn('fi'))return '';const t=document.createElement('div');t.innerHTML=gemaHtml();const h=[...t.querySelectorAll('h2')].find(x=>/^KSK-Liste/.test(x.textContent)),r=h&&h.nextElementSibling,s=r&&r.nextElementSibling;return h&&s?'<section class="panel"><h3>'+esc(h.textContent)+'</h3>'+r.outerHTML+s.innerHTML+'</section>':''},'Diese Liste steht auch auf der Seite „GEMA & KSK“.'],
  [/Plakat (gestalten|fertigstellen)/,a=>wbFeld(a,'plakat')],[/(Plakat|Flyer).*drucken/,a=>wbFeld(a,'druck')],[/Instagram|Sharepic posten/,a=>wbFeld(a,'insta')],
  [/Sharepic/,()=>wz()?presseHtml():''],
  [/Packliste/,(a,e,p)=>afPack(a,p)],
@@ -73,7 +73,7 @@ const AF=[[/^Absprache mit den Künstler/,['Band / Veranstalter','Deal','Betreuu
  [/^Aufbau/,a=>aufbauHtml(a),'Was du hier reservierst, steht auch im Inventar. Was du ausleihen willst, geht an Haus und Technik.'],
  [/^(Raum|Saal|Gruppenraum|Hof|Küche|Büro)\b.*vormerken$/,(a,e,p)=>raumAfHtml(a,p),'Was du hier einträgst, steht auch im Kalender unter Raumbelegung.'],
  [/^Helfer\*innen ansprechen|^Offene Einsätze/,(a,e,p)=>{const es=p?A.filter(x=>x.parent===p.id&&isEinsatz(x)):[];return es.length?'<section class="panel"><ul class="list">'+es.map(aItemHub).join('')+'</ul></section>':''}],
- [/Beitrittsformular/,()=>isMem('mi',S.me)||isAdm(S.me)?mgHtml('verein'):''],
+ [/Beitrittsformular/,()=>darfIn('mi')||isAdm(S.me)?mgHtml('verein'):''],
  [/^Verwendungsnachweis/,()=>fpHtml()],
  [/^Anfrage aufnehmen: wer/,(a,e)=>e&&e.b==='ft'?ftAnfFeld(e,'anfrage'):''],[/^Stellplatz klären/,(a,e)=>e&&e.b==='ft'?ftAnfFeld(e,'stellplatz'):''],[/^Strom- und Wasseranschluss/,(a,e)=>e&&e.b==='ft'?ftAnfFeld(e,'strom'):''],
  [/^Kühlschrank .*prüfen/,a=>hyFeld(a,'kuehl')],[/^Küche: Grundreinigung/,a=>hyFeld(a,'rein')],
@@ -81,10 +81,10 @@ const AF=[[/^Absprache mit den Künstler/,['Band / Veranstalter','Deal','Betreuu
  [/^Prüfung fällig: |^Licht im Saal prüfen/,a=>prfFeld(a),'Was du hier einträgst, steht auch im Inventar beim Gerät.'],
  [/^Ordnungsamt|^Versammlung bei der Kreispolizeibehörde anzeigen/,a=>bhFeld(a)],
  [/^Kasse abrechnen: /,a=>a.kasse&&a.kasse.va?kasseHtml(a.kasse.va):''],
- [/^Raumanfrage|^Anfrage .*am \d/,()=>isMem('vm',S.me)||isAdm(S.me)?vmBelegHtml():'']];
+ [/^Raumanfrage|^Anfrage .*am \d/,()=>darfIn('vm')||isAdm(S.me)?vmBelegHtml():'']];
 function afEv(a){if(a.ev!=null)return E[a.ev];const par=afPar(a);return par&&par.ev!=null?E[par.ev]:null}
 // Von selbst angelegte Aufgaben mit Ziel-Reiter (z. B. Stundenzettel pruefen): den Reiter selbst zeigen, mit den Rechten des Reiters
-const AF_TAB={stz:()=>isMem('pe',S.me)||isAdm(S.me)?stzHtml():'',fz:()=>wz()?fzHtml():'',anw:()=>wz()?anwHtml():'',zugang:()=>zugangHtml(),gema:()=>isMem('va',S.me)||isMem('fi',S.me)?gemaHtml():'',fp:()=>fpDarf()?fpHtml():'',verein:()=>isMem('mi',S.me)||isAdm(S.me)?mgHtml('verein'):'',foerder:()=>wz()?mgHtml('foerder'):'',belegung:()=>isMem('vm',S.me)||isAdm(S.me)?vmBelegHtml():'',termine:()=>vaTermineHtml()};
+const AF_TAB={stz:()=>darfIn('pe')||isAdm(S.me)?stzHtml():'',fz:()=>wz()?fzHtml():'',anw:()=>wz()?anwHtml():'',zugang:()=>zugangHtml(),gema:()=>darfIn('va')||darfIn('fi')?gemaHtml():'',fp:()=>fpDarf()?fpHtml():'',verein:()=>darfIn('mi')||isAdm(S.me)?mgHtml('verein'):'',foerder:()=>wz()?mgHtml('foerder'):'',belegung:()=>darfIn('vm')||isAdm(S.me)?vmBelegHtml():'',termine:()=>vaTermineHtml()};
 function afHtml(a){const zl=a.ziel||(a.pflicht&&a.pflicht.ziel),z=zl&&zl.v==='bereich'&&AF_TAB[zl.tab],m=z?[null,()=>z()]:AF.find(x=>x[0].test(a.t));if(!m)return '';const e=afEv(a),p=afPar(a);let html='',sel;
  if(Array.isArray(m[1])){if(!e||!canDeal(e))return '';const alt={ev:S.ev,dv:S.dealVon};S.ev=e.i;try{html=vDeal()}finally{S.ev=alt.ev;S.dealVon=alt.dv}
   sel=t=>[...t.querySelectorAll('section.panel,details[data-dealauf]')].filter(s=>{const n0=s.dataset.dealauf?s.dataset.dealauf.split('|')[1]:((s.querySelector('h3')||{}).textContent||'');return m[1].some(n=>n0.trim().startsWith(n))})}
@@ -120,4 +120,4 @@ function pflichtAufgaben(){const soll={},MON=z=>pn(z.p)+', '+zTitel(z);
   else if(a.fs==='erledigt'&&a.pflicht.auto){a.fs='offen';a.pflicht.auto=false;a.log.unshift({p:'auto',t:'Wieder offen (zurückgenommen)',am:now()})}});
  A.forEach(a=>{if(a.pflicht&&open(a)&&!soll[a.pflicht.k]){a.fs='erledigt';a.pflicht.auto=true;a.log.unshift({p:'auto',t:'Von selbst erledigt: '+a.pflicht.fertig+(S.me?' ('+pn(S.me)+')':''),am:now()})}})}
 // Nr. 25 (R2-VA-09, Özkan 20.12.2026, F5 a): Teilaufgaben entfernen nur, wer im Bereich des Vorgangs oder der Teilaufgabe mitmacht oder den Vorgang verantwortet
-function teilWegDarf(k){const par=A.find(x=>x.id===k.parent);return !!S.me&&(isMem(k.b,S.me)||(par&&(isMem(par.b,S.me)||par.p===S.me)))}
+function teilWegDarf(k){const par=A.find(x=>x.id===k.parent);return !!S.me&&(darfIn(k.b)||(par&&(darfIn(par.b)||par.p===S.me)))}

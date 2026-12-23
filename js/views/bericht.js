@@ -61,7 +61,7 @@ function vBericht(){const bt=S.bt;
    '<h2>Noch offen ('+off.length+')</h2>'+(off.length?'<ul>'+off.map(a=>'<li>'+esc(a.t)+' – '+(a.p?esc(pn(a.p)):'noch niemand')+'</li>').join('')+'</ul>':'<p>Nichts offen.</p>')}
  if(hin)h+='<h2>'+(bt==='nach'?'Was lief gut, was nicht?':'Hinweis')+'</h2><p>'+esc(hin)+'</p>';
  return h+'</div>'}
-function vMonat(){if(!(isMem('va',S.me)||isMem('fi',S.me)))return '<div class="wrap"><h1>Monatsübersicht</h1><div class="box"><p>Diese Seite sehen Veranstaltungen und Finanzen.</p></div></div>';
+function vMonat(){if(!(darfIn('va')||darfIn('fi')))return '<div class="wrap"><h1>Monatsübersicht</h1><div class="box"><p>Diese Seite sehen Veranstaltungen und Finanzen.</p></div></div>';
  const m=S.bm||'2026-11',evs=E.filter(e=>isDealEv(e)&&e.d.slice(0,7)===m).sort((p,q)=>p.d.localeCompare(q.d)),ms=[...new Set(E.filter(isDealEv).map(e=>e.d.slice(0,7)))].sort();let su={pE:0,pA:0,iE:0,iA:0,g:0};
  const rows=evs.map(e=>{const s=salden(e),d=dl(e),x=VD[vaName(e)]||{};Object.keys(s).forEach(k=>su[k]+=s[k]);su.g+=+x.gaeste||0;
   return '<tr><td>'+fd(e.d)+'</td><td>'+esc(e.t.replace(/^Saal: /,''))+(e.cal==='rb'?' <span class="chip">Vermietung</span>':'')+'</td><td>'+esc(x.gaeste||'–')+'</td><td>'+eur(s.pE-s.pA)+'</td><td>'+(s.iE||s.iA?eur(s.iE-s.iA):'–')+'</td><td>'+(x.gema?SETL[x.setlist]:'–')+'</td><td>'+VSTAT[d.vstat]+'</td></tr>'}).join('');

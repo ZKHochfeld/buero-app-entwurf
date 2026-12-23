@@ -18,7 +18,7 @@ function eapHtml(){const L=eapLeute(),fps=Object.keys(FP);
   '<label>Wie?<select id="eap-w"><option value="bar">bar</option><option value="ueb">Überweisung</option></select></label>'+
   '<button class="primary">Auszahlen und buchen</button></div></form></section>'}
 // Quittung Ehrenamtspauschale bei Barzahlung: ausdrucken, Person unterschreibt, Papier ist der Beleg (Oezkan 13.12.2026)
-function vEapQ(){const b=BEL.find(x=>x.id===S.eapQ);if(!b||!b.eap||!isMem('fi',S.me))return '<div class="wrap"><p class="muted">Keine Quittung gewählt.</p></div>';
+function vEapQ(){const b=BEL.find(x=>x.id===S.eapQ);if(!b||!b.eap||!darfIn('fi'))return '<div class="wrap"><p class="muted">Keine Quittung gewählt.</p></div>';
  const t=b.teile[0],li='<span style="display:inline-block;min-width:220px;border-bottom:1px solid currentColor">&nbsp;</span>';
  return '<div class="wrap zettel"><div class="row noprint" style="margin-bottom:12px;flex-wrap:wrap"><button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="bereich" data-b="fi">Zurück zu Finanzen</button><span class="muted" style="font-size:.8125rem">Zweimal drucken: eine für die Person, eine unterschrieben in die Kasse bzw. zu den Belegen.</span></div>'+
  '<h1>Quittung Ehrenamtspauschale</h1><p class="k">Beleg Nr. '+b.id+' · '+fd(b.rdat)+'</p>'+
@@ -66,14 +66,14 @@ function kVorherHtml(v){if(KKEINE[v])return '';const k=KASSE[v];if(k&&k.fertig)r
  STUECK.map(c=>'<tr><td>'+stLbl(c)+'</td>'+ks.map(s=>'<td data-l="'+kn[s]+', Stück"><input type="number" min="0" step="1" inputmode="numeric" style="width:70px;text-align:right" data-kvor="'+s+'" data-vn="'+vn+'" data-c="'+c+'" value="'+(kk[s].a[c]||'')+'" aria-label="'+KS2[s]+', '+stLbl(c)+' vorher, Stückzahl"></td><td data-l="=" data-kvs="'+s+'-'+c+'">'+cent(c*(+kk[s].a[c]||0))+'</td>').join('')+'</tr>').join('')+
  '<tr class="ksum"><td><strong>Summe</strong></td>'+ks.map(s=>'<td></td><td data-l="'+kn[s]+'"><strong data-kvs="'+s+'-sum">'+cent(kSum(kk[s].a))+'</strong></td>').join('')+'</tr></tbody></table></div>'+
  '<p class="muted" style="font-size:.8125rem;margin:4px 0 0" data-kvwer="1">'+kVorWer(k)+'</p></div>'}
-function kasseHtml(v){const h=kasseHtml0(v);return (isMem('fi',S.me)||(ftVa(v)&&isMem('ft',S.me))?azFotoHtml(v):'')+h}
-function kasseHtml0(v){if(!(isMem('fi',S.me)||(ftVa(v)&&isMem('ft',S.me))))return '<div class="box"><p>Die Kassenabrechnung sehen nur die Personen, die Finanzen machen.</p></div>';
+function kasseHtml(v){const h=kasseHtml0(v);return (darfIn('fi')||(ftVa(v)&&darfIn('ft'))?azFotoHtml(v):'')+h}
+function kasseHtml0(v){if(!(darfIn('fi')||(ftVa(v)&&darfIn('ft'))))return '<div class="box"><p>Die Kassenabrechnung sehen nur die Personen, die Finanzen machen.</p></div>';
  if(KKEINE[v])return '<section class="panel"><h3>Keine Kasse: '+esc(v)+'</h3><p>An diesem Abend gab es keine Kasse. Vermerkt von '+esc(pn(KKEINE[v].von))+' am '+esc(KKEINE[v].am)+'.</p><button class="small" data-act="kkeinweg" data-vn="'+esc(v)+'">Doch eine Kasse abrechnen</button></section>';
  const i=VERANST.indexOf(v),k=kAnlegen(v);
  // Lohn bar am Abend (Stundenzettel): kommt von selbst als Barausgabe in die passende Kasse
  if(!k.fertig)A.forEach(a=>{const b=a.barAus;if(b&&!b.drin&&b.va===v){const s=k[b.kasse]?b.kasse:'abend';k[s].aus.push({p:'Lohn bar: '+pn(a.p)+' ('+a.t+')',c:b.c,beleg:'Quittung '+pn(a.p)});b.drin=true}});
  if(k.fertig){const r=kAlle(k);return '<section class="panel"><h3>Kasse abgerechnet: '+esc(v)+(k.nr?' · Kassenbericht Nr. '+esc(k.nr):'')+'</h3><p>'+esc(MODUS[k.modus])+'.</p>'+kAktiv(k).map(s=>'<div class="box ok" style="margin-top:8px"><p><strong>'+KS2[s]+'</strong> (Mehrwertsteuer '+esc(s==='ft'?'Essen 7 %, Getränke 19 %':k.mw[s]||'nicht gewählt')+')</p>'+ergHtml(r[s],s,kSoll(v,s))+'</div>').join('')+
-  '<p class="muted" style="font-size:.8125rem">Gezählt von '+esc(pn(k.fertig.von))+(k.fertig.um?' um '+esc(k.fertig.um)+' Uhr':'')+', abgeschlossen am '+esc(k.fertig.am)+'. Papierzettel und Belege 10 Jahre aufbewahren.</p>'+(isMem('fi',S.me)?'<p class="row"><button data-act="kwauf" data-va="'+VERANST.indexOf(v)+'">Abrechnung wieder öffnen</button></p>':'')+
+  '<p class="muted" style="font-size:.8125rem">Gezählt von '+esc(pn(k.fertig.von))+(k.fertig.um?' um '+esc(k.fertig.um)+' Uhr':'')+', abgeschlossen am '+esc(k.fertig.am)+'. Papierzettel und Belege 10 Jahre aufbewahren.</p>'+(darfIn('fi')?'<p class="row"><button data-act="kwauf" data-va="'+VERANST.indexOf(v)+'">Abrechnung wieder öffnen</button></p>':'')+
   kAktiv(k).map(s=>'<details open><summary>Zählprotokoll '+KS2[s]+'</summary>'+kProtokoll(k[s],false,i,s)+(k[s].aus.length?'<ul>'+k[s].aus.map(x=>'<li>'+esc(x.p)+': '+cent(x.c)+' (Beleg '+esc(x.beleg||'fehlt')+')</li>').join('')+'</ul>':'')+'</details>').join('')+'</section>'}
  const opt=(sel,leer)=>(leer?'<option value="">niemand</option>':'')+P.filter(p=>planbar(p.id)).map(p=>'<option value="'+p.id+'"'+(p.id===sel?' selected':'')+'>'+esc(p.name)+'</option>').join('');
  return '<section class="panel" id="kasse"><h3>Kasse abrechnen: '+esc(v)+'</h3>'+(k.ft?'':'<p class="muted" style="font-size:.8125rem">')+(k.ft?'':'Zwei Kassen: Abendkasse für den Eintritt, Thekenkasse für Getränke. Je Kasse ein Zählprotokoll, dazu die Kartenzahlungen aus PayPal POS. Die App rechnet die Einnahmen aus.</p>')+
@@ -109,7 +109,7 @@ function kFertig(i){const v=VERANST[i],k=KASSE[v],r=kAlle(k),akt=kAktiv(k);
  FIN[v].filter(x=>!finVor.includes(x)).forEach(x=>{x.bnr='Kasse '+k.nr;if(x.q==='Gage laut Deal'&&!(dd&&dd.zweg==='bar'))return;x.zd=vaDatum(v);x.zw=/bar und Karte/.test(x.p)?(x.pp?'bar und Karte (PayPal)':'bar'):x.pp?'Karte (PayPal)':'bar'});
  k.auf={weg:finVor.filter(x=>!FIN[v].includes(x)),neu:FIN[v].filter(x=>!finVor.includes(x)),vd:vdVor,t:tVor};S.kasse=null;toast('Abgerechnet. Einnahmen '+cent(r.ges)+(ersetzt?' (Schätzung ersetzt)':'')+'.');render()}
 // Nr. 15 (R1-GELD-04): abgeschlossene Kassenabrechnung wieder öffnen (nur Finanzen). Nimmt die Buchungen daraus zurück und stellt Ersetztes (Schätzung, geplante Gage) wieder her; Nummer bleibt.
-function kWiederAuf(i){const v=VERANST[i],k=KASSE[v];if(!k||!k.fertig)return;if(!isMem('fi',S.me)){toast('Wieder öffnen darf nur Finanzen.');return}
+function kWiederAuf(i){const v=VERANST[i],k=KASSE[v];if(!k||!k.fertig)return;if(!darfIn('fi')){toast('Wieder öffnen darf nur Finanzen.');return}
  const au=k.auf||{weg:[],neu:FIN[v].filter(x=>/^(Kassenbericht|Zählprotokoll|Tagesbericht PayPal POS)/.test(x.q||'')||/\(bar aus der /.test(x.p||'')),vd:null,t:[]};
  if(au.neu.some(x=>x.pp==='da')){toast('Die PayPal-Auszahlung zu dieser Kasse ist schon abgehakt. Bitte dort zuerst „Rückgängig“ oder die Gebühr stornieren.');return}
  if(au.neu.some(x=>x.sto)){toast('Eine Buchung aus dieser Kasse ist schon storniert. Bitte die Korrektur über Storno weiterführen.');return}

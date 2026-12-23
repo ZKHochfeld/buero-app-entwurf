@@ -30,7 +30,7 @@ const eapBoxen=(q,id,x)=>'<label style="'+eapKb+'"><input type="checkbox" data-a
  eapZelle=x=>'<td data-l="Ehrenamtspauschale">'+eapBoxen('ex',x.id,x)+'</td>',
  eapObj=(q,id)=>q==='p'?P.find(p=>p.id===id):EX.find(y=>y.id===+id),eapName=x=>x.n||x.name,
  eapLeute=()=>P.filter(p=>p.eap).map(p=>({k:'p:'+p.id,x:p})).concat(EX.filter(x=>x.eap).map(x=>({k:'ex:'+x.id,x})));
-function vExterne(){const fin=isMem('fi',S.me);
+function vExterne(){const fin=darfIn('fi');
  let h='<div class="wrap"><h1>Externe und Ehrenamtliche</h1><p class="sub">Ehrenamtliche ohne eigenen Zugang zur App und Leute außerhalb des Teams, die wir anfragen können: Ton, Licht, Theke, Fotografie … Die Liste sieht nur das Team.</p>';
  h+='<section class="panel"><div class="scroll"><table class="stapel"><thead><tr><th>Name</th><th>Fachgebiet</th><th>Kontakt</th><th>Konditionen</th><th>Notiz</th><th>Eingesetzt bei</th>'+(fin?'<th>Ehrenamtspauschale</th>':'')+'</tr></thead><tbody>'+
  EX.map(x=>'<tr data-sk="ex'+x.id+'"><td class="st-k"><strong>'+esc(x.n)+'</strong></td><td><span class="chip">'+esc(x.f)+'</span></td><td data-l="Kontakt">'+esc(x.k)+'</td><td data-l="Konditionen">'+(fin||/ehrenamt/i.test(x.kond)?esc(x.kond):'<span class="muted">nur für Finanzen</span>')+'</td><td'+(x.notiz?' data-l="Notiz"':'')+'>'+esc(x.notiz)+'</td><td data-l="Eingesetzt bei">'+exEins(x.id)+'</td>'+(fin?eapZelle(x):'')+'</tr>').join('')+'</tbody></table></div>'+(fin?'<p class="muted" style="font-size:.8125rem">Nur Finanzen sieht die Spalte „Ehrenamtspauschale“. Bis '+EAP_MAX+' € im Jahr sind steuerfrei, für alle Vereine zusammen. Einmal im Jahr unterschreibt die Person, dass sie die Pauschale nicht schon woanders bekommt.</p>':'');

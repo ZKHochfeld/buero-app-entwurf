@@ -1,6 +1,6 @@
 // Ansicht: bar
 // Bar: Getränkekarte mit Rezepten (alle sehen und drucken), Lager -> Einkaufsliste, Kalkulation je Getränk.
-function barEdit(){return isMem('bg',S.me)||isMem('fi',S.me)}
+function barEdit(){return darfIn('bg')||darfIn('fi')}
 // Thekenkräfte (Zugang Einsatz, Fach Theke): Menüpunkt „Theke“ – Karte lesen, Bestand zählen, Fehlbestand auf die Einkaufsliste, eigene neue Getränke anlegen
 function barTheke(){return zg()==='einsatz'&&pp().fach==='Theke'}
 function gkG(id){return GK.find(g=>g.id===+id)}

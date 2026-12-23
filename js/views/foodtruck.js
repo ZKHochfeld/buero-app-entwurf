@@ -1,6 +1,6 @@
 // Ansicht: foodtruck
 // Foodtruck: Speisekarte je Einsatz, Einkaufsliste und Inventar aus den Gerichten, Kalkulation, Kasse
-function canFt(){return isMem('ft',S.me)||isMem('fi',S.me)}
+function canFt(){return darfIn('ft')||darfIn('fi')}
 function menge(m){return (+m||0).toLocaleString('de-DE',{maximumFractionDigits:2})}
 function ftEvents(){return E.filter(e=>e.b==='ft'&&!e.weg&&(e.cal==='va'||e.cal==='te'||(e.cal==='rb'&&!E.some(x=>x.cal==='va'&&x.b==='ft'&&x.d===e.d&&x.von===e.von)))).sort((a,b)=>a.d<b.d?-1:1)}
 function ftk(v){return FTK[v]||(FTK[v]={gs:[],ek:null,res:null,diesel:''})}
@@ -56,7 +56,7 @@ function vFtAlle(){const evs=ftEvents().filter(evKommt),vg=e=>A.find(x=>!x.paren
 function vFoodtruck(){if(!canFt())return vFtAlle();
  const evs=ftEvents();if(!evs.length)return '<div class="wrap"><h1>Foodtruck</h1><p class="muted">Noch keine Foodtruck-Termine im Kalender.</p><p class="row"><button class="primary" data-act="neu" data-b="ft">+ Neuer Einsatz</button><button data-act="nav" data-v="gerichte">Unsere Gerichte</button></p></div>';
  let e=E[S.ftv];if(!e||e.b!=='ft')e=evs.find(evKommt)||evs[evs.length-1];S.ftv=e.i;
- const v=ftNeuVa(e),k=ftk(v),pl=ftPlan(k),i=VERANST.indexOf(v),fi=isMem('fi',S.me);
+ const v=ftNeuVa(e),k=ftk(v),pl=ftPlan(k),i=VERANST.indexOf(v),fi=darfIn('fi');
  let h='<div class="wrap"><div class="crumb"><button class="link" data-act="bereich" data-b="ft">Foodtruck</button> › Einsätze</div><h1>Foodtruck: Einsatz planen und abrechnen</h1>'+
   '<p class="sub">Aus dem Foodtruck heraus wird verkauft. Je Einsatz: Speisekarte mit Preisen, Einkaufsliste und Inventar aus den Gerichten, Kalkulation, Einnahmen und Ausgaben, Kasse (Barkasse und PayPal POS). Sehen alle im Bereich Foodtruck und Finanzen. <span class="nurentw">Nur im Entwurf</span> Alle Zahlen sind erfunden.</p>'+
   ftAnfHtml()+'<p class="row"><button class="primary" data-act="neu" data-b="ft">+ Neuer Einsatz</button><button data-act="nav" data-v="gerichte">Unsere Gerichte</button></p>'+

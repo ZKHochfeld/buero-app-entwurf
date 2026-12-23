@@ -10,7 +10,7 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
  if(d.form==='zx'){const u=val('zx-u'),t=(val('zx-t')||'').trim();if(!u||!t)return;dl(E[+d.ev]).zx.push({u,t});render()}
  else if(d.form==='konto'){const q=pp();if(!q.id)return;const iban=(val('kt-iban')||'').toUpperCase().replace(/\s+/g,'');if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(iban)){toast('Die IBAN sieht nicht richtig aus. Bitte prüfen.');return}
   q.kinh=(val('kt-inh')||'').trim();q.iban=iban.replace(/(.{4})/g,'$1 ').trim();S.form='';toast('Bankverbindung gespeichert.');render()}
- else if(d.form==='stzback'){const z=ZETTEL[d.k],g=(val('stz-g')||'').trim();if(!z||!g||z.st!=='eingereicht'||!isMem('pe',S.me))return;z.st='zurueck';z.grund=g;z.zurVon=S.me;S.form='';
+ else if(d.form==='stzback'){const z=ZETTEL[d.k],g=(val('stz-g')||'').trim();if(!z||!g||z.st!=='eingereicht'||!darfIn('pe'))return;z.st='zurueck';z.grund=g;z.zurVon=S.me;S.form='';
   merke('Stundenzettel zurückgegeben: '+pn(z.p)+', '+zMonN(z.mon),()=>{z.st='eingereicht';delete z.grund;return true});toast('Zurückgegeben. '+pn(z.p)+' bekommt einen Hinweis.');render()}
  else if(d.form==='kopie'){const e=E[+d.ev],n=Math.min(12,Math.max(1,+val('ko-n')||1)),art=val('ko-a'),st=val('ko-d');if(!st)return;const ds=art==='einmal'?[st]:serie(st,art,n),vl=VL.find(x=>x.id===+val('ko-v')),r=document.getElementById('ko-r');
   // CL-008: vergangene Tage ablehnen, belegte Räume vorher zeigen
@@ -101,7 +101,7 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
   logA(a,'Einkauf eingetragen: '+n);S.form='';toast('Steht auf der Einkaufsliste.');render()}
  else if(d.form==='ekneu'){EK.push({id:ekId++,n:val('ek-n'),m:Math.max(1,+val('ek-m')||1),grund:(val('ek-g')||'').trim()||'gebraucht',b:val('ek-b')||'',quelle:'eingetragen',frist:val('ek-frist')||'',o:'',von:S.me,am:'19.11.',zweck:zg()==='projekt'?((pp().proj||[])[0]||''):undefined});toast('Steht auf der Einkaufsliste.');render()}
  else if(d.form==='ext'){EX.push({id:EX.length+1,n:val('ex-n'),f:val('ex-f'),k:val('ex-k'),kond:val('ex-c')||'nach Absprache',notiz:val('ex-o')});toast('Hinzugefügt.');render()}
- else if(d.form==='eap'){if(!isMem('fi',S.me))return;const pk=(val('eap-p')||'').split(':'),x=eapObj(pk[0],pk[1]),nm=x?eapName(x):'',b=Math.round(+val('eap-b')*100)/100,va=val('eap-va'),zw=val('eap-zw'),w=val('eap-w');
+ else if(d.form==='eap'){if(!darfIn('fi'))return;const pk=(val('eap-p')||'').split(':'),x=eapObj(pk[0],pk[1]),nm=x?eapName(x):'',b=Math.round(+val('eap-b')*100)/100,va=val('eap-va'),zw=val('eap-zw'),w=val('eap-w');
   if(!x||!(b>0)||!FIN[va]){toast('Bitte Person und Betrag eintragen.');return}
   const a=fpNichtArt(zw,'Ehrenamtspauschale');if(a){const hi=(FP[zw].st||{}).nichtH;toast('Der Geldgeber zahlt keine '+a+'. Diese Pauschale bitte nicht auf das Projekt buchen.'+(hi?' Hinweis vom Geldgeber: '+hi:''));return}
   const i=Object.keys(FP).indexOf(zw),fpos=i>=0?val('eap-pos-'+i):'',bar=w==='bar';
@@ -137,7 +137,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
    if(b.von&&b.von!==S.me)NA.unshift({id:++naNr,von:S.me,an:{alle:false,b:[],p:[b.von]},t:'Rückfrage zu deinem Beleg: '+b.n,text:'Finanzen hat eine Rückfrage zu deinem Beleg „'+b.n+'“ ('+eur(b.betrag)+', eingereicht '+b.am+'): '+g+(/[.!?]$/.test(g)?'':'.')+(b.hon?' Ist die Rechnung falsch, schick bitte eine korrigierte Fassung mit derselben Rechnungsnummer.':''),am:HEUTE,best:false,frist:'',datei:'',ges:{},gel:{}});
    S.belKl=null;toast('Beleg zur Klärung gegeben.'+(b.von&&b.von!==S.me?' '+pn(b.von)+' hat eine Nachricht bekommen.':''));render()}
   else if(b.st==='zur Klärung'){b.st='zu prüfen';(b.verl=b.verl||[]).push({am:now(),p:S.me,t:'Geklärt: '+g});delete b.kl;S.belKl=null;toast('Geklärt. Der Beleg steht wieder bei „zu prüfen“.');render()}}
- else if(d.form==='belabl'){const b=BEL.find(x=>x.id===+d.id);if(!b||!['zu prüfen','zur Klärung'].includes(b.st))return;if(!isMem('fi',S.me)){toast('Ablehnen darf nur Finanzen.');return}
+ else if(d.form==='belabl'){const b=BEL.find(x=>x.id===+d.id);if(!b||!['zu prüfen','zur Klärung'].includes(b.st))return;if(!darfIn('fi')){toast('Ablehnen darf nur Finanzen.');return}
   const a=val('bab-a'),g=(val('bab-g')||'').trim();if(a==='Sonstiges'&&!g){toast('Bitte kurz erklären, warum der Beleg abgelehnt wird.');return}const grund=a+(g?': '+g:'');
   const alt={st:b.st,kl:b.kl};b.st='abgelehnt';b.abl={am:now(),p:S.me,grund};delete b.kl;const vNeu={am:now(),p:S.me,t:'Abgelehnt: '+grund};(b.verl=b.verl||[]).push(vNeu);
   let kbNeu=null,kbAlt=null;if(b.bez==='Barkasse'){kbAlt=KB.find(x=>x.bel===b.id&&!x.storniert);if(kbAlt){const nr=kbNr();kbNeu={nr,d:kbTag(kbAlt.d),art:'storno',t:'Storno von Nr. '+kbAlt.nr+': '+kbAlt.t+' (Beleg abgelehnt)',c:-kbAlt.c,beleg:kbAlt.beleg,von:S.me,ref:kbAlt.nr};KB.push(kbNeu);kbAlt.storniert=nr}}

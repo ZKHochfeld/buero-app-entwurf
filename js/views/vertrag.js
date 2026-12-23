@@ -62,7 +62,7 @@ function dSekInfo(t,b){if(/^Kalkulation/.test(t)){const sp=(b.match(/Saldo Plan:
   if(/<input[^>]*data-(?:dl|zl|dlf)=/.test(c)&&(m=c.match(/value="([^"]+)"/))&&m[1]!=='0'){const v=/^\d{4}-\d\d-\d\d$/.test(m[1])?m[1].slice(8)+'.'+m[1].slice(5,7)+'.'+m[1].slice(0,4):m[1];
    r.push(l.replace(/\s*\(.*\)\s*$/,'')+' '+v+(/\(€\)/.test(l)?' €':/\(Min\.\)/.test(l)?' Min.':/^Prozent/.test(l)?' %':''))}});
  const x=r.join(' · ');return x.length>160?x.slice(0,160)+' …':x}
-function dGliedern(h,e,d){const f=vtFehlt(e,d),st=S.dealAuf||{},fi=isMem('fi',S.me);
+function dGliedern(h,e,d){const f=vtFehlt(e,d),st=S.dealAuf||{},fi=darfIn('fi');
  return h.replace(/<section class="panel"><h3>([^<]*)(.*?)<\/h3>([\s\S]*?)<\/section>/g,(all,t,rest,body)=>{t=t.trim();if(D_OFFEN.includes(t))return all;
   const key=e.i+'|'+t,n=(DSEK[t]||[]).filter(p=>f.includes(p)).length,auf=st[key]!==undefined?st[key]:fi||n>0,info=dSekInfo(t,body);
   return '<details class="panel" data-dealauf="'+esc(key)+'"'+(auf?' open':'')+'><summary style="cursor:pointer"><strong>'+t+'</strong>'+rest+(n?' <span class="chip warn">'+n+' fehlt im Vertrag</span>':'')+
