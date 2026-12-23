@@ -87,6 +87,10 @@ Sie klickt als Alex, Mira und Nele alle Wege durch. Bei Modulen einmal mit Modul
 - **Rechte:** `darfIn(bereich)` fragt, ob jemand darf (Mitglied oder Admin). `isMem` heißt nur „macht dort mit“.
 - **Eingaben:** `js/kern/eingaben.js` rettet Getipptes, Tab-Sprung und Klicks über den Neuaufbau in `render()`. Felder brauchen dafür eine `id` oder stehen in einem `form` mit `data-form`.
 
+## Fenster über der Seite (23.12.2026)
+- „Meine Zeiten“ (`S.zFenster`) und der Tag im Kalender (`S.tagFenster` = Datum) sind `dialog.zfenster`. Klick auf ein Tagesfeld im Monatsblatt öffnet den Tag (`tagFensterHtml`), am PC und am Handy.
+- Schließen läuft immer über `zfSchliessen` (Knopf, Klick daneben, Escape, Zurück-Taste). Meldungen liegen bei offenem Fenster im Fenster (`toastOben`), sonst wäre „Rückgängig“ nicht anklickbar.
+
 ## Module (23.12.2026)
 Admins schalten unter Bereiche › „Module“ Teile der App für alle an und aus. Bisher: Foodtruck, Inventar und Verleih, Kinder und Jugend, Vermietung, Öffentlichkeitsarbeit, Mitglieder, Förderprojekte. Code: `js/kern/module.js`.
 - **Aus heißt beiseitegelegt, nicht gelöscht:** Aufgaben, Einkaufsposten, Daueraufgaben, Bereich und Mitgliedschaften wandern nach `MODBEI` (`modRaeumen`, läuft bei jedem `render()`). Beim Einschalten legt `modHolen` alles an die alte Stelle zurück.

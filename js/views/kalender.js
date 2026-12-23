@@ -53,11 +53,14 @@ function monatHtml(){const y=S.calM.y,m=S.calM.m,erster=new Date(y,m,1),off=(ers
  for(let d=1;d<=tage;d++){const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),ev=kalE().filter(e=>eAn(e,iso)&&evFilter(e)).sort((a,b)=>(a.von||'').localeCompare(b.von||''));
   h+='<div class="tag'+(iso===HEUTE?' heute':'')+(iso===S.monTag?' sel':'')+'"><button type="button" class="nr" data-act="montag" data-d="'+iso+'" aria-label="'+d+'. '+MONATE[m]+', '+(ev.length?ev.length+' Termin'+(ev.length>1?'e':''):'kein Termin')+'">'+d+'</button>'+ev.map((e,n)=>{const c=CAL.find(x=>x.id===e.cal);return '<div class="mev'+(ev.length===1?' solo':ev.length>3&&n>1?' mweg':'')+'" style="--c:'+c.c+'" title="'+esc((e.von?e.von+' ':'')+e.t)+'">'+(e.von?'<span class="mz">'+esc(e.von)+'</span> ':'')+'<span class="mt">'+evTitel(e)+'</span><span class="mk" aria-hidden="true">'+esc(e.cal==='rb'?ohneRaum(e):e.t)+'</span></div>'}).join('')+(ev.length>3?'<div class="mplus" aria-hidden="true">+ '+(ev.length-2)+'</div>':'')+'</div>'}
  h+='</div>';
- // 10.12.2026 (Özkan, Variante A): Tag antippen → Termine dieses Tages lesbar unter dem Monatsblatt
+ // Klick auf einen Tag öffnet das Tagesfenster (tagFensterHtml, Özkan 23.12.2026). Die Liste unter dem Blatt zeigt nur noch der Knopf „Heute“
  const sel=S.monTag&&S.monTag.slice(0,7)===y+'-'+String(m+1).padStart(2,'0')?S.monTag:null;
- if(!sel)return h+'<p class="muted mon-hint">Tag antippen, um die Termine zu sehen.</p>';
- const evs=kalE().filter(e=>eAn(e,sel)&&evFilter(e)).sort((a,b)=>(a.von||'').localeCompare(b.von||''));
- return h+'<div class="day mon-tag"><h3>'+fd(sel)+sel.slice(0,4)+(sel===HEUTE?' · heute':'')+'</h3>'+(evs.length?evs.map(evHtml).join(''):'<p class="muted">An diesem Tag steht nichts in den eingeblendeten Kalendern.</p>')+'</div>'}
+ if(!sel)return h+'<p class="muted mon-hint">Klick oder tippe auf einen Tag, um seine Termine zu sehen.</p>';
+ return h+'<div class="day mon-tag"><h3>'+fd(sel)+sel.slice(0,4)+(sel===HEUTE?' · heute':'')+'</h3>'+tagListe(sel)+'</div>'}
+function tagListe(d){const evs=kalE().filter(e=>eAn(e,d)&&evFilter(e)).sort((a,b)=>(a.von||'').localeCompare(b.von||''));
+ return evs.length?evs.map(evHtml).join(''):'<p class="muted">An diesem Tag steht nichts in den eingeblendeten Kalendern.</p>'}
+// Fenster mit den Terminen eines Tages, am PC und am Handy. Schließen: Knopf, Klick daneben, Escape, Zurück-Taste (zfSchliessen)
+function tagFensterHtml(){const d=S.tagFenster;return '<dialog class="zfenster tagf" aria-labelledby="tagf-t"><div class="tagf-kopf"><h2 id="tagf-t">'+fd(d)+d.slice(0,4)+(d===HEUTE?' · heute':'')+'</h2><button class="small zf-x" data-act="zfzu" aria-label="Tag schließen">× Schließen</button></div>'+tagListe(d)+'</dialog>'}
 // Kompakter Monatskalender (Tagesbericht und Kalender): ‹ Monatsauswahl ›, Tage mit Punkt, Zahl bei mehreren an einem Tag
 const MONATE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 function miniCalHtml(y,m,sel,act,mact,msel,liste,wort){const erster=new Date(y,m,1),off=(erster.getDay()+6)%7,tage=new Date(y,m+1,0).getDate();

@@ -205,7 +205,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='nvaendern'){nvNeuPruefen();const x=document.getElementById('nv-von');if(x)x.focus()}
  else if(act==='nvtrotz'){const f=document.querySelector('form[data-form="neu"]'),g=((document.getElementById('nv-grund')||{}).value||'').trim();if(!g){toast('Bitte kurz begründen, warum trotzdem.');const x=document.getElementById('nv-grund');if(x)x.focus();return}if(f){f.dataset.trotz='1';f.dataset.grund=g;f.requestSubmit()}}
  else if(act==='calber'){S.calBer=d.v;if(d.v==='tag'){S.calTag=HEUTE;S.calM={y:+HEUTE.slice(0,4),m:+HEUTE.slice(5,7)-1}}render()}
- else if(act==='montag'){S.monTag=S.monTag===d.d?null:d.d;render();const t=document.querySelector('.mon-tag');t&&t.scrollIntoView({block:'nearest'})}
+ else if(act==='montag'){S.monTag=null;S.tagFenster=d.d;render();verlauf('push');const x=$('.zf-x');if(x)x.focus()}
  else if(act==='calsh'){const n=+d.d;if(S.calView==='woche'){const x=new Date((S.calTag||HEUTE)+'T12:00');x.setDate(x.getDate()+n*7);S.calTag=isoD(x);S.calM={y:x.getFullYear(),m:x.getMonth()}}
    else{let m=S.calM.m+n,y=S.calM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.calM={y,m}}render()}
  else if(act==='calm'){let m=S.calM.m+(+d.d),y=S.calM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.calM={y,m};render()}
@@ -327,7 +327,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   // Fremde Aufgabe: erst nachfragen, danach bekommt die bisherige Person einen Hinweis (Prüfung 03.12., Punkt 2)
   if(vor){if(!frag(pn(vor)+' arbeitet an „'+t.t+'“. Wirklich übernehmen? '+pn(vor)+' bekommt dann einen Hinweis.'))return;t.ueb={von:vor,an:S.me,am:now()}}
   t.ext=null;t.p=S.me;t.z=isEinsatz(t)?'zugesagt':'';if(t.fs==='offen')t.fs='arbeit';logA(t,'Übernommen');merke('Übernommen: „'+t.t+'“'+(vor?' (vorher '+pn(vor)+')':''),()=>aZurueck(t,st,'nicht mehr übernommen'),aZust(t));toastUndo('Übernommen.');render()}
- else if(act==='vgneu'){S.vgFrage=+d.ev;render();const x=document.querySelector('[data-act="vganlegen"]');if(x){x.scrollIntoView({block:'center'});x.focus()}}
+ else if(act==='vgneu'){S.tagFenster=null;S.vgFrage=+d.ev;render();const x=document.querySelector('[data-act="vganlegen"]');if(x){x.scrollIntoView({block:'center'});x.focus()}}
  else if(act==='vgabbruch')render(); // CL-017: S.vgFrage ist oben schon gelöscht, die Seite muss nur neu gezeichnet werden
  else if(act==='vganlegen'){const e=E[+d.ev];S.vgFrage=null;let vo=vorgangEv(e);if(!vo){vo=T({ersteller:S.me,t:vgName(e)+' '+e.d.slice(8,10)+'.'+e.d.slice(5,7)+'.',b:evZiel(e)||'va',ev:e.i,frist:e.d,sammel:true,notiz:'Vorgang zum Kalendereintrag. Er gehört niemandem. Teilaufgaben ohne Person erscheinen unter „Aufgaben“ › „Mitmachen“.'});logA(vo,'Vorgang zum Kalendereintrag angelegt')}toast('Vorgang angelegt. Jetzt Teilaufgaben hinzufügen.');go('aufgabe',{a:vo.id,form:vo.bst?'':'bst'})}
  else if(act==='nehmealle'){const par=A.find(y=>y.id===+d.id),ks=A.filter(k=>k.parent===par.id&&open(k)&&!k.p&&!k.ext),gesp=ks.filter(urlaubSperre),fr=ks.filter(k=>!isEinsatz(k)&&k.frist&&abwesend(S.me,k.frist));

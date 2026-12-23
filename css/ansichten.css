@@ -121,11 +121,14 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mu
 .mon .nr{font-weight:700;font-size:.75rem}
 .mon button.nr{border:0;background:none;padding:0 3px;margin:0;color:inherit;cursor:pointer;min-width:0;border-radius:4px}
 .mev .mz{color:var(--muted);font-variant-numeric:tabular-nums}
-.mon-hint{display:none}
+.mon-hint{font-size:.8125rem;margin-top:6px}
 .mon-tag{margin-top:12px}
 .zchip{font:inherit;font-size:.75rem;cursor:pointer;margin:1px 0}
 .mev{border-left:3px solid var(--c);padding-left:4px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mev .evlink{font-size:.75rem;text-decoration:none}
+/* PC und Tablet: das ganze Tagesfeld öffnet den Tag, Termine darin bleiben einzeln anklickbar */
+@media (min-width:641px){.mon .tag{position:relative}.mon button.nr::after{content:"";position:absolute;inset:0}.mev{position:relative;z-index:1;pointer-events:none}.mev .evlink{pointer-events:auto}}
+@media (min-width:641px) and (hover:hover){.mon .tag:hover{border-color:var(--accent)}}
 /* PC und Tablet: Uhrzeit links, Titel daneben auf höchstens zwei Zeilen. Ein Knopf, der nicht passt, würde sonst ganz durch „…“ ersetzt */
 @media (min-width:641px){.mev{display:flex;gap:4px;align-items:flex-start;white-space:normal;line-height:1.3}.mev .mt{flex:1;min-width:0}
  .mev .mt,.mev .evlink{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;hyphens:auto;line-height:1.3}.mev .evlink{width:100%}}
@@ -166,6 +169,11 @@ mark.fehlt{background:#ffd9d4;color:#8a1408;padding:0 2px;border-radius:3px}
 .zfenster{position:fixed;z-index:51;inset:auto;margin:0;padding:0;max-width:none;color:var(--fg);top:4vh;left:50%;transform:translateX(-50%);width:min(980px,calc(100vw - 24px));max-height:92vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg);box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .zf-x{position:sticky;top:8px;float:right;margin:8px 8px 0 0;z-index:1}
 @media(max-width:700px){.zfenster{inset:0;transform:none;width:auto;height:auto;max-height:none;border-radius:0;border:0}}
+/* Tagesfenster im Kalender: auch am Handy eine Karte, kein ganzer Bildschirm */
+.zfenster.tagf{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - 24px));height:auto;max-height:85vh;border:1px solid var(--line);border-radius:12px;padding:0 16px 16px}
+/* Titel bekommt die ganze Zeile neben der Uhrzeit, Schilder und Knöpfe stehen darunter (flex steht im style-Attribut) */
+.tagf .ev{flex-wrap:wrap}.tagf .ev .main{flex:1 1 calc(100% - 140px)!important}
+.tagf-kopf{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--bg);padding:12px 0 8px}.tagf-kopf h2{margin:0}.tagf-kopf .zf-x{position:static;float:none;margin:0}
 .frag p{margin:0 0 18px;font-size:1.0625rem;line-height:1.45}
 #frag-t{white-space:pre-line}
 .frag .row{justify-content:flex-end}
