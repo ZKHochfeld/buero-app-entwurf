@@ -92,6 +92,7 @@ Admins schalten unter Bereiche › „Module“ Teile der App für alle an und a
 - **Aus heißt beiseitegelegt, nicht gelöscht:** Aufgaben, Einkaufsposten, Daueraufgaben, Bereich und Mitgliedschaften wandern nach `MODBEI` (`modRaeumen`, läuft bei jedem `render()`). Beim Einschalten legt `modHolen` alles an die alte Stelle zurück.
 - **Termine (`E`) bleiben stehen,** weil sie über ihre Position angesprochen werden. Anfragen und private Einsätze (`cal:'te'`) werden nur ausgeblendet (`e.weg` und `e.modAus`). Echte Veranstaltungen und Raumbelegungen bleiben im Kalender.
 - **Immer sichtbar** (`modBleibt`): gestempelte und gearbeitete Zeiten, Kasse, Rechnungen. Gebuchte Beträge in `FIN` werden nie angefasst.
+- **Nachricht beim Ausschalten:** Wer einen offenen Einsatz zugesagt hat, bekommt eine Nachricht mit seinen Einsätzen (`modZusagen`, `modMelden`). Der Einsatz gilt damit nicht als abgesagt. Beim Einschalten geht keine Nachricht raus.
 - **Abfragen:** `modAus('ft')` fragt, ob ein Modul aus ist. `canSee` und `canFt` berücksichtigen das schon. `modWaechter` lenkt Aufrufe ausgeschalteter Seiten um, auch bei der Zurück-Taste.
 - **Aktionen, die Beiseitegelegtes mitändern** (Rückgängig, Termin verschieben, Absagen), rufen vorher `modHolen` oder `modMitAllem` auf.
 - **Neues Modul:** Eintrag in `MODULE` (id = Bereich, Name, Seiten), dann die Stellen suchen, die nicht über den Bereich laufen (Menü, Hilfe, Bausteine, Querverweise).
