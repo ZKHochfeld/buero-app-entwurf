@@ -43,7 +43,7 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
  let h='<div class="wrap">'+(zg()==='einsatz'?'':'<div class="crumb">'+(S.berVon&&(VON_N[S.berVon.v]||S.berVon.v==='aufgabe'||S.berVon.v==='deal')&&S.berVon.v!=='bereiche'?vonCrumb(S.berVon):'<button class="link" data-act="nav" data-v="bereiche">Bereiche</button>')+' › '+esc(b.name)+'</div>')+'<h1>'+esc(b.name)+'</h1>'+bLeiste(b.id)+(b.id==='ft'&&canFt()?'<p><button class="primary" data-act="ftopen">Einsätze: Speisekarte, Einkauf, Kasse</button></p>':'')+(b.id==='bg'?'<p><button class="primary" data-act="bar">Getränke: Karte, Rezepte, Lager</button></p>':'');
  const pending=mem.find(m=>m.p===me&&m.status==='angefragt');
  if(!canSee(b.id)){
-  return h+'<div class="box"><p><strong>Dieser Bereich ist nur für Zuständige sichtbar.</strong> Die Aufgaben liegen in einem eigenen, geschützten Bereich.</p>'+
+  return h+'<div class="box"><p><strong>Diesen Bereich sehen nur Mitglieder und Admins.</strong> Die Aufgaben liegen in einem eigenen, geschützten Bereich.</p>'+
   (pending?'<p>Deine Anfrage ist gestellt. Ein Admin bestätigt sie und gibt dir den Zugang.</p>':'<p>Du kannst beitreten. Weil der Bereich sensibel ist, bestätigt ein Admin den Beitritt.</p><div class="row"><button class="primary" data-act="join" data-b="'+b.id+'">Beitritt anfragen</button><button data-act="join" data-b="'+b.id+'" data-r="Vertretung">Als Vertretung anfragen</button></div>')+'</div></div>';}
  const z=mem.filter(m=>m.status==='aktiv'),fin=b.id==='fi';let k='';
  k+='<div class="row"><span class="muted">Zuständig:</span>'+(z.filter(m=>m.r==='zuständig').map(m=>'<span class="chip">'+esc(pn(m.p))+'</span>').join('')||'<span class="chip crit">niemand</span>')+

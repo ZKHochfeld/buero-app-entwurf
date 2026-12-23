@@ -126,7 +126,8 @@ const bb=id=>B.find(x=>x.id===id);
 const open=a=>a.fs!=='erledigt'&&a.fs!=='abgesagt';
 const over=a=>open(a)&&a.frist&&a.frist<HEUTE;
 const isMem=(b,p)=>M.some(m=>m.b===b&&m.p===p&&m.status==='aktiv');
-const canSee=b=>!bb(b).s||isMem(b,S.me);
+// Sensible Bereiche: Mitglieder und eingetragene Admins (Özkan 23.12.2026). Bewusst ADMINS statt isAdm, sonst sähe jedes Finanzen-Mitglied auch Personal.
+const canSee=b=>!bb(b).s||isMem(b,S.me)||ADMINS.includes(S.me);
 // Zugangsarten: team (wie bisher), einsatz (nur eigene Einsätze), projekt (nur eigenes Projekt + Einkauf)
 const pp=id=>P.find(p=>p.id===(id||S.me))||{};
 // Abgeschlossenes Förderprojekt (Verwendungsnachweis eingereicht): kein Topf mehr für neue Belege, Rechnungen, Kostenstellen (R4-FP-01, 20.12.2026)
