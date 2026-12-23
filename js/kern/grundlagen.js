@@ -90,13 +90,16 @@ const vaGleich=t=>String(t||'').trim().replace(/\s+/g,' ').toLowerCase();
 function vaDoppelt(t,d,ohne){return E.find(x=>x.cal==='va'&&x!==ohne&&vaGleich(x.t)===vaGleich(t)&&(x.d===d||vaName(x).slice(-11)===vaName({t,d}).slice(-11)))}
 const vaDoppeltTxt=x=>'„'+x.t+'“ gibt es am '+fd(x.d)+' schon. Bitte einen eindeutigen Titel wählen, zum Beispiel mit Raum oder Uhrzeit.';
 // Nr. 04: Veranstaltungen hängen in vielen Listen am Namen samt Datum. Nach dem Verschieben überall auf den neuen Namen umschreiben (Schlüssel und Felder mit genau diesem Wert).
-const VA_SPEICHER=['VERANST','FIN','VD','VA_E','KASSE','FTK','BEL','EK','INV','IV','ZM','A','DEAL','SETL','KB','VL','VERL','PM','ZETTEL','GASTRO_BEWEGUNGEN'];
+const VA_SPEICHER=['VERANST','FIN','VD','VA_E','KASSE','FTK','BEL','EK','INV','IV','ZM','A','DEAL','SETL','KB','VL','VERL','PM','ZETTEL','GASTRO_BEWEGUNGEN','PPA','KKEINE','AZFOTO'];
 function vaUmbenennen(alt,neu){if(!alt||!neu||alt===neu)return;const seen=new Set();
  const geh=o=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);
   if(Array.isArray(o)){o.forEach((x,i)=>{if(x===alt)o[i]=neu;else geh(x)});return}
   Object.keys(o).forEach(k=>{let w=o[k];if(w===alt){o[k]=neu;w=neu}else geh(w);
    if(k===alt){if(Array.isArray(o[neu])&&Array.isArray(w))o[neu]=o[neu].concat(w);else if(!(neu in o))o[neu]=w;delete o[k]}})};
- VA_SPEICHER.forEach(n=>{let st;try{st=(0,eval)(n)}catch(_){return}geh(st)})}
+ // F-01: ein leerer Speiseplan am neuen Tag darf den mitgebrachten nicht verdrängen; der Grund auf der Einkaufsliste nennt den Namen im Text
+ const f=FTK[neu];if(f&&!f.gs.length&&!(f.extra||[]).length&&!f.anf&&!f.wunsch)delete FTK[neu];
+ VA_SPEICHER.forEach(n=>{let st;try{st=(0,eval)(n)}catch(_){return}geh(st)});
+ EK.forEach(x=>{if(typeof x.grund==='string')x.grund=x.grund.split(alt).join(neu)})}
 function nachVeranstaltung(){E.filter(e=>e.cal==='va'&&evVorbei(e)).forEach(e=>{const v=vaName(e);if(VERANST.includes(v))return;
  VERANST.unshift(v);FIN[v]=[];
  const t=T({t:'Kasse abrechnen: '+v,b:'fi',frist:new Date(Date.parse(e.d)+7*864e5).toISOString().slice(0,10),ks:/Foodtruck/.test(v)?'Foodtruck':'Eigenveranstaltung',kasse:{va:v},
