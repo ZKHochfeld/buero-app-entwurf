@@ -9,7 +9,7 @@ function zahlInfo(x){if(x.stoVon)return zahlInfo(x.stoVon);const b=x.bel!=null&&
  return {d:x.zd||'',w:x.zw||'',offen:!x.zd&&(x.q==='Gage laut Deal'||/, noch offen$/.test(x.q||''))}}
 function stbNr(x){if(x.stoVon)return stbNr(x.stoVon);if(x.bel!=null)return String(x.bel);if(x.bnr)return x.bnr;const m=/^Rechnung (\S+?),/.exec(x.q||'');return m?m[1]:''}
 function stbText(x){const k=katVon(x)+': ';return x.p.indexOf(k)===0?x.p.slice(k.length):x.p}
-function stbWo(v,x){const l=/laufender/.test(v),p=x.topf&&FP[x.topf]?fpKurz(x.topf):'';return [l?(p?'':'laufender Betrieb'):vaT(v),p].filter(Boolean).join(' / ')}
+function stbWo(v,x){const l=/laufender/.test(v),p=x.topf&&(FP[x.topf]||x.re)?fpKurz(x.topf):'';return [l?(p?'':'laufender Betrieb'):vaT(v),p].filter(Boolean).join(' / ')}
 // Alle echten Buchungen mit Zahlungsdatum, Zahlweg und Jahr; ohne Datum zählt das Jahr der Veranstaltung, sonst das laufende
 function stbAlle(){const L=[];VERANST.forEach((v,i)=>(FIN[v]||[]).forEach((x,j)=>{if(finPlan(x)||stbIntern(x))return;const z=zahlInfo(x);L.push({v,i,j,x,d:z.d,w:z.w,offen:z.offen,jahr:(z.d||vaDatum(v)||HEUTE).slice(0,4)})}));return L}
 const stbJahre=()=>[...new Set(stbAlle().map(r=>r.jahr).concat(HEUTE.slice(0,4)))].sort().reverse();

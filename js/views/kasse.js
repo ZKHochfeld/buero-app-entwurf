@@ -13,7 +13,7 @@ function eapHtml(){const L=eapLeute(),fps=Object.keys(FP);
   '<label>Person<select id="eap-p">'+L.map(({k,x})=>'<option value="'+esc(k)+'">'+esc(eapName(x))+(x.eapErk===eapJahr()?'':' (Erklärung '+eapJahr()+' fehlt)')+'</option>').join('')+'</select></label>'+
   '<label>Betrag in €<input id="eap-b" type="number" step="0.01" min="0.01" required style="width:110px"></label>'+
   '<label>Veranstaltung<select id="eap-va">'+Object.keys(FIN).map(v=>'<option value="'+esc(v)+'"'+(/laufender/.test(v)?' selected':'')+'>'+esc(vaT(v))+'</option>').join('')+'</select></label>'+
-  '<label>Topf<select id="eap-zw" data-act="eapzw">'+KS.filter(k=>k!=='–'&&!ksZu(k)).map(k=>'<option'+(k==='Verein allgemein'?' selected':'')+'>'+esc(k)+'</option>').join('')+'</select></label>'+
+  '<label>Topf (Kostenstelle)<select id="eap-zw" data-act="eapzw">'+KS.filter(k=>k!=='–'&&!ksZu(k)).map(k=>'<option'+(k==='Verein allgemein'?' selected':'')+'>'+esc(k)+'</option>').join('')+'</select></label>'+
   fps.map((k,i)=>'<label data-eapfp="'+i+'" style="display:none">Position im Finanzplan<select id="eap-pos-'+i+'"><option value="">ohne Position (Eigenanteil des Vereins)</option>'+FP[k].pos.map(p=>'<option'+(/ehrenamt/i.test(p.n)?' selected':'')+'>'+esc(p.n)+'</option>').join('')+'</select></label>').join('')+
   '<label>Wie?<select id="eap-w"><option value="bar">bar</option><option value="ueb">Überweisung</option></select></label>'+
   '<button class="primary">Auszahlen und buchen</button></div></form></section>'}

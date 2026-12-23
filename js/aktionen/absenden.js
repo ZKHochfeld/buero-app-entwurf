@@ -121,7 +121,7 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
  toast('Danke, ist bei der Haustechnik angekommen.');render()}
 else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp().proj.includes(v.ks)){T({t:val('pa-t-'+v.id),b:v.b,parent:v.id,ks:v.ks,p:S.me,von:S.me,frist:val('pa-d-'+v.id)||'',log:[{p:S.me,t:'Selbst angelegt',am:'19.11.'}]});toast('Aufgabe angelegt.')}render()}
  else if(d.form==='fpneu'){if(!fpAnlDarf())return;const n=(val('fn-n')||'').trim(),lc=n.toLowerCase();if(!n)return;
-  if(KS.some(k=>k.toLowerCase()===lc||fpKurz(k).toLowerCase()===lc)){toast('Ein Projekt oder Topf „'+n+'“ gibt es schon.');return}
+  if(KS.some(k=>k.toLowerCase()===lc||fpKurz(k).toLowerCase()===lc)){toast('Ein Projekt oder Topf (Kostenstelle) „'+n+'“ gibt es schon.');return}
   const von=val('fn-von')||'',bis=val('fn-bis')||'',num=id=>val(id)===''||val(id)==null?'':+val(id);if(von&&bis&&bis<von){toast('Das Ende des Zeitraums liegt vor dem Beginn.');return}
   const st={geber:(val('fn-g')||'').trim(),prog:(val('fn-pr')||'').trim(),az:(val('fn-az')||'').trim(),bescheid:val('fn-bd')||'',von,bis,art:val('fn-art')||'',foerd:num('fn-f'),zwf:num('fn-z'),nicht:[...e.target.querySelectorAll('input[name=fn-nicht]:checked')].map(x=>x.value),nichtH:(val('fn-nh')||'').trim()};
   if(st.foerd!==''&&st.zwf!==''&&st.foerd>st.zwf&&!frag('Der Förderbetrag ist höher als die zuwendungsfähigen Ausgaben. Trotzdem anlegen?'))return;
@@ -166,7 +166,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
  else if(d.form==='fpabs'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k];if(!f)return;const am=val('fa-am'),j=+val('fa-j')||5;if(!am)return;if(am>HEUTE){toast('Das Datum der Einreichung liegt in der Zukunft. Bitte ein Datum bis heute wählen.');return}
   const off=fpOffen(k),nw=A.filter(t=>t.fproj===k&&open(t));
   const bis=(+am.slice(0,4)+j)+am.slice(4),fdA=x=>x.split('-').reverse().join('.');
-  if(!frag('„'+fpKurz(k)+'“ '+(off.length?'trotzdem abschließen? Noch offen: '+off.join('; ')+'.':'abschließen?')+' Danach lässt es sich nur noch lesen und taucht nicht mehr als Topf für neue Belege auf. Aufbewahren bis '+fdA(bis)+'.'))return;
+  if(!frag('„'+fpKurz(k)+'“ '+(off.length?'trotzdem abschließen? Noch offen: '+off.join('; ')+'.':'abschließen?')+' Danach lässt es sich nur noch lesen und taucht nicht mehr als Topf (Kostenstelle) für neue Belege auf. Aufbewahren bis '+fdA(bis)+'.'))return;
   nw.forEach(t=>{t.fs='erledigt';logA(t,'Von selbst erledigt: Projekt abgeschlossen, Nachweis eingereicht am '+fdA(am))});
   f.ab={am,bis,j,p:S.me,auf:nw.map(t=>t.id)};(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Abgeschlossen: Nachweis eingereicht am '+fdA(am)+', aufbewahren bis '+fdA(bis)+(off.length?'. Dabei noch offen: '+off.join('; '):'')});S.fpAbs=null;S.fpK='__ab';S.fpAbK=null;toast('„'+fpKurz(k)+'“ steht jetzt unter „Abgeschlossene“. Den Abschlussbericht findest du dort unter „Bericht / PDF“.'+(nw.length?' Die Aufgabe „'+nw[0].t+'“ ist erledigt.':''));render()}
  // Nr. 30 (F17 a): wieder öffnen nur mit Grund; die von selbst erledigte Aufgabe „Verwendungsnachweis“ geht wieder auf

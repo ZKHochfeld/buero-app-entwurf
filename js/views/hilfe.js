@@ -29,7 +29,7 @@ function vHilfe(){if(zg()==='einsatz')return '<div class="wrap help"><h1>So geht
  '<li>Mehreres auf einem Bon? Die Sachen anhaken, dann <strong>„Zusammen gekauft“</strong>. Es gibt nur einen Beleg.</li>'+
  '<li><strong>„Quittung auslesen“</strong> liest Posten und Summe vom Bon. Ist etwas teurer geworden, schlägt die App den neuen Preis vor. Mit <strong>„Neuen Preis merken“</strong> '+(modAus('ft')?'merkt sich die App den neuen Preis.':'rechnet der Foodtruck ab sofort damit.')+' <span class="nurentw">Im Entwurf vorgespielt</span></li>'+
  '<li>Obst und Gemüse haben <strong>Tagespreise</strong>. Dort fragt die App nicht nach, sondern rechnet mit dem Schnitt der letzten drei Einkäufe.</li>'+
- '<li>Beim Beleg sagst du nur, <strong>zu welcher Veranstaltung</strong> er gehört. Aus welchem Topf bezahlt wird, legt Finanzen fest.</li></ul></section>'+
+ '<li>Beim Beleg sagst du nur, <strong>zu welcher Veranstaltung</strong> er gehört. Aus welchem Topf (Kostenstelle) bezahlt wird, legt Finanzen fest.</li></ul></section>'+
  (modAus('ft')?'':'<section class="panel"><h3>Foodtruck</h3><ul>'+
  '<li>Der Reiter <strong>„Foodtruck“</strong> zeigt alle Einsätze, öffentliche und private, und wo noch Hilfe fehlt. Mit „Ich mach das“ bist du dabei.</li>'+
  '<li>Eine Veranstaltung braucht den Foodtruck? Im Vorgang unter „Bausteine hinzufügen“ den Baustein <strong>„Foodtruck“</strong> nehmen. Das Foodtruck-Team sagt zu oder ab. Das Ergebnis steht im Verlauf des Vorgangs, und du bekommst einen Hinweis.</li>'+

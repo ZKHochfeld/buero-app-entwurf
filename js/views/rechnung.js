@@ -29,6 +29,16 @@ function rechnungenHtml(){if(!darfIn('fi'))return '<p>Rechnungen sind nur für F
  const v=RE_VEREIN,vf=(k,l)=>'<label>'+l+'<input data-rv="'+k+'" value="'+esc(v[k])+'"></label>';
  h+='<h2>Angaben des Vereins</h2><section class="panel">'+(reMuster()?'<div class="box warn"><strong>Hier stehen noch Musterwerte.</strong> Bis die echten Nummern eingetragen sind, steht auf jeder Rechnung „MUSTER“.</div>':'')+'<div class="vl-grid">'+vf('stnr','Steuernummer')+vf('ustid','Umsatzsteuer-ID (falls vorhanden)')+vf('reg','Vereinsregister-Nummer')+'</div><p class="muted" style="font-size:.8125rem">Eine E-Rechnung braucht die Steuernummer und die Registernummer, oder die Umsatzsteuer-ID.</p></section>';return h}
 
+// Topf (Kostenstelle) je Rechnung, Sphäre je Posten (Özkan 23.12.2026). Nur für den Verein: steht weder auf der Rechnung noch in der E-Rechnung.
+const reTopf=r=>r.topf&&!ksZu(r.topf)?r.topf:ksVorschlag({va:r.va});
+function reZuordHtml(r){const t=reTopf(r),L=KS.filter(k=>k!=='–'&&!ksZu(k));
+ return '<div class="vl-grid" style="margin-top:12px"><label>Topf (Kostenstelle)'+(r.topf===t?'':' <span class="chip">Vorschlag</span>')+'<select data-re="topf">'+reWahl(L.map(k=>[k,k]),t)+'</select></label></div>'+
+ (r.pos.length?'<h4 style="margin:14px 0 6px">Sphäre je Posten</h4><div class="vl-grid">'+r.pos.map((p,i)=>'<label>'+esc(p.n.trim()||'Posten '+(i+1))+'<select data-rp="sph" data-i="'+i+'" aria-label="Sphäre für '+esc(p.n.trim()||'Posten '+(i+1))+'">'+reWahl([['','– noch offen –']].concat(SPH.map(s=>[s,s])),p.sph||'')+'</select></label>').join('')+'</div>':'')+
+ '<p class="muted" style="font-size:.8125rem">'+(r.va?'':'Topf und Sphäre werden nur übernommen, wenn oben eine Veranstaltung oder der laufende Betrieb gewählt ist. ')+'Beides ist nur für euch, der Kunde sieht es nicht. Die Sphäre lässt sich später unter „Geld“ noch ändern, der Topf nach dem Fertigstellen nicht mehr.</p>'+SPH_HILFE}
+// Einnahmen für Finanzen: je MwSt-Satz und Sphäre eine Zeile. Die letzte Zeile eines Satzes nimmt den Rest der Steuer, damit die Summe auf den Cent stimmt.
+function reZeilen(r){return reSumme(r).saetze.flatMap(x=>{const g={};r.pos.filter(p=>p.s===x.s).forEach(p=>{const k=p.sph||'';g[k]=(g[k]||0)+reZeile(p)});
+ let rest=x.steuer;const K=Object.keys(g);return K.map((k,i)=>{const st=i===K.length-1?rest:Math.round(g[k]*+x.s/100);rest-=st;return {s:x.s,sph:k,c:g[k]+st}})})}
+
 function reFormHtml(r){const f=reFehlt(r),null0=r.pos.some(p=>p.s==='0');
  return '<div class="row" style="margin:12px 0"><button data-ract="liste">Zurück zu den Rechnungen</button></div><h2>Rechnung schreiben</h2>'+
  '<section class="panel"><h3>An wen?</h3><div class="vl-grid">'+reFeld('name','Name oder Firma',r)+reFeld('str','Straße und Hausnummer',r)+reFeld('plz','Postleitzahl',r,'inputmode="numeric"')+reFeld('ort','Ort',r)+reFeld('mail','E-Mail (für die E-Rechnung nötig)',r,'type="email"')+reFeld('ref','Leitweg-ID oder Bestellnummer (falls genannt)',r)+'</div><p class="muted" style="font-size:.8125rem">Behörden wie die Stadt nennen euch eine Leitweg-ID. Sie muss dann mit auf die Rechnung.</p></section>'+
@@ -38,7 +48,7 @@ function reFormHtml(r){const f=reFehlt(r),null0=r.pos.some(p=>p.s==='0');
   return '<fieldset class="re-pos"><legend>Posten '+(i+1)+'</legend><div class="vl-grid">'+a('n','Bezeichnung')+a('m','Menge','type="number" min="0" step="any"')+'<label>Einheit<select data-rp="e" data-i="'+i+'">'+reWahl(RE_EINH,p.e)+'</select></label>'+a('p','Einzelpreis netto (€)','type="number" min="0" step="0.01"')+'<label>MwSt<select data-rp="s" data-i="'+i+'">'+reWahl(RE_SATZ,p.s)+'</select></label></div><div class="row" style="justify-content:space-between;margin-top:8px"><span>Netto: <strong>'+eur(reZeile(p)/100)+'</strong></span><button class="small" data-ract="posweg" data-i="'+i+'" aria-label="Posten '+(i+1)+' entfernen">Entfernen</button></div></fieldset>'}).join('')+
  '<button data-ract="posneu">Posten hinzufügen</button>'+
  (null0?'<div style="margin-top:12px"><label>Grund für 0 % MwSt (steht auf der Rechnung)<input data-re="grund" value="'+esc(r.grund)+'"></label><p class="muted" style="font-size:.8125rem">Welcher Grund gilt, legt die Steuerberatung fest.</p></div>':'')+reSummeHtml(r)+'</section>'+
- '<section class="panel"><h3>Bei Finanzen eintragen</h3><label>Einnahme gehört zu<select data-re="va">'+reWahl([['','Nicht eintragen (steht schon bei Finanzen)']].concat(VERANST.map(v=>[v,vaT(v)])),r.va)+'</select></label></section>'+
+ '<section class="panel"><h3>Bei Finanzen eintragen</h3><label>Einnahme gehört zu<select data-re="va">'+reWahl([['','Nicht eintragen (steht schon bei Finanzen)']].concat(VERANST.map(v=>[v,vaT(v)])),r.va)+'</select></label>'+reZuordHtml(r)+'</section>'+
  (f.length?'<div class="box warn"><strong>Es fehlt noch:</strong><ul style="margin:4px 0 0">'+f.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'<div class="box"><strong>Alle Pflichtangaben sind da.</strong> Beim Fertigstellen bekommt die Rechnung ihre Nummer. Danach lässt sie sich nicht mehr ändern.</div>')+
  '<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="primary" data-ract="fertig"'+(f.length?' disabled':'')+'>Rechnung fertigstellen</button><button data-ract="druck">Vorschau</button><button data-ract="weg">Entwurf löschen</button></div>'}
 
@@ -55,10 +65,10 @@ function vReDruck(){const r=reHol();if(!darfIn('fi')||!r)return '<div class="wra
  (r.bezahlt?'<p>Der Betrag wurde am '+reDat(r.bezahlt)+' bezahlt. Vielen Dank!</p>':'<p>Bitte überweist den Betrag bis '+reDat(r.bis)+' auf das Konto des Vereins:<br>'+esc(VEREIN.konto)+(r.nr?'<br>Verwendungszweck: '+esc(r.nr):'')+'</p>')+
  '<p class="vl-klein">'+[v.stnr&&'Steuernummer '+v.stnr,v.ustid&&'USt-IdNr. '+v.ustid,v.reg&&'Vereinsregister '+v.reg].filter(Boolean).map(esc).join(' · ')+'</p></div></div>'}
 
-// Fertigstellen: Nummer vergeben, Angaben des Vereins festhalten, Einnahme je MwSt-Satz bei Finanzen eintragen
+// Fertigstellen: Nummer vergeben, Angaben des Vereins festhalten, Einnahme je MwSt-Satz und Sphäre bei Finanzen eintragen
 function reFertig(r){if(r.st!=='entwurf'||reFehlt(r).length)return false;const j=r.am.slice(0,4),n=REN.filter(x=>x.nr.startsWith('RE-'+j+'-')).reduce((m,x)=>Math.max(m,+x.nr.slice(8)),0)+1;
- r.nr='RE-'+j+'-'+String(n).padStart(4,'0');r.st='fertig';
- if(r.va&&FIN[r.va])reSumme(r).saetze.forEach(x=>FIN[r.va].push({art:'Einnahme',p:'Rechnung '+r.nr+' ('+r.name+')',b:(x.netto+x.steuer)/100,q:'Rechnung '+r.nr+', noch offen',mw:x.s==='0'?'steuerfrei':x.s+' %',re:r.id}));return true}
+ r.nr='RE-'+j+'-'+String(n).padStart(4,'0');r.topf=reTopf(r);r.st='fertig';
+ if(r.va&&FIN[r.va])reZeilen(r).forEach(x=>FIN[r.va].push({art:'Einnahme',p:'Rechnung '+r.nr+' ('+r.name+')',b:x.c/100,topf:r.topf,...(x.sph?{sph:x.sph}:{}),q:'Rechnung '+r.nr+', noch offen',mw:x.s==='0'?'steuerfrei':x.s+' %',re:r.id}));return true}
 function reBezahlt(r){r.bezahlt=HEUTE;Object.values(FIN).forEach(L=>L.forEach(x=>{if(x.re===r.id&&!x.stoZu){x.zd=HEUTE;x.q='Rechnung '+r.nr+', bezahlt am '+reDat(HEUTE)}}))}
 
 // Die Rechnung in der Form, die das Hilfsprogramm e-invoice-eu versteht

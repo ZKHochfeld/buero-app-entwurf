@@ -42,7 +42,7 @@ const VL=[
   ['Tipp','Namen von Kindern nie in die App schreiben, auch nicht in Notizen oder Aufgaben.','sam']]},
  // Beispiel-Ablaeufe fuer Finanzen, Personal, Mitglieder, Verein und Behoerden (Vorschlaege, Lena prueft; Probelauf 05.12.2026)
  {id:5,b:'fi',name:'Monatsabschluss',items:[
-  ['Schritt','Belege zu prüfen abarbeiten: Topf und Kategorie festlegen, übernehmen','alex'],
+  ['Schritt','Belege zu prüfen abarbeiten: Topf (Kostenstelle) und Kategorie festlegen, übernehmen','alex'],
   ['Schritt','Auslagen überweisen und unter „Auslagenerstattung“ abhaken','alex'],
   ['Schritt','Bestätigte Stundenzettel auszahlen und abhaken','alex'],
   ['Schritt','PayPal-Auszahlungen mit dem Kontoauszug abgleichen und abhaken','alex'],

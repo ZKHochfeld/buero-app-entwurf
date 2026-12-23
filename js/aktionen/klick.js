@@ -261,7 +261,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='belminus'){const x=belLesen();x.teile.splice(+d.j,1);if(x.teile.length===1)x.teile[0].b='';render()}
  else if(act==='belok'){const b=BEL.find(x=>x.id===+d.id);if(!b)return;const n=b.teile.length;
   b.teile.forEach((t,j)=>{const s=document.getElementById('bz-'+b.id+'-'+j);t.zweck=s?s.value:ksVorschlag(t);const k=document.getElementById('bk-'+b.id+'-'+j);t.kat=k?k.value:belKatV(b,t,j);const fp=document.getElementById('bp-'+b.id+'-'+j);if(FP[t.zweck]&&FP[t.zweck].pos.length)t.fpos=fp?fp.value:(t.fpos||fpPosV(b,t));const bb=document.getElementById('bb-'+b.id+'-'+j);if(bb)t.b=bb.value===''?'':+bb.value});
-  {const t=b.teile.find(t=>ksZu(t.zweck));if(t){toast('„'+fpKurz(t.zweck)+'“ ist abgeschlossen, der Verwendungsnachweis ist eingereicht. Darauf wird nichts mehr gebucht. Bitte einen anderen Topf wählen.');render();return}}
+  {const t=b.teile.find(t=>ksZu(t.zweck));if(t){toast('„'+fpKurz(t.zweck)+'“ ist abgeschlossen, der Verwendungsnachweis ist eingereicht. Darauf wird nichts mehr gebucht. Bitte einen anderen Topf (Kostenstelle) wählen.');render();return}}
   if(b.teile.some(t=>FP[t.zweck]&&FP[t.zweck].pos.length&&!t.fpos)){toast('Förderprojekt: Bitte die Position im Finanzplan wählen.');render();return}
   if(b.teile.some(t=>!t.kat)){toast(n>1?'Bitte für jeden Teil eine Kategorie wählen.':'Bitte zuerst die Kategorie wählen.');render();return}
   {const t=b.teile.find(t=>fpNichtArt(t.zweck,t.kat));if(t){const h=(FP[t.zweck].st||{}).nichtH;toast('Der Geldgeber zahlt keine '+fpNichtArt(t.zweck,t.kat)+'. Diesen Beleg bitte nicht auf das Projekt buchen.'+(h?' Hinweis vom Geldgeber: '+h:''));render();return}}
@@ -269,9 +269,9 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   // passt die Kategorie nicht zur Art der Position, einmal nachfragen
   {const pA=t=>{const f=FP[t.zweck],q=f&&t.fpos&&f.pos.find(x=>x.n===t.fpos);return q?posArt(q):''},hiG=t=>{const h=(FP[t.zweck].st||{}).nichtH;return h?' Hinweis vom Geldgeber: '+h:''};
    const tp=b.teile.find(t=>{const pa=pA(t);return pa&&fpNichtL(FP[t.zweck]).includes(pa)});
-   if(tp){toast('Der Geldgeber zahlt keine '+pA(tp)+'. Auf die Position „'+tp.fpos+'“ wird darum nichts gebucht. Bitte einen anderen Topf wählen.'+hiG(tp));render();return}
+   if(tp){toast('Der Geldgeber zahlt keine '+pA(tp)+'. Auf die Position „'+tp.fpos+'“ wird darum nichts gebucht. Bitte einen anderen Topf (Kostenstelle) wählen.'+hiG(tp));render();return}
    const th=b.hon&&b.teile.find(t=>FP[t.zweck]&&fpNichtL(FP[t.zweck]).includes('Honorare'));
-   if(th){toast('Das ist eine Honorarrechnung (Vertrag'+(b.hon.nr?' Nr. '+b.hon.nr:'')+'). Der Geldgeber von „'+fpKurz(th.zweck)+'“ zahlt keine Honorare. Bitte einen anderen Topf wählen.'+hiG(th));render();return}
+   if(th){toast('Das ist eine Honorarrechnung (Vertrag'+(b.hon.nr?' Nr. '+b.hon.nr:'')+'). Der Geldgeber von „'+fpKurz(th.zweck)+'“ zahlt keine Honorare. Bitte einen anderen Topf (Kostenstelle) wählen.'+hiG(th));render();return}
    const mis=b.teile.filter(t=>{const pa=pA(t),ka=KAT_NICHT[t.kat];return pa&&ka&&pa!==ka}).map(t=>'Die Kategorie „'+t.kat+'“ gehört zu '+KAT_NICHT[t.kat]+', die Position „'+t.fpos+'“ ist '+pA(t)+'.');
    if(mis.length&&!frag(mis.join(' ')+' Trotzdem so buchen? Im Verwendungsnachweis steht der Beleg dann unter „'+b.teile.find(t=>{const pa=pA(t),ka=KAT_NICHT[t.kat];return pa&&ka&&pa!==ka}).fpos+'“.'))return}
   if(n>1){if(b.teile.some(t=>!(+t.b>0))){toast('Bitte bei jedem Teil einen Betrag eintragen.');render();return}const su=Math.round(b.teile.reduce((x,t)=>x+(+t.b),0)*100)/100;if(Math.abs(su-b.betrag)>=0.005){toast('Die Teile ergeben '+zahl(su)+' €, der Beleg hat '+zahl(b.betrag)+' €. Bitte die Beträge prüfen.');render();return}}
