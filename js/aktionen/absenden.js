@@ -13,7 +13,7 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
  else if(d.form==='stzback'){const z=ZETTEL[d.k],g=(val('stz-g')||'').trim();if(!z||!g||z.st!=='eingereicht'||!isMem('pe',S.me))return;z.st='zurueck';z.grund=g;z.zurVon=S.me;S.form='';
   merke('Stundenzettel zurückgegeben: '+pn(z.p)+', '+zMonN(z.mon),()=>{z.st='eingereicht';delete z.grund;return true});toast('Zurückgegeben. '+pn(z.p)+' bekommt einen Hinweis.');render()}
  else if(d.form==='kopie'){const e=E[+d.ev],n=Math.min(12,Math.max(1,+val('ko-n')||1)),art=val('ko-a'),st=val('ko-d');if(!st)return;const ds=art==='einmal'?[st]:serie(st,art,n),vl=VL.find(x=>x.id===+val('ko-v')),r=document.getElementById('ko-r');
-  const k=kopiere(e,ds,r?r.checked:false,vl);toast(k?k+' Termin'+(k>1?'e':'')+' angelegt: '+ds.map(fd).join(', ')+(vl?' Aufgaben aus „'+vl.name+'“ sind dabei.':''):'Diese Termine gibt es schon.');render()}
+  const da=E.length,k=kopiere(e,ds,r?r.checked:false,vl),neu=E.slice(da).filter(x=>x.cal===e.cal&&x.t===e.t).map(x=>x.d),weg=ds.filter(x=>!neu.includes(x));toast(k?k+' Termin'+(k>1?'e':'')+' angelegt: '+neu.map(fd).join(', ')+(vl?' Aufgaben aus „'+vl.name+'“ sind dabei.':'')+(weg.length?' Nicht angelegt, weil es dort schon einen gleichnamigen Termin gibt: '+weg.map(fd).join(', '):''):'Diese Termine gibt es schon.');render()}
  else if(d.form==='ffneu'){const n=(val('ff-n')||'').trim();if(n&&!FF.includes(n))FF.push(n);toast('Freifeld „'+n+'“ gibt es jetzt bei allen Terminen und als Platzhalter im Vertrag.');render()}
  else if(d.form==='vorl'){VORL[d.k].t=val('vo-t');S.form='';toast('Vorlage gespeichert.');render()}
  else if(d.form==='verein'){VEREIN.anschrift=(val('ve-a')||'').trim();VEREIN.konto=(val('ve-k')||'').trim();VEREIN.vertreten=(val('ve-v')||'').trim();toast('Vereinsangaben gespeichert.');render()}
@@ -237,6 +237,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   const alt=ZP[n]||{},tg=!!(document.getElementById('zp-t-'+key)||{}).checked;ZP[n]={pe,preis,inh:pe==='Packung'?inh:'',inhE:pe==='Packung'?val('zp-ie-'+key):''};if(tg){ZP[n].tag=true;ZP[n].hist=alt.tag&&alt.preis===preis&&alt.hist?alt.hist:[preis]}S.form='';toast('Einkaufspreis gespeichert: '+zpTxt(n)+'. Gilt für alle Gerichte.');render()}
  else if(d.form==='vtwahl'&&a){const e=E[+val('vt-ev')];if(!e)return;a.ev=e.i;logA(a,'Mit Termin verknüpft: '+fd(e.d)+' '+e.t);toast('Verknüpft. Hier Mieter*in, Mietzins und Vertrag eintragen.');go('deal',{ev:e.i})}
  else if(d.form==='vtneu'&&a){const va=a.b==='va',o=val('vt-o'),t=(val('vt-t')||'').trim();if(!t)return;
+  if(va){const x=vaDoppelt(t,val('vt-d'));if(x){toast(vaDoppeltTxt(x));const el=document.getElementById('vt-t');if(el)el.focus();return}}
   const e={cal:va?'va':'rb',d:val('vt-d'),von:val('vt-von')||'',bis:val('vt-bis')||'',t:va?t:(o?o+': ':'')+t,o,b:a.b,i:E.length};
   if(va)e.web=false;else{e.st='angefragt';e.miete=true}
   E.push(e);if(va)VA_E[vaName(e)]=e;a.ev=e.i;logA(a,'Termin angelegt und verknüpft: '+fd(e.d)+' '+e.t);
@@ -270,6 +271,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   const andr=o==='anderer Ort'?[(val('nv-on')||'').trim(),(val('nv-ow')||'').trim()]:null;
   if(andr&&!andr[1]){toast('Bitte bei „Wo genau?“ eintragen, wo der Ort ist.');const x=document.getElementById('nv-ow');if(x)x.focus();return}
   const oA=andr?andr.filter(Boolean).join(', '):o;
+  if(rg.kal==='va'){const x=vaDoppelt(name,dd);if(x){toast(vaDoppeltTxt(x));const el=document.getElementById('nv-t');if(el)el.focus();return}}
   if(raum&&!f.dataset.trotz){const k=nvKonflikt({d:dd,o,von,bis});if(k.length){const w=document.getElementById('nv-warn');w.innerHTML=nvWarnHtml(k);w.scrollIntoView({block:'center'});return}}
   // Kalendereintrag nach Regel: Öffentlich → „Veranstaltungen“ (nicht auf der Webseite, bis freigegeben) + Raum vormerken; Privat → „Raumbelegung“, ohne Raum „Allgemein“
   let ev=null,kal='';const rbSt=v.b==='vm'?'angefragt':'optioniert',rbE=()=>{const x={cal:'rb',d:dd,von,bis,t:o+': '+name,o,st:rbSt,b:v.b,i:E.length,wer:S.me};if(v.b==='vm')x.miete=true;if(f.dataset.trotz&&f.dataset.grund)x.ausn={grund:f.dataset.grund,wer:S.me,am:now()};E.push(x);return x};
@@ -331,7 +333,8 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   weg.forEach(m=>M.splice(M.indexOf(m),1));S.zgDraft=null;
   merke(q.name+': Zugang '+ZUG[v.z],()=>{Object.assign(q,{zugang:alt.z,zEin:alt.zEin,zProj:alt.zProj,fach:alt.fach,proj:alt.proj,zVor:alt.zVor});M.splice(0,M.length,...M0);aAlt.forEach(([a,p])=>{a.p=p});return true});
   toastUndo(q.name+': Zugang '+ZUG[v.z]+'.'+(nA?' '+nA+' Aufgaben abgegeben.':'')+(nM?' '+nM+' Zuständigkeiten neu geregelt.':''));render()}
- else if(d.form==='versch'){const nd=val('vs-d'),a=A.find(x=>x.id===+d.id);if(!nd||!a||a.ev==null)return;if(nd===E[a.ev].d){S.form='';render();return}if(nd<HEUTE){toast('Der neue Termin liegt in der Vergangenheit. Bitte ein Datum ab heute wählen.');return}S.vsDraft={id:a.id,nd};S.form='';render()}
+ else if(d.form==='versch'){const nd=val('vs-d'),a=A.find(x=>x.id===+d.id);if(!nd||!a||a.ev==null)return;if(nd===E[a.ev].d){S.form='';render();return}if(nd<HEUTE){toast('Der neue Termin liegt in der Vergangenheit. Bitte ein Datum ab heute wählen.');return}
+  if(vaVschDoppelt(E[a.ev],nd))return;S.vsDraft={id:a.id,nd};S.form='';render()}
  else if(d.form==='raum'){const x={o:val('rb-o'),d:val('rb-d'),von:val('rb-von'),bis:val('rb-bis'),t:(val('rb-t')||'').trim(),st:val('rb-st'),va:val('rb-va')||'',pub:!!(document.getElementById('rb-pub')||{}).checked};
   if(!x.t||!x.d){toast('Bitte Datum und „Wofür?“ eintragen.');return}if(!x.von||!x.bis||x.von===x.bis){toast('Beginn und Ende sind gleich. Bitte die Zeiten prüfen.');return}
   if(rbKonflikt(x).length){S.rbDraft=x;S.rbWarn=true;render()}else rbSpeichern(x)}

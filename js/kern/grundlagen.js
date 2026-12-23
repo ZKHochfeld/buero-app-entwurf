@@ -84,6 +84,11 @@ function kSum(o){return STUECK.reduce((s,c)=>s+c*(+o[c]||0),0)}
 function kCalc(k){const a=kSum(k.a),e=kSum(k.e),aus=k.aus.reduce((s,x)=>s+x.c,0),karte=k.karte||0,rein=k.rein||0,raus=k.raus||0,ein=e-a+aus-rein+raus;return {a,e,aus,karte,rein,raus,ein,ges:ein+karte,getr:k.getr}}
 // Nach jeder Veranstaltung: Übersicht bei Finanzen und Aufgabe „Kasse abrechnen“ von selbst anlegen
 function vaName(e){const dt=new Date(e.d+'T12:00:00');return e.t+' ('+TAGE[(dt.getDay()+6)%7]+' '+e.d.slice(8)+'.'+e.d.slice(5,7)+'.)'}
+// F-04, CL-001 (23.12.2026): Bis es feste Kennungen gibt, darf es keine zwei Veranstaltungen mit gleichem Namen am selben Tag geben, sonst vermischen sich Geld, GEMA und Deal.
+// Der zweite Vergleich fängt gleiche Tage in anderen Jahren ab, weil in vaName das Jahr fehlt. Abgesagte zählen mit, denn ihre Beträge bleiben stehen.
+const vaGleich=t=>String(t||'').trim().replace(/\s+/g,' ').toLowerCase();
+function vaDoppelt(t,d,ohne){return E.find(x=>x.cal==='va'&&x!==ohne&&vaGleich(x.t)===vaGleich(t)&&(x.d===d||vaName(x).slice(-11)===vaName({t,d}).slice(-11)))}
+const vaDoppeltTxt=x=>'„'+x.t+'“ gibt es am '+fd(x.d)+' schon. Bitte einen eindeutigen Titel wählen, zum Beispiel mit Raum oder Uhrzeit.';
 // Nr. 04: Veranstaltungen hängen in vielen Listen am Namen samt Datum. Nach dem Verschieben überall auf den neuen Namen umschreiben (Schlüssel und Felder mit genau diesem Wert).
 const VA_SPEICHER=['VERANST','FIN','VD','VA_E','KASSE','FTK','BEL','EK','INV','IV','ZM','A','DEAL','SETL','KB','VL','VERL','PM','ZETTEL','GASTRO_BEWEGUNGEN'];
 function vaUmbenennen(alt,neu){if(!alt||!neu||alt===neu)return;const seen=new Set();
