@@ -39,7 +39,7 @@ function wofuerSel(id,t){const tp=BEL_TOPF(),ab=dPlus(HEUTE,-14),vs=VERANST.filt
  return '<select id="'+id+'" required><option value="">– bitte wählen –</option><optgroup label="Veranstaltung">'+vs.map(v=>o('va:'+v,vaT(v))).join('')+'</optgroup><optgroup label="Ohne Veranstaltung">'+tp.map(k=>o('zw:'+k,k==='Verein allgemein'?'Verein allgemein (z. B. Büro)':k)).join('')+'</optgroup></select>'}
 function belegFormHtml(){const x=S.bel,mehr=x.teile.length>1,sel=(id,list,v,leer)=>'<select id="'+id+'"'+(leer?' required':'')+'>'+(leer?'<option value="">– bitte wählen –</option>':'')+list.map(o=>'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
  let h='<form data-form="beleg" class="panel" style="background:var(--bg);margin:6px 0"><div class="row" style="flex-wrap:wrap;align-items:flex-end">'+
-  '<label class="grow">Was wurde gekauft?<input id="bl-n" value="'+esc(x.n)+'" required placeholder="z. B. Tanken Foodtruck"></label>'+
+  '<label class="grow">Was wurde gekauft?<input id="bl-n" value="'+esc(x.n)+'" required placeholder="z. B. '+(modAus('ft')?'Druckerpapier':'Tanken Foodtruck')+'"></label>'+
   '<label>Betrag auf dem Bon (€)<input id="bl-betrag" type="number" step="0.01" min="0.01" value="'+esc(x.betrag)+'" required style="width:130px"></label>'+
   '<label>Rechnungsdatum<input id="bl-rd" type="date" max="'+HEUTE+'" value="'+esc(x.rdat||HEUTE)+'" required></label>'+
   '<label class="grow">Bei wem gekauft / an wen gezahlt?<input id="bl-em" value="'+esc(x.empf||'')+'" required placeholder="z. B. Großmarkt, Druckerei, Tankstelle"></label>'+

@@ -216,14 +216,14 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
  else if(d.form==='abgeben'&&a)gebAb([a]);
  else if(d.form==='abgebenalle'&&a)gebAb(meineHier(a));
  else if(d.form==='stzende'){const a=A.find(x=>x.id===+d.id),t=val('se-'+d.id);if(!a||a.p!==S.me||!t||!a.stz||!a.stz.an)return;const p=zFertig(a,t);if(p==null)return;stempeln(a,'ab',t,true,p)}
- else if(d.form==='absage'){const w=new Set([...document.querySelectorAll('.ab-x:checked')].map(x=>x.value)),e=a.ev!=null?E[a.ev]:null,rb=e&&rbVon(e),
-   kids=w.has('kids')?A.filter(x=>x.parent===a.id&&open(x)):[],ft=w.has('ft')?E.filter(x=>x.b==='ft'&&x.anf===a.id&&!x.weg&&x.st!=='abgesagt'):[],
+ else if(d.form==='absage'){modHolen();const w=new Set([...document.querySelectorAll('.ab-x:checked')].map(x=>x.value)),e=a.ev!=null?E[a.ev]:null,rb=e&&rbVon(e),
+   kids=w.has('kids')?A.filter(x=>x.parent===a.id&&open(x)):[],ft=w.has('ft')||modAus('ft')?E.filter(x=>x.b==='ft'&&x.anf===a.id&&!x.weg&&x.st!=='abgesagt'):[],
    alt={fs:a.fs,gr:a.grund,e:e&&e.st,rb:rb&&rb.st,k:kids.map(x=>[x,x.fs]),ft:ft.map(x=>[x,x.st])};let naNeu=null;
   a.fs='abgesagt';a.grund=(val('ab-g')||'').trim();logA(a,a.grund?'Abgesagt: '+a.grund:'Abgesagt');const mit=[];
   if(e&&w.has('ev')){e.st='abgesagt';mit.push('Termin')}if(rb&&w.has('rb')){rb.st='abgesagt';mit.push('Raum')}
   if(kids.length){const ps=new Set();kids.forEach(x=>{x.fs='abgesagt';logA(x,'Abgesagt mit „'+a.t+'“');if(x.datum)[x.p].concat(x.mit||[]).filter(p=>p&&p!==S.me).forEach(p=>ps.add(p))});mit.push(kids.length+' Teilaufgaben');
    if(ps.size)NA.unshift(naNeu={id:++naNr,von:S.me,an:{alle:false,b:[],p:[...ps]},t:'Abgesagt: '+a.t,text:'„'+a.t+'“'+(e?' am '+fd(e.d):'')+' ist abgesagt'+(a.grund?' ('+a.grund+')':'')+'. Dein Einsatz dafür entfällt.',am:HEUTE,best:false,frist:'',datei:'',ges:{},gel:{}})}
-  if(ft.length){ft.forEach(x=>{x.st='abgesagt'});mit.push('Foodtruck-Anfrage')}
+  if(ft.length){ft.forEach(x=>{x.st='abgesagt'});if(!modAus('ft'))mit.push('Foodtruck-Anfrage')}
   S.form='';merke('Abgesagt: '+a.t,()=>{a.fs=alt.fs;a.grund=alt.gr;if(e)e.st=alt.e;if(rb)rb.st=alt.rb;alt.k.forEach(([x,f])=>{if(x.fs==='abgesagt')x.fs=f});alt.ft.forEach(([x,s])=>{if(x.st==='abgesagt')x.st=s});ausListe(NA,naNeu);return true});
   toastUndo('Abgesagt'+(mit.length?' (mit '+mit.join(', ')+')':'')+'. Steht jetzt in der Übersicht für die Runde.');render()}
  else if(d.form==='ftadd'){const k=ftk(vaId(E[S.ftv])),g=gg(val('ft-add'));if(!g)return;k.gs.push({g:g.id,preis:g.preis,port:val('ft-port')||'',verk:''});toast(g.n+' steht auf der Speisekarte.');render()}

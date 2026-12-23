@@ -4,7 +4,7 @@ function suchTreffer(q){q=(q||'').trim().toLowerCase();if(q.length<2)return null
  const hat=(...f)=>f.some(x=>x&&String(x).toLowerCase().includes(q)),team=zg()==='team',inv=team||zg()==='projekt';
  return {q,team,inv,
   auf:A.filter(a=>(team?canSee(a.b):ownTask(a))&&hat(a.t,a.notiz)),
-  ter:team?E.filter(e=>hat(e.t,e.o)).sort((x,y)=>(x.d+x.von).localeCompare(y.d+y.von)):[],
+  ter:team?E.filter(e=>!e.modAus&&hat(e.t,e.o)).sort((x,y)=>(x.d+x.von).localeCompare(y.d+y.von)):[],
   kon:team?EX.filter(x=>hat(x.n,x.f,x.k,x.notiz)):[],
   bes:team?PROT.flatMap(x=>x.be.map(b=>({x,b}))).filter(({b})=>hat(b.t,b.nr)):[],
   inv:inv?INV.filter(x=>hat(x.n,x.k,x.o)):[]}}

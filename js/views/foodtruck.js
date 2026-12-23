@@ -1,6 +1,6 @@
 // Ansicht: foodtruck
 // Foodtruck: Speisekarte je Einsatz, Einkaufsliste und Inventar aus den Gerichten, Kalkulation, Kasse
-function canFt(){return darfIn('ft')||darfIn('fi')}
+function canFt(){return !modAus('ft')&&(darfIn('ft')||darfIn('fi'))}
 function menge(m){return (+m||0).toLocaleString('de-DE',{maximumFractionDigits:2})}
 function ftEvents(){return E.filter(e=>e.b==='ft'&&!e.weg&&(e.cal==='va'||e.cal==='te'||(e.cal==='rb'&&!E.some(x=>x.cal==='va'&&x.b==='ft'&&x.d===e.d&&x.von===e.von)))).sort((a,b)=>a.d<b.d?-1:1)}
 function ftk(v){return FTK[v]||(FTK[v]={gs:[],ek:null,res:null,diesel:''})}

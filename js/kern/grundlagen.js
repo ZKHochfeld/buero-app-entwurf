@@ -129,12 +129,12 @@ const dt=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const wt=s=>TAGE[(dt(s).getDay()+6)%7];
 const fd=s=>s?wt(s)+' '+s.slice(8,10)+'.'+s.slice(5,7)+'.':'–';
 const pn=id=>{if(id==='auto')return 'Automatik';if(id==='ki')return 'Büro-KI';const p=P.find(x=>x.id===id);return p?p.name:'niemand'};
-const bb=id=>B.find(x=>x.id===id);
+const bb=id=>B.find(x=>x.id===id)||modFinde('B',id);
 const open=a=>a.fs!=='erledigt'&&a.fs!=='abgesagt';
 const over=a=>open(a)&&a.frist&&a.frist<HEUTE;
 const isMem=(b,p)=>M.some(m=>m.b===b&&m.p===p&&m.status==='aktiv');
 // Sensible Bereiche: Mitglieder und eingetragene Admins (Özkan 23.12.2026). Bewusst ADMINS statt isAdm, sonst sähe jedes Finanzen-Mitglied auch Personal.
-const canSee=b=>!bb(b).s||darfIn(b);
+const canSee=b=>!modAus(b)&&(!bb(b).s||darfIn(b));
 // Rechte in einem Bereich: Mitglieder und eingetragene Admins, damit Admins überall helfen können (Özkan 23.12.2026).
 // isMem dagegen heißt „macht dort mit“ und steuert nur Anzeige und Hinweise.
 const darfIn=b=>!!S.me&&(isMem(b,S.me)||ADMINS.includes(S.me));
@@ -168,7 +168,7 @@ const isEinsatz=a=>!!a.datum;
 // Lohn-Auszahlung: Standard je Person (ueb = Ueberweisung, bar = bar am Abend aus der Einnahmekasse), am Einsatztag aenderbar (a.ausw)
 // M04, CL-006, CL-007 (23.12.2026): Termin einer Aufgabe über die Verknüpfung (selbst oder übergeordnete Aufgabe), nie über Wörter im Titel.
 // Ohne Verknüpfung gilt beim Barlohn nur der Tag, und nur wenn es dort genau eine Veranstaltung gibt.
-function aufgEv(a){for(let x=a,n=0;x&&n<5;x=x.parent&&A.find(y=>y.id===x.parent),n++)if(x.ev!=null)return E[x.ev]||null;return null}
+function aufgEv(a){for(let x=a,n=0;x&&n<5;x=x.parent&&(A.find(y=>y.id===x.parent)||modFinde('A',x.parent)),n++)if(x.ev!=null)return E[x.ev]||null;return null}
 const auswA=a=>a.ausw||pp(a.p).ausw||'ueb',einsVa=a=>{const e=aufgEv(a);if(e)return e.cal==='va'?vaId(e):null;const L=E.filter(e=>e.cal==='va'&&e.d===a.datum&&!e.weg&&e.st!=='abgesagt');return L.length===1?vaId(L[0]):null},einsKasse=a=>a.b==='ft'?'ft':a.art==='Theke'?'theke':'abend';
 const now=()=>{const d=new Date();return '19.11.2026, '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 // Meldungen als Popover: so liegen sie auch über dem Fenster „Meine Zeiten“ (10.12.2026)
@@ -268,7 +268,7 @@ function verfuegbar(p,a){
  const vs=V.filter(x=>{if(x.p!==p||x.tag!==wt(a.datum))return false;const z=sp(x.von,x.bis);return z[0]<=az[0]&&z[1]>=az[1]});
  if(!vs.length)return {ok:false,txt:'keine Zeit eingetragen'};
  const v=vs.find(x=>!(x.b||[]).length||x.b.includes(a.b));
- if(!v)return {ok:false,txt:'möchte lieber: '+[...new Set(vs.flatMap(x=>x.b))].map(k=>bb(k).name).join(', ')};
+ if(!v)return {ok:false,txt:'möchte lieber: '+[...new Set(vs.flatMap(x=>x.b))].filter(k=>!modAus(k)).map(k=>bb(k).name).join(', ')};
  return {ok:true,txt:(v.art==='fest'?'Feste Zeit':'Kann einspringen')+((v.b||[]).length?' · '+bb(a.b).name:''),rang:((v.b||[]).length?0:2)+(v.art==='fest'?0:1)};
 }
 // Titel ohne vorangestellten Raum („Saal: Chorprobe“ → „Chorprobe“), wenn der Raum schon daneben steht
@@ -319,7 +319,7 @@ function hinweise(){const me=S.me,h=[];
  // Verwendungsnachweis in vier Wochen faellig: Hinweis an Finanzen (die Aufgabe selbst liegt bei Foerdermittel)
  if(isMem('fi',me))A.forEach(t=>{if(t.fproj&&open(t)&&!(FP[t.fproj]||{}).ab&&t.frist&&tageZw(HEUTE,t.frist)<=28)h.push({a:{id:'fpf'+t.id},t:'Verwendungsnachweis „'+fpKurz(t.fproj)+'“ fällig am '+fd(t.frist)+': bitte die Belege des Projekts prüfen',ziel:{v:'bereich',b:'fm',tab:'fp'}})});
  // Foodtruck-Anfrage beantwortet: Hinweis an die Person, die angefragt hat
- E.forEach(e=>{if(e.b!=='ft'||e.anf==null||e.wer!==me||!e.antwVon||e.antwVon===me)return;const a=A.find(y=>y.id===e.anf);if(a&&(e.st==='fest'||e.st==='abgesagt'))h.push({a,t:pn(e.antwVon)+(e.st==='fest'?' hat den Foodtruck zugesagt: ':' hat den Foodtruck abgesagt: ')+a.t})});
+ E.forEach(e=>{if(modAus('ft')||e.b!=='ft'||e.anf==null||e.wer!==me||!e.antwVon||e.antwVon===me)return;const a=A.find(y=>y.id===e.anf);if(a&&(e.st==='fest'||e.st==='abgesagt'))h.push({a,t:pn(e.antwVon)+(e.st==='fest'?' hat den Foodtruck zugesagt: ':' hat den Foodtruck abgesagt: ')+a.t})});
  uebHinweise(me,h);h.forEach(x=>x.k=x.a.id+'|'+x.t+'|'+(x.z||''));return h}
 // Hinweise als gelesen (Punkt 5d): je Person; Schlüssel = Aufgabe + Text, also wird etwas Neues zur selben Aufgabe wieder ungelesen
 const GEL={};const hGel=x=>!!(GEL[S.me]||{})[x.k],hMark=k=>{(GEL[S.me]=GEL[S.me]||{})[k]=1};

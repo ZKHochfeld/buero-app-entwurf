@@ -79,10 +79,20 @@ Der ist noch nicht gebaut.
 ## Prüfen nach Änderungen
 
 `pruefung/wege-pruefen.js`: `index.html` im Browser öffnen, die Datei in die Konsole einfügen.
-Sie klickt als Alex, Mira und Nele alle Wege durch.
+Sie klickt als Alex, Mira und Nele alle Wege durch. Bei Modulen einmal mit Modul an und einmal mit Modul aus laufen lassen.
 `pruefung/breite-pruefen.js`: öffnet jede Seite bei sechs Breiten (320 bis 1280) und meldet, was rechts herausragt.
 
 ## Feste Nummern und Eingabeschutz (23.12.2026)
 - **Veranstaltungen:** Jede hat eine feste Nummer (`vid`, z. B. `VA-0007`). Alles, was dazugehört (Finanzen, Kasse, GEMA, Speiseplan, Einkauf, Reservierungen), hängt daran. `vaId(e)` zum Speichern und Vergleichen, `vaT(k)` zum Anzeigen. Den Namen nie als Schlüssel benutzen.
 - **Rechte:** `darfIn(bereich)` fragt, ob jemand darf (Mitglied oder Admin). `isMem` heißt nur „macht dort mit“.
 - **Eingaben:** `js/kern/eingaben.js` rettet Getipptes, Tab-Sprung und Klicks über den Neuaufbau in `render()`. Felder brauchen dafür eine `id` oder stehen in einem `form` mit `data-form`.
+
+## Module (23.12.2026)
+Admins schalten unter Bereiche › „Module“ Teile der App für alle an und aus. Erstes Modul: Foodtruck. Code: `js/kern/module.js`.
+- **Aus heißt beiseitegelegt, nicht gelöscht:** Aufgaben, Einkaufsposten, Daueraufgaben, Bereich und Mitgliedschaften wandern nach `MODBEI` (`modRaeumen`, läuft bei jedem `render()`). Beim Einschalten legt `modHolen` alles an die alte Stelle zurück.
+- **Termine (`E`) bleiben stehen,** weil sie über ihre Position angesprochen werden. Anfragen und private Einsätze (`cal:'te'`) werden nur ausgeblendet (`e.weg` und `e.modAus`). Echte Veranstaltungen und Raumbelegungen bleiben im Kalender.
+- **Immer sichtbar** (`modBleibt`): gestempelte und gearbeitete Zeiten, Kasse, Rechnungen. Gebuchte Beträge in `FIN` werden nie angefasst.
+- **Abfragen:** `modAus('ft')` fragt, ob ein Modul aus ist. `canSee` und `canFt` berücksichtigen das schon. `modWaechter` lenkt Aufrufe ausgeschalteter Seiten um, auch bei der Zurück-Taste.
+- **Aktionen, die Beiseitegelegtes mitändern** (Rückgängig, Termin verschieben, Absagen), rufen vorher `modHolen` oder `modMitAllem` auf.
+- **Neues Modul:** Eintrag in `MODULE` (id = Bereich, Name, Seiten), dann die Stellen suchen, die nicht über den Bereich laufen (Menü, Hilfe, Bausteine, Querverweise).
+- Nicht verwechseln mit „Bereiche verwalten“ › Archivieren (`b.archiviert`). Im Entwurf setzt Neuladen die Schalter zurück.
