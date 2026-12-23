@@ -114,7 +114,7 @@ function ivTreffer(text){const t=String(text||'').trim(),m=t.match(/INV-\d+/i);
  ivKameraAus();const d=ivDlg();d.querySelector('.iv-st').textContent='Diesen Code kennt die App noch nicht: '+t;
  d.querySelector('.iv-wahl').innerHTML=m?'':'<div class="row" style="margin:6px 0"><button type="button" class="primary" data-iact="neumitcode" data-c="'+esc(t)+'">Als neuen Gegenstand anlegen</button></div>'+
   '<form class="inline" data-iform="zuordnen" data-c="'+esc(t)+'"><label class="grow">Oder einem Gegenstand zuordnen<select name="x">'+INV.slice().sort((p,q)=>p.n.localeCompare(q.n)).map(y=>'<option value="'+y.id+'">'+esc(y.n)+' ('+esc(y.assetId)+')</option>').join('')+'</select></label><button>Zuordnen</button></form>'}
-function ivOeffne(x){S.view='inventar';S.invSel=x.id;render();const el=document.getElementById('iv-detail');if(el){el.scrollIntoView({block:'start'});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}}
+function ivOeffne(x){if(!invAn()){toast('Das Modul „Inventar und Verleih“ ist ausgeschaltet.');return}S.view='inventar';S.invSel=x.id;render();const el=document.getElementById('iv-detail');if(el){el.scrollIntoView({block:'start'});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}}
 
 // ---------- Foto am Gegenstand ----------
 function ivJpeg(b,max,q){const w=b.width||b.naturalWidth,h=b.height||b.naturalHeight,s=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');

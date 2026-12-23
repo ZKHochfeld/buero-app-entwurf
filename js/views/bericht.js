@@ -48,7 +48,7 @@ function vBericht(){const bt=S.bt;
   h+='<h2>Zeitleiste</h2>'+zlTab(zeitleiste(e,d,false))+
    '<h2>Auf der Bühne</h2><p>'+esc(d.partner||'–')+(d.vtyp?' · '+esc(d.vtyp):'')+(d.genre?' · '+esc(d.genre):'')+(d.ff.Zuschauererwartung?' · erwartet: '+esc(d.ff.Zuschauererwartung):d.erw?' · erwartet: '+esc(d.erw)+' Gäste':'')+'</p>'+
    '<h2>Technik und Tech-Rider</h2>'+(d.technik&&d.technik.trim()?'<p style="white-space:pre-line">'+esc(d.technik.trim())+'</p>':'')+(rid.length?'<ul>'+rid.map(a=>'<li>'+esc(a.rider.datei)+' – '+(a.rider.ok?'geprüft':'noch nicht geprüft')+'</li>').join('')+'</ul>':(d.technik&&d.technik.trim()?'':'<p>Noch nichts eingetragen und kein Tech-Rider in der App.</p>'))+
-   '<h2>Technik vom Haus (reserviert)</h2>'+(inv.length?'<ul>'+inv.map(i=>'<li>'+esc(i.n)+'</li>').join('')+'</ul>':'<p>Nichts reserviert.</p>')+
+   (!invAn()?'':'<h2>Technik vom Haus (reserviert)</h2>'+(inv.length?'<ul>'+inv.map(i=>'<li>'+esc(i.n)+'</li>').join('')+'</ul>':'<p>Nichts reserviert.</p>'))+
    (tech.length?'<h2>Technik-Einsätze</h2><ul>'+tech.map(a=>'<li>'+esc(a.von)+'–'+esc(a.bis)+': '+esc(a.t.replace(/^.*?: /,''))+' ('+(a.ext?esc(exN(a.ext)):a.p?esc(pn(a.p)):'noch offen')+')</li>').join('')+'</ul>':'')}
  else if(bt==='info'){h+='<h2>Ablauf</h2>'+zlTab(zeitleiste(e,d,false))+
    '<h2>Eintritt</h2><p>Abendkasse '+(+d.preis?eur(+d.preis):'frei')+(+d.erm?', ermäßigt '+eur(+d.erm):'')+(d.vvk?', Vorverkauf '+eur(+d.vvkPreis||0):'')+'</p>'+

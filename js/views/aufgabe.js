@@ -54,7 +54,7 @@ function abendExtraHtml(a){const e=E[a.ev],v=vaId(e),kids=A.filter(x=>x.parent==
   (!ek.length&&!bel.length?'<p class="muted" style="margin:4px 0 8px">Noch nichts. Wer für diesen Abend etwas braucht, drückt in der passenden Teilaufgabe auf „Einkaufen“.</p>':'')+'</details>';
  // Equipment direkt für den Abend reservieren (Rückmeldung Team 08.12.2026); landet in der Reservierung im Inventar
  const eq=INV.filter(x=>x.res.some(z=>z.d===e.d&&z.z===v)),am=x=>x.res.filter(z=>z.d===e.d&&z.z!==v);
- h+='<details'+(eq.length?' open':'')+' style="margin:4px 0">'+sum('Equipment für den Abend',eq.length?eq.length+' reserviert':'noch nichts reserviert')+
+ if(invAn())h+='<details'+(eq.length?' open':'')+' style="margin:4px 0">'+sum('Equipment für den Abend',eq.length?eq.length+' reserviert':'noch nichts reserviert')+
   (eq.length?'<ul class="list">'+eq.map(x=>'<li><div class="main">'+esc(x.n)+'<div class="muted" style="font-size:.8125rem">'+esc(x.o||'')+'</div></div><button class="small" data-act="evresweg" data-x="'+x.id+'" data-ev="'+e.i+'">Nicht mehr nötig</button></li>').join('')+'</ul>':'')+
   '<form class="inline" data-form="evres" data-ev="'+e.i+'" style="margin:6px 0 8px"><label class="grow">Was braucht ihr?<select id="er-x">'+INV.filter(x=>!eq.includes(x)).map(x=>'<option value="'+x.id+'">'+esc(x.n)+(x.st==='reparatur'?' (in Reparatur)':am(x).length?' (schon reserviert: '+esc(am(x)[0].z)+')':'')+'</option>').join('')+'</select></label><button>Reservieren</button></form></details>';
  return h+'</section>'}
@@ -65,7 +65,7 @@ function vschFt(a){return E.filter(x=>x.b==='ft'&&x.anf===a.id&&!x.weg&&x.st!=='
 // F-04, CL-001: Verschieben (auch zurück) auf den Tag einer gleichnamigen Veranstaltung ablehnen
 function vaVschDoppelt(e,nd){const x=e.cal==='va'&&vaDoppelt(e.t,nd,e);return !!x&&!frag(vaDoppeltFrage(x))}
 // F-01 (23.12.2026): Reservierte Geräte (Veranstaltung und Foodtruck), die am neuen Tag nicht mehr frei sind
-function vschResKonf(a,nd){const e=E[a.ev],dd=Math.round((new Date(nd)-new Date(e.d))/864e5),aus=[],eig=[e,...vschFt(a)].map(x=>({v:vaId(x),d:x.d,n:dPlus(x.d,dd)}));
+function vschResKonf(a,nd){if(!invAn())return [];const e=E[a.ev],dd=Math.round((new Date(nd)-new Date(e.d))/864e5),aus=[],eig=[e,...vschFt(a)].map(x=>({v:vaId(x),d:x.d,n:dPlus(x.d,dd)}));
  INV.forEach(o=>eig.forEach(q=>{const n=(o.res||[]).filter(z=>z.z===q.v&&z.d===q.d).length;if(!n)return;
   const and=o.res.filter(z=>z.d===q.n&&!eig.some(y=>y.v===z.z)).length,vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(o,q.n):0,fr=Math.max(0,(+o.m||1)-and-vl);
   if(o.st==='reparatur')aus.push(o.n+' (in Reparatur)');else if(n>fr)aus.push(o.n+' ('+fr+' von '+n+' frei)')}));return aus}

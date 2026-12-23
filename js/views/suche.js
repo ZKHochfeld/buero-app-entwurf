@@ -1,7 +1,7 @@
 // Ansicht: suche
 // ---- Suche (Lupe oben): Aufgaben, Termine, Kontakte (Externe), Inventar – nur was die Person sowieso sehen darf ----
 function suchTreffer(q){q=(q||'').trim().toLowerCase();if(q.length<2)return null;
- const hat=(...f)=>f.some(x=>x&&String(x).toLowerCase().includes(q)),team=zg()==='team',inv=team||zg()==='projekt';
+ const hat=(...f)=>f.some(x=>x&&String(x).toLowerCase().includes(q)),team=zg()==='team',inv=invAn()&&(team||zg()==='projekt');
  return {q,team,inv,
   auf:A.filter(a=>(team?canSee(a.b):ownTask(a))&&hat(a.t,a.notiz)),
   ter:team?E.filter(e=>!e.modAus&&hat(e.t,e.o)).sort((x,y)=>(x.d+x.von).localeCompare(y.d+y.von)):[],
@@ -20,10 +20,10 @@ function suchErgHtml(){const r=suchTreffer(S.q);if(!r)return '<p class="muted">M
   h+=grp('Termine',r.ter,e=>'<li><button class="go" data-act="suchtermin" data-d="'+e.d+'" data-c="'+e.cal+'">'+suchMark(e.t,q)+'</button>'+info(fd(e.d)+(e.von?' · '+e.von+' Uhr':'')+(e.o?' · '+esc(e.o):''))+'</li>');
   h+=grp('Kontakte',r.kon,x=>'<li><button class="go" data-act="suchziel" data-v="externe" data-k="ex'+x.id+'">'+suchMark(x.n,q)+'</button>'+info(esc(x.f))+'</li>');
   h+=grp('Beschlüsse',r.bes,({x,b})=>'<li><button class="go" data-act="prauf" data-id="'+x.id+'">'+suchMark(b.t,q)+'</button>'+info(esc(prName(x))+' · '+esc(b.erg))+'</li>');}
- if(r.inv)h+=grp('Inventar',r.inv,x=>'<li><button class="go" data-act="suchziel" data-v="inventar" data-k="inv'+x.id+'">'+suchMark(x.n,q)+'</button>'+info(esc(x.o||''))+'</li>');
+ if(invAn())h+=grp('Inventar',r.inv,x=>'<li><button class="go" data-act="suchziel" data-v="inventar" data-k="inv'+x.id+'">'+suchMark(x.n,q)+'</button>'+info(esc(x.o||''))+'</li>');
  return h}
 function vSuche(){const team=zg()==='team';
- return '<div class="wrap"><h1>Suchen</h1><p class="sub">'+(team?'Sucht in Aufgaben, Terminen, Kontakten, Beschlüssen und Inventar.':'Sucht in deinen Aufgaben'+' und im Inventar'+'.')+' Du findest nur, was du sowieso sehen darfst.</p>'+
+ return '<div class="wrap"><h1>Suchen</h1><p class="sub">'+(team?'Sucht in Aufgaben, Terminen, Kontakten'+(invAn()?', Beschlüssen und Inventar.':' und Beschlüssen.'):'Sucht in deinen Aufgaben'+(invAn()?' und im Inventar':'')+'.')+' Du findest nur, was du sowieso sehen darfst.</p>'+
  '<label class="such-feld">Suchbegriff<input type="search" id="such-q" data-such="1" autocomplete="off" value="'+esc(S.q||'')+'" placeholder="z. B. Chor, Zelt, Kasse"></label>'+
  '<div id="such-erg">'+suchErgHtml()+'</div></div>'}
 // Nach dem Sprung (Externe, Inventar): Zeile mit dem Namen sichtbar machen und kurz hervorheben
