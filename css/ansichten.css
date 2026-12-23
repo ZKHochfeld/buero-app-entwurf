@@ -1,4 +1,5 @@
 /* Startseite: auf dem Handy Reiter statt einer langen Seite */
+.nur-hd,.list li.nur-hd{display:none}.list.st-list .st-gr:first-child+li{border-top:0}
 .tabs.st-tabs{display:none}
 @media (max-width:760px){
  .tabs.st-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto}
@@ -10,7 +11,25 @@
  .st-fuer [data-st="fuer"],.st-mit [data-st="mit"],.st-heute [data-st="heute"],.st-ber [data-st="ber"]{display:block}
  .st-body [data-st][data-leer]{display:none}
  .st-body [data-o="1"]{order:1}.st-body [data-o="2"]{order:2}.st-body [data-o="3"]{order:3}.st-body [data-o="4"]{order:4}.st-body [data-o="5"]{order:5}.st-body [data-o="6"]{order:6}
+ /* Kurzer Kopf, Unterstrich statt dunkler Reiter, Aufgaben über die ganze Breite (Özkan 23.12.2026) */
+ .st-seite .nur-pc{display:none}
+ .st-seite div.nur-hd,.st-seite .st-list li.nur-hd{display:block}.st-seite span.nur-hd{display:inline}
+ .st-kopf{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:12px}.st-kopf .sub{margin:0;font-size:.875rem;white-space:nowrap}.st-kopf h1{min-width:0;overflow-wrap:anywhere}
+ .tabs.st-tabs{margin:4px -16px 0;padding:0 12px}
+ .tabs.st-tabs button{flex:1 1 auto;min-height:44px;padding:8px 4px;font-size:.9375rem}
+ .tabs.st-tabs button[aria-selected="true"]{background:none;color:inherit;font-weight:700;border-bottom-color:currentColor}
+ .st-seite .st-auf{margin:0 -16px;max-width:none;padding:0 0 12px;border-width:0 0 1px;border-radius:0}
+ .st-auf>.row,.st-auf>form,.st-auf>p{margin-inline:16px}
+ .st-auf>.st-sort{margin:0;padding:6px 16px;background:var(--bg);max-width:none;justify-content:flex-end!important}.st-sort:empty{display:none}
+ .st-sort label{display:flex;flex-direction:row;align-items:center;gap:8px}.st-sort select{width:auto}
+ .st-seite .st-list li{padding:9px 16px;flex-wrap:nowrap;align-items:center}
+ .st-seite .st-list li.st-gr{padding:9px 16px 7px;background:var(--bg)}.st-gr h4{margin:0;font-size:.9375rem}.st-seite .st-list .st-gr+li{border-top:0}
+ .st-list .main{flex:1 1 0}.st-list .go{font-weight:600;min-height:0}.st-list .go::after{content:none}
+ .st-list .erl-knopf{flex:none}
+ .st-meta{font-size:.875rem;color:var(--muted);line-height:1.35}.st-rot{color:var(--crit)}
+ .st-ber h3{margin:0 0 8px}
 }
+@media (max-width:359.98px){.tabs.st-tabs{padding:0 6px}.tabs.st-tabs button{font-size:.8125rem;padding:8px 2px}}
 .cols>*{min-width:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chipsin{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
