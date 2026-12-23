@@ -160,7 +160,10 @@ mark.fehlt{background:#ffd9d4;color:#8a1408;padding:0 2px;border-radius:3px}
 @media(max-width:700px){.zfenster{inset:0;transform:none;width:auto;height:auto;max-height:none;border-radius:0;border:0}}
 .frag p{margin:0 0 18px;font-size:1.0625rem;line-height:1.45}
 .frag .row{justify-content:flex-end}
-.toast{position:fixed;top:auto;right:auto;margin:0;border:0;overflow:visible;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:8px;font-weight:600;z-index:30;max-width:calc(100vw - 32px)}
+.toast{position:fixed;top:auto;right:auto;margin:0;border:0;overflow:visible;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 14px;cursor:pointer;width:max-content;border-radius:8px;font-weight:600;z-index:30;max-width:min(640px,calc(100vw - 32px))}
+/* M08: Platz unter dem Inhalt, solange eine Meldung steht */
+main::after{content:"";display:block;height:var(--meldung,0px)}
+@media print{main::after{display:none}}
 .check{display:flex;flex-direction:row;gap:8px;align-items:center;padding:4px 0}
 .check input{width:18px;height:18px}
 .done{text-decoration:line-through;color:var(--muted)}

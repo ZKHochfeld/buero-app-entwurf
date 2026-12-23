@@ -158,7 +158,10 @@ function aufgEv(a){for(let x=a,n=0;x&&n<5;x=x.parent&&A.find(y=>y.id===x.parent)
 const auswA=a=>a.ausw||pp(a.p).ausw||'ueb',einsVa=a=>{const e=aufgEv(a);if(e)return e.cal==='va'?vaName(e):null;const L=E.filter(e=>e.cal==='va'&&e.d===a.datum&&!e.weg&&e.st!=='abgesagt');return L.length===1?vaName(L[0]):null},einsKasse=a=>a.b==='ft'?'ft':a.art==='Theke'?'theke':'abend';
 const now=()=>{const d=new Date();return '19.11.2026, '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 // Meldungen als Popover: so liegen sie auch über dem Fenster „Meine Zeiten“ (10.12.2026)
-function toastOben(el){if(el.showPopover){try{el.hidePopover()}catch(e){}try{el.showPopover()}catch(e){}}}
+// M08, CL-003 (23.12.2026): Die Meldung darf keinen Knopf dauerhaft verdecken. Die Seite bekommt unten so viel Platz, wie die Meldung hoch ist (bis zum nächsten Neuzeichnen),
+// und Antippen schließt die Meldung. Der Tipp geht nicht an den verdeckten Knopf weiter, sonst löst man etwas aus, das man nicht sieht.
+function toastOben(el){if(el.showPopover){try{el.hidePopover()}catch(e){}try{el.showPopover()}catch(e){}}document.documentElement.style.setProperty('--meldung',el.offsetHeight+24+'px')}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('#toast');if(el&&!e.target.closest('button')){el.hidden=true;clearTimeout(toast.h)}});
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;toastOben(el);clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,Math.max(2600,t.length*70));if(fzJetzt)fzJetzt.t=t}
 // Nr. 37 (R6-BED-01, F26 a): Fehler beim Absenden stehen als feste rote Zeile im Formular statt nur kurz unten.
 // Erkennung: Es kam eine Meldung, aber die Seite wurde nicht neu gezeichnet – dann ist nichts gespeichert worden.
