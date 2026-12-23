@@ -34,7 +34,9 @@ function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)
  '<button data-act="mehr" aria-expanded="'+!!S.mehr+'"'+(imMehr?' aria-current="page"':'')+'>Mehr</button></nav>'+
  (S.mehr||S.bell?'<button class="sheet-bg" data-act="zu" aria-label="Schließen" tabindex="-1"></button>':'')+
  (S.mehr?mehrPop('pop-mehr'):'')}
-function vLogin(){return '<div class="wrap"><div class="login panel"><h1>Büro-App Kulturzentrum · Spielwiese</h1>'+
+// „Spielwiese“ steht nur auf dem eigenen Rechner und im WLAN dabei, online heißt die App wie bisher (Özkan 23.12.2026)
+const istLokal=()=>location.protocol==='file:'||/^(localhost$|127\.|192\.168\.)/.test(location.hostname);
+function vLogin(){return '<div class="wrap"><div class="login panel"><h1>Büro-App Kulturzentrum'+(istLokal()?' · Spielwiese':'')+'</h1>'+
  '<p class="sub">In der echten App meldest du dich mit deinem Google-Konto des Vereins an. Ein eigenes Passwort für die App gibt es nicht.</p>'+
  '<button class="primary" disabled>Mit dem Google-Konto des Vereins anmelden</button>'+
  '<p style="margin-top:18px"><span class="nurentw">Nur im Entwurf</span> Wähle eine Beispielperson. So siehst du die App aus ihrer Sicht.</p>'+
