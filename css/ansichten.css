@@ -126,6 +126,10 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mu
 .zchip{font:inherit;font-size:.75rem;cursor:pointer;margin:1px 0}
 .mev{border-left:3px solid var(--c);padding-left:4px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mev .evlink{font-size:.75rem;text-decoration:none}
+/* PC und Tablet: Uhrzeit links, Titel daneben auf höchstens zwei Zeilen. Ein Knopf, der nicht passt, würde sonst ganz durch „…“ ersetzt */
+@media (min-width:641px){.mev{display:flex;gap:4px;align-items:flex-start;white-space:normal;line-height:1.3}.mev .mt{flex:1;min-width:0}
+ .mev .mt,.mev .evlink{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;hyphens:auto;line-height:1.3}.mev .evlink{width:100%}}
+@media (min-width:641px) and (max-width:1000px){.mev{flex-direction:column;gap:0;align-items:stretch}.mev .mt{flex:none}}
 @media (max-width:640px){.mon{gap:2px}.mon .tag{min-height:58px;padding:2px}.mev .evlink{font-size:.625rem}.mev{border-left-width:2px;padding-left:2px}}
 /* Handy: Termine im Monatsblatt als kurzer Text (Özkan 23.12.2026, vorher nur Farbstrich), das ganze Tagesfeld ist der Knopf */
 .mk,.mplus{display:none}
