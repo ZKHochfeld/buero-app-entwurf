@@ -202,7 +202,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   else{const rb=val('iv-rb');x.res.push(Object.assign({d:dd,z,p:S.me},rb&&E[+rb]&&E[+rb].d===dd?{rb:+rb}:{}));S.invMsg='';toast('Reserviert: '+x.n+', '+fd(dd));render()}}
  else if(d.form==='abgeben'&&a)gebAb([a]);
  else if(d.form==='abgebenalle'&&a)gebAb(meineHier(a));
- else if(d.form==='stzende'){const a=A.find(x=>x.id===+d.id),t=val('se-'+d.id);if(!a||a.p!==S.me||!t)return;stempeln(a,'ab',t,true)}
+ else if(d.form==='stzende'){const a=A.find(x=>x.id===+d.id),t=val('se-'+d.id);if(!a||a.p!==S.me||!t||!a.stz||!a.stz.an)return;const p=zFertig(a,t);if(p==null)return;stempeln(a,'ab',t,true,p)}
  else if(d.form==='absage'){const w=new Set([...document.querySelectorAll('.ab-x:checked')].map(x=>x.value)),e=a.ev!=null?E[a.ev]:null,rb=e&&rbVon(e),
    kids=w.has('kids')?A.filter(x=>x.parent===a.id&&open(x)):[],ft=w.has('ft')?E.filter(x=>x.b==='ft'&&x.anf===a.id&&!x.weg&&x.st!=='abgesagt'):[],
    alt={fs:a.fs,gr:a.grund,e:e&&e.st,rb:rb&&rb.st,k:kids.map(x=>[x,x.fs]),ft:ft.map(x=>[x,x.st])};let naNeu=null;

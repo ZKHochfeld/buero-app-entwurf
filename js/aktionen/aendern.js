@@ -10,9 +10,9 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
   // Pruefung (R3-PERS-03): Pause ganze Minuten ab 0 und kuerzer als die Arbeitszeit; Ende vor Beginn nur mit Warnung, wenn der Einsatz nicht ueber Mitternacht geht
   const alt=t.stk[d.stk],v=String(el.value).trim(),zurueck=m=>{if(alt==null)delete t.stk[d.stk];else t.stk[d.stk]=alt;toast(m);render()};
   if(d.stk==='pause'&&v!==''&&!/^\d+$/.test(v)){zurueck('Die Pause bitte in ganzen Minuten eintragen, 0 oder mehr.');return}
-  t.stk[d.stk]=v;{const r=zZeile(t);let dau=zMin(r.ab)-zMin(r.an);if(dau<0)dau+=1440;
-   if(r.pause>0&&r.pause>=dau){zurueck('Die Pause ('+r.pause+' min) ist so lang wie die Arbeitszeit oder länger ('+zHm(dau)+' Std.). Bitte prüfen.');return}
-   if((d.stk==='an'||d.stk==='ab')&&zMin(r.ab)<zMin(r.an)&&!zNacht(t))toast('Das Ende ('+r.ab+') liegt vor dem Beginn ('+r.an+'). Die App rechnet das bis zum nächsten Tag: '+zHm(r.min)+' Std. Wenn das nicht stimmt, bitte die Zeit korrigieren.')}
+  t.stk[d.stk]=v;{const r=zZeile(t),pr=zPruef(t,r.an,r.ab,r.pause);if(pr.stop){zurueck(pr.stop);return}
+   if((d.stk==='an'||d.stk==='ab')&&zMin(r.ab)<zMin(r.an)&&!zNacht(t))toast('Das Ende ('+r.ab+') liegt vor dem Beginn ('+r.an+'). Die App rechnet das bis zum nächsten Tag: '+zHm(r.min)+' Std. Wenn das nicht stimmt, bitte die Zeit korrigieren.');
+   else if(pr.auff)toast('Das sind '+pr.auff+'. Bitte prüfen, Personal sieht einen Hinweis.')}
   render();const n=document.querySelector('input[data-stk="'+d.stk+'"][data-id="'+d.id+'"]');if(n)n.focus();return}
  if(d.act==='zpe'){const sp=document.getElementById('zp-pk-'+d.k);if(sp)sp.style.display=el.value==='Packung'?'':'none';return}
  if(d.act==='eapzw'){const i=Object.keys(FP).indexOf(el.value);document.querySelectorAll('[data-eapfp]').forEach(l=>l.style.display=+l.dataset.eapfp===i?'':'none');return}

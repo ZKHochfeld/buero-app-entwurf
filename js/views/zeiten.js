@@ -1,12 +1,23 @@
 // Ansicht: zeiten
 // Monatszettel (Arbeitszeit): Einsaetze des Monats bis heute. Gestempelte Zeit oder geplante Zeit, die Person korrigiert (a.stk) und schickt an Personal.
 const ZETTEL={},zVorbei=a=>a.datum<HEUTE||(a.datum===HEUTE&&!!(a.stz&&a.stz.ab));const zMin=t=>{const[h,m]=(t||'0:0').split(':');return +h*60+ +m},zHm=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+// M03, Z-01 (23.12.2026): eine gemeinsame Zeitprüfung für Stempeln, Nachtragen und Stundenzettel. Grenze ab 2 Stunden Abweichung vom Plan (Özkan 23.12.2026).
+// stop: so nicht möglich. auff: ungewöhnlich, die Person bestätigt es, Personal sieht das Schildchen.
+const Z_GRENZE=120,zDauer=(an,ab)=>(zMin(ab)-zMin(an)+1440)%1440;
+function zPruef(a,an,ab,pause){const d=zDauer(an,ab),min=Math.max(0,d-(pause||0)),pl=a.von&&a.bis?zDauer(a.von,a.bis):null;
+ return {d,min,pl,stop:!d?'Beginn und Ende sind gleich ('+an+' Uhr). Bitte die richtige Zeit eintragen.':pause>=d?'Die Pause ('+pause+' min) ist so lang wie die Arbeitszeit oder länger ('+zHm(d)+' Std.). Bitte prüfen.':'',
+  auff:pl!=null&&Math.abs(min-pl)>=Z_GRENZE?zHm(Math.abs(min-pl))+' Std. '+(min>pl?'mehr':'weniger')+' als geplant ('+a.von+'–'+a.bis+')':''}}
+// Vor dem Ausstempeln: erst prüfen und nachfragen, dann erst Geld nennen. Bei „bar am Abend“ gehört die Pause dazu (CL-004). Gibt die Pause zurück, oder null = abbrechen
+function zFertig(a,ab,ohneFrage){let p=0;const bar=auswA(a)==='bar';if(bar){const v=((document.getElementById('sp-'+a.id)||{}).value||'').trim();if(!/^\d+$/.test(v)){toast('Bitte die Pause in Minuten eintragen, 0 wenn du keine hattest.');return null}p=+v}
+ const r=zPruef(a,a.stz.an,ab,p);if(r.stop){toast(r.stop);return null}
+ if(r.auff&&!ohneFrage&&!frag('Von '+a.stz.an+' bis '+ab+' Uhr'+(p?' mit '+p+' Minuten Pause':'')+' sind '+zHm(r.min)+' Std., also '+r.auff+'. Stimmt die Zeit?'))return null;return p}
 // M02: Einen Stundenzettel, den Personal schon bearbeitet hat, nicht mehr mit Rückgängig zurückholen
 function zSchon(k){const z=ZETTEL[k],ja=!z||z.st!=='eingereicht';if(ja)toast('Personal hat den Stundenzettel schon bearbeitet. Rückgängig geht nicht mehr.');return ja}
 function zZeile(a){const z=a.stz||{},k=a.stk||{},gest=!!(z.an&&z.ab),halb=!!(z.an&&!z.ab),an=k.an||(gest||halb?z.an:a.von),ab=k.ab||(gest?z.ab:a.bis),pause=k.pause!=null&&k.pause!==''?+k.pause:0;
  let d=zMin(ab)-zMin(an);if(d<0)d+=1440;const min=Math.max(0,d-pause),geaend=!!(k.an||k.ab||k.pause);
- // Auffaellig (R3-PERS-03): selbst geaenderte Zeile endet ploetzlich am naechsten Tag oder weicht mehr als 2 Std. vom Plan ab. Personal sieht das als Schildchen.
- let pl=zMin(a.bis)-zMin(a.von);if(pl<0)pl+=1440;const auff=!geaend?'':zMin(ab)<zMin(an)&&!zNacht(a)?'Ende vor Beginn, gerechnet bis zum nächsten Tag':Math.abs(min-pl)>120?zHm(Math.abs(min-pl))+' Std. '+(min>pl?'mehr':'weniger')+' als geplant ('+a.von+'–'+a.bis+')':'';
+ // Auffaellig (R3-PERS-03): Zeile endet ploetzlich am naechsten Tag oder weicht ab 2 Std. vom Plan ab. Personal sieht das als Schildchen.
+ // M03: gilt auch für gestempelte und nachgetragene Zeiten
+ const auff=!geaend&&!gest?'':zMin(ab)<zMin(an)&&!zNacht(a)?'Ende vor Beginn, gerechnet bis zum nächsten Tag':zPruef(a,an,ab,pause).auff;
  return {a,an,ab,pause,min,gest,halb,fehlt:halb&&!k.ab,geaend,auff,bar:a.barAus?a.barAus.c:0}}
 // Geht der Einsatz laut Plan oder Stempeluhr ueber Mitternacht?
 const zNacht=a=>zMin(a.bis)<zMin(a.von)||!!(a.stz&&a.stz.an&&a.stz.ab&&zMin(a.stz.ab)<zMin(a.stz.an));

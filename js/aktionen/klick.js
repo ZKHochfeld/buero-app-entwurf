@@ -349,11 +349,13 @@ else if(act==='hkproj'){const q=P.find(x=>x.id===d.p),k=fpListe()[+d.k];if(!q||!
  else if(act==='zgab'){S.zgDraft=null;render()}
  else if(act==='urweg'){const e=E[+d.ev];if(!e||e.cal!=='ur'||e.p!==S.me||e.weg)return;e.weg=true;const z=e.ende&&e.ende!==e.d?fd(e.d)+' bis '+fd(e.ende):fd(e.d);merke('Urlaub entfernt: '+z,()=>{e.weg=false;return true});toastUndo('Urlaub '+z+' entfernt.');render()} // Nr. 27
  else if(act==='zsend'){const me=S.me,mon=d.mon||HEUTE.slice(0,7),key=me+'|'+mon,alt=ZETTEL[key];
+  // M03: selbst geänderte Zeiten, die stark vom Plan abweichen, vor dem Schicken bestätigen (gestempelte sind schon bestätigt)
+  const zAuffOk=L=>{const x=L.filter(r=>r.auff&&(r.a.stk&&(r.a.stk.an||r.a.stk.ab)));return !x.length||frag('Bitte prüfen: '+x.map(r=>fd(r.a.datum)+' '+r.a.t+', '+r.an+'–'+r.ab+' Uhr: '+r.auff).join('; ')+'. Stimmen die Zeiten?')};
   // Nachtrag (Nr. 09): später fertige Einsätze als eigener Zettel; ein zurückgegebener Nachtrag wird ersetzt
-  if(d.nt){if(!alt||alt.st==='zurueck')return;const zl=zNeu(me,mon);if(!zl.length)return;const ks=zNtKeys(me,mon),kz=ks.find(k=>ZETTEL[k].st==='zurueck'),nt=kz?ZETTEL[kz].nt:ks.length+1,k2=kz||key+'#'+nt,a0=ZETTEL[k2];
+  if(d.nt){if(!alt||alt.st==='zurueck')return;const zl=zNeu(me,mon);if(!zl.length||!zAuffOk(zl))return;const ks=zNtKeys(me,mon),kz=ks.find(k=>ZETTEL[k].st==='zurueck'),nt=kz?ZETTEL[kz].nt:ks.length+1,k2=kz||key+'#'+nt,a0=ZETTEL[k2];
    ZETTEL[k2]={p:me,mon,nt,zeilen:zl,am:now().slice(0,6),st:'eingereicht'};merke('Nachtrag '+zMonN(mon)+' an Personal geschickt',()=>{if(zSchon(k2))return false;if(a0)ZETTEL[k2]=a0;else delete ZETTEL[k2];return true});toastUndo('Nachtrag '+zMonN(mon)+' an Personal geschickt.');render();return}
   if(alt&&alt.st!=='zurueck')return;
-  const ko=zKommt(me,mon);if(ko.length&&!frag('Im '+zMonN(mon)+' '+(ko.length===1?'hast du noch einen Einsatz':'hast du noch '+ko.length+' Einsätze')+': '+ko.map(a=>fd(a.datum)+' '+a.t).join(', ')+'. Trotzdem jetzt schicken? '+(ko.length===1?'Den':'Die')+' kannst du danach als Nachtrag schicken.'))return;const zl=zDaten(me,mon).zl;
+  const ko=zKommt(me,mon);if(ko.length&&!frag('Im '+zMonN(mon)+' '+(ko.length===1?'hast du noch einen Einsatz':'hast du noch '+ko.length+' Einsätze')+': '+ko.map(a=>fd(a.datum)+' '+a.t).join(', ')+'. Trotzdem jetzt schicken? '+(ko.length===1?'Den':'Die')+' kannst du danach als Nachtrag schicken.'))return;const zl=zDaten(me,mon).zl;if(!zAuffOk(zl))return;
   ZETTEL[key]={p:me,mon,zeilen:zl,am:now().slice(0,6),st:'eingereicht'};merke('Stundenzettel '+zMonN(mon)+' an Personal geschickt',()=>{if(zSchon(key))return false;if(alt)ZETTEL[key]=alt;else delete ZETTEL[key];return true});toast('Stundenzettel '+zMonN(mon)+' an Personal geschickt.');render()}
  else if(act==='lohnaus'){const z=ZETTEL[d.k];if(!z||z.st!=='bestaetigt'||z.aus||!isMem('fi',S.me)||zBetrag(z)==null)return;z.aus={von:S.me,am:now().slice(0,6),b:zRest(z)};
   merke('Ausgezahlt: '+pn(z.p)+', '+zMonN(z.mon),()=>{delete z.aus;return true});toast('Als ausgezahlt vermerkt. '+pn(z.p)+' bekommt einen Hinweis.'+(zDoppel(z)?' Vermerk: '+DOPPEL_Z+'.':''));render()}
@@ -366,8 +368,9 @@ else if(act==='hkproj'){const q=P.find(x=>x.id===d.p),k=fpListe()[+d.k];if(!q||!
   // 08.12.2026: mehr als 2 Stunden vor Beginn erst nachfragen, nicht sperren
   if(d.w!=='ab'&&a.von&&a.datum===HEUTE&&zMin(now().slice(-5))<zMin(a.von)-120&&!frag('Dein Einsatz beginnt erst um '+a.von+' Uhr. Trotzdem schon jetzt anfangen?'))return;
   // Nr. 44 (R3-PERS-08): weniger als 5 Minuten nach dem Anfangen erst nachfragen
-  if(d.w==='ab'&&a.datum===HEUTE&&a.stz&&a.stz.an){const mi=(zMin(now().slice(-5))-zMin(a.stz.an)+1440)%1440;if(mi<5&&!frag('Du hast gerade erst um '+a.stz.an+' Uhr angefangen. Wirklich schon fertig?'))return}
-  stempeln(a,d.w==='ab'?'ab':'an',now().slice(-5),false)}
+  if(d.w==='ab'){if(!a.stz||!a.stz.an)return;const t=now().slice(-5),kurz=a.datum===HEUTE&&zDauer(a.stz.an,t)<5,p=zFertig(a,t,kurz);if(p==null)return;
+   if(kurz&&!frag('Du hast gerade erst um '+a.stz.an+' Uhr angefangen. Wirklich schon fertig?'))return;stempeln(a,'ab',t,false,p);return}
+  stempeln(a,'an',now().slice(-5),false)}
  else if(act==='zusage'){const t=A.find(x=>x.id===+d.id);if(!t)return;
   if(d.z==='zugesagt'&&urlaubSperre(t)){toast('Am '+fd(t.datum)+' bist du laut Urlaubskalender abwesend. Zusagen geht nicht, bitte absagen.');return}
   if(d.z==='zugesagt'&&(!t.p||t.p===S.me)&&!konfliktOk(t))return; // R3-PERS-02: nicht zwei Einsätze gleichzeitig
