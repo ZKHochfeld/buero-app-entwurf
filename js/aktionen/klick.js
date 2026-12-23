@@ -58,6 +58,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='hgelalle'){hinweise().forEach(x=>hMark(x.k));render();fokusIn('.pop-h')}
  else if(act==='mehr'){S.mehr=!S.mehr;S.bell=false;S.ichMenu=false;render();if(S.mehr)fokusIn(innerWidth>960?'.pop-mehr-pc':'.pop-mehr')}
  else if(act==='zu'){S.mehr=false;S.bell=false;S.ichMenu=false;render()}
+ // CL-010: „erledigt“ aus dem Auswahlfeld fragt bei offenen Teilaufgaben nach und lässt sich zurücknehmen, wie der Knopf
+ else if(act==='fserledigt'){const x=A.find(y=>y.id===+d.id);if(!x)return;const n=A.filter(k=>k.parent===x.id&&open(k)).length,st=aStand(x);if(n&&!frag(n+(n===1?' Teilaufgabe ist':' Teilaufgaben sind')+' noch offen. Trotzdem abschließen?'))return;
+  x.fs='erledigt';logA(x,'Fortschritt: '+FS.erledigt);merke('Erledigt: „'+x.t+'“',()=>aZurueck(x,st,'wieder offen'),aZust(x));toastUndo('Erledigt: '+x.t+'.');render()}
  else if(act==='erledigt'){const x=A.find(y=>y.id===+d.id);if(!x||!erlKnopf(x))return;const offen=A.filter(k=>k.parent===x.id&&open(k)).length,liste=el.closest('ul'),nr=liste?[...liste.querySelectorAll('.erl-knopf')].indexOf(el):-1,lsel=liste&&liste.closest('[data-st]')?'[data-st="'+liste.closest('[data-st]').dataset.st+'"] ul':null;
   const st=aStand(x);let msg='';
   if(x.erl==='jeder'){x.done[S.me]=true;logA(x,pn(S.me)+' hat abgehakt');const alle=[x.p].concat(x.mit).filter(Boolean);if(alle.every(p=>x.done[p])){x.fs='erledigt';logA(x,'Alle haben abgehakt');msg='Abgehakt. Alle sind fertig, die Aufgabe ist erledigt.'}else msg='Dein Teil ist abgehakt. Die anderen haken selbst ab.'}
@@ -310,13 +313,13 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='hilfe'){const t=A.find(y=>y.id===+d.id),x=t&&t.hilfe[+d.i];if(!x)return;x.st=d.z;
   if(d.z==='hilft'){if(t.p!==S.me&&!t.mit.includes(S.me))t.mit.push(S.me);logA(t,pn(S.me)+' hilft');toast('Danke! '+pn(x.von)+' bekommt sofort Bescheid. Du stehst jetzt bei „Weitere Personen“.')}
   else{logA(t,pn(S.me)+' kann gerade nicht helfen');toast(pn(x.von)+' bekommt sofort Bescheid und kann jemand anderen fragen.')}render()}
- else if(act==='nehmeId'){const t=A.find(x=>x.id===+d.id),st=aStand(t);if(!urlaubOk(t))return;t.ext=null;t.p=S.me;t.z=isEinsatz(t)?'zugesagt':'';if(t.fs==='offen')t.fs='arbeit';logA(t,'Übernommen');merke('Übernommen: „'+t.t+'“',()=>aZurueck(t,st,'nicht mehr übernommen'),aZust(t));toastUndo('Übernommen. Steht jetzt unter „Meine Aufgaben“.');render()}
+ else if(act==='nehmeId'){const t=A.find(x=>x.id===+d.id),st=aStand(t);if(!urlaubOk(t)||!konfliktOk(t))return;t.ext=null;t.p=S.me;t.z=isEinsatz(t)?'zugesagt':'';if(t.fs==='offen')t.fs='arbeit';logA(t,'Übernommen');merke('Übernommen: „'+t.t+'“',()=>aZurueck(t,st,'nicht mehr übernommen'),aZust(t));toastUndo('Übernommen. Steht jetzt unter „Meine Aufgaben“.');render()}
  else if(act==='topfAlle'){S.topfAlle=!S.topfAlle;render()}
  else if(act==='dadel'){const i=DA.findIndex(x=>x.id===+d.id);if(i<0)return;const x=DA[i];
   if(!canDa(x)){toast('Entfernen darf, wer im Bereich '+bb(x.b).name+' mitmacht oder in Finanzen ist.');return}
   if(!frag('Daueraufgabe „'+x.t+'“ entfernen? Sie wird dann nicht mehr neu angelegt. Bereits angelegte Aufgaben bleiben.'))return;
   DA.splice(i,1);merke('Daueraufgabe entfernt: „'+x.t+'“',()=>{if(!DA.includes(x))DA.splice(Math.min(i,DA.length),0,x)},()=>DA.includes(x)?'da':'weg');toastUndo('Daueraufgabe entfernt: '+x.t);render()}
- else if(act==='nehme'){const t=d.id?A.find(y=>y.id===+d.id):a,vor=t.p&&t.p!==S.me?t.p:'',st=aStand(t);if(!urlaubOk(t))return;
+ else if(act==='nehme'){const t=d.id?A.find(y=>y.id===+d.id):a,vor=t.p&&t.p!==S.me?t.p:'',st=aStand(t);if(!urlaubOk(t)||!konfliktOk(t))return;
   // Fremde Aufgabe: erst nachfragen, danach bekommt die bisherige Person einen Hinweis (Prüfung 03.12., Punkt 2)
   if(vor){if(!frag(pn(vor)+' arbeitet an „'+t.t+'“. Wirklich übernehmen? '+pn(vor)+' bekommt dann einen Hinweis.'))return;t.ueb={von:vor,an:S.me,am:now()}}
   t.ext=null;t.p=S.me;t.z=isEinsatz(t)?'zugesagt':'';if(t.fs==='offen')t.fs='arbeit';logA(t,'Übernommen');merke('Übernommen: „'+t.t+'“'+(vor?' (vorher '+pn(vor)+')':''),()=>aZurueck(t,st,'nicht mehr übernommen'),aZust(t));toastUndo('Übernommen.');render()}

@@ -36,6 +36,8 @@ const VT_FREI=['Abrechnung','Firma','Ansprechperson','Genre','Gage-Bemerkung','E
 // 10.12.2026 (Özkan: „ja Einfrieren“): Beim Stand „unterschrieben“ wird die Vertragsfassung eingefroren (Werte und Vorlagentext).
 // Ändert sich danach etwas, das im Vertrag steht, zeigt die App das an: Das wird die nächste Fassung, bitte neu unterschreiben lassen.
 function vtFass(e,d){if(!d.fass){d.fass=[];if(d.vstat==='unterschrieben')vtSnap(e,d,d.vdat||HEUTE,'')}return d.fass}
+// V-01 (23.12.2026): eine leere oder fast leere Vorlage nicht speichern und nicht als unterschrieben einfrieren
+const VT_MIN=200,vtLeer=t=>String(t||'').trim().length<VT_MIN;
 function vtSnap(e,d,am,von){const k=(S.view==='vertrag'&&S.ev===e.i&&S.vo)||vtStd(d),vo=VORL[k],w=JSON.parse(JSON.stringify(phWerte(e,d))),L=(d.fass=d.fass||[])[d.fass.length-1];
  if(L&&L.k===k&&L.t===vo.t&&JSON.stringify(L.w)===JSON.stringify(w))return L;const f={nr:d.fass.length+1,am:am||HEUTE,von:von===undefined?S.me:von,k,n:vo.n,t:vo.t,w};d.fass.push(f);return f}
 function vtAend(e,d){const F=vtFass(e,d),f=F[F.length-1];if(!f)return [];const w=phWerte(e,d),k=(S.view==='vertrag'&&S.ev===e.i&&S.vo)||vtStd(d);

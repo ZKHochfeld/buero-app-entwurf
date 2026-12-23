@@ -100,7 +100,7 @@ function vaUmbenennen(alt,neu){if(!alt||!neu||alt===neu)return;const seen=new Se
  const f=FTK[neu];if(f&&!f.gs.length&&!(f.extra||[]).length&&!f.anf&&!f.wunsch)delete FTK[neu];
  VA_SPEICHER.forEach(n=>{let st;try{st=(0,eval)(n)}catch(_){return}geh(st)});
  EK.forEach(x=>{if(typeof x.grund==='string')x.grund=x.grund.split(alt).join(neu)})}
-function nachVeranstaltung(){E.filter(e=>e.cal==='va'&&evVorbei(e)).forEach(e=>{const v=vaName(e);if(VERANST.includes(v))return;
+function nachVeranstaltung(){E.filter(e=>e.cal==='va'&&evVorbei(e)).forEach(e=>{const v=vaName(e);if(VERANST.includes(v)||(e.st==='abgesagt'&&!(FIN[v]||[]).length))return;
  VERANST.unshift(v);FIN[v]=[];
  const t=T({t:'Kasse abrechnen: '+v,b:'fi',frist:new Date(Date.parse(e.d)+7*864e5).toISOString().slice(0,10),ks:/Foodtruck/.test(v)?'Foodtruck':'Eigenveranstaltung',kasse:{va:v},
   notiz:'Von selbst angelegt, weil die Veranstaltung vorbei ist. Die Übersicht „Einnahmen und Ausgaben“ ist auch schon angelegt. Bitte das Zählprotokoll ausfüllen.'});

@@ -5,6 +5,14 @@ const PROT=[],PR_ART=['Büro-Runde','Vorstandssitzung','Mitgliederversammlung'],
 const prTeam=()=>!!S.me&&zg()==='team',prFind=id=>PROT.find(x=>x.id===+id),prName=x=>x.art+' vom '+(x.d?dLang(x.d):'(Datum fehlt)'),prOffen=x=>prTeam()&&x.st!=='fertig',prAuf=x=>A.filter(a=>a.protId===x.id),
  prLog=(x,t)=>x.log.unshift({p:S.me,am:now(),t}),prLeute=()=>P.filter(p=>zg(p.id)==='team'),prWer=x=>x.da.map(pn).concat((x.gast||'').split(',').map(s=>s.trim()).filter(Boolean)),
  prStimmen=b=>[['ja','Ja'],['nein','Nein'],['enth','Enthaltung']].filter(k=>b[k[0]]!=='').map(k=>k[1]+' '+b[k[0]]).join(' · ');
+// F-06 (23.12.2026): Unmögliche Zahlen sperren, Widersprüche nur nachfragen. Welche Mehrheit gilt, entscheidet die Satzung, nicht die App.
+function prPruef(b,x){const n=k=>b[k]===''||b[k]==null?null:+b[k],j=n('ja'),ne=n('nein'),en=n('enth'),z=[j,ne,en].filter(v=>v!=null),su=z.reduce((s,v)=>s+v,0),st=x&&x.stimm!==''&&x.stimm!=null?+x.stimm:null;
+ if(z.some(v=>!Number.isInteger(v)||v<0))return {stop:'Bitte bei den Stimmen ganze Zahlen ab 0 eintragen.'};
+ if(st!=null&&su>st)return {stop:'Es sind '+su+' Stimmen, aber nur '+st+' Stimmberechtigte eingetragen. Bitte die Zahlen prüfen.'};
+ if(!z.length)return {};const st2=prStimmen(b);
+ if(/^(einstimmig|im Konsens)/.test(b.erg)&&ne>0)return {frage:'Das Ergebnis ist „'+b.erg+'“, es gibt aber Gegenstimmen ('+st2+'). Trotzdem so eintragen?'};
+ if(/angenommen/.test(b.erg)&&j!=null&&j<=(ne||0))return {frage:'Das Ergebnis ist „'+b.erg+'“, es gibt aber nicht mehr Ja- als Nein-Stimmen ('+st2+'). Trotzdem so eintragen?'};
+ if(b.erg==='abgelehnt'&&j!=null&&j>(ne||0))return {frage:'Das Ergebnis ist „abgelehnt“, es gibt aber mehr Ja- als Nein-Stimmen ('+st2+'). Trotzdem so eintragen?'};return {}}
 function prNeu(art,d){const x={id:Math.max(0,...PROT.map(y=>y.id))+1,art,d,von:'',bis:'',ort:'',leit:'',prot:S.me,da:[S.me],gast:'',stimm:'',text:'',st:'entwurf',log:[],be:[]};PROT.push(x);prLog(x,'Angelegt');return x}
 const prRunde=()=>PROT.find(x=>x.art==='Büro-Runde'&&x.d===PR_RUNDE);
 function prBeNr(x){const j=(x.d||HEUTE).slice(0,4);return j+'-'+String(Math.max(0,...PROT.flatMap(y=>y.be).filter(b=>b.nr.startsWith(j)).map(b=>+b.nr.slice(5)))+1).padStart(3,'0')}
@@ -49,6 +57,7 @@ function prAendern(el,d){const x=prFind(d.id);if(!x||!prOffen(x)){render();retur
 function prSenden(d){const g=id=>((document.getElementById(id)||{}).value||'').trim();if(!prTeam())return;
  if(d.form==='prneu'){const dt=g('pr-d'),art=g('pr-art');if(!dt){toast('Bitte das Datum eintragen.');return}const da=PROT.find(x=>x.art===art&&x.d===dt);if(da){toast('Dieses Protokoll gibt es schon.');go('protokoll',{prot:da.id});return}const x=prNeu(art,dt);go('protokoll',{prot:x.id});toast('Protokoll angelegt.');return}
  if(d.form==='prbe'){const t=g('pb-t'),erg=g('pb-e');if(!t){toast('Bitte eintragen: Was wurde beschlossen?');return}if(!erg){toast('Bitte das Ergebnis wählen.');return}
+  {const pr=prPruef({erg,ja:g('pb-j'),nein:g('pb-n'),enth:g('pb-h')},d.id==='runde'?prRunde():prFind(d.id));if(pr.stop){toast(pr.stop);return}if(pr.frage&&!frag(pr.frage))return}
   let x=d.id==='runde'?prRunde():prFind(d.id),neu=false;if(!x&&d.id==='runde'){x=prNeu('Büro-Runde',PR_RUNDE);neu=true}if(!x||!prOffen(x))return;
   const b={nr:prBeNr(x),t,erg,ja:g('pb-j'),nein:g('pb-n'),enth:g('pb-h')};x.be.push(b);merke('Beschluss eingetragen: Nr. '+b.nr,()=>{x.be=x.be.filter(y=>y!==b);if(neu&&!x.be.length&&!x.text){const i=PROT.indexOf(x);if(i>=0)PROT.splice(i,1)}return true});toastUndo('Beschluss Nr. '+b.nr+' eingetragen.');render();return}
  const x=prFind(d.id);if(!x)return;
@@ -61,5 +70,5 @@ function prKlick(act,d){if(!prTeam())return;if(act==='prrunde'){const x=prRunde(
  if(act==='prtask'){const i=document.getElementById('pt-t');if(i){i.value=x.be[+d.k].t;i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}return}
  if(act==='prbeweg'){const b=x.be[+d.k];if(!b)return;x.be.splice(+d.k,1);merke('Beschluss entfernt: Nr. '+b.nr,()=>{x.be.splice(+d.k,0,b);return true});toastUndo('Beschluss Nr. '+b.nr+' entfernt.');render();return}
  if(act==='prweg'){const n=prAuf(x).length;if(!frag('Entwurf „'+prName(x)+'“ löschen?'+(x.be.length?' Darin '+(x.be.length===1?'steht 1 Beschluss.':'stehen '+x.be.length+' Beschlüsse.'):'')+(n?' Die daraus angelegten Aufgaben bleiben.':'')))return;const i=PROT.indexOf(x);PROT.splice(i,1);merke('Protokoll gelöscht: '+prName(x),()=>{PROT.splice(i,0,x);return true});go('protokolle');toastUndo('Entwurf gelöscht.');return}
- if(act==='prfertig'){if(!x.prot){toast('Bitte bei „Protokoll“ eintragen, wer es schreibt.');return}if(!prWer(x).length){toast('Bitte ankreuzen, wer dabei war.');return}if(x.d>HEUTE&&!frag('Die Sitzung ist erst am '+dLang(x.d)+'. Trotzdem schon abschließen?'))return;
+ if(act==='prfertig'){if(!x.prot){toast('Bitte bei „Protokoll“ eintragen, wer es schreibt.');return}if(!prWer(x).length){toast('Bitte ankreuzen, wer dabei war.');return}{const f=x.be.map(b=>[b,prPruef(b,x).stop]).find(y=>y[1]);if(f){toast('Beschluss Nr. '+f[0].nr+': '+f[1]);return}}if(x.d>HEUTE&&!frag('Die Sitzung ist erst am '+dLang(x.d)+'. Trotzdem schon abschließen?'))return;
   x.st='fertig';prLog(x,'Abgeschlossen');const l=x.log[0];merke('Protokoll abgeschlossen: '+prName(x),()=>{x.st='entwurf';x.log=x.log.filter(y=>y!==l);return true});toastUndo('Protokoll abgeschlossen.');render()}}

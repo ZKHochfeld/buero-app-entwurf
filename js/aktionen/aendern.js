@@ -37,7 +37,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
   const a=document.activeElement,q=a&&a.dataset&&a.dataset.lag?'[data-lag="'+a.dataset.lag+'"][data-id="'+a.dataset.id+'"]':null;render();if(q){const n=document.querySelector(q);if(n)n.focus()}return}
  if(d.ftk){const k=ftk(vaName(E[S.ftv]));if(d.ftk==='diesel')k.diesel=el.value;else k.gs[+d.j][d.ftk]=el.value;render();return}
  if(d.act==='kriterium'&&a){a.kriterien=a.kriterien||[];if(a.kriterien[+d.i])a.kriterien[+d.i].ok=el.checked;logA(a,(el.checked?'Checkliste abgehakt: ':'Checkliste wieder offen: ')+(a.kriterien[+d.i]||{}).t);render()}
- else if(d.act==='fs'&&a){if(el.value==='erledigt'&&a.erl==='autor'&&S.me!==(a.ersteller||a.p)){toast('Abhaken darf nur '+pn(a.ersteller||a.p)+'.');render();return}if(el.value==='erledigt'&&a.erl==='jeder'){toast('Hier hakt jede Person für sich ab, siehe unten.');render();return}a.fs=el.value;logA(a,'Fortschritt: '+FS[el.value]);toast('Fortschritt: '+FS[el.value]);render()}
+ else if(d.act==='fs'&&a){if(el.value==='erledigt'&&a.erl==='autor'&&S.me!==(a.ersteller||a.p)){toast('Abhaken darf nur '+pn(a.ersteller||a.p)+'.');render();return}if(el.value==='erledigt'&&a.erl==='jeder'){toast('Hier hakt jede Person für sich ab, siehe unten.');render();return}if(el.value==='erledigt'){render();const b=document.createElement('button');b.type='button';b.hidden=true;b.dataset.act='fserledigt';b.dataset.id=a.id;document.body.appendChild(b);b.click();b.remove();return}a.fs=el.value;logA(a,'Fortschritt: '+FS[el.value]);toast('Fortschritt: '+FS[el.value]);render()}
  else if(d.act==='ks'&&a){a.ks=el.value==='–'?'':el.value;logA(a,'Kostenstelle: '+el.value);toast('Kostenstelle gespeichert.');render()}
  else if(d.act==='pack'&&a){const z=d.pa?A.find(x=>x.id==d.pa):a;if(z&&z.pack){z.pack[+d.i].ok=el.checked;render()}}
  else if(d.act==='cal'){S.cals[d.c]=el.checked?1:0;render()}
@@ -63,6 +63,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.ekf){S.ekF=el.value;render()}
  else if(d.kpf){S.kpf=S.kpf||{};S.kpf[d.kpf]=el.value;render()}
  else if(d.dl){const ev=E[+d.ev],x=dl(ev);vtFass(ev,x);const vor=x.vstat,fa=vor==='unterschrieben'?vtAend(ev,x).length:0;x[d.dl]=el.type==='checkbox'?el.checked:el.value;
+  if(d.dl==='vstat'&&el.value==='unterschrieben'&&vor!=='unterschrieben'&&vtLeer((VORL[(S.view==='vertrag'&&S.ev===ev.i&&S.vo)||vtStd(x)]||{}).t)){x.vstat=vor;toast('Der Vertragstext ist leer. Bitte zuerst die Vorlage ausfüllen, dann als unterschrieben eintragen.');render();return}
   if(d.dl==='vstat'&&x.vstat==='unterschrieben'&&vor!=='unterschrieben'){const f=vtSnap(ev,x);toast('Unterschrieben: Fassung '+f.nr+' ist eingefroren. Spätere Änderungen werden Fassung '+(f.nr+1)+'.')}
   else if(d.dl!=='vstat'&&x.vstat==='unterschrieben'&&!fa&&vtAend(ev,x).length)toast('Der Vertrag ist schon unterschrieben (Fassung '+x.fass[x.fass.length-1].nr+'). Diese Änderung wird Fassung '+(x.fass[x.fass.length-1].nr+1)+': bitte neu unterschreiben lassen.');syncVD(ev);if(d.dl==='rdat'||d.dl==='zweg')gageAufg(ev);render()}
  else if(d.zl){dl(E[+d.ev]).zl[d.zl]=el.value;render()}

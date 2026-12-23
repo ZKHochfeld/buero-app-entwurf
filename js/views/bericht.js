@@ -21,7 +21,7 @@ function vorgangAus(v,titel,dd){const par=T({ersteller:S.me,t:titel+': '+v.name,
  v.items.filter(i=>i.typ==='Schritt'||i.typ==='Anforderung').forEach(i=>T({t:(i.typ==='Anforderung'?'Klären: ':'')+i.t,b:v.b,parent:par.id,frist:vlFrist(i,dd)}));
  v.items.filter(i=>i.typ==='Einsatz').forEach(i=>T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',datum:dd,von:'14:00',bis:'18:00',frist:dd}));return par}
 function kopiere(e,dates,mitRaum,vl){let n=0;
- dates.forEach(dd=>{if(e.cal==='va'?vaDoppelt(e.t,dd):E.some(x=>x.cal===e.cal&&x.d===dd&&x.t===e.t))return;const ne=Object.assign({},e,{d:dd,web:false,i:E.length});if(e.cal==='rb')ne.st='angefragt';E.push(ne);n++;
+ dates.forEach(dd=>{if(e.cal==='va'?vaDoppelt(e.t,dd):E.some(x=>x.cal===e.cal&&x.d===dd&&x.t===e.t))return;const ne=Object.assign({},e,{d:dd,web:false,i:E.length});if(e.cal==='rb')ne.st='angefragt';else if(ne.st)ne.st='optioniert';if(e.ende)ne.ende=dPlus(e.ende,Math.round((new Date(dd)-new Date(e.d))/864e5));E.push(ne);n++;
   const nd=JSON.parse(JSON.stringify(dl(e)));Object.assign(nd,{vstat:'keiner',vnr:'',vdat:'',hin:{}});DEAL[ne.i]=nd;
   if(e.cal==='va'){const v=vaName(ne),x=VD[vaName(e)];VA_E[v]=ne;if(!VERANST.includes(v)){VERANST.splice(VERANST.length-1,0,v);FIN[v]=[];VD[v]=Object.assign({},x||{},{gaeste:'',setlist:x&&x.gema?'offen':'nicht'})}
    if(mitRaum&&e.o)E.push({cal:'rb',d:dd,von:e.von,bis:e.bis,t:e.o+': '+e.t,o:e.o,st:'optioniert',i:E.length})}
