@@ -5,7 +5,7 @@
    (Server-Teil: apps-script/Inventar.gs). Im Klick-Entwurf (GitHub Pages) bleibt alles wie bisher:
    Beispieldaten, nichts wird gespeichert, Scannen und Fotos zum Ausprobieren.
    Kamera-Test 11.12.2026: Apps Script zeigt die App in einem Rahmen ohne Kamera-Erlaubnis. Live-Kamera geht dort nicht.
-   Darum zwei Wege, die überall gehen: (1) Der QR-Code auf dem Etikett ist ein Link; die normale Handy-Kamera öffnet damit
+   Darum zwei Wege, die überall gehen: (1) Alte Etiketten (bis 23.12.2026) enthalten einen Link; die normale Handy-Kamera öffnet damit
    den Gegenstand direkt in der App. (2) In der App „Etikett fotografieren“: Foto machen, die App liest den Code daraus. */
 const IVP={live:!!(window.google&&google.script&&google.script.run),geladen:false,stand:{},laeuft:false,nochmal:false,fehler:'',zeit:'',url:'',ziel:'',gross:{}};
 function ivRun(fn,...args){return new Promise((ok,nein)=>{google.script.run.withSuccessHandler(ok).withFailureHandler(nein)[fn](...args)})}
@@ -42,9 +42,9 @@ document.addEventListener('visibilitychange',()=>{if(IVP.live&&IVP.geladen&&!IVP
  // nicht neu laden, solange etwas ungespeichert ist oder jemand gerade tippt
  const offen=INV.some(x=>IVP.stand[x.assetId]!==JSON.stringify(x))||VLG.some(v=>VLP.stand[v.nr]!==JSON.stringify(v))||VLP.laeuft,tippt=document.activeElement&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);if(!offen&&!tippt)ivLaden()}});
 
-// ---------- Link im QR-Code ----------
-function ivBasis(){return IVP.live?IVP.url:(location.origin+location.pathname)}
-function ivLink(x){const b=ivBasis();return b?b+'?inv='+encodeURIComponent(x.assetId):x.assetId}
+// ---------- Text im QR-Code (Özkan, 23.12.2026: kein Link, nur Angaben, die sich nie ändern). Alte Etiketten mit Link gehen weiter ----------
+function ivCodeText(x){const n=x.n.replace(/\s+/g,' ').trim();return [x.assetId,n.length>60?n.slice(0,59)+'…':n,'Eigentum: SGDV e.V., Duisburg','Gefunden? Bitte melden: kontakt@sgdv.org'].join('\n')}
+qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8']; // sonst werden Umlaute auf manchen Handys falsch gelesen
 function ivQr(text,titel){const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:4,scalable:true,title:titel||''})}
 
 // ---------- Kopf im Inventar: Knöpfe, Speicherstand, ausgewählter Gegenstand ----------
@@ -62,17 +62,17 @@ function invKopfHtml(PR){
   (x.res&&x.res.length?'<p style="margin:0 0 4px">Reserviert: '+x.res.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(r=>fd(r.d)+' '+esc(vaT(r.z))).join(', ')+'</p>':'<p class="muted" style="margin:0 0 4px">Zurzeit frei.</p>')+
   '<div class="row" style="margin-top:10px"><label class="btn iv-datei">'+(x.fotoKlein?'Neues Foto':'Foto aufnehmen')+'<input type="file" accept="image/*" capture="environment" data-iinput="foto" data-x="'+x.id+'" class="sr-only"></label>'+
   (PR?'':(x.st!=='reparatur'?'<button type="button" class="primary" data-iact="vlgeben" data-x="'+x.id+'">Verleihen</button>':'')+'<button type="button" data-iact="etikett1" data-x="'+x.id+'">Etikett drucken</button>')+'<button type="button" data-iact="zu">Schließen</button></div></div>'+
-  '<div class="iv-qr" title="QR-Code dieses Gegenstands">'+ivQr(ivLink(x),x.assetId)+'<span class="muted">'+esc(x.assetId)+'</span></div></div></section>';
+  '<div class="iv-qr" title="QR-Code dieses Gegenstands">'+ivQr(ivCodeText(x),x.assetId)+'<span class="muted">'+esc(x.assetId)+'</span></div></div></section>';
  return h}
 
 // ---------- Etiketten ----------
 function vEtiketten(){const IGRx=typeof IGR!=='undefined'?IGR:[];
  const w=S.etikWahl||'alle',alle=INV.slice().sort((p,q)=>p.assetId.localeCompare(q.assetId));
  let L=alle;if(w.startsWith('id:'))L=alle.filter(x=>String(x.id)===w.slice(3));else if(w.startsWith('gr:')){const g=IGRx.find(([n])=>n===w.slice(3));L=g?alle.filter(x=>g[1].includes(x.k)):alle}else if(w==='ohnefoto')L=alle.filter(x=>!x.fotoKlein);
- let h='<div class="wrap zettel"><div class="noprint" style="margin-bottom:12px"><h1>Etiketten drucken</h1><p class="sub">Ausdrucken, ausschneiden und gut sichtbar aufkleben. Am besten auf Etikettenpapier oder mit Klarsichtklebeband überkleben. Mit der Handy-Kamera auf den QR-Code halten: Der Gegenstand öffnet sich in der Büro-App.</p>'+
+ let h='<div class="wrap zettel"><div class="noprint" style="margin-bottom:12px"><h1>Etiketten drucken</h1><p class="sub">Ausdrucken, ausschneiden und gut sichtbar aufkleben. Am besten auf Etikettenpapier oder mit Klarsichtklebeband überkleben. Zum Öffnen in der Büro-App im Inventar scannen. Die normale Handy-Kamera zeigt Nummer, Name, Verein und die E-Mail-Adresse für Finder*innen.</p>'+
   '<div class="row"><label>Welche?<select data-iinput="etikwahl"><option value="alle"'+(w==='alle'?' selected':'')+'>Alle ('+alle.length+')</option>'+IGRx.map(([g])=>'<option value="gr:'+esc(g)+'"'+(w==='gr:'+g?' selected':'')+'>'+esc(g)+'</option>').join('')+
   (w.startsWith('id:')?'<option value="'+esc(w)+'" selected>Nur '+esc((L[0]||{}).n||'')+'</option>':'')+'</select></label><button class="primary" onclick="window.print()">Drucken</button><button data-act="nav" data-v="inventar">Zurück</button></div></div>';
- h+=L.length?'<div class="iv-etik">'+L.map(x=>'<div class="iv-et">'+ivQr(ivLink(x),x.assetId)+'<div><strong>'+esc(x.assetId)+'</strong><div class="iv-etn">'+esc(x.n)+'</div><div class="iv-ete">Eigentum des Vereins · Bitte zurückgeben</div></div></div>').join('')+'</div>':'<p class="muted">Keine Gegenstände in dieser Auswahl.</p>';
+ h+=L.length?'<div class="iv-etik">'+L.map(x=>'<div class="iv-et">'+ivQr(ivCodeText(x),x.assetId)+'<div><strong>'+esc(x.assetId)+'</strong><div class="iv-etn">'+esc(x.n)+'</div><div class="iv-ete">Eigentum des Vereins · Bitte zurückgeben</div></div></div>').join('')+'</div>':'<p class="muted">Keine Gegenstände in dieser Auswahl.</p>';
  return h+'</div>'}
 
 // ---------- Scannen ----------
