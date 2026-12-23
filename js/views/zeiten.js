@@ -1,6 +1,8 @@
 // Ansicht: zeiten
 // Monatszettel (Arbeitszeit): Einsaetze des Monats bis heute. Gestempelte Zeit oder geplante Zeit, die Person korrigiert (a.stk) und schickt an Personal.
 const ZETTEL={},zVorbei=a=>a.datum<HEUTE||(a.datum===HEUTE&&!!(a.stz&&a.stz.ab));const zMin=t=>{const[h,m]=(t||'0:0').split(':');return +h*60+ +m},zHm=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+// M02: Einen Stundenzettel, den Personal schon bearbeitet hat, nicht mehr mit Rückgängig zurückholen
+function zSchon(k){const z=ZETTEL[k],ja=!z||z.st!=='eingereicht';if(ja)toast('Personal hat den Stundenzettel schon bearbeitet. Rückgängig geht nicht mehr.');return ja}
 function zZeile(a){const z=a.stz||{},k=a.stk||{},gest=!!(z.an&&z.ab),halb=!!(z.an&&!z.ab),an=k.an||(gest||halb?z.an:a.von),ab=k.ab||(gest?z.ab:a.bis),pause=k.pause!=null&&k.pause!==''?+k.pause:0;
  let d=zMin(ab)-zMin(an);if(d<0)d+=1440;const min=Math.max(0,d-pause),geaend=!!(k.an||k.ab||k.pause);
  // Auffaellig (R3-PERS-03): selbst geaenderte Zeile endet ploetzlich am naechsten Tag oder weicht mehr als 2 Std. vom Plan ab. Personal sieht das als Schildchen.

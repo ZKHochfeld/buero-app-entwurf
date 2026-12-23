@@ -175,6 +175,9 @@ document.addEventListener('submit',fzStart,true);document.addEventListener('clic
 // „Meine letzten Aktionen“: Rückgängig ohne Zeitlimit (Özkan 05.12.2026), je Person die letzten 10.
 // merke(Text, wie rückgängig, Zustand): Zustand zeigt beim Rückgängigmachen, ob inzwischen jemand etwas geändert hat.
 const HIST=[],WEGH=[];let hid=1;
+// M02, CL-002 (23.12.2026): Rückgängig nimmt nur die eigenen Einträge zurück, nie ganze Listen. Sonst verschwindet, was andere danach eingetragen haben.
+const ausListe=(L,...xs)=>xs.forEach(x=>{const i=L.indexOf(x);if(i>=0)L.splice(i,1)});
+const finWeg=(...xs)=>Object.values(FIN).forEach(L=>ausListe(L,...xs)); // sucht überall, weil die Veranstaltung inzwischen verschoben sein kann
 // 10.12.2026: Entfernen überall mit Rückgängig (Vorschlag „Entfernen absichern“). Nimmt ein Element aus einer Liste und merkt es sich.
 function wegUndo(arr,j,was){const x=arr.splice(+j,1)[0];if(x===undefined){render();return}const nm=was||('Entfernt'+(x&&(x.n||x.t||x.p)?': '+(x.n||x.t||x.p):''));
  merke(nm,()=>{if(!arr.includes(x))arr.splice(Math.min(+j,arr.length),0,x)},()=>arr.includes(x)?'da':'weg');toastUndo(nm+'.');render();return x}

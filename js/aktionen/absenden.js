@@ -127,10 +127,10 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   else if(b.st==='zur Klärung'){b.st='zu prüfen';(b.verl=b.verl||[]).push({am:now(),p:S.me,t:'Geklärt: '+g});delete b.kl;S.belKl=null;toast('Geklärt. Der Beleg steht wieder bei „zu prüfen“.');render()}}
  else if(d.form==='belabl'){const b=BEL.find(x=>x.id===+d.id);if(!b||!['zu prüfen','zur Klärung'].includes(b.st))return;if(!isMem('fi',S.me)){toast('Ablehnen darf nur Finanzen.');return}
   const a=val('bab-a'),g=(val('bab-g')||'').trim();if(a==='Sonstiges'&&!g){toast('Bitte kurz erklären, warum der Beleg abgelehnt wird.');return}const grund=a+(g?': '+g:'');
-  const alt={st:b.st,kl:b.kl},nV=(b.verl||[]).length;b.st='abgelehnt';b.abl={am:now(),p:S.me,grund};delete b.kl;(b.verl=b.verl||[]).push({am:now(),p:S.me,t:'Abgelehnt: '+grund});
+  const alt={st:b.st,kl:b.kl};b.st='abgelehnt';b.abl={am:now(),p:S.me,grund};delete b.kl;const vNeu={am:now(),p:S.me,t:'Abgelehnt: '+grund};(b.verl=b.verl||[]).push(vNeu);
   let kbNeu=null,kbAlt=null;if(b.bez==='Barkasse'){kbAlt=KB.find(x=>x.bel===b.id&&!x.storniert);if(kbAlt){const nr=kbNr();kbNeu={nr,d:kbTag(kbAlt.d),art:'storno',t:'Storno von Nr. '+kbAlt.nr+': '+kbAlt.t+' (Beleg abgelehnt)',c:-kbAlt.c,beleg:kbAlt.beleg,von:S.me,ref:kbAlt.nr};KB.push(kbNeu);kbAlt.storniert=nr}}
   let na=null;if(b.von&&b.von!==S.me){na={id:++naNr,von:S.me,an:{alle:false,b:[],p:[b.von]},t:'Beleg abgelehnt: '+b.n,text:'Finanzen hat deinen Beleg „'+b.n+'“ ('+eur(b.betrag)+', eingereicht '+b.am+') abgelehnt: '+grund+(/[.!?]$/.test(grund)?'':'.')+' Er wird nicht gebucht und nicht erstattet. Fragen bitte an Finanzen.',am:HEUTE,best:false,frist:'',datei:'',ges:{},gel:{}};NA.unshift(na)}
-  merke('Beleg abgelehnt: '+b.n,()=>{b.st=alt.st;if(alt.kl)b.kl=alt.kl;delete b.abl;b.verl.length=nV;if(kbNeu){const i=KB.indexOf(kbNeu);if(i>=0)KB.splice(i,1);delete kbAlt.storniert}if(na){const i=NA.indexOf(na);if(i>=0)NA.splice(i,1)}return true});
+  merke('Beleg abgelehnt: '+b.n,()=>{b.st=alt.st;if(alt.kl)b.kl=alt.kl;delete b.abl;ausListe(b.verl,vNeu);if(kbNeu){const i=KB.indexOf(kbNeu);if(i>=0)KB.splice(i,1);delete kbAlt.storniert}if(na){const i=NA.indexOf(na);if(i>=0)NA.splice(i,1)}return true});
   S.belAbl=null;toastUndo('Beleg abgelehnt.'+(kbNeu?' Im Kassenbuch steht die Storno-Zeile Nr. '+kbNeu.nr+'.':'')+(na?' '+pn(b.von)+' hat eine Nachricht bekommen.':''));render()}
  else if(d.form==='hvsto'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k],v=f&&(f.hv||[])[+d.j];if(!v)return;if(v.storno){toast('Dieser Vertrag ist schon storniert.');return}const grund=(val('hv-sg')||'').trim();if(!grund)return;
   if(!frag('Honorarvertrag „'+v.leist+'“ von '+pn(v.p)+' stornieren? Er bleibt sichtbar, gilt aber nicht mehr. Neue Rechnungen darauf sind dann nicht möglich.'))return;
@@ -171,7 +171,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   const zwf=fpZwf(f),sum=neu.reduce((s,p)=>s+(+p.b||0),0),ab=zwf!=null&&Math.abs(sum-zwf)>0.004;
   if(ab&&!frag('Der Finanzplan ergibt danach '+eur(sum)+'. Laut Bescheid sind '+eur(zwf)+' zuwendungsfähig. Trotzdem speichern? Die Abweichung steht dann im Verlauf.'))return;
   const alt=f.pos;f.pos=neu;(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Finanzplan: '+dif.join('; ')+(ab?' (Summe jetzt '+eur(sum)+', laut Bescheid '+eur(zwf)+')':''),grund});S.fpPlan=null;
-  merke('Finanzplan geändert: '+fpKurz(k),()=>{f.pos=alt;f.verlauf.push({am:now(),p:S.me,t:'Finanzplan: Änderung rückgängig gemacht',grund:'Rückgängig'});return true});
+  merke('Finanzplan geändert: '+fpKurz(k),()=>{f.pos=alt;f.verlauf.push({am:now(),p:S.me,t:'Finanzplan: Änderung rückgängig gemacht',grund:'Rückgängig'});return true},()=>JSON.stringify(f.pos));
   toastUndo('Finanzplan gespeichert ('+dif.length+(dif.length===1?' Änderung':' Änderungen')+')'+(ab?'. Achtung: weicht vom Bescheid ab':'')+'.');render()}
  else if(d.form==='fppos'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],n=(val('fpn-'+d.k)||'').trim(),b=+val('fpb-'+d.k)||0,art=val('fpa-'+d.k)||'';if(!n)return;if(!art){toast('Bitte die Art der Position wählen.');return}
   if(fpNichtL(FP[k]).includes(art)){const hi=(FP[k].st||{}).nichtH;toast('Der Geldgeber zahlt keine '+art+'. Diese Position gehört nicht in den Finanzplan.'+(hi?' Hinweis vom Geldgeber: '+hi:''));return}
@@ -205,13 +205,13 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
  else if(d.form==='stzende'){const a=A.find(x=>x.id===+d.id),t=val('se-'+d.id);if(!a||a.p!==S.me||!t)return;stempeln(a,'ab',t,true)}
  else if(d.form==='absage'){const w=new Set([...document.querySelectorAll('.ab-x:checked')].map(x=>x.value)),e=a.ev!=null?E[a.ev]:null,rb=e&&rbVon(e),
    kids=w.has('kids')?A.filter(x=>x.parent===a.id&&open(x)):[],ft=w.has('ft')?E.filter(x=>x.b==='ft'&&x.anf===a.id&&!x.weg&&x.st!=='abgesagt'):[],
-   alt={fs:a.fs,gr:a.grund,e:e&&e.st,rb:rb&&rb.st,k:kids.map(x=>[x,x.fs]),ft:ft.map(x=>[x,x.st])},na0=NA.length;
+   alt={fs:a.fs,gr:a.grund,e:e&&e.st,rb:rb&&rb.st,k:kids.map(x=>[x,x.fs]),ft:ft.map(x=>[x,x.st])};let naNeu=null;
   a.fs='abgesagt';a.grund=(val('ab-g')||'').trim();logA(a,a.grund?'Abgesagt: '+a.grund:'Abgesagt');const mit=[];
   if(e&&w.has('ev')){e.st='abgesagt';mit.push('Termin')}if(rb&&w.has('rb')){rb.st='abgesagt';mit.push('Raum')}
   if(kids.length){const ps=new Set();kids.forEach(x=>{x.fs='abgesagt';logA(x,'Abgesagt mit „'+a.t+'“');if(x.datum)[x.p].concat(x.mit||[]).filter(p=>p&&p!==S.me).forEach(p=>ps.add(p))});mit.push(kids.length+' Teilaufgaben');
-   if(ps.size)NA.unshift({id:++naNr,von:S.me,an:{alle:false,b:[],p:[...ps]},t:'Abgesagt: '+a.t,text:'„'+a.t+'“'+(e?' am '+fd(e.d):'')+' ist abgesagt'+(a.grund?' ('+a.grund+')':'')+'. Dein Einsatz dafür entfällt.',am:HEUTE,best:false,frist:'',datei:'',ges:{},gel:{}})}
+   if(ps.size)NA.unshift(naNeu={id:++naNr,von:S.me,an:{alle:false,b:[],p:[...ps]},t:'Abgesagt: '+a.t,text:'„'+a.t+'“'+(e?' am '+fd(e.d):'')+' ist abgesagt'+(a.grund?' ('+a.grund+')':'')+'. Dein Einsatz dafür entfällt.',am:HEUTE,best:false,frist:'',datei:'',ges:{},gel:{}})}
   if(ft.length){ft.forEach(x=>{x.st='abgesagt'});mit.push('Foodtruck-Anfrage')}
-  S.form='';merke('Abgesagt: '+a.t,()=>{a.fs=alt.fs;a.grund=alt.gr;if(e)e.st=alt.e;if(rb)rb.st=alt.rb;alt.k.forEach(([x,f])=>{x.fs=f});alt.ft.forEach(([x,s])=>{x.st=s});NA.splice(0,NA.length-na0);return true});
+  S.form='';merke('Abgesagt: '+a.t,()=>{a.fs=alt.fs;a.grund=alt.gr;if(e)e.st=alt.e;if(rb)rb.st=alt.rb;alt.k.forEach(([x,f])=>{if(x.fs==='abgesagt')x.fs=f});alt.ft.forEach(([x,s])=>{if(x.st==='abgesagt')x.st=s});ausListe(NA,naNeu);return true});
   toastUndo('Abgesagt'+(mit.length?' (mit '+mit.join(', ')+')':'')+'. Steht jetzt in der Übersicht für die Runde.');render()}
  else if(d.form==='ftadd'){const k=ftk(vaName(E[S.ftv])),g=gg(val('ft-add'));if(!g)return;k.gs.push({g:g.id,preis:g.preis,port:val('ft-port')||'',verk:''});toast(g.n+' steht auf der Speisekarte.');render()}
  else if(d.form==='gk'){const p=d.id||'neu',o={n:(val('gk-n-'+p)||'').trim(),k:val('gk-k-'+p),m:(val('gk-m-'+p)||'').trim(),vk:+val('gk-vk-'+p)||0,b:(val('gk-b-'+p)||'').trim(),zub:(val('gk-zub-'+p)||'').trim(),hin:(val('gk-hin-'+p)||'').trim(),zs:(val('gk-zs-'+p)||'').replace(/\s/g,'')};if(!o.n)return;
@@ -297,8 +297,8 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   toast('Nachricht an '+naAnTxt(n)+' geschickt ('+z+(z===1?' Person':' Personen')+').');S.naVon={v:'nachrichten'};go('nachricht',{na:n.id})}
  else if(d.form==='uebsend'){const me=S.me,u=uebU();if(!u)return;const auf=uebAufg(u,me),ohneV=auf.filter(a=>!uebVok(a,u,me)),ohneT=auf.filter(a=>!uebTxt(a,me).trim());
   if(ohneV.length||ohneT.length){S.uebPr=true;toast('Noch offen: '+[ohneT.length?'bei '+ohneT.length+(ohneT.length===1?' Aufgabe':' Aufgaben')+' fehlt der nächste Schritt':'',ohneV.length?'bei '+ohneV.length+' die Vertretung':''].filter(Boolean).join(', ')+'.');render();return}
-  const alt=auf.map(a=>({a,g:a.uebg}));auf.forEach(a=>{const txt=uebTxt(a,me).trim();a.uebg={von:me,an:a.vert,txt,am:HEUTE,d:u.d,ende:u.ende||u.d};logA(a,'Übergabe an '+pn(a.vert)+': '+txt)});
-  const an=[...new Set(auf.map(a=>pn(a.vert)))];merke('Übergabe geschickt ('+auf.length+' Aufgaben)',()=>alt.forEach(x=>{x.a.uebg=x.g;x.a.log.shift()}));S.uebT={};S.uebPr=false;
+  const alt=auf.map(a=>({a,g:a.uebg}));auf.forEach(a=>{const txt=uebTxt(a,me).trim();a.uebg={von:me,an:a.vert,txt,am:HEUTE,d:u.d,ende:u.ende||u.d};logA(a,'Übergabe an '+pn(a.vert)+': '+txt);alt.find(x=>x.a===a).l=a.log[0]});
+  const an=[...new Set(auf.map(a=>pn(a.vert)))];merke('Übergabe geschickt ('+auf.length+' Aufgaben)',()=>alt.forEach(x=>{x.a.uebg=x.g;ausListe(x.a.log,x.l)}));S.uebT={};S.uebPr=false;
   toast('Übergabe geschickt an '+an.join(', ')+' ('+auf.length+(auf.length===1?' Aufgabe':' Aufgaben')+'). Die Aufgaben bleiben bei dir.');render()}
  else if(d.form==='urlaub'){const von=val('ur-von'),bis=val('ur-bis');if(!von||!bis)return;if(bis<von){toast('„Bis“ darf nicht vor „Von“ liegen.');return}
   // Nr. 27 (R3-PERS-06): Überschneidung mit vorhandenem Urlaub – zusammenlegen statt doppelt eintragen
@@ -326,12 +326,12 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   x.res.push({d:e.d,z:v,p:S.me});toast('Reserviert: '+x.n+', '+fd(e.d)+'. Steht auch im Inventar.');render()}
  else if(d.form==='jnach'){const a2=A.find(x=>x.id===S.a),z=a2&&(a2.abs||[]).find(x=>x.nr===+d.n),t=(document.getElementById('jn-t').value||'').trim();if(!z||!t||!canFinJ())return;z.nach.push({am:now(),von:S.me,t});logA(a2,'Nachtrag zum Finanz-Journal '+z.nr);toast('Nachtrag gespeichert. Das Eingefrorene bleibt unverändert.');render()}
  else if(d.form==='zgok'){const v=S.zgDraft,q=v&&P.find(x=>x.id===v.p);if(!q)return;
-  const alt={z:q.zugang,zEin:q.zEin,zProj:q.zProj,fach:q.fach,proj:q.proj&&q.proj.slice(),zVor:q.zVor},M0=M.map(m=>Object.assign({},m)),aAlt=[];let nA=0,nM=0;
+  const alt={z:q.zugang,zEin:q.zEin,zProj:q.zProj,fach:q.fach,proj:q.proj&&q.proj.slice(),zVor:q.zVor},mAlt=[],mWeg=[],aAlt=[];let nA=0,nM=0;
   q.zVor={zEin:q.zEin,zProj:q.zProj,fach:q.fach};q.zugang=v.z;if(v.z==='einsatz')q.fach=val('zg-fach')||q.fach||'Theke';if(v.z==='projekt'&&!q.proj)q.proj=[];
-  f.querySelectorAll('.zg-a').forEach(s=>{const a=A.find(x=>x.id===+s.dataset.id);if(!a)return;aAlt.push([a,a.p]);a.p=s.value||null;logA(a,s.value?'Übernommen von '+pn(s.value)+' (Zugang von '+q.name+' gewechselt)':'Zurück an den Bereich (Zugang von '+q.name+' gewechselt)');nA++});
-  const weg=[];f.querySelectorAll('.zg-m').forEach(s=>{const m=M[+s.dataset.i];if(!m)return;const x=s.value&&M.find(y=>y.b===m.b&&y.p===s.value&&y.status==='aktiv');if(x){if(m.r==='zuständig')x.r='zuständig';weg.push(m)}else if(s.value)m.p=s.value;else weg.push(m);nM++});
-  weg.forEach(m=>M.splice(M.indexOf(m),1));S.zgDraft=null;
-  merke(q.name+': Zugang '+ZUG[v.z],()=>{Object.assign(q,{zugang:alt.z,zEin:alt.zEin,zProj:alt.zProj,fach:alt.fach,proj:alt.proj,zVor:alt.zVor});M.splice(0,M.length,...M0);aAlt.forEach(([a,p])=>{a.p=p});return true});
+  f.querySelectorAll('.zg-a').forEach(s=>{const a=A.find(x=>x.id===+s.dataset.id);if(!a)return;aAlt.push([a,a.p,s.value||null]);a.p=s.value||null;logA(a,s.value?'Übernommen von '+pn(s.value)+' (Zugang von '+q.name+' gewechselt)':'Zurück an den Bereich (Zugang von '+q.name+' gewechselt)');nA++});
+  const weg=[];f.querySelectorAll('.zg-m').forEach(s=>{const m=M[+s.dataset.i];if(!m)return;const x=s.value&&M.find(y=>y.b===m.b&&y.p===s.value&&y.status==='aktiv');if(x){if(m.r==='zuständig'){mAlt.push([x,x.p,x.r]);x.r='zuständig'}weg.push(m)}else if(s.value){mAlt.push([m,m.p,m.r]);m.p=s.value}else weg.push(m);nM++});
+  weg.forEach(m=>{const i=M.indexOf(m);mWeg.push([m,i]);M.splice(i,1)});S.zgDraft=null;
+  merke(q.name+': Zugang '+ZUG[v.z],()=>{Object.assign(q,{zugang:alt.z,zEin:alt.zEin,zProj:alt.zProj,fach:alt.fach,proj:alt.proj,zVor:alt.zVor});mWeg.slice().reverse().forEach(([m,i])=>{if(!M.includes(m))M.splice(Math.min(i,M.length),0,m)});mAlt.slice().reverse().forEach(([m,p,r])=>{m.p=p;m.r=r});aAlt.forEach(([a,p,n])=>{if((a.p||null)===n)a.p=p});return true});
   toastUndo(q.name+': Zugang '+ZUG[v.z]+'.'+(nA?' '+nA+' Aufgaben abgegeben.':'')+(nM?' '+nM+' Zuständigkeiten neu geregelt.':''));render()}
  else if(d.form==='versch'){const nd=val('vs-d'),a=A.find(x=>x.id===+d.id);if(!nd||!a||a.ev==null)return;if(nd===E[a.ev].d){S.form='';render();return}if(nd<HEUTE){toast('Der neue Termin liegt in der Vergangenheit. Bitte ein Datum ab heute wählen.');return}
   if(vaVschDoppelt(E[a.ev],nd))return;S.vsDraft={id:a.id,nd};S.form='';render()}

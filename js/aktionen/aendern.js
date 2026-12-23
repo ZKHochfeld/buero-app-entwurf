@@ -53,7 +53,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.act==='belpos'){BEL.find(x=>x.id===+d.id).teile[+d.j].fpos=el.value;render()}
  else if(d.act==='fpbud'){if(!fpAnlDarf())return;const p=FP[fpListe()[+d.k]].pos[+d.j];p.b=el.value===''?'':Math.max(0,+el.value||0);render()}
  else if(d.act==='fpvnw'){fpFrist(fpListe()[+d.k],el.value);render()}
- else if(d.act==='uebvert'){const a=A.find(x=>x.id===+d.id);if(!a)return;const alt=a.vert;a.vert=el.value;logA(a,'Vertretung: '+(el.value?pn(el.value):'keine')+' (für die Übergabe)');merke('Vertretung geändert: '+a.t,()=>{a.vert=alt;a.log.shift()});render()}
+ else if(d.act==='uebvert'){const a=A.find(x=>x.id===+d.id);if(!a)return;const alt=a.vert;a.vert=el.value;logA(a,'Vertretung: '+(el.value?pn(el.value):'keine')+' (für die Übergabe)');const l=a.log[0];merke('Vertretung geändert: '+a.t,()=>{a.vert=alt;ausListe(a.log,l)},()=>a.vert||'');render()}
  else if(d.act==='kvon'){KASSE[VERANST[+d.va]].von=el.value}
  else if(d.act==='kum'){KASSE[VERANST[+d.va]].um=el.value}
  else if(d.act==='kmw'){KASSE[VERANST[+d.va]].mw[d.ks]=el.value}
