@@ -348,3 +348,6 @@ function aItem(a,showB,knopf){const kids=A.filter(x=>x.parent===a.id);
  '<div class="muted" style="font-size:.8125rem">'+(showB?bChip(a.b)+' ':'')+wer(a)+
  (a.frist?' · bis '+fd(a.frist):'')+wartHtml(a)+(kids.length?' · '+kids.filter(open).length+' von '+kids.length+' Teilaufgaben offen':'')+(chipsFor(a)?' <span class="chipsin">'+chipsFor(a)+'</span>':'')+'</div></div>'+
  (knopf?erlKnopf(a,true):'')+'</li>'}
+// Inventarnummer: immer sechs Stellen (Özkan, 23.12.2026). Verglichen wird nur die Zahl, damit alte Etiketten mit vier Stellen gültig bleiben
+const invNr=n=>'INV-'+String(n).padStart(6,'0');
+function invFinden(text){const m=String(text||'').match(/INV-(\d+)/i);return m?INV.find(x=>x.assetId&&+x.assetId.slice(4)===+m[1])||null:null}

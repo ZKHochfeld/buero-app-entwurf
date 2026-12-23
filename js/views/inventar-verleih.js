@@ -9,8 +9,7 @@
    den Gegenstand direkt in der App. (2) In der App „Etikett fotografieren“: Foto machen, die App liest den Code daraus. */
 const IVP={live:!!(window.google&&google.script&&google.script.run),geladen:false,stand:{},laeuft:false,nochmal:false,fehler:'',zeit:'',url:'',ziel:'',gross:{}};
 function ivRun(fn,...args){return new Promise((ok,nein)=>{google.script.run.withSuccessHandler(ok).withFailureHandler(nein)[fn](...args)})}
-const ivPad=n=>'INV-'+String(n).padStart(4,'0');
-function ivNorm(x){if(!x.assetId)x.assetId=ivPad(x.id);if(!x.res)x.res=[];return x}
+function ivNorm(x){if(!x.assetId)x.assetId=invNr(x.id);if(!x.res)x.res=[];return x}
 const ivMeld=e=>esc(String(e&&e.message||e||'unbekannter Fehler'));
 
 // ---------- Laden und Speichern (nur in der echten App) ----------
@@ -81,7 +80,7 @@ function ivDlg(){let d=document.getElementById('ivscan');if(d)return d;
  d=document.createElement('dialog');d.id='ivscan';d.className='frag iv-scan';d.setAttribute('aria-label','Scannen');
  d.innerHTML='<h2 style="margin:0 0 8px">Scannen</h2><video playsinline muted hidden></video><p class="iv-st" role="status" aria-live="polite"></p><div class="iv-wahl"></div>'+
   '<div class="row" style="margin-top:8px"><label class="btn primary iv-datei">Etikett fotografieren<input type="file" accept="image/*" capture="environment" data-iinput="scanfoto" class="sr-only"></label></div>'+
-  '<form class="inline" data-iform="code" style="margin-top:10px"><label class="grow">Oder Code eintippen<input name="c" placeholder="z. B. INV-0012" autocomplete="off"></label><button>Suchen</button></form>'+
+  '<form class="inline" data-iform="code" style="margin-top:10px"><label class="grow">Oder Code eintippen<input name="c" placeholder="z. B. INV-000012" autocomplete="off"></label><button>Suchen</button></form>'+
   '<div class="row" style="margin-top:10px"><button type="button" data-iact="scanzu">Schließen</button></div>';
  d.addEventListener('close',ivKameraAus);document.body.appendChild(d);return d}
 function ivKameraErlaubt(){try{const fp=document.permissionsPolicy||document.featurePolicy;return !fp||fp.allowsFeature('camera')}catch(e){return true}}
@@ -108,8 +107,8 @@ async function ivScanFoto(file){const d=ivDlg(),st=d.querySelector('.iv-st');st.
   for(const m of [1000,1600,700,2400]){t=await ivLies(b,w,h,m);if(t)break}
   if(t)ivTreffer(t);else st.textContent='Kein Code erkannt. Bitte näher ran, gerade halten, auf gutes Licht achten und noch einmal fotografieren.'}
  catch(e){st.textContent='Das Foto ließ sich nicht lesen. Bitte noch einmal versuchen.'}}
-function ivTreffer(text){const t=String(text||'').trim(),m=t.match(/INV-\d{3,}/i);
- let x=m?INV.find(y=>y.assetId.toUpperCase()===m[0].toUpperCase()):null;
+function ivTreffer(text){const t=String(text||'').trim(),m=t.match(/INV-\d+/i);
+ let x=invFinden(t);
  if(!x)x=INV.find(y=>(y.code&&y.code===t)||(y.serie&&y.serie===t));
  if(x){ivScanZu();if(S.view==='verleih'&&S.vlNeu){vlAbgabe(x);toast(x.n+' dazugenommen.')}else ivOeffne(x);return}
  ivKameraAus();const d=ivDlg();d.querySelector('.iv-st').textContent='Diesen Code kennt die App noch nicht: '+t;
@@ -381,7 +380,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-iact]');i
 if(!IVP.live&&typeof beispielVerleih==='function')beispielVerleih();
 
 // ---------- Start ----------
-{const r0=render;render=function(){r0.apply(this,arguments);ivSync();vlSync();if(IVP.ziel&&S.me&&(IVP.geladen||!IVP.live)){const z=IVP.ziel;IVP.ziel='';const x=INV.find(y=>y.assetId.toUpperCase()===z.toUpperCase());if(x)setTimeout(()=>ivOeffne(x));else toast('Gegenstand '+z+' nicht gefunden.')}}}
+{const r0=render;render=function(){r0.apply(this,arguments);ivSync();vlSync();if(IVP.ziel&&S.me&&(IVP.geladen||!IVP.live)){const z=IVP.ziel;IVP.ziel='';const x=invFinden(z);if(x)setTimeout(()=>ivOeffne(x));else toast('Gegenstand '+z+' nicht gefunden.')}}}
 if(IVP.live){
  const hin=document.querySelector('aside.demo .lang');if(hin)hin.textContent='Inventar wird in der Google-Tabelle gespeichert · alles andere sind noch Beispieldaten';
  INV.length=0;Object.keys(PREIS).forEach(k=>delete PREIS[k]); // Beispielpreise gehören nicht zu echten Gegenständen

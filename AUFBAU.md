@@ -32,7 +32,7 @@ Die Dateien teilen sich einen gemeinsamen Speicher. Die Reihenfolge in `index.ht
 2. `js/data/anschluss.js`, dann `js/data/beispiel/`: die Daten.
 3. `js/ereignisse.js` und `js/aktionen/`: die Reaktionen auf Klicks.
 4. `js/start.js`: der Start.
-5. `js/views/inventar-verleih.js`: Diese Datei kommt **ganz zum Schluss**. Sie erweitert `render()` und baut auf den fertig vorbereiteten Inventar-Daten auf (z. B. den Inventar-Nummern `INV-0001`). So stand der Teil auch früher als eigener Block am Ende.
+5. `js/views/inventar-verleih.js`: Diese Datei kommt **ganz zum Schluss**. Sie erweitert `render()` und baut auf den fertig vorbereiteten Inventar-Daten auf (z. B. den Inventar-Nummern `INV-000001`). So stand der Teil auch früher als eigener Block am Ende.
 
 Bei einer neuen Datei gilt deshalb:
 - Eine **Funktion** darf in jede Datei unter `kern/` oder `views/`.
