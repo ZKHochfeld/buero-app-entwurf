@@ -43,5 +43,5 @@
 .vl-unt{display:flex;gap:12mm;margin:10mm 0 2mm}.vl-unt>div{flex:1;font-size:8.5pt;color:#444}.vl-unt span{display:block;border-bottom:1px solid #000;height:10mm;margin-bottom:1mm}
 @media print{.vl-brief{page:vertrag;border:0;padding:0;max-width:none;border-radius:0}}
 /* Rechnungen (js/views/rechnung.js) */
-.re-pos{border:1px solid var(--line);border-radius:8px;padding:8px 12px 12px;margin:0 0 12px;min-width:0}.re-pos legend{font-weight:600;padding:0 4px}.vl-grid>label{min-width:0}.vl-grid input,.vl-grid select{width:100%;min-width:0}.vl-grid input[type=checkbox],.vl-grid input[type=radio]{width:auto}
+.re-form>.panel{margin-bottom:14px}@media screen and (max-width:640px){.re-brief{padding:20px 14px;overflow-wrap:anywhere}.re-brief .vl-bk{flex-wrap:wrap;text-align:left;gap:10px}.re-brief .vl-tab{overflow-wrap:normal}.re-brief .vl-tab td{white-space:nowrap}.re-brief .vl-tab td:first-child{white-space:normal}.re-brief .vl-summe{width:100%}}.re-pos{border:1px solid var(--line);border-radius:8px;padding:8px 12px 12px;margin:0 0 12px;min-width:0}.re-pos legend{font-weight:600;padding:0 4px}.vl-grid>label{min-width:0}.vl-grid input,.vl-grid select{width:100%;min-width:0}.vl-grid input[type=checkbox],.vl-grid input[type=radio]{width:auto}
 .re-muster{font-weight:700;color:#a00000;border:2px solid #a00000;padding:2mm 3mm;margin:4mm 0 0}
