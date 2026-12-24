@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Büro-App Kulturzentrum – Veranstaltungen, Aufgaben, Bereiche und Finanzen an einem Ort.">
+  <title>Büro-App Kulturzentrum</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <meta name="theme-color" content="#C0391F">
+  <script>
+    try {
+      const saved = JSON.parse(localStorage.getItem("buero-app-v2-db") || "null");
+      const theme = saved?.settings?.theme || "system";
+      const dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+    } catch (e) { /* Standard bleibt hell */ }
+  </script>
+  <link rel="stylesheet" href="src/styles/tokens.css">
+  <link rel="stylesheet" href="src/styles/base.css">
+  <link rel="stylesheet" href="src/styles/layout.css">
+  <link rel="stylesheet" href="src/styles/components.css">
+  <link rel="stylesheet" href="src/styles/features.css">
+  <link rel="stylesheet" href="src/styles/print.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+  <div id="app" aria-live="off"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root" role="status" aria-live="polite" aria-atomic="false"></div>
+  <noscript>
+    <div class="noscript">Diese App braucht JavaScript. Bitte aktiviere JavaScript in deinem Browser.</div>
+  </noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

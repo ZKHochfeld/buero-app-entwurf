@@ -1,0 +1,127 @@
+/* Schriften liegen lokal im Ordner assets/fonts (kein Google-Fonts-Abruf). */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../../assets/fonts/bricolage-grotesque-400.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../../assets/fonts/bricolage-grotesque-600.woff2") format("woff2");
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../../assets/fonts/bricolage-grotesque-800.woff2") format("woff2");
+  font-weight: 800; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("../../assets/fonts/barlow-400-latin.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("../../assets/fonts/barlow-600-latin.woff2") format("woff2");
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("../../assets/fonts/barlow-700-latin.woff2") format("woff2");
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Flächen */
+  --bg: #f7f1e7;
+  --bg-deep: #efe6d7;
+  --surface: #fffdf9;
+  --surface-2: #f3eadc;
+  --surface-3: #eadfcd;
+  --ink: #2b1c12;
+  --ink-soft: #4e3a2c;
+  --muted: #7a6759;
+  --muted-2: #9a8574;
+  --line: #e4d8c6;
+  --line-strong: #cdbba3;
+
+  /* Marke */
+  --brand: #bf3a1f;
+  --brand-strong: #9e2b14;
+  --brand-soft: #f6ded7;
+  --brand-ink: #ffffff;
+  --gold: #c98a1e;
+  --gold-soft: #f8eacb;
+  --green: #3f7a55;
+  --green-soft: #e2f0e5;
+  --red: #a92e22;
+  --red-soft: #f8dfda;
+  --blue: #3b6b98;
+  --blue-soft: #e2ecf5;
+  --violet: #6b4f9e;
+  --violet-soft: #ece5f7;
+
+  /* Schatten, Radien, Abstände */
+  --shadow-sm: 0 1px 2px rgba(43, 28, 18, .06);
+  --shadow: 0 10px 28px -18px rgba(43, 28, 18, .45), 0 2px 6px rgba(43, 28, 18, .05);
+  --shadow-lg: 0 30px 70px -30px rgba(43, 28, 18, .55), 0 8px 20px rgba(43, 28, 18, .08);
+  --r-sm: 8px;
+  --r: 12px;
+  --r-lg: 18px;
+  --r-xl: 26px;
+  --r-pill: 999px;
+
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Barlow", "Segoe UI", system-ui, sans-serif;
+
+  --sidebar-w: 264px;
+  --topbar-h: 64px;
+  --content-max: 1260px;
+
+  --ease: cubic-bezier(.22, .61, .36, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #17100b;
+  --bg-deep: #110b07;
+  --surface: #241a13;
+  --surface-2: #2e2118;
+  --surface-3: #3a2a1e;
+  --ink: #f5eadb;
+  --ink-soft: #ddcbb7;
+  --muted: #b5a08b;
+  --muted-2: #917d69;
+  --line: #3b2a1f;
+  --line-strong: #57402d;
+
+  --brand: #f07a5a;
+  --brand-strong: #ff9a7d;
+  --brand-soft: #3a1d14;
+  --brand-ink: #1b0d07;
+  --gold: #eeb75c;
+  --gold-soft: #3a2d12;
+  --green: #8ccb9d;
+  --green-soft: #17301f;
+  --red: #ff8f80;
+  --red-soft: #3d1712;
+  --blue: #8fb8e0;
+  --blue-soft: #14283a;
+  --violet: #c0a8f0;
+  --violet-soft: #2a2140;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);
+  --shadow: 0 12px 30px -18px rgba(0, 0, 0, .8), 0 2px 6px rgba(0, 0, 0, .3);
+  --shadow-lg: 0 30px 70px -28px rgba(0, 0, 0, .85), 0 8px 20px rgba(0, 0, 0, .35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "Büro-App Kulturzentrum",
+  "short_name": "Büro-App",
+  "description": "Veranstaltungen, Aufgaben, Bereiche und Finanzen des Kulturzentrums.",
+  "lang": "de",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F1E7",
+  "theme_color": "#C0391F",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Aufgaben", "url": "./index.html#/tasks" },
+    { "name": "Kalender", "url": "./index.html#/calendar" },
+    { "name": "Finanzen", "url": "./index.html#/finance" }
+  ]
+}
