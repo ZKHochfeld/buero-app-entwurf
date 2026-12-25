@@ -29,7 +29,7 @@ function vFinanzCockpit(){const ungepr=BEL.filter(belOffen),erst=BEL.filter(b=>b
  const x=[['Ungeprüfte Belege',ungepr.length,'Beleg prüfen','belege'],['Überfällige Erstattungen',erst.filter(b=>b.am<'15.11.').length,'Erstattung auslösen','ausl'],['Offene Kassenberichte',kassen.length,'Kassenbericht abschließen','va'],['Fällige Zahlungen',faellig.length,'Zahlung prüfen','zahl'],['Unterlagen / Verträge fehlen',docs.length,'Dokument prüfen','dok']];
  let h='<section class="panel"><h2>Zu tun</h2><div class="cock-grid ck-todo">'+x.map(a=>'<button type="button" class="cock-card '+(a[1]?'risk':'')+'" data-act="fisprung" data-z="'+a[3]+'" title="Direkt dorthin"><span class="cock-num">'+a[1]+'</span><span class="cock-t">'+a[0]+'</span><span class="muted">'+a[2]+' →</span></button>').join('')+'</div></section>';
  // Geld im Moment
- kbSync();const kasse=kbStand(HEUTE),ekasse=kbStand(HEUTE,'ein'),rech=BEL.filter(b=>b.st==='geprüft'&&b.bez==='Überweisung (Rechnung)'&&!b.vertrag&&!b.bezahlt),rechS=rech.reduce((s,b)=>s+b.betrag,0);
+ kbSync();const kasse=kbStand(HEUTE),ekasse=kbStand(HEUTE,'ein'),rech=BEL.filter(b=>b.st==='geprüft'&&b.bez==='Überweisung (Rechnung)'&&!b.vertrag&&!b.bezahlt),rechS=rech.reduce((s,b)=>s+belRest(b)/100,0);
  const kachel=(inhalt,act)=>act?'<button type="button" class="cock-card ck-geld" '+act+'>'+inhalt+'</button>':'<div class="cock-card ck-geld">'+inhalt+'</div>';
  h+='<section class="panel"><h2>Geld im Moment</h2><div class="cock-grid">'+
   kachel('<span class="cock-t">Bargeld gesamt</span><span class="cock-num">'+cent(kasse+ekasse)+'</span><span class="muted">Bürokasse und Einnahmenkasse'+(kassen.length?' · '+kassen.length+(kassen.length===1?' Kasse':' Kassen')+' noch nicht abgerechnet':'')+'</span>')+

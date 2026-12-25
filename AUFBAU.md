@@ -85,6 +85,7 @@ Sie klickt als Alex, Mira und Nele alle Wege durch. Bei Modulen einmal mit Modul
 ## Feste Nummern und Eingabeschutz (23.12.2026)
 - **Veranstaltungen:** Jede hat eine feste Nummer (`vid`, z. B. `VA-0007`). Alles, was dazugehört (Finanzen, Kasse, GEMA, Speiseplan, Einkauf, Reservierungen), hängt daran. `vaId(e)` zum Speichern und Vergleichen, `vaT(k)` zum Anzeigen. Den Namen nie als Schlüssel benutzen.
 - **Rechte:** `darfIn(bereich)` fragt, ob jemand darf (Mitglied oder Admin). `isMem` heißt nur „macht dort mit“.
+- **Fassungen:** `js/kern/fassungen.js` hält die Regeln für korrigierte Belege, Storno, Zahlungsvermerke und Vertragsnachträge. Übernehmen, Bezahlen und Dateitausch laufen immer über `belFreiSperre`, `belZahlen` und `belDateiSetzen`, nie direkt über `b.st`, `b.erst` oder `b.datei`.
 - **Eingaben:** `js/kern/eingaben.js` rettet Getipptes, Tab-Sprung und Klicks über den Neuaufbau in `render()`. Felder brauchen dafür eine `id` oder stehen in einem `form` mit `data-form`.
 
 ## Fenster über der Seite (23.12.2026)

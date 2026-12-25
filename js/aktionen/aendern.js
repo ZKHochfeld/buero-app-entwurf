@@ -41,16 +41,16 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.act==='ks'&&a){a.ks=el.value==='–'?'':el.value;logA(a,'Kostenstelle: '+el.value);toast('Kostenstelle gespeichert.');render()}
  else if(d.act==='pack'&&a){const z=d.pa?A.find(x=>x.id==d.pa):a;if(z&&z.pack){z.pack[+d.i].ok=el.checked;render()}}
  else if(d.act==='cal'){S.cals[d.c]=el.checked?1:0;render()}
- else if(d.act==='belzw'){BEL.find(x=>x.id===+d.id).teile[+d.j].zweck=el.value;render()}
- else if(d.act==='belkat'){BEL.find(x=>x.id===+d.id).teile[+d.j].kat=el.value;render()}
+ else if(d.act==='belzw'){if(belTeilZu(belVon(+d.id)))return;BEL.find(x=>x.id===+d.id).teile[+d.j].zweck=el.value;render()}
+ else if(d.act==='belkat'){if(belTeilZu(belVon(+d.id)))return;BEL.find(x=>x.id===+d.id).teile[+d.j].kat=el.value;render()}
  else if(d.act==='beijahr'){S.beiJ=el.value;S.bei=null;render()}
  else if(d.act==='stbjahr'){S.stbJ=el.value;render()}
  else if(d.act==='stbzd'||d.act==='stbzw'||d.act==='stbmw'){const x=(FIN[VERANST[+d.va]]||[])[+d.j],f=d.act.slice(3),nam={zd:'Zahlungsdatum',zw:'Zahlweg',mw:'MwSt-Satz'}[f];if(!x||!el.value||!darfIn('fi'))return;if(f==='zd'&&(el.value>HEUTE||el.value<'2000')){if(el.value>HEUTE)toast('Das Zahlungsdatum liegt nach heute. Bitte prüfen.');return}
   const alt=x[f];x[f]=el.value;merke(nam+': '+x.p,()=>{if(alt)x[f]=alt;else delete x[f];return true});toastUndo(nam+' gespeichert.');render()}
  else if(d.act==='finsph'){const x=(FIN[VERANST[+d.va]]||[])[+d.j];if(!x||x.sto||x.stoZu||!darfIn('fi')){render();return}const alt=x.sph;if(el.value)x.sph=el.value;else delete x.sph;
   merke('Sphäre: '+x.p,()=>{if(alt)x.sph=alt;else delete x.sph;return true});toastUndo(x.sph?'Sphäre festgelegt: '+x.sph+'.':'Sphäre wieder auf Vorschlag.');render()}
- else if(d.act==='belmw'){BEL.find(x=>x.id===+d.id).teile[+d.j].mw=el.value;render()}
- else if(d.act==='belpos'){BEL.find(x=>x.id===+d.id).teile[+d.j].fpos=el.value;render()}
+ else if(d.act==='belmw'){if(belTeilZu(belVon(+d.id)))return;BEL.find(x=>x.id===+d.id).teile[+d.j].mw=el.value;render()}
+ else if(d.act==='belpos'){if(belTeilZu(belVon(+d.id)))return;BEL.find(x=>x.id===+d.id).teile[+d.j].fpos=el.value;render()}
  else if(d.act==='fpbud'){if(!fpAnlDarf())return;const p=FP[fpListe()[+d.k]].pos[+d.j];p.b=el.value===''?'':Math.max(0,+el.value||0);render()}
  else if(d.act==='fpvnw'){fpFrist(fpListe()[+d.k],el.value);render()}
  else if(d.act==='uebvert'){const a=A.find(x=>x.id===+d.id);if(!a)return;const alt=a.vert;a.vert=el.value;logA(a,'Vertretung: '+(el.value?pn(el.value):'keine')+' (für die Übergabe)');const l=a.log[0];merke('Vertretung geändert: '+a.t,()=>{a.vert=alt;ausListe(a.log,l)},()=>a.vert||'');render()}

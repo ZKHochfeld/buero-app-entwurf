@@ -315,11 +315,11 @@ function hinweise(){const me=S.me,h=[];
  FZ.forEach(f=>{if(f.ende&&fzLoesch(f.ende)<=HEUTE&&isMem('pe',me))h.push({a:{id:'fz'+f.p},t:'Führungszeugnis-Eintrag löschen: '+pn(f.p)+' (Tätigkeit beendet am '+fzD(f.ende)+')',ziel:{v:'bereich',b:'pe',tab:'fz'}})});
  // Auslagenerstattung: Finanzen soll erstatten, die Person erfaehrt, dass das Geld unterwegs ist
  BEL.forEach(b=>{if(!b.bez.startsWith('Auslage')||b.st!=='geprüft')return;const a={id:'bel'+b.id};
-  if(!b.erst&&isMem('fi',me))h.push({a,t:'Auslage erstatten: '+pn(b.von)+', '+zahl(b.betrag)+' €',ziel:{v:'bereich',b:'fi',tab:'geld'}});
+  if(!b.erst&&isMem('fi',me))h.push({a,t:'Auslage erstatten: '+pn(b.von)+', '+zahl(belRest(b)/100)+' €',ziel:{v:'bereich',b:'fi',tab:'geld'}});
   if(b.erst&&b.von===me)h.push({a,t:'Deine Auslage „'+b.n+'“ ist erstattet ('+zahl(b.betrag)+' €)',ziel:{v:'einkauf'}})});
  // Rechnung per Ueberweisung: Finanzen soll ueberweisen, die Person (z. B. Honorarkraft) erfaehrt, dass bezahlt ist
  BEL.forEach(b=>{if(b.st!=='geprüft'||b.bez!=='Überweisung (Rechnung)'||b.vertrag)return;const a={id:'bez'+b.id};
-  if(!b.bezahlt&&isMem('fi',me))h.push({a,t:'Rechnung überweisen: '+pn(b.von)+', '+zahl(b.betrag)+' €',ziel:{v:'bereich',b:'fi',tab:'geld'}});
+  if(!b.bezahlt&&isMem('fi',me))h.push({a,t:'Rechnung überweisen: '+pn(b.von)+', '+zahl(belRest(b)/100)+' €',ziel:{v:'bereich',b:'fi',tab:'geld'}});
   if(b.bezahlt&&b.von===me)h.push({a,t:'Deine Rechnung „'+b.n+'“ ist bezahlt (überwiesen am '+b.bezahlt.am+')',ziel:{v:zg()==='projekt'||(b.hon&&machtProj())?'projekt':'start'}})});
  // Verwendungsnachweis in vier Wochen faellig: Hinweis an Finanzen (die Aufgabe selbst liegt bei Foerdermittel)
  if(isMem('fi',me))A.forEach(t=>{if(t.fproj&&open(t)&&!(FP[t.fproj]||{}).ab&&t.frist&&tageZw(HEUTE,t.frist)<=28)h.push({a:{id:'fpf'+t.id},t:'Verwendungsnachweis „'+fpKurz(t.fproj)+'“ fällig am '+fd(t.frist)+': bitte die Belege des Projekts prüfen',ziel:{v:'bereich',b:'fm',tab:'fp'}})});
