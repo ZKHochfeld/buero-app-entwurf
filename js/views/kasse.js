@@ -107,6 +107,7 @@ function kFertig(i){const v=VERANST[i],k=KASSE[v],r=kAlle(k),akt=kAktiv(k);
  A.filter(t=>t.kasse&&t.kasse.va===v&&open(t)).forEach(t=>{t.fs='erledigt';logA(t,'Kasse abgerechnet: Einnahmen '+cent(r.ges))});
  // Nr. 62: Zahlungsdatum = Tag der Veranstaltung, Zahlweg und Nummer der Kassenabrechnung; die Gage laut Deal gilt erst als bezahlt, wenn sie bar am Abend floss
  FIN[v].filter(x=>!finVor.includes(x)).forEach(x=>{x.bnr='Kasse '+k.nr;if(x.q==='Gage laut Deal'&&!(dd&&dd.zweg==='bar'))return;x.zd=vaDatum(v);x.zw=/bar und Karte/.test(x.p)?(x.pp?'bar und Karte (PayPal)':'bar'):x.pp?'Karte (PayPal)':'bar'});
+ ekbAbrechnung(v,k,r,akt,FIN[v].filter(x=>!finVor.includes(x)),dd);
  k.auf={weg:finVor.filter(x=>!FIN[v].includes(x)),neu:FIN[v].filter(x=>!finVor.includes(x)),vd:vdVor,t:tVor};S.kasse=null;toast('Abgerechnet. Einnahmen '+cent(r.ges)+(ersetzt?' (Schätzung ersetzt)':'')+'.');render()}
 // Nr. 15 (R1-GELD-04): abgeschlossene Kassenabrechnung wieder öffnen (nur Finanzen). Nimmt die Buchungen daraus zurück und stellt Ersetztes (Schätzung, geplante Gage) wieder her; Nummer bleibt.
 function kWiederAuf(i){const v=VERANST[i],k=KASSE[v];if(!k||!k.fertig)return;if(!darfIn('fi')){toast('Wieder öffnen darf nur Finanzen.');return}
@@ -114,6 +115,6 @@ function kWiederAuf(i){const v=VERANST[i],k=KASSE[v];if(!k||!k.fertig)return;if(
  if(au.neu.some(x=>x.pp==='da')){toast('Die PayPal-Auszahlung zu dieser Kasse ist schon abgehakt. Bitte dort zuerst „Rückgängig“ oder die Gebühr stornieren.');return}
  if(au.neu.some(x=>x.sto)){toast('Eine Buchung aus dieser Kasse ist schon storniert. Bitte die Korrektur über Storno weiterführen.');return}
  if(!frag('Kassenabrechnung'+(k.nr?' Nr. '+k.nr:'')+' wieder öffnen? Die '+au.neu.length+' Buchungen daraus werden zurückgenommen. Die Zählung bleibt zum Korrigieren stehen, danach wieder „Abrechnen“.'))return;
- FIN[v]=FIN[v].filter(x=>!au.neu.includes(x)).concat(au.weg.filter(x=>!FIN[v].includes(x)));if(au.vd&&VD[v])Object.assign(VD[v],au.vd);
+ FIN[v]=FIN[v].filter(x=>!au.neu.includes(x)).concat(au.weg.filter(x=>!FIN[v].includes(x)));if(au.vd&&VD[v])Object.assign(VD[v],au.vd);ekbZurueck(k);
  au.t.forEach(([id,fs])=>{const t=A.find(x=>x.id===id);if(t){t.fs=fs;logA(t,'Kassenabrechnung wieder geöffnet von '+pn(S.me))}});
  (k.wieder=k.wieder||[]).push({von:S.me,am:now()});delete k.fertig;delete k.auf;S.kasse=v;toast('Kassenabrechnung wieder geöffnet. Nach dem Korrigieren erneut abrechnen.');render()}

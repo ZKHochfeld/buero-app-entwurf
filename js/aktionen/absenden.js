@@ -35,17 +35,20 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
   const x={id:Math.max(0,...HYGIENE.map(h=>h.id))+1,typ:typ==='kuehl'?'Temperaturprotokoll':'Reinigungsprotokoll',event:typ==='kuehl'?'Wöchentliche Prüfung':'Grundreinigung Küche',datum:HEUTE,person:pn(S.me),ergebnis:erg,
    punkte:(typ==='kuehl'?'Kühlschrank Theke. ':'')+(c.length?'Erledigt: '+c.map(i=>P[i]).join(', ')+'.':'')+(fehlt.length?' Offen: '+fehlt.join(', ')+'.':'')+(bem?' Bemerkung: '+bem:'')};
   HYGIENE.unshift(x);a.hy=x.id;a.fs='erledigt';logA(a,x.typ+' eingetragen: '+erg);toast(warm?'Gespeichert. Achtung: zu warm! Bitte Bescheid geben und die Ware prüfen.':'Protokoll gespeichert. Es steht unter Bar › Betrieb & Hygiene.');render()}
- else if(d.form==='kb'){if(!wz())return;const m=d.m,g=n=>((f.querySelector('[name="'+n+'"]')||{}).value||'').trim(),dt=g('kb-d'),art=g('kb-a'),t=g('kb-t'),bl=g('kb-b'),c=eurC(g('kb-c'));
-  if(!dt||dt.slice(0,7)!==m){toast('Das Datum muss im '+monN(m)+' liegen.');return}if(dt>HEUTE){toast('Buchungen nur für heute oder früher.');return}if(kbZu(m)){toast('Dieser Monat ist abgeschlossen.');return}
-  if(!KB_ART[art]||!t){toast('Bitte Art und Text eintragen.');return}if(isNaN(c)||c<=0){toast('Bitte einen Betrag größer als 0 eintragen, z. B. 12,50.');return}if(art==='aus'&&!bl){toast('Bei einer Ausgabe ohne eingereichten Beleg bitte im Feld Beleg schreiben, wo die Quittung ist.');return}
-  const cs=c*KB_ART[art][1];kbSync();if(cs<0&&kbStand(dt)+cs<0){toast('Danach wäre weniger als 0 € in der Kasse. Bitte Betrag oder Datum prüfen.');return}
-  const nr=kbNr();KB.push({nr,d:dt,art,t,c:cs,beleg:bl,von:S.me});toast('Gebucht als Nr. '+nr+'.');render()}
- else if(d.form==='bk'){if(!wz())return;const m=d.m,g=n=>(f.querySelector('[name="'+n+'"]')||{}).value||'',x=BK[m]||(BK[m]={});if(x.ist!=null)return;
-  const ist=eurC(g('bk-ist'));if(isNaN(ist)||ist<0){toast('Bitte eintragen, wie viel gezählt wurde.');return}const D=bkDaten(m),diff=ist-D.soll,gr=g('bk-grund').trim();
+ else if(d.form==='kb'){if(!wz())return;const m=d.m,K=kbW(d.w),g=n=>((f.querySelector('[name="'+n+'"]')||{}).value||'').trim(),dt=g('kb-d'),art=g('kb-a'),t=g('kb-t'),bl=g('kb-b'),c=eurC(g('kb-c'));
+  if(!dt||dt.slice(0,7)!==m){toast('Das Datum muss im '+monN(m)+' liegen.');return}if(dt>HEUTE){toast('Buchungen nur für heute oder früher.');return}if(kbZu(m,K.w)){toast('Dieser Monat ist abgeschlossen.');return}if(art==='um'&&kbZu(m,K.geg)){toast('In der '+kbW(K.geg).n+' ist dieser Monat schon abgeschlossen.');return}
+  if(!K.art[art]||!t){toast('Bitte Art und Text eintragen.');return}if(isNaN(c)||c<=0){toast('Bitte einen Betrag größer als 0 eintragen, z. B. 12,50.');return}if(art==='aus'&&!bl){toast('Bei einer Ausgabe ohne eingereichten Beleg bitte im Feld Beleg schreiben, wo die Quittung ist.');return}
+  const cs=c*K.art[art][1];kbSync();if(cs<0&&Math.min(kbStand(dt,K.w),kbStand('9999-12-31',K.w))+cs<0){toast('Danach wäre weniger als 0 € in der Kasse. Bitte Betrag oder Datum prüfen.');return}
+  const nr=kbNr(K.w),z={nr,d:dt,art,t,c:cs,beleg:bl,von:S.me};K.kb.push(z);
+  // Umlegen: Gegenstück in der anderen Kasse, sonst stimmt eines der beiden Bücher nicht
+  if(art==='um'){const G=kbW(K.geg);z.geg=kbNr(G.w);G.kb.push({nr:z.geg,d:dt,art:'umein',t:'Aus der '+K.n+': '+t,c,beleg:bl||'Kassenbuch '+K.n+' Nr. '+nr,von:S.me});if(!bl)z.beleg='Kassenbuch '+G.n+' Nr. '+z.geg}
+  toast('Gebucht als Nr. '+nr+'.');render()}
+ else if(d.form==='bk'){if(!wz())return;const m=d.m,g=n=>(f.querySelector('[name="'+n+'"]')||{}).value||'',K=kbW(d.w),x=K.bk[m]||(K.bk[m]={});if(x.ist!=null)return;
+  const ist=eurC(g('bk-ist'));if(isNaN(ist)||ist<0){toast('Bitte eintragen, wie viel gezählt wurde.');return}const D=bkDaten(m,K.w),diff=ist-D.soll,gr=g('bk-grund').trim();
   if(diff&&!gr){toast('Gezählt und Soll sind nicht gleich ('+cent(diff)+'). Bitte einen Grund angeben.');return}
-  if(diff)KB.push({nr:kbNr(),d:m+'-'+String(new Date(+m.slice(0,4),+m.slice(5,7),0).getDate()).padStart(2,'0'),art:'diff',t:'Kassendifferenz beim Kassensturz: '+gr,c:diff,beleg:'Kassensturz',von:S.me});
-  Object.assign(x,{ist,grund:gr,von:S.me,am:fdJ(HEUTE)});const txt='Kassensturz Büro-Kasse '+monN(m)+': gezählt '+cent(ist)+(diff?', Differenz '+cent(diff)+' ('+gr+') als eigene Zeile gebucht':', stimmt mit dem Kassenbuch überein');
-  A.filter(t=>t.bk===m&&open(t)).forEach(t=>{t.fs='erledigt';logA(t,txt)});toast(txt+'.');render()}
+  if(diff)K.kb.push({nr:kbNr(K.w),d:m+'-'+String(new Date(+m.slice(0,4),+m.slice(5,7),0).getDate()).padStart(2,'0'),art:'diff',t:'Kassendifferenz beim Kassensturz: '+gr,c:diff,beleg:'Kassensturz',von:S.me});
+  Object.assign(x,{ist,grund:gr,von:S.me,am:fdJ(HEUTE)});const txt='Kassensturz '+K.n+' '+monN(m)+': gezählt '+cent(ist)+(diff?', Differenz '+cent(diff)+' ('+gr+') als eigene Zeile gebucht':', stimmt mit dem Kassenbuch überein');
+  if(K.w==='buero')A.filter(t=>t.bk===m&&open(t)).forEach(t=>{t.fs='erledigt';logA(t,txt)});toast(txt+'.');render()}
  else if(d.form==='prfh'){if(!prfDarf())return;const g=n=>((f.querySelector('[name="'+n+'"]')||{}).value||'').trim(),n=g('prfh-n'),pr=g('prfh-d');if(!n||!pr)return;
   PRFH.push({id:'h'+prfhNr++,n,o:g('prfh-o'),pr,prLog:[]});pruefAufgaben(true);toast(n+' steht jetzt bei den Prüfungen.');render()}
  else if(d.form==='prf'){if(!prfDarf())return;const fest=/^h/.test(d.x),x=fest?PRFH.find(i=>i.id===d.x):INV.find(i=>i.id===+d.x);if(!x)return;const g=n=>(f.querySelector('[name="'+n+'"]')||{}).value||'',am=g('prf-d'),wer=g('prf-w').trim(),erg=g('prf-e'),nx=g('prf-n');

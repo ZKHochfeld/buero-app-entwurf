@@ -69,6 +69,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.zl){dl(E[+d.ev]).zl[d.zl]=el.value;render()}
  else if(d.bh){dl(E[+d.ev]).hin[d.bh]=el.value;render()}
  else if(d.bm){S.bm=el.value;render()}
+ else if(d.kbsel){S[d.kbsel]=el.value;render()}
  else if(d.dlp){dl(E[+d.ev]).plan[d.dlp]=el.value;render()}
  else if(d.dlf){dl(E[+d.ev]).ff[d.dlf]=el.value}
  else if(d.ksa){KSA.satz=el.value;render()}

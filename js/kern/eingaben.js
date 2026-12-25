@@ -4,7 +4,7 @@
 // nur bei unverändertem Ausgangswert und nie im Formular, das gerade abgeschickt wurde.
 let eingSeite='',eingKlick='',eingAendert=false,eingZiel=null,klickNachholen=false;
 // Knöpfe ohne Formular, die Felder auslesen: deren Felder sind danach erledigt
-const EING_FERTIG={kontoset:/^ck-konto/,kaus:/^k-/,ppok:/^pp-/,finstook:/^sto-/,rbok:/^rb-/,belbez:/^bbz-/,spok:/^sp-text/};
+const EING_FERTIG={kaus:/^k-/,ppok:/^pp-/,finstook:/^sto-/,rbok:/^rb-/,belbez:/^bbz-/,spok:/^sp-text/};
 const eingOrt=()=>JSON.stringify([S.me,navSnap()]);
 const eingFest=el=>el.type==='checkbox'||el.type==='radio';
 const eingWert=el=>eingFest(el)?el.checked:el.value;
