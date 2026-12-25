@@ -331,7 +331,7 @@ function vlFinanzMeldung(v){if(v.finGemeldet||v.status!=='zurück')return;
  const t=T({t:'Verleih zurück: '+v.nr+' · '+v.an,b:'fi',frist:HEUTE,ks:'Verein allgemein',notiz:'Alles zurück am '+vlDatum(HEUTE)+', angenommen von '+pn(S.me)+'. '+geb+(schad.length?'Schaden oder Verlust: '+schad.map(p=>(p.m>1?p.m+' × ':'')+p.n+' ('+p.zZur+')').join(', ')+'. Bitte klären, ob etwas ersetzt oder berechnet wird.':'Nichts beschädigt.')});
  logA(t,'Aus dem Verleih angelegt von '+pn(S.me))}
 
-function vlKopf(){return '<div class="vl-bk"><img src="'+SGDV_LOGO+'" alt="SGDV"><div><b>'+esc(VEREIN.name.replace(/ \(SGDV\)$/,''))+'</b><br>'+esc(VEREIN.haus)+' · '+esc(VEREIN.anschrift)+'<br>kontakt@sgdv.org · 0163/3675139</div></div>'}
+function vlKopf(){return '<div class="vl-bk"><img src="'+SGDV_LOGO+'" alt="SGDV"><div><b>'+esc(VEREIN.name.replace(/ \(SGDV\)$/,''))+'</b><br>'+esc(VEREIN.haus)+' · '+esc(VEREIN.anschrift)+'<br>kontakt@sgdv.org · 0000 0000000</div></div>'}
 function vlAn(v){return '<div class="vl-an">'+esc(v.an)+(v.org?'<br>'+esc(v.org):'')+(v.adresse?'<br>'+esc(v.adresse).replace(/\n/g,'<br>'):'')+'</div>'}
 function vlErgText(v){const zur=v.posten.filter(p=>p.zurueck),offen=v.posten.filter(p=>!p.zurueck),probl=zur.filter(p=>p.zZur==='beschädigt'||p.zZur==='fehlt'),
   tag=zur.map(p=>p.rueckAm).sort().pop()||HEUTE;

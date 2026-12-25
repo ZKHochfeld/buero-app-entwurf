@@ -78,7 +78,7 @@ function reDaten(r){const s=reSumme(r),v=RE_VEREIN,T={'cac:TaxScheme':{'cbc:ID':
  return {'ubl:Invoice':{'cbc:CustomizationID':'urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0','cbc:ProfileID':'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0',
  'cbc:ID':r.nr,'cbc:IssueDate':r.am,'cbc:DueDate':r.bis,'cbc:InvoiceTypeCode':'380',...(reMuster()?{'cbc:Note':['MUSTER, keine gültige Rechnung']}:{}),'cbc:DocumentCurrencyCode':'EUR','cbc:BuyerReference':r.ref.trim()||'-',
  'cac:AccountingSupplierParty':{'cac:Party':{'cbc:EndpointID':'kontakt@sgdv.org','cbc:EndpointID@schemeID':'EM','cac:PartyName':{'cbc:Name':RE_NAME()},'cac:PostalAddress':adr(vs,vo.slice(0,5),vo.slice(6)),'cac:PartyTaxScheme':st,
-  'cac:PartyLegalEntity':{'cbc:RegistrationName':RE_NAME(),...(v.reg?{'cbc:CompanyID':v.reg}:{})},'cac:Contact':{'cbc:Name':'Finanzen','cbc:Telephone':'0163/3675139','cbc:ElectronicMail':'kontakt@sgdv.org'}}},
+  'cac:PartyLegalEntity':{'cbc:RegistrationName':RE_NAME(),...(v.reg?{'cbc:CompanyID':v.reg}:{})},'cac:Contact':{'cbc:Name':'Finanzen','cbc:Telephone':'0000 0000000','cbc:ElectronicMail':'kontakt@sgdv.org'}}},
  'cac:AccountingCustomerParty':{'cac:Party':{'cbc:EndpointID':r.mail.trim(),'cbc:EndpointID@schemeID':'EM','cac:PostalAddress':adr(r.str,r.plz,r.ort),'cac:PartyLegalEntity':{'cbc:RegistrationName':r.name}}},
  'cac:Delivery':{'cbc:ActualDeliveryDate':r.leist},
  'cac:PaymentMeans':[{'cbc:PaymentMeansCode':'58','cbc:PaymentID':r.nr,'cac:PayeeFinancialAccount':{'cbc:ID':iban,'cbc:Name':RE_NAME()}}],'cac:PaymentTerms':{'cbc:Note':'Zahlbar bis '+reDat(r.bis)},
