@@ -159,6 +159,8 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   merke(x.n+' wieder im Inventar',()=>{x.m-=e.m;if(!war){const i=INV.indexOf(x);if(i>=0)INV.splice(i,1)}AUSG.push(e);return true});toastUndo(e.m+' × '+x.n+' ist wieder im Inventar'+(x.res&&x.res.length?', mit den Reservierungen':'')+'.');render()}
  else if(act==='invdel'){S.invDel=S.invDel===+d.x?null:+d.x;if(S.invDel===null)S.invMeld=null;render()}
  else if(act==='kbstorno'){if(!wz())return;const K=kbW(d.w),k=K.kb.find(x=>x.nr===+d.n);if(!k||k.storniert||kbZu(k.d.slice(0,7),K.w))return;const g=k.geg&&kbW(K.geg).kb.find(x=>x.nr===k.geg);if(g&&kbZu(g.d.slice(0,7),K.geg)){toast('In der '+kbW(K.geg).n+' ist dieser Monat schon abgeschlossen.');return}const nr=kbGegen(k,K.w);if(g&&!g.storniert)kbGegen(g,K.geg);toast('Nr. '+k.nr+' storniert (Gegenbuchung Nr. '+nr+')'+(g?', auch in der '+kbW(K.geg).n:'')+'.');render()}
+ else if(act==='kbauf'){S.kbAuf=S.kbAuf===d.k?null:d.k;render()}
+ else if(act==='kbva'){(S.finAuf=S.finAuf||{})['va'+d.va]=true;go('bereich',{b:'fi',tab:'geld'});const el=document.getElementById('fin-va-'+d.va);if(el){el.scrollIntoView({block:'start'});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}}
  else if(act==='kassenbuch'||act==='kbdruck')go(act,{kbW:d.w||'buero',kbM:d.m||HEUTE.slice(0,7)});
  else if(act==='prfauf'){const id=/^h/.test(d.x)?d.x:+d.x;S.invPrf=S.invPrf===id?null:id;render()}
  else if(act==='melden'){const id=+d.x;if(S.invMeld===id||S.invDel===id){S.invMeld=null;S.invDel=null}else{S.invMeld=id;S.invDel=zg()==='projekt'?id:null}render()}

@@ -98,7 +98,7 @@ const vaGleich=t=>String(t||'').trim().replace(/\s+/g,' ').toLowerCase();
 function vaDoppelt(t,d,ohne){return E.find(x=>x.cal==='va'&&x!==ohne&&!x.weg&&x.d===d&&vaGleich(x.t)===vaGleich(t))}
 const vaDoppeltFrage=x=>'„'+x.t+'“ gibt es am '+fd(x.d)+' schon'+(x.von?' (um '+x.von+' Uhr)':'')+'. Wirklich eine zweite Veranstaltung mit gleichem Namen? Geld, Kasse und GEMA laufen dann getrennt.';
 // Alle Speicher, in denen Veranstaltungen als Schlüssel oder Wert vorkommen. Neue Speicher hier eintragen, solange Beispieldaten mit Namen angelegt werden.
-const VA_SPEICHER=['VERANST','FIN','VD','VA_E','KASSE','FTK','BEL','EK','INV','IV','ZM','A','DEAL','SETL','KB','VL','VERL','PM','ZETTEL','GASTRO_BEWEGUNGEN','PPA','KKEINE','AZFOTO','AUSG','VB'];
+const VA_SPEICHER=['VERANST','FIN','VD','VA_E','KASSE','FTK','BEL','EK','INV','IV','ZM','A','DEAL','SETL','KB','EKB','VL','VERL','PM','ZETTEL','GASTRO_BEWEGUNGEN','PPA','KKEINE','AZFOTO','AUSG','VB'];
 // Läuft einmal beim Start: ersetzt in allen Speichern den Namen durch die feste Nummer (Schlüssel und Felder mit genau diesem Wert, Titel t bleiben Text)
 function vaNummern(){const um=new Map();E.filter(e=>e.cal==='va').forEach(e=>{const n=vaName(e);vaFest=true;if(!um.has(n))um.set(n,vaId(e));else vaId(e);vaFest=false});vaFest=true;const seen=new Set();
  const geh=o=>{if(!o||typeof o!=='object'||seen.has(o)||E.includes(o))return;seen.add(o);
