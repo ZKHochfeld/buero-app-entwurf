@@ -92,5 +92,5 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
   if(fl.size>15e6){toast('Das Bild ist zu groß (höchstens 15 MB).');el.value='';return}
   const r=new FileReader();r.onerror=fehler;r.onload=()=>{const im=new Image();im.onerror=fehler;im.onload=()=>{sp.upl=im;if(S.sp===sp)render()};im.src=r.result};r.readAsDataURL(fl)}
  else if(d.act==='finmsel'||d.act==='calmsel'){const [yy,mm]=el.value.split('-').map(Number);S[d.act==='finmsel'?'finM':'calM']={y:yy,m:mm};render()}
- else if(d.act==='kmodus'){KASSE[VERANST[+d.va]].modus=el.value;render()}
+ else if(d.act==='kmodus'){const k=KASSE[VERANST[+d.va]];if(k.abend.ueb&&!kAktiv({...k,modus:el.value}).includes('abend'))toast('Für die Abendkasse wurde schon Wechselgeld übergeben. Bitte zuerst die Übergabe zurücknehmen.');else k.modus=el.value;render()}
 });

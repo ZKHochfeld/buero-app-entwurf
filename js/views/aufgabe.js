@@ -46,7 +46,7 @@ function abendExtraHtml(a){const e=E[a.ev],v=vaId(e),kids=A.filter(x=>x.parent==
  else if(kt&&open(kt)){ko=true;st='<span class="chip warn">Kasse noch nicht abgerechnet</span> <button class="small" data-act="aufgabe" data-id="'+kt.id+'">Zur Aufgabe „Kasse abrechnen“</button>'}
  else st='<span class="muted">Nach dem Abend legt die App bei Finanzen von selbst die Aufgabe „Kasse abrechnen“ an.</span>';
  let h='<h2>Rund um den Abend</h2><section class="panel">';
- h+='<details'+(ko?' open':'')+' style="margin:4px 0">'+sum('Abendzettel und Kasse',k&&k.fertig?'abgerechnet':ko?'Abrechnung offen':'Zählprotokoll und Strichliste für den Abend')+
+ h+='<details'+(ko||S.kvAuf===v?' open':'')+' style="margin:4px 0">'+sum('Abendzettel und Kasse',k&&k.fertig?'abgerechnet':ko?'Abrechnung offen':'Zählprotokoll und Strichliste für den Abend')+
   '<p style="margin:4px 0 8px">'+st+'</p>'+kVorherHtml(v)+'<p style="margin:0 0 8px"><button data-act="zettel" data-ev="'+e.i+'">Abendzettel öffnen und drucken</button></p></details>';
  h+='<details'+(ek.length?' open':'')+' style="margin:4px 0">'+sum('Einkauf und Belege',(ek.length?ek.length+' auf der Einkaufsliste':'nichts auf der Einkaufsliste')+', '+(bel.length?bel.length+(bel.length===1?' Beleg':' Belege'):'keine Belege'))+
   (ek.length?'<p style="margin:6px 0 2px"><strong>Noch zu kaufen</strong></p><ul class="list">'+ek.map(x=>'<li><div class="main">'+esc(x.n)+' · '+x.m+' Stück<div class="muted" style="font-size:.8125rem">'+esc(x.grund||'')+'</div></div><button class="small" data-act="nav" data-v="einkauf">Zur Einkaufsliste</button></li>').join('')+'</ul>':'')+

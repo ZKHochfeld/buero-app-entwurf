@@ -170,7 +170,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='fiva'){S.tab='geld';S.form='';(S.finAuf=S.finAuf||{})['va'+d.va]=true;render();verlauf('push');const el=document.getElementById('fin-va-'+d.va);if(el){el.scrollIntoView({block:'start'});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}}
  else if(act==='finsprung'){(S.finAuf=S.finAuf||{})['va'+d.va]=true;render();const el=document.getElementById('fin-va-'+d.va);if(el)el.scrollIntoView({block:'start'})}
  else if(act==='kopen'){const v=VERANST[+d.va];S.kasse=S.kasse===v?null:v;render()}
- else if(act==='kkeine'){const v=d.vn;if(!v||!darfIn('fi')||(KASSE[v]&&KASSE[v].fertig))return;if(!frag('Gab es bei „'+vaT(v)+'“ wirklich keine Kasse, also weder Eintritt noch Theke?'))return;if(S.kasse===v)S.kasse=null;
+ else if(act==='kkeine'){const v=d.vn;if(!v||!darfIn('fi')||(KASSE[v]&&KASSE[v].fertig))return;if(KASSE[v]&&['abend','theke','ft'].some(s=>KASSE[v][s]&&KASSE[v][s].ueb)){toast('Hier wurde schon Wechselgeld übergeben. Bitte zuerst die Übergabe zurücknehmen.');return}if(!frag('Gab es bei „'+vaT(v)+'“ wirklich keine Kasse, also weder Eintritt noch Theke?'))return;if(S.kasse===v)S.kasse=null;
   const ts=A.filter(t=>t.kasse&&t.kasse.va===v&&open(t)).map(t=>[t,aStand(t)]);KKEINE[v]={von:S.me,am:now(),ts:ts.map(([t,st])=>[t.id,st])};ts.forEach(([t])=>{t.fs='erledigt';logA(t,'Keine Kasse an diesem Abend')});
   merke('Keine Kasse: '+vaT(v),()=>{delete KKEINE[v];ts.forEach(([t,st])=>aZurueck(t,st,'Doch eine Kasse'));return true});toastUndo('Vermerkt: keine Kasse an diesem Abend. Die Aufgabe „Kasse abrechnen“ ist erledigt.');render()}
  else if(act==='kkeinweg'){const v=d.vn;if(!KKEINE[v])return;(KKEINE[v].ts||[]).forEach(([id,st])=>{const t=A.find(x=>x.id===id);if(t){Object.assign(t,st);logA(t,'Doch eine Kasse')}});delete KKEINE[v];S.kasse=v;toast('Jetzt die Kasse abrechnen.');render()}
@@ -184,6 +184,8 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   if(ist!==ka-geb&&!gr){toast('Angekommen sind '+cent(Math.abs(ist-(ka-geb)))+(ist<ka-geb?' weniger':' mehr')+' als erwartet ('+cent(ka-geb)+'). Bitte Gebühr und Betrag prüfen oder den Grund eintragen.');return}
   const ppAlt=FIN[v].filter(x=>x.pp==='offen'),ppaA=PPA[v];let geZ=null;FIN[v].forEach(x=>{if(x.pp==='offen')x.pp='da'});
   PPA[v]={ka,geb,erw:ka-geb,ist,am,von:S.me,grund:ist!==ka-geb?gr:''};if(geb>0)FIN[v].push(geZ={art:'Ausgabe',p:'PayPal-Gebühren',b:geb/100,zd:am,zw:'PayPal (einbehalten)',q:'Auszahlung laut Kontoauszug'});merke('PayPal-Auszahlung abgehakt',()=>{finWeg(geZ);ppAlt.forEach(x=>{x.pp='offen'});if(ppaA)PPA[v]=ppaA;else delete PPA[v];return true});toastUndo(ist===ka-geb?'Auszahlung abgehakt. Der Betrag stimmt.':'Auszahlung abgehakt. Achtung: '+cent(Math.abs(ist-(ka-geb)))+(ist<ka-geb?' weniger':' mehr')+' angekommen als erwartet.');render()}
+ else if(act==='kueb')kUeb(d.vn,d.ks);
+ else if(act==='kuebweg')kUebWeg(d.vn,d.ks);
  else if(act==='kfertig')kFertig(+d.va);
  else if(act==='kwauf')kWiederAuf(+d.va);
  else if(act==='belabl'){const b=BEL.find(x=>x.id===+d.id);if(!b||!darfIn('fi'))return;S.belAbl=S.belAbl===b.id?null:b.id;S.belKl=null;render()}
