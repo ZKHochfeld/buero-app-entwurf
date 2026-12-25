@@ -30,6 +30,11 @@ const elMerk=el=>({tag:el.tagName,id:el.id,ds:Object.assign({},el.dataset),txt:e
 function elFinde(m){const p=[...document.querySelectorAll('#app '+m.tag.toLowerCase())].filter(el=>(!m.id||el.id===m.id)&&!!el.closest('.tabbar')===m.leiste&&Object.keys(m.ds).every(k=>el.dataset[k]===m.ds[k])&&Object.keys(el.dataset).length===Object.keys(m.ds).length);
  return p.find(x=>m.txt===null||x.textContent.trim()===m.txt)||p[0]}
 // Wer ein Feld ändert und dann Tab drückt oder woanders hinklickt, löst zuerst „change“ aus. Baut das die Seite neu, liefe der Sprung oder Klick ins Leere.
+// Dateien (Sicherheitsprüfung 25.12.2026): nur Fotos und PDF. SVG und HTML können Programmcode enthalten und werden abgelehnt, bevor eine Ansicht sie bekommt.
+// Felder ohne Vorgabe (Anhang einer Nachricht) nehmen auch anderes, z. B. Word, aber nie SVG, HTML oder XML.
+const dateiFoto=fl=>/^(image\/(jpeg|png|webp|gif|heic|heif|avif|bmp)|application\/pdf)$/i.test(fl.type),dateiCode=fl=>/svg|html|xml$/i.test(fl.type)||/\.(svgz?|x?html?|xml|js|mjs)$/i.test(fl.name);
+function dateiOk(fl,frei){if(!dateiCode(fl)&&(frei||dateiFoto(fl)))return true;toast('Diese Datei geht hier nicht. Bitte ein Foto (JPG, PNG) oder ein PDF wählen.');return false}
+window.addEventListener('change',e=>{const el=e.target;if(!el||el.type!=='file'||!el.files||[...el.files].every(f=>dateiOk(f,!el.accept)))return;el.value='';e.stopImmediatePropagation()},true);
 document.addEventListener('change',()=>{eingAendert=true;setTimeout(()=>{eingAendert=false})},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');eingKlick=b?b.dataset.act:'';setTimeout(()=>{eingKlick=''});if(e.isTrusted)eingZiel=null},true);
 document.addEventListener('keydown',e=>{const el=document.activeElement;eingZiel=e.key==='Tab'&&!e.altKey&&!e.ctrlKey&&el&&$('#app').contains(el)?{tab:e.shiftKey?-1:1,el,m:elMerk(el)}:null},true);
