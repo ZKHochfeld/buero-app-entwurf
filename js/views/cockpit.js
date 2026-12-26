@@ -1,7 +1,8 @@
 // Ansicht: cockpit
 /* ---- Team-Cockpit, Dokumentregister und Betriebsnachweise (lokale Testdaten) ---- */
 const DOK_STATUS=['Entwurf','in Prüfung','freigegeben','unterschrieben','archiviert'];
-const eventVon=a=>{let x=a;while(x&&x.parent){x=A.find(y=>y.id===x.parent)}const e=x&&x.ev!=null?E[x.ev]:null;return e?e.t:(x&&x.t)||''};
+// Veranstaltung einer Aufgabe: aus dem Termin (auch vom Vorgang darüber), der Abendkasse oder der Werbung. Ohne Termin leer – vorher stand dann der Titel der Aufgabe im Filter (Özkan 26.12.2026)
+const eventVon=a=>{for(let x=a;x;x=x.parent!=null?A.find(y=>y.id===x.parent):null){const n=x.ev!=null?x.ev:x.evZu,e=n!=null?E[n]:VA_NR[(x.kasse&&x.kasse.va)||x.wbVa];if(e)return e.t}return ''};
 const besetzung=b=>{const z=M.filter(m=>m.b===b&&m.status==='aktiv');return {z:z.filter(m=>m.r==='zuständig').map(m=>m.p),v:z.filter(m=>m.r==='Vertretung').map(m=>m.p)}};
 const standTask=a=>a.fs==='erledigt'?'erledigt':a.blk?'blockiert':over(a)?'überfällig':a.fs==='arbeit'?'in Arbeit':'offen';
 const artTask=a=>a.typ||(a.wv?'Wiedervorlage':a.blk?'Risiko':a.rider?'Dokumentprüfung':a.art==='Büro'?'Aufgabe':a.art);

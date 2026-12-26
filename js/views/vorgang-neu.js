@@ -81,7 +81,7 @@ const NV_VA=b=>b==='va'||b==='ft';
 // Büro-Abläufe (Monatsabschluss, Neue Aushilfe …) nur im eigenen Bereich und nur, wenn man den Bereich sehen darf.
 const NV_VERANST=['ft','vm','va','kj'],nvErlaubt=v=>!!v&&canSee(v.b)&&(S.b?v.b===S.b:NV_VERANST.includes(v.b));
 function vNeu(){const vs=VL.filter(nvErlaubt);const sel=S.vorlage||(vs.length===1?vs[0].id:''),tit=S.b==='ft'?'Neuer Foodtruck-Einsatz':S.b&&!NV_VA(S.b)?'Neuer Vorgang aus Ablauf':'Neue Veranstaltung';
- return '<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="start">Aufgaben</button> › '+(S.b?'<button class="link" data-act="bereich" data-b="'+S.b+'">'+esc(bb(S.b).name)+'</button> › ':'')+tit+'</div><h1>'+tit+'</h1>'+
+ return '<div class="wrap"><div class="crumb">'+vonCrumb(S.neuVon,S.b)+' › '+tit+'</div><h1>'+tit+'</h1>'+
  (vs.length?'<form class="panel" data-form="neu" style="display:flex;flex-direction:column;gap:12px;max-width:560px"><div><div class="row" role="radiogroup" aria-label="Öffentlich oder privat" style="gap:10px">'+
  ['oeffentlich','privat'].map(k=>'<label style="flex:1;flex-direction:row;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600;color:var(--fg)"><input type="radio" name="nv-pub" value="'+k+'" required onchange="nvBst();nvNeuPruefen()" style="margin:0"> '+NV_REGEL[k].name+'</label>').join('')+
  '</div><p id="nv-pub-info" class="muted" style="margin:6px 0 0;font-size:.8125rem">Bitte wählen. Davon hängt ab, welcher Kalender und welche Aufgaben entstehen.</p></div>'+

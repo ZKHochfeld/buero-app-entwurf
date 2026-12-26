@@ -67,8 +67,16 @@ function prfFeld(a){const x=a.prf?PRFH.find(i=>i.id===a.prf):INV.find(i=>i.id===
  // Wer nicht in Haus und Technik ist, bekommt einen Hinweis statt einer leeren Aufgabe (Sackgassen-Suche 20.12.2026)
  if(!prfDarf())return '<section class="panel"><h3>Prüfung eintragen</h3><p class="muted" style="margin:0 0 6px;font-size:.875rem">'+esc(x.n)+(x.o?' · '+esc(x.o):'')+' · Prüftermin '+fdJ(x.pr)+'</p>'+(l?'<p style="margin:0 0 6px">'+l+'</p>':'')+'<p style="margin:0">Das Ergebnis trägt jemand aus <strong>Haus und Technik</strong> ein. Du kannst die Aufgabe abgeben oder dort um Hilfe bitten.</p></section>';
  return '<section class="panel"><h3>Prüfung eintragen</h3><p class="muted" style="margin:0 0 6px;font-size:.875rem">'+esc(x.n)+(x.o?' · '+esc(x.o):'')+' · Prüftermin '+fdJ(x.pr)+'</p>'+(l?'<p style="margin:0 0 6px">'+l+'</p>':'')+(open(a)?prfForm(x):'')+'</section>'}
+// Prüf-Aufgabe? Feste Dinge erkennt man an a.prf, egal wie die Aufgabe heißt; an Inventar-Geräten hängen auch andere Aufgaben (z. B. Rückgabe aus dem Verleih)
+const prfAufg=a=>!!a.prf||(a.inv!=null&&/^Prüfung fällig/.test(a.t));
+// „Erledigt“ reicht bei einer Prüfung nicht (Özkan 26.12.2026): Datum und Prüfer*in müssen ins Formular, sonst bleibt der Prüftermin überfällig. Das Speichern dort hakt die Aufgabe ab.
+function prfStatt(a){if(!prfAufg(a)||!open(a)||!(a.prf?PRFH.some(i=>i.id===a.prf):INV.some(i=>i.id===a.inv)))return false;
+ if(S.view!=='aufgabe'||S.a!==a.id)go('aufgabe',{a:a.id});else render();
+ const f=document.querySelector('.af form[data-form="prf"] [name="prf-w"]');
+ toast(!prfDarf()?'Das Ergebnis der Prüfung trägt jemand aus Haus und Technik ein. Erst damit ist die Aufgabe erledigt.':!f||f.disabled?'Erst „Ich mach das“ drücken, dann Prüfdatum und Prüfer*in eintragen.':'Bitte eintragen, wann und von wem geprüft wurde. Mit „Prüfung speichern“ ist die Aufgabe erledigt.');
+ if(f&&!f.disabled){f.scrollIntoView({block:'center'});f.focus({preventScroll:true})}return true}
 // Schon eine offene Aufgabe da, oder die für genau diesen Termin wurde bewusst abgesagt
-const prfSchon=(f,x)=>A.some(a=>a[f]===x.id&&/^Prüfung fällig/.test(a.t)&&(a.fs==='abgesagt'?a.frist===x.pr:a.fs!=='erledigt'));
+const prfSchon=(f,x)=>A.some(a=>a[f]===x.id&&prfAufg(a)&&(a.fs==='abgesagt'?a.frist===x.pr:a.fs!=='erledigt'));
 // Nr. 34 (R5-INV-02): läuft auch nach jedem Anlegen und Prüfen, rechnet mit heute + 14 Tage statt mit einem festen Datum
 // spaet: Aufruf nach dem Start (beim Laden sind open/now/fdJ noch nicht bereit)
 function pruefAufgaben(spaet){PRFH.filter(x=>x.pr<=dPlus(HEUTE,14)).forEach(x=>{if(prfSchon('prf',x))return;

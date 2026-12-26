@@ -47,7 +47,7 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
  k1({t:'Tontechnik',art:'Einsatz',ext:1,fach:'Ton',datum:tg,von:'17:30',bis:'23:30',frist:tg,notiz:'Extern: Kai Brandt, Honorar 150 € gegen Quittung.'});
  k1({t:'Abbau und Aufräumen',art:'Einsatz',p:'sam',z:'zugesagt',mit:['jona'],datum:tg,von:'23:00',bis:'23:59',frist:tg});
  T({t:t1+'Gage an Los Ejemplos überweisen',b:'fi',p:'alex',ev:e1.i,frist:'2026-11-28',ks:'Eigenveranstaltung',notiz:'Die Rechnung der Band liegt unter „Belege zu prüfen“. Vorher unter „Unterlagen zur Prüfung“ vergleichen, ob sie zum Vertrag passt.'});
- T({t:t1+'Gage für die Künstlersozialabgabe vormerken',b:'fi',p:'alex',frist:'2027-03-31',ks:'Eigenveranstaltung',notiz:'Gagen an Künstler*innen werden einmal im Jahr an die Künstlersozialkasse gemeldet. Ob der Verein abgabepflichtig ist, klärt die Steuerberatung.'});
+ T({t:t1+'Gage für die Künstlersozialabgabe vormerken',b:'fi',p:'alex',evZu:e1.i,frist:'2027-03-31',ks:'Eigenveranstaltung',notiz:'Gagen an Künstler*innen werden einmal im Jahr an die Künstlersozialkasse gemeldet. Ob der Verein abgabepflichtig ist, klärt die Steuerberatung.'});
  // Inventar, Verbrauch, Einkaufsliste
  [2,7].forEach(id=>INV.find(x=>x.id===id).res.push({d:tg,z:v1,p:'mira'},{d:'2026-12-12',z:v2,p:'mira'}));
  const bech=INV.find(x=>x.id===12);bech.m-=60;VB.push({inv:12,n:bech.n,m:60,va:v1,von:'sam',am:'15.11.',gemeldet:false});
@@ -81,6 +81,10 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
  const pk='Projekt Nachbarschaft (Fördermittel)';
  BEL.push({id:belId++,n:'Honorarrechnung Nr. 2026-07 (Kim)',betrag:150,teile:[{zweck:pk,va:VERANST[VERANST.length-1],b:150,fpos:'Honorare'}],bez:'Überweisung (Rechnung)',datei:'rechnung_kim_2026-07.pdf',von:'kim',am:'17.11.',eingang:'2026-11-17',st:'zu prüfen',hon:{nr:'2026-07',dat:'2026-11-16',zr:'Vorbereitung Erzählcafé, Oktober 2026',proj:pk,hv:'hv1'}});
  const par3=T({t:'Projekt Nachbarschaft: Erzählcafé am 10.12.',b:'fm',p:'sam',frist:'2026-12-10',fs:'arbeit',ks:pk,notiz:'Beispiel für eine Honorarkraft mit Zugang „Projekt“: Kim legt ihre Aufgaben selbst an. Das Team teilt ihr nichts zu und plant sie nicht ein.'});
+ // evZu = gehört zu diesem Termin, ohne selbst der Vorgang dazu zu sein (Filter „Veranstaltung“ in der Arbeitslage, Özkan 26.12.2026)
+ const evNr=(cal,d,re)=>{const e=E.find(x=>x.cal===cal&&x.d===d&&re.test(x.t));return e?e.i:null};
+ par3.evZu=evNr('rb','2026-12-10',/Erzählcafé/);
+ {const th=A.find(a=>a.t==='Theke beim Spieleabend');if(th)th.evZu=evNr('va','2026-11-19',/^Spieleabend$/)}
  const k3=o=>T(Object.assign({b:'fm',parent:par3.id,ks:pk},o));
  k3({t:'Ablauf und Gesprächsfragen vorbereiten',p:'kim',von:'kim',fs:'arbeit',frist:'2026-12-03',log:[{p:'kim',t:'Selbst angelegt',am:'18.11., 16:20'}]});
  k3({t:'Einladungen in der Nachbarschaft verteilen',frist:'2026-12-01'});
