@@ -179,7 +179,7 @@ const now=()=>{const d=new Date();return '19.11.2026, '+String(d.getHours()).pad
 // Ist ein Fenster (dialog.zfenster) offen, muss die Meldung darin liegen: Alles außerhalb ist dann verdeckt und nicht anklickbar
 function toastOben(el){const zf=document.querySelector('dialog.zfenster[open]'),ort=zf||document.body;if(el.parentNode!==ort)ort.appendChild(el);if(el.showPopover){try{el.hidePopover()}catch(e){}try{el.showPopover()}catch(e){}}document.documentElement.style.setProperty('--meldung',el.offsetHeight+24+'px')}
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('#toast');if(el&&!e.target.closest('button')){el.hidden=true;clearTimeout(toast.h)}});
-function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;toastOben(el);clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,Math.max(2600,t.length*70));if(fzJetzt)fzJetzt.t=t}
+function toast(t){t+=azAnhang();const el=$('#toast');el.textContent=t;el.hidden=false;toastOben(el);clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,Math.max(2600,t.length*70));if(fzJetzt)fzJetzt.t=t}
 // Nr. 37 (R6-BED-01, F26 a): Fehler beim Absenden stehen als feste rote Zeile im Formular statt nur kurz unten.
 // Erkennung: Es kam eine Meldung, aber die Seite wurde nicht neu gezeichnet – dann ist nichts gespeichert worden.
 let fzJetzt=null;
@@ -210,7 +210,7 @@ const aZust=x=>()=>[x.fs,x.p||'',x.z||'',x.ext?1:0,JSON.stringify(x.done||{})].j
 const aStand=x=>({fs:x.fs,p:x.p,z:x.z,ext:x.ext,ueb:x.ueb,abg:x.abg,done:x.done?Object.assign({},x.done):x.done});
 function aZurueck(x,s,was){Object.assign(x,s);logA(x,'Rückgängig gemacht: '+was)}
 // Meldung mit „Rückgängig“ für die zuletzt gemerkte Aktion; danach bleibt sie unter „Rückgängig“ erreichbar
-function toastUndo(t){const el=$('#toast'),h=HIST.find(x=>x.p===S.me);el.innerHTML=esc(t)+(h?' <button type="button" data-act="hundo" data-h="'+h.id+'" class="small" style="margin-left:10px">Rückgängig</button>':'');el.hidden=false;toastOben(el);clearTimeout(toast.h);
+function toastUndo(t){t+=azAnhang();const el=$('#toast'),h=HIST.find(x=>x.p===S.me);el.innerHTML=esc(t)+(h?' <button type="button" data-act="hundo" data-h="'+h.id+'" class="small" style="margin-left:10px">Rückgängig</button>':'');el.hidden=false;toastOben(el);clearTimeout(toast.h);
  // Nr. 57 (R6-BED-07): Meldung bleibt stehen, solange „Rückgängig“ den Fokus hat; wer mit der Tastatur arbeitet und dessen Fokus durch die Aktion verloren ging, landet auf „Rückgängig“
  const zu=()=>{if(el.contains(document.activeElement)){toast.h=setTimeout(zu,2000);return}el.hidden=true};toast.h=setTimeout(zu,10000);
  if(tastatur)setTimeout(()=>{const f=document.activeElement,b=el.querySelector('button');if(b&&!el.hidden&&(!f||f===document.body||f.id==='inhalt'||f.tagName==='H1'))b.focus({preventScroll:true})})}
@@ -273,7 +273,7 @@ const eTxt=x=>'„'+x.t+'“, '+fd(x.datum)+', '+x.von+'–'+x.bis;
 // p soll bei a als weitere Person dazu: bei Überschneidung nachfragen
 function mitFrag(p,a){const x=einsatzKonflikt(p,a)||mitKonflikt(p,a);if(!x)return true;const ich=p===S.me;
  return frag((ich?'Du bist':pn(p)+' ist')+' zu der Zeit schon eingeteilt: '+eTxt(x)+'. '+(ich?'Trotzdem hier mithelfen?':'Trotzdem hier dazunehmen?'))}
-function mitDazu(a,p){if(!a||!p||a.p===p||a.mit.includes(p)||!mitFrag(p,a))return;a.mit.push(p);logA(a,pn(p)+' dazugenommen');render()}
+function mitDazu(a,p){if(!a||!p||a.p===p||a.mit.includes(p)||!mitFrag(p,a)||!azOk(p,a))return;a.mit.push(p);logA(a,pn(p)+' dazugenommen');render()}
 function konfliktOk(t){const x=einsatzKonflikt(S.me,t);if(!x){const m=mitKonflikt(S.me,t);return !m||frag('Du hilfst zu der Zeit schon mit bei '+eTxt(m)+'. Trotzdem übernehmen?')}
  toast('Du hast zu der Zeit schon einen Einsatz: „'+x.t+'“, '+fd(x.datum)+', '+x.von+'–'+x.bis+'. Bitte erst dort absagen.');return false}
 function verfuegbar(p,a){

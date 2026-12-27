@@ -2,6 +2,7 @@
 document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.find(x=>x.id===S.a);
  if(d.cock){S.cock=S.cock||{};S.cock[d.cock]=el.value;render();return}
  if(d.docfilter!==undefined){S.docF=el.value;render();return}
+ if(d.act==='zanst'){const q=P.find(x=>x.id===d.p);if(!q||!isAdm(S.me))return;q.anst=ANST[el.value]?el.value:'';toast(q.name+': '+(ANST[q.anst]||'Mitarbeit noch nicht eingetragen')+'.');render();return}
  if(d.act==='zzus'||d.act==='zfach'){const q=P.find(x=>x.id===d.p);if(!q||!isAdm(S.me))return;if(d.act==='zfach'){q.fach=el.value;toast(q.name+': Einsatzbereich '+el.value+'.')}else{q[d.f]=el.checked;if(d.f==='zEin'&&el.checked&&!q.fach)q.fach='Theke';if(d.f==='zProj'&&el.checked&&!q.proj)q.proj=[];toast(q.name+(el.checked?' arbeitet jetzt auch ':' arbeitet nicht mehr ')+(d.f==='zEin'?'bei Einsätzen.':'in Projekten.'))}render();return}
  if(d.ausw){const q=pp();if(!q.id)return;q.ausw=d.ausw;toast(d.ausw==='bar'?'Standard: bar am Abend.':'Standard: Überweisung am Monatsende.');render();return}
  if(d.auswHeute){const t=A.find(x=>x.id===+d.auswHeute);if(!t||t.p!==S.me)return;if(el.value===(pp().ausw||'ueb'))delete t.ausw;else t.ausw=el.value;render();return}

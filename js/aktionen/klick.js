@@ -334,7 +334,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='hilfe'){const t=A.find(y=>y.id===+d.id),x=t&&t.hilfe[+d.i];if(!x)return;if(d.z==='hilft'&&t.p!==S.me&&!t.mit.includes(S.me)&&!mitFrag(S.me,t))return;x.st=d.z;
   if(d.z==='hilft'){if(t.p!==S.me&&!t.mit.includes(S.me))t.mit.push(S.me);logA(t,pn(S.me)+' hilft');toast('Danke! '+pn(x.von)+' bekommt sofort Bescheid. Du stehst jetzt bei „Weitere Personen“.')}
   else{logA(t,pn(S.me)+' kann gerade nicht helfen');toast(pn(x.von)+' bekommt sofort Bescheid und kann jemand anderen fragen.')}render()}
- else if(act==='nehmeId'){const t=A.find(x=>x.id===+d.id),st=aStand(t);if(!urlaubOk(t)||!konfliktOk(t))return;t.ext=null;t.p=S.me;t.z=isEinsatz(t)?'zugesagt':'';if(t.fs==='offen')t.fs='arbeit';logA(t,'Übernommen');merke('Übernommen: „'+t.t+'“',()=>aZurueck(t,st,'nicht mehr übernommen'),aZust(t));toastUndo('Übernommen. Steht jetzt unter „Meine Aufgaben“.');render()}
+ else if(act==='nehmeId'){const t=A.find(x=>x.id===+d.id),st=aStand(t);if(!urlaubOk(t)||!konfliktOk(t)||!azOk(S.me,t))return;t.ext=null;t.p=S.me;t.z=isEinsatz(t)?'zugesagt':'';if(t.fs==='offen')t.fs='arbeit';logA(t,'Übernommen');merke('Übernommen: „'+t.t+'“',()=>aZurueck(t,st,'nicht mehr übernommen'),aZust(t));toastUndo('Übernommen. Steht jetzt unter „Meine Aufgaben“.');render()}
  else if(act==='topfAlle'){S.topfAlle=!S.topfAlle;render()}
  else if(act==='dadel'){const i=DA.findIndex(x=>x.id===+d.id);if(i<0)return;const x=DA[i];
   if(!canDa(x)){toast('Entfernen darf, wer im Bereich '+bb(x.b).name+' mitmacht oder in Finanzen ist.');return}
@@ -343,7 +343,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='nehme'){const t=d.id?A.find(y=>y.id===+d.id):a,vor=t.p&&t.p!==S.me?t.p:'',st=aStand(t);if(!urlaubOk(t)||!konfliktOk(t))return;
   // Fremde Aufgabe: erst nachfragen, danach bekommt die bisherige Person einen Hinweis (Prüfung 03.12., Punkt 2)
   if(vor){if(!frag(pn(vor)+' arbeitet an „'+t.t+'“. Wirklich übernehmen? '+pn(vor)+' bekommt dann einen Hinweis.'))return;t.ueb={von:vor,an:S.me,am:now()}}
-  t.ext=null;t.p=S.me;t.z=isEinsatz(t)?'zugesagt':'';if(t.fs==='offen')t.fs='arbeit';logA(t,'Übernommen');merke('Übernommen: „'+t.t+'“'+(vor?' (vorher '+pn(vor)+')':''),()=>aZurueck(t,st,'nicht mehr übernommen'),aZust(t));toastUndo('Übernommen.');render()}
+  if(!azOk(S.me,t))return;t.ext=null;t.p=S.me;t.z=isEinsatz(t)?'zugesagt':'';if(t.fs==='offen')t.fs='arbeit';logA(t,'Übernommen');merke('Übernommen: „'+t.t+'“'+(vor?' (vorher '+pn(vor)+')':''),()=>aZurueck(t,st,'nicht mehr übernommen'),aZust(t));toastUndo('Übernommen.');render()}
  else if(act==='vgneu'){S.tagFenster=null;S.vgFrage=+d.ev;render();const x=document.querySelector('[data-act="vganlegen"]');if(x){x.scrollIntoView({block:'center'});x.focus()}}
  else if(act==='vgabbruch')render(); // CL-017: S.vgFrage ist oben schon gelöscht, die Seite muss nur neu gezeichnet werden
  else if(act==='vganlegen'){const e=E[+d.ev];S.vgFrage=null;let vo=vorgangEv(e);if(!vo){vo=T({ersteller:S.me,t:vgName(e)+' '+e.d.slice(8,10)+'.'+e.d.slice(5,7)+'.',b:evZiel(e)||'va',ev:e.i,frist:e.d,sammel:true,notiz:'Vorgang zum Kalendereintrag. Er gehört niemandem. Teilaufgaben ohne Person erscheinen unter „Aufgaben“ › „Mitmachen“.'});logA(vo,'Vorgang zum Kalendereintrag angelegt')}toast('Vorgang angelegt. Jetzt Teilaufgaben hinzufügen.');go('aufgabe',{a:vo.id,form:vo.bst?'':'bst'})}
@@ -355,6 +355,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   const ubT=ub.length?' Nicht übernommen, weil es sich überschneidet: '+ub.map(({k,x})=>'„'+k.t+'“ ('+k.von+'–'+k.bis+') mit „'+x.t+'“ ('+x.von+'–'+x.bis+')').join(', ')+'.':'';
   const nimm=ks.filter(k=>!isEinsatz(k)||gut.includes(k)),nE=nimm.filter(isEinsatz).length,nA=nimm.length-nE;if(!nimm.length){if(ub.length||gesp.length)toast('Nichts übernommen.'+(gesp.length?' An Urlaubstagen geht es nicht.':'')+ubT.replace('Nicht übernommen, weil es sich überschneidet','Es überschneidet sich'));return}
   if(!frag('Du übernimmst '+[nA?nA+(nA===1?' Aufgabe':' Aufgaben'):'',nE?nE+(nE===1?' Einsatz':' Einsätze'):''].filter(Boolean).join(' und ')+'.'+ubT.replace('Nicht übernommen','Nicht dabei')+(ub.length?' Den Rest übernehmen?':' Alles übernehmen?')))return;
+  if(!azOk(S.me,nimm.filter(isEinsatz)))return;
   const vor=nimm.map(k=>({k,p:k.p,z:k.z,fs:k.fs}));
   let n=0;nimm.forEach(k=>{k.p=S.me;if(isEinsatz(k))k.z='zugesagt';if(k.fs==='offen')k.fs='arbeit';logA(k,'Übernommen (Sammel)');n++});
   merke(n+' Teilaufgabe'+(n===1?'':'n')+' übernommen: „'+par.t+'“',()=>{vor.forEach(v=>{v.k.p=v.p;v.k.z=v.z;v.k.fs=v.fs;logA(v.k,'Sammel-Übernahme rückgängig')});return true},()=>vor.map(v=>aZust(v.k)()).join('#'));
@@ -365,7 +366,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='fest'){const e=E[+d.i];if(!e||!raumDarf())return;const k=rbKonflikt(e);if(k.length&&!frag('Achtung: '+e.o+' ist am '+fd(e.d)+' schon belegt: '+k.map(x=>x.t+' ('+x.von+'–'+(x.bis||'')+', '+(x.cal==='va'?'Veranstaltung':ST[x.st])+')').join('; ')+'. Trotzdem fest buchen?'))return;
   const st0=e.st,au0=e.ausn;e.st='fest';if(k.length)e.ausn={grund:'Trotz Überschneidung fest gebucht',wer:S.me,am:now()};merke('Fest gebucht: '+e.t,()=>{e.st=st0;e.ausn=au0;return true});toastUndo('Fest gebucht.');render()}
  else if(act==='rbab'){const e=E[+d.i];if(!e||e.cal!=='rb'||!raumDarf())return;if(!frag('Raumbelegung „'+e.t+'“ am '+fd(e.d)+' absagen? Der Raum ist dann wieder frei.'))return;const st0=e.st;e.st='abgesagt';merke('Raumbelegung abgesagt: '+e.t,()=>{e.st=st0;return true});toastUndo('Raumbelegung abgesagt, der Raum ist wieder frei.');render()}
- else if(act==='einNehme'){const t=A.find(x=>x.id===+d.id);if(t&&!urlaubOk(t))return;if(t&&!t.p&&!konfliktOk(t))return;if(t&&!t.p){t.p=S.me;t.z='zugesagt';t.abg=null;logA(t,'Übernommen');toast('Eingetragen. Danke!')}render()}
+ else if(act==='einNehme'){const t=A.find(x=>x.id===+d.id);if(t&&!urlaubOk(t))return;if(t&&!t.p&&(!konfliktOk(t)||!azOk(S.me,t)))return;if(t&&!t.p){t.p=S.me;t.z='zugesagt';t.abg=null;logA(t,'Übernommen');toast('Eingetragen. Danke!')}render()}
  else if(act==='fpanl'){if(!isAdm(S.me))return;const q=P.find(x=>x.id===d.p);if(!q)return;q.fpAnl=!q.fpAnl;toast(q.name+(q.fpAnl?' darf jetzt Förderprojekte anlegen.':' darf keine Förderprojekte mehr anlegen.'));render()}
 else if(act==='hkproj'){const q=P.find(x=>x.id===d.p),k=fpListe()[+d.k];if(!q||!k)return;q.proj=q.proj||[];const i=q.proj.indexOf(k);if(i<0)q.proj.push(k);else q.proj.splice(i,1);toast(q.name+(i<0?' gehört jetzt zu „'+fpKurz(k)+'“.':' gehört nicht mehr zu „'+fpKurz(k)+'“.'+(q.proj.length?'':' Jetzt ohne Förderprojekt.')));render()}
  else if(act==='zugang'){const q=P.find(x=>x.id===d.p),vor=zg(q.id);if(vor===d.z)return;
@@ -379,10 +380,10 @@ else if(act==='hkproj'){const q=P.find(x=>x.id===d.p),k=fpListe()[+d.k];if(!q||!
   // M03: selbst geänderte Zeiten, die stark vom Plan abweichen, vor dem Schicken bestätigen (gestempelte sind schon bestätigt)
   const zAuffOk=L=>{const x=L.filter(r=>r.auff&&(r.a.stk&&(r.a.stk.an||r.a.stk.ab)));return !x.length||frag('Bitte prüfen: '+x.map(r=>fd(r.a.datum)+' '+r.a.t+', '+r.an+'–'+r.ab+' Uhr: '+r.auff).join('; ')+'. Stimmen die Zeiten?')};
   // Nachtrag (Nr. 09): später fertige Einsätze als eigener Zettel; ein zurückgegebener Nachtrag wird ersetzt
-  if(d.nt){if(!alt||alt.st==='zurueck')return;const zl=zNeu(me,mon);if(!zl.length||!zAuffOk(zl))return;const ks=zNtKeys(me,mon),kz=ks.find(k=>ZETTEL[k].st==='zurueck'),nt=kz?ZETTEL[kz].nt:ks.length+1,k2=kz||key+'#'+nt,a0=ZETTEL[k2];
+  if(d.nt){if(!alt||alt.st==='zurueck')return;const zl=zNeu(me,mon);if(!zl.length||!zAuffOk(zl)||!azPauseOk(me,zl))return;const ks=zNtKeys(me,mon),kz=ks.find(k=>ZETTEL[k].st==='zurueck'),nt=kz?ZETTEL[kz].nt:ks.length+1,k2=kz||key+'#'+nt,a0=ZETTEL[k2];
    ZETTEL[k2]={p:me,mon,nt,zeilen:zl,am:now().slice(0,6),st:'eingereicht'};merke('Nachtrag '+zMonN(mon)+' an Personal geschickt',()=>{if(zSchon(k2))return false;if(a0)ZETTEL[k2]=a0;else delete ZETTEL[k2];return true});toastUndo('Nachtrag '+zMonN(mon)+' an Personal geschickt.');render();return}
   if(alt&&alt.st!=='zurueck')return;
-  const ko=zKommt(me,mon);if(ko.length&&!frag('Im '+zMonN(mon)+' '+(ko.length===1?'hast du noch einen Einsatz':'hast du noch '+ko.length+' Einsätze')+': '+ko.map(a=>fd(a.datum)+' '+a.t).join(', ')+'. Trotzdem jetzt schicken? '+(ko.length===1?'Den':'Die')+' kannst du danach als Nachtrag schicken.'))return;const zl=zDaten(me,mon).zl;if(!zAuffOk(zl))return;
+  const ko=zKommt(me,mon);if(ko.length&&!frag('Im '+zMonN(mon)+' '+(ko.length===1?'hast du noch einen Einsatz':'hast du noch '+ko.length+' Einsätze')+': '+ko.map(a=>fd(a.datum)+' '+a.t).join(', ')+'. Trotzdem jetzt schicken? '+(ko.length===1?'Den':'Die')+' kannst du danach als Nachtrag schicken.'))return;const zl=zDaten(me,mon).zl;if(!zAuffOk(zl)||!azPauseOk(me,zl))return;
   ZETTEL[key]={p:me,mon,zeilen:zl,am:now().slice(0,6),st:'eingereicht'};merke('Stundenzettel '+zMonN(mon)+' an Personal geschickt',()=>{if(zSchon(key))return false;if(alt)ZETTEL[key]=alt;else delete ZETTEL[key];return true});toast('Stundenzettel '+zMonN(mon)+' an Personal geschickt.');render()}
  else if(act==='lohnaus'){const z=ZETTEL[d.k];if(!z||z.st!=='bestaetigt'||z.aus||!darfIn('fi')||zBetrag(z)==null)return;z.aus={von:S.me,am:now().slice(0,6),d:HEUTE,b:zRest(z)};
   merke('Ausgezahlt: '+pn(z.p)+', '+zMonN(z.mon),()=>{delete z.aus;return true});toast('Als ausgezahlt vermerkt. '+pn(z.p)+' bekommt einen Hinweis.'+(zDoppel(z)?' Vermerk: '+DOPPEL_Z+'.':''));render()}
@@ -400,7 +401,7 @@ else if(act==='hkproj'){const q=P.find(x=>x.id===d.p),k=fpListe()[+d.k];if(!q||!
   stempeln(a,'an',now().slice(-5),false)}
  else if(act==='zusage'){const t=A.find(x=>x.id===+d.id);if(!t)return;
   if(d.z==='zugesagt'&&urlaubSperre(t)){toast('Am '+fd(t.datum)+' bist du laut Urlaubskalender abwesend. Zusagen geht nicht, bitte absagen.');return}
-  if(d.z==='zugesagt'&&(!t.p||t.p===S.me)&&!konfliktOk(t))return; // R3-PERS-02: nicht zwei Einsätze gleichzeitig
+  if(d.z==='zugesagt'&&(!t.p||t.p===S.me)&&(!konfliktOk(t)||(t.z!=='zugesagt'&&!azOk(S.me,t))))return; // R3-PERS-02: nicht zwei Einsätze gleichzeitig
   // Absagen: bei schon zugesagtem Einsatz erst nachfragen, danach 10 Sekunden „Rückgängig“ (Probelauf Ehrenamt mit Handy, 05.12.2026)
   if(d.z==='abgesagt'){const q='Einsatz „'+t.t+'“ am '+fd(t.datum)+' wirklich absagen? Die zuständige Person sieht das.';if(t.z==='zugesagt'){if(!frag(q))return;JA.delete(q)}
    const st=aStand(t);t.abg={von:t.p||S.me,abs:1};t.p='';t.z='';logA(t,'Einsatz abgesagt, Platz wieder frei');merke('Abgesagt: „'+t.t+'“',()=>aZurueck(t,st,'Absage zurückgenommen'),aZust(t));toastUndo('Abgesagt. Der Platz ist wieder frei, die zuständige Person sieht das.');render();return}

@@ -19,7 +19,7 @@
 
 <aside class="demo" aria-label="Hinweis zum Entwurf"><span class="demo-text"><span class="lang">Klick-Entwurf mit erfundenen Daten · nichts wird gespeichert · Neu laden setzt alles zurück</span><span class="kurz">Klick-Entwurf · erfundene Daten</span></span></aside>
 <div id="app"></div>
-<dialog id="frag" class="frag" aria-label="Rückfrage" aria-describedby="frag-t"><p id="frag-t"></p><div class="row"><button type="button" class="primary" data-act="fragja">Ja</button><button type="button" data-act="fragnein">Abbrechen</button></div></dialog>
+<dialog id="frag" class="frag" aria-label="Rückfrage" aria-describedby="frag-t"><p id="frag-t"></p><label id="frag-g" hidden>Begründung<textarea id="frag-gt" rows="2" maxlength="300" aria-describedby="frag-gf"></textarea><span id="frag-gf" class="muted" role="status"></span></label><div class="row"><button type="button" class="primary" data-act="fragja">Ja</button><button type="button" data-act="fragnein">Abbrechen</button></div></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite" popover="manual" hidden></div>
 
 <script src="js/lib/jsqr.js"></script>
@@ -27,6 +27,7 @@
 <script src="js/kern/grundlagen.js"></script>
 <script src="js/kern/module.js"></script>
 <script src="js/kern/zeit.js"></script>
+<script src="js/kern/arbeitszeit.js"></script>
 <script src="js/kern/pfad.js"></script>
 <script src="js/kern/render.js"></script>
 <script src="js/kern/eingaben.js"></script>

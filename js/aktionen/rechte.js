@@ -9,7 +9,7 @@ const rAdm=()=>isAdm(S.me),rPr=()=>wz()&&!modAus('oe'),rTeam=()=>!!S.me&&zg()===
 const rAbl=b=>rTeam()||(b==='bg'&&barTheke()),
  rAufg=t=>!!t&&!!S.me&&(rTeam()?!bb(t.b).s||darfIn(t.b):zg()==='einsatz'?barTheke()&&t.b==='bg':ownTask(t)),
  rNehme=d=>{const t=A.find(x=>x.id===+(d.id||S.a));return rAufg(t)||(!!t&&zg()==='einsatz'&&isEinsatz(t))};
-const RECHT_ACT={zugang:rAdm,hkproj:rAdm,bestaetigen:rAdm,areastatus:rAdm,docnew:rAdm,docnext:rAdm,docreview:rAdm,docsign:rAdm,
+const RECHT_ACT={zugang:rAdm,zanst:rAdm,hkproj:rAdm,bestaetigen:rAdm,areastatus:rAdm,docnew:rAdm,docnext:rAdm,docreview:rAdm,docsign:rAdm,
  fzok:rWz,fzende:rWz,fzweg:rWz,spgepostet:rPr,spok:rPr,spki:rPr,fpvnw:()=>fpDarf(),
  gkzdel:rBar,lagdel:rBar,ftek:rFt,ftidel:rFt,ftzdel:rFt,
  kmodus:rKasse,kmw:rKasse,kvon:rKasse,kum:rKasse,eknur:rEk,vbmeld:rTeam,

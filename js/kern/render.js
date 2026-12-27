@@ -36,10 +36,12 @@ function fokusIn(sel){const p=document.querySelector(sel);const b=p&&[...p.query
 // Rückfrage im eigenen Fenster statt Browser-„confirm“ (das hält die ganze Seite an und sieht je Browser anders aus).
 // Ablauf: frag() zeigt die Frage und bricht die Aktion erst einmal ab. Bei „Ja“ läuft derselbe Klick noch einmal, jetzt ist die Frage beantwortet.
 const JA=new Set();let fragOffen=null,fragNochmal=false,fragQuelle=null,fragForm=null;
-function frag(msg){if(JA.has(msg))return true;if(fragOffen)return false;
- fragOffen={msg,ds:fragQuelle,form:fragQuelle?null:fragForm};const dlg=document.getElementById('frag');document.getElementById('frag-t').textContent=msg;
- dlg.showModal();dlg.querySelector('[data-act="fragnein"]').focus();return false}
-function fragZu(ok){const f=fragOffen,dlg=document.getElementById('frag');fragOffen=null;if(dlg.open)dlg.close();if(!ok||!f)return;JA.add(f.msg);
+// fragGrund: wie frag, aber „Ja“ geht nur mit kurzer Begründung; gibt den Text zurück oder ''
+const GRUND=new Map();function fragGrund(msg){return frag(msg,true)?GRUND.get(msg)||'':''}
+function frag(msg,grund){if(JA.has(msg))return true;if(fragOffen)return false;
+ fragOffen={msg,grund:!!grund,ds:fragQuelle,form:fragQuelle?null:fragForm};document.getElementById('frag-g').hidden=!grund;document.getElementById('frag-gt').value='';document.getElementById('frag-gf').textContent='';const dlg=document.getElementById('frag');document.getElementById('frag-t').textContent=msg;
+ dlg.showModal();(grund?document.getElementById('frag-gt'):dlg.querySelector('[data-act="fragnein"]')).focus();return false}
+function fragZu(ok){const f=fragOffen,dlg=document.getElementById('frag');if(ok&&f&&f.grund){const g=document.getElementById('frag-gt'),t=g.value.trim();if(t.length<5){document.getElementById('frag-gf').textContent='Bitte kurz schreiben, warum.';g.focus();return}GRUND.set(f.msg,t)}fragOffen=null;if(dlg.open)dlg.close();if(!ok||!f)return;JA.add(f.msg);
  if(f.form){if(f.form.isConnected)f.form.requestSubmit();return}if(!f.ds){toast('Bitte noch einmal klicken.');return}
  const b=document.createElement('button');b.type='button';b.hidden=true;Object.assign(b.dataset,f.ds);document.body.appendChild(b);
  fragNochmal=true;try{b.click()}finally{fragNochmal=false;b.remove()}}
