@@ -322,7 +322,7 @@ const vlLaufend=()=>VERANST.find(v=>/laufender/.test(v))||VERANST[VERANST.length
 function vlRechnungAnlegen(v){if(!(+v.gebuehr>0)||v.rechnung)return;
  v.rechnung={nr:v.nr.replace(/^VL/,'RE-VL'),am:HEUTE,betrag:+v.gebuehr,bezahlt:''};
  const va=vlLaufend();if(FIN[va])FIN[va].push({art:'Einnahme',p:'Verleihgebühr '+v.nr+' ('+v.an+(v.org?', '+v.org:'')+')',b:+v.gebuehr,q:'Rechnung '+v.rechnung.nr+', noch offen'})}
-function vlFinGezahlt(v){const va=vlLaufend(),e=FIN[va]&&FIN[va].find(x=>x.p&&x.p.indexOf('Verleihgebühr '+v.nr+' ')===0);if(e){e.q='Rechnung '+v.rechnung.nr+', bezahlt am '+vlDatum(v.rechnung.bezahlt);e.zd=v.rechnung.bezahlt}}
+const vlFin=v=>Object.values(FIN).flat().filter(x=>!x.stoZu&&x.p&&x.p.indexOf('Verleihgebühr '+v.nr+' ')===0);
 // Meldung an Finanzen, wenn alles zurück ist – nur bei Gebühr oder Schaden/Verlust
 function vlFinanzMeldung(v){if(v.finGemeldet||v.status!=='zurück')return;
  const schad=v.posten.filter(p=>p.zZur==='beschädigt'||p.zZur==='fehlt');if(!(+v.gebuehr>0)&&!schad.length)return;
@@ -349,7 +349,7 @@ function vVlDruck(){const d=S.vlDruck||{},v=VLG.find(y=>y.nr===d.nr);if(!v)retur
    '<div class="vl-brief">'+vlKopf()+vlAn(v)+'<p class="vl-ort">Duisburg, '+vlDatum(HEUTE)+'</p><h1>Rückgabe-Bestätigung '+esc(v.nr)+'</h1><p style="white-space:pre-wrap">'+esc(t)+'</p>'+
    '<div class="vl-unt"><div><span></span>Für den Verein</div></div></div></div>';return h}
  if(d.art==='rechnung'){vlRechnungAnlegen(v);const r=v.rechnung;if(!r)return h+'</div><p>Für diesen Verleih ist keine Gebühr eingetragen.</p></div>';
-  h+=(r.bezahlt?'<span class="chip ok">bezahlt am '+vlDatum(r.bezahlt)+'</span>':'<button type="button" data-iact="vlbezahlt" data-nr="'+esc(v.nr)+'">Bar bezahlt / Geld ist da</button>')+'</div>'+
+  h+=zahlChip(r,vlFin(v))+(!zahlKnopf(r,vlFin(v))?'':'<button type="button" data-iact="vlbezahlt" data-nr="'+esc(v.nr)+'">Bar bezahlt / Geld ist da</button>')+'</div>'+
    (VL_STEUERHINWEIS?'':'<div class="box noprint"><p style="margin:0">Für Finanzen: Bitte einmal festlegen, ob ein Steuer-Hinweis auf die Rechnung muss. Bis dahin steht keiner drauf.</p></div>')+
    (v.adresse?'':'<form class="box warn noprint inline" data-iform="vladr" data-nr="'+esc(v.nr)+'"><label class="grow">Es fehlt die Anschrift des Leihers. Hier nachtragen:<textarea name="adr" rows="2" placeholder="Straße, PLZ Ort"></textarea></label><button>Speichern</button></form>')+
    '<div class="vl-brief">'+vlKopf()+vlAn(v)+'<p class="vl-ort">Duisburg, '+vlDatum(r.am)+'</p><h1>Rechnung '+esc(r.nr)+'</h1>'+
@@ -373,7 +373,7 @@ function vVlDruck(){const d=S.vlDruck||{},v=VLG.find(y=>y.nr===d.nr);if(!v)retur
  return h}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-iact]');if(!el)return;const a=el.dataset.iact,v=el.dataset.nr?VLG.find(y=>y.nr===el.dataset.nr):null;
  if((a==='vlschein'||a==='vlrechnung'||a==='vlrueckdruck')&&v){S.vlDruck={nr:v.nr,art:a==='vlschein'?'schein':a==='vlrechnung'?'rechnung':'rueck'};S.view='vldruck';render();scrollTo(0,0)}
- else if(a==='vlbezahlt'&&v&&v.rechnung){v.rechnung.bezahlt=HEUTE;vlFinGezahlt(v);toast('Als bezahlt vermerkt. Finanzen sieht es in der Übersicht.');render()}
+ else if(a==='vlbezahlt'&&v&&v.rechnung){if(zg()!=='team'){toast('Das kann nur das Team vermerken.');return}zahlDa(v.rechnung,vlFin(v));render()}
  else if(a==='vlkopie2'&&v){const t=vlErgText(v);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Text kopiert.'),()=>toast('Kopieren ging nicht. Bitte den Text markieren und kopieren.'))}});
 
 // Beispiel-Verleihe nur im Klick-Entwurf (Datei js/data/beispiel/verleih.js)

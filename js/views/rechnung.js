@@ -25,7 +25,7 @@ function reSummeHtml(r){const s=reSumme(r);return '<table class="vl-tab vl-summe
 function rechnungenHtml(){if(!darfIn('fi'))return '<p>Rechnungen sind nur für Finanzen sichtbar.</p>';const r=reHol();if(r&&r.st==='entwurf')return reFormHtml(r);
  let h=hilfe('rechn','<p class="sub">Hier schreibst du Rechnungen an andere: für Vermietung, Technik, Essen und alles Weitere. Jeder Posten hat seinen eigenen MwSt-Satz. Aus einer fertigen Rechnung macht die App eine E-Rechnung, also eine Datei, die das Buchhaltungsprogramm des Kunden direkt einlesen kann. <span class="nurentw">Nur im Entwurf</span> Die Beispielrechnung ist erfunden.</p>');
  h+='<div class="row" style="margin:12px 0"><button class="primary" data-ract="neu">Rechnung schreiben</button></div>';
- h+='<h2>Rechnungen</h2>'+(REN.length?'<section class="panel scroll"><table><thead><tr><th>Rechnung</th><th>Kunde</th><th>Datum</th><th>Betrag</th><th>Stand</th></tr></thead><tbody>'+REN.map(x=>'<tr><td><button class="go" data-ract="auf" data-id="'+x.id+'">'+esc(x.nr||'Entwurf')+'</button></td><td>'+esc(x.name||'–')+'</td><td>'+reDat(x.am)+'</td><td>'+eur(reSumme(x).brutto/100)+'</td><td>'+(x.st==='entwurf'?'<span class="chip">Entwurf</span>':x.bezahlt?'<span class="chip ok">bezahlt am '+reDat(x.bezahlt)+'</span>':x.bis<HEUTE?'<span class="chip warn">überfällig</span>':'<span class="chip">offen</span>')+'</td></tr>').join('')+'</tbody></table></section>':'<p class="muted">Noch keine Rechnung geschrieben.</p>');
+ h+='<h2>Rechnungen</h2>'+(REN.length?'<section class="panel scroll"><table><thead><tr><th>Rechnung</th><th>Kunde</th><th>Datum</th><th>Betrag</th><th>Stand</th></tr></thead><tbody>'+REN.map(x=>'<tr><td><button class="go" data-ract="auf" data-id="'+x.id+'">'+esc(x.nr||'Entwurf')+'</button></td><td>'+esc(x.name||'–')+'</td><td>'+reDat(x.am)+'</td><td>'+eur(reSumme(x).brutto/100)+'</td><td>'+(x.st==='entwurf'?'<span class="chip">Entwurf</span>':x.bezahlt||zahlWeg(reFin(x))?zahlChip(x,reFin(x)):x.bis<HEUTE?'<span class="chip warn">überfällig</span>':'<span class="chip">offen</span>')+'</td></tr>').join('')+'</tbody></table></section>':'<p class="muted">Noch keine Rechnung geschrieben.</p>');
  const v=RE_VEREIN,vf=(k,l)=>'<label>'+l+'<input data-rv="'+k+'" value="'+esc(v[k])+'"></label>';
  h+='<h2>Angaben des Vereins</h2><section class="panel"><div id="re-musterbox" class="box warn"'+(reMuster()?'':' hidden')+'><strong>Hier stehen noch Musterwerte.</strong> Bis die echten Nummern eingetragen sind, steht auf jeder Rechnung „MUSTER“.</div><div class="vl-grid">'+vf('stnr','Steuernummer')+vf('ustid','Umsatzsteuer-ID (falls vorhanden)')+vf('reg','Vereinsregister-Nummer')+'</div><p class="muted" style="font-size:.8125rem">Eine E-Rechnung braucht die Steuernummer und die Registernummer, oder die Umsatzsteuer-ID.</p></section>';return h}
 
@@ -55,7 +55,7 @@ function reFormHtml(r){const f=reFehlt(r),null0=r.pos.some(p=>p.s==='0');
 function vReDruck(){const r=reHol();if(!darfIn('fi')||!r)return '<div class="wrap"><h1>Rechnung nicht gefunden</h1><button data-act="bereich" data-b="fi" data-t="rechnungen">Zu den Rechnungen</button></div>';
  const ent=r.st==='entwurf',v=RE_VEREIN,eh=k=>(RE_EINH.find(x=>x[0]===k)||['',''])[1];
  let h='<div class="wrap zettel"><div class="crumb noprint"><button class="link" data-act="nav" data-v="bereiche">Bereiche</button> › <button class="link" data-ract="liste">Rechnungen</button></div><div class="row noprint" style="margin:12px 0;gap:8px;flex-wrap:wrap">'+
- (ent?'<button class="primary" data-ract="auf" data-id="'+r.id+'">Weiter bearbeiten</button>':'<button class="primary" data-ract="xml">E-Rechnung herunterladen</button><button data-ract="papier">Drucken / als PDF</button>'+(r.bezahlt?'<span class="chip ok">bezahlt am '+reDat(r.bezahlt)+'</span>':'<button data-ract="bezahlt">Geld ist da</button>'))+'</div>';
+ (ent?'<button class="primary" data-ract="auf" data-id="'+r.id+'">Weiter bearbeiten</button>':'<button class="primary" data-ract="xml">E-Rechnung herunterladen</button><button data-ract="papier">Drucken / als PDF</button>'+(zahlChip(r,reFin(r))+(!zahlKnopf(r,reFin(r))?'':'<button data-ract="bezahlt">Geld ist da</button>')))+'</div>';
  if(!ent&&!reMailOk(r))h+='<div class="box warn noprint"><label>Für die E-Rechnung fehlt die E-Mail des Kunden<input type="email" data-re="mail" value="'+esc(r.mail)+'"></label></div>';
  if(!ent)h+='<p class="muted noprint" style="font-size:.8125rem">Die E-Rechnung ist eine XML-Datei (Format XRechnung). Sie ist für das Buchhaltungsprogramm gedacht und sieht beim Öffnen wie Code aus. Das PDF zeigt dasselbe lesbar.</p>';
  return h+'<div class="vl-brief re-brief">'+vlKopf()+(ent||reMuster()?'<p class="re-muster">'+(ent?'ENTWURF':'MUSTER')+' – keine gültige Rechnung</p>':'')+
@@ -69,7 +69,20 @@ function vReDruck(){const r=reHol();if(!darfIn('fi')||!r)return '<div class="wra
 function reFertig(r){if(r.st!=='entwurf'||reFehlt(r).length)return false;const j=r.am.slice(0,4),n=REN.filter(x=>x.nr.startsWith('RE-'+j+'-')).reduce((m,x)=>Math.max(m,+x.nr.slice(8)),0)+1;
  r.nr='RE-'+j+'-'+String(n).padStart(4,'0');r.topf=reTopf(r);r.st='fertig';
  if(r.va&&FIN[r.va])reZeilen(r).forEach(x=>FIN[r.va].push({art:'Einnahme',p:'Rechnung '+r.nr+' ('+r.name+')',b:x.c/100,topf:r.topf,...(x.sph?{sph:x.sph}:{}),q:'Rechnung '+r.nr+', noch offen',mw:x.s==='0'?'steuerfrei':x.s+' %',re:r.id}));return true}
-function reBezahlt(r){r.bezahlt=HEUTE;Object.values(FIN).forEach(L=>L.forEach(x=>{if(x.re===r.id&&!x.stoZu){x.zd=HEUTE;x.q='Rechnung '+r.nr+', bezahlt am '+reDat(HEUTE)}}))}
+// „Geld ist da“ bei Rechnung und Verleihgebühr (Geld-Test, Özkan 27.12.2026): nur an der gültigen Buchung, mit Name und Rückgängig.
+// o = Rechnung oder v.rechnung, Z = alle Zeilen dazu unter Einnahmen (auch stornierte und wieder gebuchte)
+const reFin=r=>Object.values(FIN).flat().filter(x=>x.re===r.id&&!x.stoZu);
+const zahlStorno=Z=>Z.filter(x=>x.sto&&!x.neuAls),zahlWeg=Z=>zahlStorno(Z).length>0&&!Z.some(x=>!x.sto),
+ // bezahlt, aber eine Zeile ist noch offen: ein Teil-Storno wurde erst nach dem Bezahlen zurückgenommen
+ zahlRest=(o,Z)=>!!o.bezahlt&&Z.some(x=>!x.sto&&!x.zd),zahlKnopf=(o,Z)=>(!o.bezahlt||zahlRest(o,Z))&&!zahlWeg(Z);
+function zahlChip(o,Z){return (o.bezahlt?'<span class="chip ok">bezahlt am '+reDat(o.bezahlt)+(o.bezVon?', vermerkt von '+esc(pn(o.bezVon)):'')+'</span>':'')+(zahlRest(o,Z)?' <span class="chip warn">Rest offen</span>':'')+(zahlStorno(Z).length?' <span class="chip warn">'+(zahlWeg(Z)?'Einnahme storniert':'Einnahme teilweise storniert')+'</span>':'')}
+function zahlDa(o,Z){if(o.bezahlt&&!zahlRest(o,Z))return false;const L=Z.filter(x=>!x.sto&&!x.zd),vor=[o.bezahlt,o.bezVon],weg=zahlStorno(Z);
+ if(zahlWeg(Z)){toast('Die Einnahme zu '+o.nr+' ist storniert. Ist das Geld trotzdem gekommen, bitte Finanzen Bescheid geben: Dort das Storno zurücknehmen oder neu eintragen.');return false}
+ if(weg.length&&!frag('Von '+o.nr+' ist ein Teil storniert. Als Einnahme zählen nur '+cent(L.reduce((s,x)=>s+Math.round(x.b*100),0))+'. Ist genau so viel Geld gekommen?'))return false;
+ const am=HEUTE,alt=L.map(x=>[x,x.zd||'',x.q]);o.bezahlt=am;o.bezVon=S.me;L.forEach(x=>{finAend(x,'zd',am);x.q='Rechnung '+o.nr+', bezahlt am '+reDat(am)+', vermerkt von '+pn(S.me)});
+ merke(o.nr+' bezahlt',()=>{const J=alt.map(([x,zd,q])=>[finAkt(x),zd,q]);if(J.some(([x])=>x.sto||x.zd!==am)){toast('Die Buchung zu '+o.nr+' wurde inzwischen storniert oder geändert. Bitte Finanzen fragen.');return false}
+  J.forEach(([x,zd,q])=>{finAend(x,'zd',zd,true);x.q=q});o.bezahlt=vor[0];if(vor[1])o.bezVon=vor[1];else delete o.bezVon;return true});
+ toastUndo(o.nr+' ist als bezahlt vermerkt.');return true}
 
 // Die Rechnung in der Form, die das Hilfsprogramm e-invoice-eu versteht
 function reDaten(r){const s=reSumme(r),v=RE_VEREIN,T={'cac:TaxScheme':{'cbc:ID':'VAT'}},E=(k,c)=>({[k]:(c/100).toFixed(2),[k+'@currencyID']:'EUR'}),kat=x=>x==='0'?'E':'S';
@@ -102,7 +115,7 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
  else if(a==='druck')zeig('redruck',r.id);
  else if(a==='papier')window.print();
  else if(a==='xml')reHerunter(r);
- else if(a==='bezahlt'&&!ent&&!r.bezahlt){reBezahlt(r);toast(r.nr+' ist bezahlt.');render()}
+ else if(a==='bezahlt'&&!ent){fragQuelle={ract:'bezahlt'};zahlDa(r,reFin(r));fragQuelle=null;render()}
  else if(a==='posneu'&&ent){r.pos.push({n:'',m:1,e:'C62',p:'',s:''});render()}
  else if(a==='posweg'&&ent){r.pos.splice(+el.dataset.i,1);render()}
  else if(a==='fertig'&&ent){if(reFertig(r)){toast(r.nr+' ist fertig.');zeig('redruck',r.id)}}

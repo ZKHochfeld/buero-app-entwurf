@@ -109,6 +109,10 @@ function kFertig(i){const v=VERANST[i],k=KASSE[v];if(!k)return;if(k.fertig){toas
  const minus=akt.filter(s=>r[s].ein<0&&!r[s].dt);if(minus.length){toast('Kasse im Minus: '+minus.map(s=>KS2[s]+' '+cent(r[s].ein)).join(', ')+'. Bitte noch einmal zählen oder im Feld „Erklärung“ kurz schreiben, warum Geld fehlt.');return}
  const ohneErkl=akt.filter(s=>{const so=kSoll(v,s);return so&&r[s].ein!==so.c&&!(k[s].diffTxt||'').trim()});if(ohneErkl.length){toast('Bar-Soll und Zählung weichen ab ('+ohneErkl.map(s=>KS2[s]).join(', ')+'). Bitte die Differenz kurz erklären.');return}
  if(!k.um){toast('Bitte eintragen, um wie viel Uhr gezählt wurde.');return}
+ // Weniger gezählt, als vorher ausgegeben war (z. B. nach dem Wiederöffnen): nachfragen, bevor das Kassenbuch der Einnahmenkasse unter 0 € geht
+ {const dd=dealVon(v),d=kbTag(vaDatum(v)||HEUTE,'ein'),gage=dd&&dd.dtyp==='garantie'&&dd.zweg==='bar'&&r.abend?Math.max(0,Math.round(bandAnteil(dd,r.abend.ges/100)*100)-(dd.vsdat?Math.round((+dd.vorsch||0)*100):0)):0,band=k.modus==='band_aus'&&r.abend?Math.max(0,r.abend.ges):0,
+  c=akt.reduce((t,s)=>{const x=r[s];return t+x.e+x.raus-(k[s].ueb?0:x.a)-x.rein},0)-gage-band,tief=kbMin(d,'ein',[{d,c}]);
+  if(c<0&&tief<0&&!frag('Nach dieser Abrechnung stünde die Einnahmenkasse laut Kassenbuch bei '+cent(tief)+', also weniger als 0 €. Bitte noch einmal zählen. Stimmt alles? Dann trotzdem abschließen.'))return}
  // Fortlaufende Nummer je Jahr; bleibt erhalten, wenn die Abrechnung wieder geoeffnet wird
  if(!k.nr){const j=HEUTE.slice(0,4),n=Object.values(KASSE).filter(x=>x&&x.nr&&x.nr.startsWith(j+'-')).length+1;k.nr=j+'-'+String(n).padStart(3,'0')}
  k.fertig={von:k.von,um:k.um,am:now()};const wer=pn(k.von),gg=[];const finVor=FIN[v].slice(),vdVor=VD[v]?{gage:VD[v].gage,gaeste:VD[v].gaeste,gtyp:VD[v].gtyp}:null,tVor=A.filter(t=>t.kasse&&t.kasse.va===v&&open(t)).map(t=>[t.id,t.fs]);
