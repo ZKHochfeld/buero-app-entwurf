@@ -81,7 +81,9 @@ const cent=c=>eur(c/100);
 const stLbl=c=>c>=500?(c/100)+' € (Schein)':c>=100?(c/100)+' € (Münze)':c+' Cent';
 function kSum(o){return STUECK.reduce((s,c)=>s+c*(+o[c]||0),0)}
 // Geld rein/raus waehrend des Abends (z. B. Wechselgeld nachgelegt, Scheine in den Tresor) ist keine Einnahme und keine Ausgabe, wird aber verrechnet
-function kCalc(k){const a=kSum(k.a),e=kSum(k.e),aus=k.aus.reduce((s,x)=>s+x.c,0),karte=k.karte||0,rein=k.rein||0,raus=k.raus||0,ein=e-a+aus-rein+raus;return {a,e,aus,karte,rein,raus,ein,ges:ein+karte,getr:k.getr}}
+// IBAN mit Prüfziffer (Prüfbericht F11): Buchstaben werden zu Zahlen, der Rest beim Teilen durch 97 muss 1 sein. Deutsche IBANs haben 22 Stellen.
+function ibanOk(i){if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(i)||(i.startsWith('DE')&&!/^DE\d{20}$/.test(i)))return false;let r=0;for(const z of i.slice(4)+i.slice(0,4))for(const c of String(parseInt(z,36)))r=(r*10+ +c)%97;return r===1}
+function kCalc(k){const a=kSum(k.a),e=kSum(k.e),aus=k.aus.reduce((s,x)=>s+x.c,0),karte=k.karte||0,rein=k.rein||0,raus=k.raus||0,ein=e-a+aus-rein+raus;return {a,e,aus,karte,rein,raus,ein,ges:ein+karte,getr:k.getr,dt:(k.diffTxt||'').trim()}}
 // Nach jeder Veranstaltung: Übersicht bei Finanzen und Aufgabe „Kasse abrechnen“ von selbst anlegen
 function vaName(e){const dt=new Date(e.d+'T12:00:00');return e.t+' ('+TAGE[(dt.getDay()+6)%7]+' '+e.d.slice(8)+'.'+e.d.slice(5,7)+'.)'}
 // F-04 (23.12.2026): Jede Veranstaltung hat eine feste Nummer (e.vid, z. B. „VA-0007“), die beim Verschieben und Umbenennen gleich bleibt.
@@ -257,14 +259,22 @@ function urlaubOk(t){if(urlaubSperre(t)){toast('Am '+fd(t.datum)+' bist du laut 
 // Zwei Einsätze gleichzeitig (R3-PERS-02, Özkan 20.12.2026, Weg A = Sperre): gleiche Person, Zeiten überschneiden sich, auch über Mitternacht.
 // mitAnfrage: auch Einsätze zählen, für die die Person erst angefragt ist (für „Wer kann?“)
 function einsatzKonflikt(p,a,mitAnfrage){if(!p||!isEinsatz(a)||!a.von)return null;const s=x=>({d:x.datum,von:x.von,bis:x.bis});
- return A.find(x=>x!==a&&x.p===p&&isEinsatz(x)&&x.von&&(x.z==='zugesagt'||(mitAnfrage&&x.z==='angefragt'))&&ueberlapp(s(x),s(a)))||null}
+ return A.find(x=>x!==a&&x.p===p&&isEinsatz(x)&&x.von&&x.fs!=='abgesagt'&&(x.z==='zugesagt'||(mitAnfrage&&x.z==='angefragt'))&&ueberlapp(s(x),s(a)))||null}
 // Zusage ersetzen (Nr. 06 / R3-PERS-01, Özkan 20.12.2026, F10 b): nur mit Rückfrage, Hinweis an die Person, „Rückgängig“; wer schon gestempelt hat, bleibt drin
 function ersatzOk(a,neuN){const vor=a.p?pn(a.p):a.ext?(EX.find(x=>x.id===a.ext)||{}).n:'';
  if(a.p&&a.stz&&a.stz.an){toast(vor+' hat für diesen Einsatz schon gestempelt. Austauschen geht nicht mehr, sonst fehlt die Zeit im Stundenzettel. Bitte mit '+vor+' klären.');return null}
  if(a.z!=='zugesagt'||!vor)return {};
  if(!frag(vor+' hat zugesagt. Wirklich stattdessen '+neuN+' anfragen?'+(a.p?' '+vor+' ist dann nicht mehr eingeplant und bekommt einen Hinweis.':'')))return null;
  return {vor,p:a.p||''}}
-function konfliktOk(t){const x=einsatzKonflikt(S.me,t);if(!x)return true;
+// Weitere Personen (Prüfbericht S2, Özkan 27.12.2026, Weg B = nachfragen): Wer irgendwo mithilft, gilt dort als belegt. Eintragen bleibt nach Rückfrage möglich.
+function mitKonflikt(p,a){if(!p||!isEinsatz(a)||!a.von)return null;const s=x=>({d:x.datum,von:x.von,bis:x.bis});
+ return A.find(x=>x!==a&&x.p!==p&&(x.mit||[]).includes(p)&&isEinsatz(x)&&x.von&&x.fs!=='abgesagt'&&ueberlapp(s(x),s(a)))||null}
+const eTxt=x=>'„'+x.t+'“, '+fd(x.datum)+', '+x.von+'–'+x.bis;
+// p soll bei a als weitere Person dazu: bei Überschneidung nachfragen
+function mitFrag(p,a){const x=einsatzKonflikt(p,a)||mitKonflikt(p,a);if(!x)return true;const ich=p===S.me;
+ return frag((ich?'Du bist':pn(p)+' ist')+' zu der Zeit schon eingeteilt: '+eTxt(x)+'. '+(ich?'Trotzdem hier mithelfen?':'Trotzdem hier dazunehmen?'))}
+function mitDazu(a,p){if(!a||!p||a.p===p||a.mit.includes(p)||!mitFrag(p,a))return;a.mit.push(p);logA(a,pn(p)+' dazugenommen');render()}
+function konfliktOk(t){const x=einsatzKonflikt(S.me,t);if(!x){const m=mitKonflikt(S.me,t);return !m||frag('Du hilfst zu der Zeit schon mit bei '+eTxt(m)+'. Trotzdem übernehmen?')}
  toast('Du hast zu der Zeit schon einen Einsatz: „'+x.t+'“, '+fd(x.datum)+', '+x.von+'–'+x.bis+'. Bitte erst dort absagen.');return false}
 function verfuegbar(p,a){
  if(abwesend(p,a.datum))return {ok:false,txt:'abwesend'};
@@ -275,7 +285,8 @@ function verfuegbar(p,a){
  if(!vs.length)return {ok:false,txt:'keine Zeit eingetragen'};
  const v=vs.find(x=>!(x.b||[]).length||x.b.includes(a.b));
  if(!v)return {ok:false,txt:'möchte lieber: '+[...new Set(vs.flatMap(x=>x.b))].filter(k=>!modAus(k)).map(k=>bb(k).name).join(', ')};
- return {ok:true,txt:(v.art==='fest'?'Feste Zeit':'Kann einspringen')+((v.b||[]).length?' · '+bb(a.b).name:''),rang:((v.b||[]).length?0:2)+(v.art==='fest'?0:1)};
+ const mk=mitKonflikt(p,a);
+ return {ok:true,txt:(mk?'hilft schon mit '+mk.von+'–'+mk.bis+' ('+esc(mk.t)+') · ':'')+(v.art==='fest'?'Feste Zeit':'Kann einspringen')+((v.b||[]).length?' · '+bb(a.b).name:''),rang:((v.b||[]).length?0:2)+(v.art==='fest'?0:1)};
 }
 // Titel ohne vorangestellten Raum („Saal: Chorprobe“ → „Chorprobe“), wenn der Raum schon daneben steht
 const ohneRaum=e=>e.o&&e.t.indexOf(e.o+': ')===0?e.t.slice(e.o.length+2):e.t;

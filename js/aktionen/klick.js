@@ -179,6 +179,9 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='kausdel'){const L=KASSE[VERANST[+d.va]][d.ks].aus,x=L[+d.j];if(x)wegUndo(L,d.j,'Ausgabe aus der Kasse entfernt: '+x.p)}
  else if(act==='ppok'){const v=VERANST[+d.va],w=id=>(document.getElementById(id+d.va)||{}).value||'',geb=Math.round((+w('pp-')||0)*100),istS=w('pp-ist-'),am=w('pp-am-');
   if(istS===''||!am){toast('Bitte eintragen, wie viel auf dem Konto angekommen ist und wann (Kontoauszug).');return}
+  // Prüfbericht F7: keine negative Gebühr, keine Auszahlung in der Zukunft
+  if(geb<0){toast('Die Gebühr kann nicht negativ sein. Bitte ohne Minus eintragen.');return}
+  if(am>HEUTE){toast('Das Datum '+fdJ(am)+' liegt in der Zukunft. Bitte den Tag vom Kontoauszug eintragen.');return}
   const ka=FIN[v].filter(x=>x.pp==='offen').reduce((s,x)=>s+Math.round(x.b*100),0),ist=Math.round((+istS||0)*100),gr=w('pp-gr-').trim();
   if(geb>ka){toast('Die Gebühr ist höher als der Kartenumsatz ('+cent(ka)+'). Bitte die Gebühr prüfen.');return}
   if(ist!==ka-geb&&!gr){toast('Angekommen sind '+cent(Math.abs(ist-(ka-geb)))+(ist<ka-geb?' weniger':' mehr')+' als erwartet ('+cent(ka-geb)+'). Bitte Gebühr und Betrag prüfen oder den Grund eintragen.');return}
@@ -323,7 +326,8 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='zxdel'){wegUndo(dl(E[+d.ev]).zx,d.k)}
  else if(act==='bmail'){const x=dl(E[+d.ev]);toast('Nur im Entwurf: Es wird nichts gesendet. In der echten App wird daraus ein PDF. Es geht erst nach deiner Freigabe'+(S.bt==='info'&&x.mail?' an '+x.mail:S.bt==='technik'?' an die Tontechnik':'')+' raus.')}
  else if(act==='vertrag'){S.vfass=null;const x=dl(E[+d.ev]);if(!x.vnr){x.vnr=String(++vnr).padStart(5,'0');x.vdat=HEUTE}if(x.vstat==='keiner')x.vstat='entwurf';go('vertrag',{ev:+d.ev,vo:''})}
- else if(act==='hilfe'){const t=A.find(y=>y.id===+d.id),x=t&&t.hilfe[+d.i];if(!x)return;x.st=d.z;
+ else if(act==='mitja')mitDazu(A.find(x=>x.id===+d.id),d.p); // „Ja“ auf die Rückfrage aus dem Auswahlfeld „Weitere Personen“
+ else if(act==='hilfe'){const t=A.find(y=>y.id===+d.id),x=t&&t.hilfe[+d.i];if(!x)return;if(d.z==='hilft'&&t.p!==S.me&&!t.mit.includes(S.me)&&!mitFrag(S.me,t))return;x.st=d.z;
   if(d.z==='hilft'){if(t.p!==S.me&&!t.mit.includes(S.me))t.mit.push(S.me);logA(t,pn(S.me)+' hilft');toast('Danke! '+pn(x.von)+' bekommt sofort Bescheid. Du stehst jetzt bei „Weitere Personen“.')}
   else{logA(t,pn(S.me)+' kann gerade nicht helfen');toast(pn(x.von)+' bekommt sofort Bescheid und kann jemand anderen fragen.')}render()}
  else if(act==='nehmeId'){const t=A.find(x=>x.id===+d.id),st=aStand(t);if(!urlaubOk(t)||!konfliktOk(t))return;t.ext=null;t.p=S.me;t.z=isEinsatz(t)?'zugesagt':'';if(t.fs==='offen')t.fs='arbeit';logA(t,'Übernommen');merke('Übernommen: „'+t.t+'“',()=>aZurueck(t,st,'nicht mehr übernommen'),aZust(t));toastUndo('Übernommen. Steht jetzt unter „Meine Aufgaben“.');render()}
@@ -342,12 +346,15 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='nehmealle'){const par=A.find(y=>y.id===+d.id),ks=A.filter(k=>k.parent===par.id&&open(k)&&!k.p&&!k.ext),gesp=ks.filter(urlaubSperre),fr=ks.filter(k=>!isEinsatz(k)&&k.frist&&abwesend(S.me,k.frist));
   if(fr.length&&!frag(fr.length+(fr.length===1?' Teilaufgabe hat':' Teilaufgaben haben')+' eine Frist in deinem Urlaub. Trotzdem alle übernehmen?'))return;
   // 08.12.2026: immer kurz nachfragen, danach Rückgängig anbieten
-  const nimm=ks.filter(k=>!gesp.includes(k)),nE=nimm.filter(isEinsatz).length,nA=nimm.length-nE;if(!nimm.length)return;
-  if(!frag('Du übernimmst '+[nA?nA+(nA===1?' Aufgabe':' Aufgaben'):'',nE?nE+(nE===1?' Einsatz':' Einsätze'):''].filter(Boolean).join(' und ')+'. Alles übernehmen?'))return;
+  // Prüfbericht S1 (Özkan 27.12.2026): übernehmen, was passt. Geprüft wird gegen eigene Einsätze und gegen die anderen hier; der frühere hat Vorrang.
+  const ub=[],gut=[];ks.filter(k=>!gesp.includes(k)&&isEinsatz(k)).sort((x,y)=>(x.datum+(x.von||'')).localeCompare(y.datum+(y.von||''))).forEach(k=>{const s=x=>({d:x.datum,von:x.von,bis:x.bis}),x=einsatzKonflikt(S.me,k)||mitKonflikt(S.me,k)||gut.find(y=>k.von&&y.von&&ueberlapp(s(y),s(k)));if(x)ub.push({k,x});else gut.push(k)});
+  const ubT=ub.length?' Nicht übernommen, weil es sich überschneidet: '+ub.map(({k,x})=>'„'+k.t+'“ ('+k.von+'–'+k.bis+') mit „'+x.t+'“ ('+x.von+'–'+x.bis+')').join(', ')+'.':'';
+  const nimm=ks.filter(k=>!isEinsatz(k)||gut.includes(k)),nE=nimm.filter(isEinsatz).length,nA=nimm.length-nE;if(!nimm.length){if(ub.length||gesp.length)toast('Nichts übernommen.'+(gesp.length?' An Urlaubstagen geht es nicht.':'')+ubT.replace('Nicht übernommen, weil es sich überschneidet','Es überschneidet sich'));return}
+  if(!frag('Du übernimmst '+[nA?nA+(nA===1?' Aufgabe':' Aufgaben'):'',nE?nE+(nE===1?' Einsatz':' Einsätze'):''].filter(Boolean).join(' und ')+'.'+ubT.replace('Nicht übernommen','Nicht dabei')+(ub.length?' Den Rest übernehmen?':' Alles übernehmen?')))return;
   const vor=nimm.map(k=>({k,p:k.p,z:k.z,fs:k.fs}));
   let n=0;nimm.forEach(k=>{k.p=S.me;if(isEinsatz(k))k.z='zugesagt';if(k.fs==='offen')k.fs='arbeit';logA(k,'Übernommen (Sammel)');n++});
   merke(n+' Teilaufgabe'+(n===1?'':'n')+' übernommen: „'+par.t+'“',()=>{vor.forEach(v=>{v.k.p=v.p;v.k.z=v.z;v.k.fs=v.fs;logA(v.k,'Sammel-Übernahme rückgängig')});return true},()=>vor.map(v=>aZust(v.k)()).join('#'));
-  toastUndo(n+' Teilaufgabe'+(n===1?'':'n')+' übernommen.'+(gesp.length?' '+gesp.length+' Einsatz'+(gesp.length===1?'':'e')+' an Urlaubstagen nicht übernommen.':''));render()}
+  toastUndo(n+' Teilaufgabe'+(n===1?'':'n')+' übernommen.'+(gesp.length?' '+gesp.length+' Einsatz'+(gesp.length===1?'':'e')+' an Urlaubstagen nicht übernommen.':'')+ubT);render()}
  else if(act==='webed'){S.webEd=S.webEd===+d.i?null:+d.i;render()}
  else if(act==='webfotoweg'){const w=webWb(E[+d.i]),f=w.foto;w.foto='';merke('Foto für die Webseite entfernt',()=>{if(!w.foto)w.foto=f},()=>w.foto?'da':'weg');toastUndo('Foto entfernt.');render()}
  else if(act==='webab'){const e=E[+d.i];e.web=false;toast('Von der Webseite genommen: „'+e.t+'“ steht nicht mehr im Veranstaltungskalender der Webseite.');render()}
@@ -394,7 +401,7 @@ else if(act==='hkproj'){const q=P.find(x=>x.id===d.p),k=fpListe()[+d.k];if(!q||!
   if(d.z==='abgesagt'){const q='Einsatz „'+t.t+'“ am '+fd(t.datum)+' wirklich absagen? Die zuständige Person sieht das.';if(t.z==='zugesagt'){if(!frag(q))return;JA.delete(q)}
    const st=aStand(t);t.abg={von:t.p||S.me,abs:1};t.p='';t.z='';logA(t,'Einsatz abgesagt, Platz wieder frei');merke('Abgesagt: „'+t.t+'“',()=>aZurueck(t,st,'Absage zurückgenommen'),aZust(t));toastUndo('Abgesagt. Der Platz ist wieder frei, die zuständige Person sieht das.');render();return}
   const vorher=t.abg&&t.abg.abs&&!t.p?'abgesagt':t.z;if(!t.p){t.p=S.me;t.abg=null}t.z=d.z;logA(t,vorher==='abgesagt'?'Doch zugesagt (nach Absage)':'Zugesagt');toast('Zugesagt. Danke!');render()}
- else if(act==='anfragen'){const k=einsatzKonflikt(d.p,a,true);if(k){toast(pn(d.p)+' hat zu der Zeit schon einen Einsatz: „'+k.t+'“, '+k.von+'–'+k.bis+'.');return}const st=aStand(a),er=ersatzOk(a,pn(d.p));if(!er)return;
+ else if(act==='anfragen'){const k=einsatzKonflikt(d.p,a,true);if(k){toast(pn(d.p)+' hat zu der Zeit schon einen Einsatz: „'+k.t+'“, '+k.von+'–'+k.bis+'.');return}const mk=mitKonflikt(d.p,a);if(mk&&!frag(pn(d.p)+' hilft zu der Zeit schon mit bei '+eTxt(mk)+'. Trotzdem anfragen?'))return;const st=aStand(a),er=ersatzOk(a,pn(d.p));if(!er)return;
   a.ext=null;a.abg=null;a.p=d.p;a.z='angefragt';if(er.p)a.ueb={von:er.p,an:d.p,anN:pn(d.p),durch:S.me,am:now(),anfrage:true};logA(a,pn(d.p)+' angefragt'+(er.vor?' (statt '+er.vor+', hatte zugesagt)':''));
   merke(pn(d.p)+' angefragt: „'+a.t+'“'+(er.vor?' (vorher '+er.vor+')':''),()=>aZurueck(a,st,'Anfrage an '+pn(d.p)+' zurückgenommen'),aZust(a));toastUndo(pn(d.p)+' wurde angefragt und bekommt einen Hinweis.'+(er.p?' '+er.vor+' bekommt auch einen Hinweis.':''));render()}
  else if(act==='zdel'){const i=V.findIndex(x=>x.id===+d.id);if(i>-1){const v=V[i],txt=v.tag+' '+v.von+'–'+v.bis;V.splice(i,1);

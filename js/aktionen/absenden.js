@@ -8,7 +8,7 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
   else toast(ev.web?'Gespeichert. Die Webseite zeigt jetzt die neue Fassung.':'Gespeichert. Noch nicht auf der Webseite.');
   render();return}
  if(d.form==='zx'){const u=val('zx-u'),t=(val('zx-t')||'').trim();if(!u||!t)return;dl(E[+d.ev]).zx.push({u,t});render()}
- else if(d.form==='konto'){const q=pp();if(!q.id)return;const iban=(val('kt-iban')||'').toUpperCase().replace(/\s+/g,'');if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(iban)){toast('Die IBAN sieht nicht richtig aus. Bitte prüfen.');return}
+ else if(d.form==='konto'){const q=pp();if(!q.id)return;const iban=(val('kt-iban')||'').toUpperCase().replace(/\s+/g,'');if(!ibanOk(iban)){toast('Die IBAN stimmt nicht, wahrscheinlich ein Tippfehler. Bitte mit der Karte oder dem Kontoauszug vergleichen.');return}
   q.kinh=(val('kt-inh')||'').trim();q.iban=iban.replace(/(.{4})/g,'$1 ').trim();S.form='';toast('Bankverbindung gespeichert.');render()}
  else if(d.form==='stzback'){const z=ZETTEL[d.k],g=(val('stz-g')||'').trim();if(!z||!g||z.st!=='eingereicht'||!darfIn('pe'))return;z.st='zurueck';z.grund=g;z.zurVon=S.me;S.form='';
   merke('Stundenzettel zurückgegeben: '+pn(z.p)+', '+zMonN(z.mon),()=>{z.st='eingereicht';delete z.grund;return true});toast('Zurückgegeben. '+pn(z.p)+' bekommt einen Hinweis.');render()}

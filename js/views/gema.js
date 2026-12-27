@@ -20,7 +20,8 @@ function kskListe(j){return VERANST.filter(v=>VD[v]&&VD[v].ksk&&kskDat(v).slice(
 // Nr. 48 (R4-FP-08, Özkan 20.12.2026, b): geprüfte Honorarrechnungen, deren Vertrag „künstlerisch“ angehakt hat. Jahr nach Zahlung, sonst vorläufig nach Rechnungsdatum
 function kskHon(j){return BEL.filter(b=>b.hon&&b.st==='geprüft').map(b=>({b,h:hvFind(b.hon.hv)})).filter(x=>x.h&&x.h.v.kuenst).map(({b,h})=>{const z=belZd(b),r=belRd(b);return {z,r,d:z||r,wer:pn(h.v.p),was:h.v.leist+' ('+fpKurz(h.k)+')',b:b.betrag}}).filter(x=>x.d.slice(0,4)===j).sort((p,q)=>p.d.localeCompare(q.d))}
 function gemaListe(m){return VERANST.filter(v=>VD[v]&&VD[v].gema&&vaDatum(v).slice(0,7)===m).sort((p,q)=>vaDatum(p).localeCompare(vaDatum(q)))}
-function csvDl(name,rows){const s='﻿'+rows.map(r=>r.map(c=>{c=c==null?'':String(c);return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n');
+// Prüfbericht F16: Text, der mit = + - @ beginnt, bekommt ein ' davor, sonst rechnet Excel ihn als Formel aus. Zahlen bleiben Zahlen.
+function csvDl(name,rows){const s='﻿'+rows.map(r=>r.map(c=>{c=c==null?'':String(c);if(/^[=+\-@\t\r]/.test(c)&&!/^[+-]?[\d\s.,]+$/.test(c))c="'"+c;return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n');
  const u=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Excel-Datei (CSV) wird gespeichert.')}
 const zahl=x=>(Math.round((+x||0)*100)/100).toFixed(2).replace('.',',');
 // Reiter „GEMA & KSK“ in den Bereichen Finanzen und Veranstaltungen (kein eigener Menüpunkt mehr)
