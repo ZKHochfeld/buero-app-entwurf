@@ -20,5 +20,5 @@ const RECHT_FORM={zgok:rAdm,area:rAdm,verein:rVertrag,vorl:rVertrag,mg:rMg,fzneu
 const darfAktion=(art,name,d)=>{const t=art==='form'?RECHT_FORM:RECHT_ACT;return !Object.hasOwn(t,name)||!!t[name](d)};
 function rechtPruefen(e){const f=e.type==='submit',el=f?e.target:e.target.closest&&e.target.closest('[data-act]');if(!el)return;
  const n=f?el.dataset.form:el.dataset.act;if(!n||darfAktion(f?'form':'act',n,el.dataset))return;
- e.preventDefault();e.stopImmediatePropagation();if(e.type!=='input')toast('Dafür fehlt dir das Recht. Bitte frag jemanden mit Zugang.')}
+ e.preventDefault();e.stopImmediatePropagation();if(e.type!=='input')toast('Das machen hier die Leute aus dem zuständigen Bereich. Sprich sie gern an oder mach dort mit.')}
 ['click','submit','change','input'].forEach(t=>document.addEventListener(t,rechtPruefen,true));
