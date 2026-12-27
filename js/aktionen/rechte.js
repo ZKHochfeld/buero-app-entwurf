@@ -1,0 +1,24 @@
+// Rechteprüfung an einer Stelle (Prüfbericht B2, 27.12.2026): Hier steht je Knopf (act) und Formular (form), wer ihn auslösen darf.
+// Die Regeln sind dieselben, nach denen die Seiten den Knopf zeigen. Läuft vor allen anderen Klick-Regeln.
+// Das ist noch kein echter Schutz: Den gibt es erst mit Anmeldung und Prüfung auf dem Server.
+const rAdm=()=>isAdm(S.me),rPr=()=>wz()&&!modAus('oe'),rTeam=()=>!!S.me&&zg()==='team',rBar=()=>barEdit(),rFt=()=>canFt(),rWz=()=>wz(),
+ rKasse=d=>kDarf(VERANST[+d.va]),rVertrag=()=>{const e=E[S.ev];return !!e&&canDeal(e)},
+ rEk=d=>{if(rTeam())return true;const e=EK.find(x=>x.id===+d.e);return zg()==='projekt'&&!!e&&(e.von===S.me||(pp().proj||[]).includes(e.zweck))},
+ rMg=d=>{const m=S.mgEdit&&MG.find(x=>x.id===S.mgEdit);return canSee('mi')&&zg()==='team'&&(wz()||(d.g!=='foerder'&&!(m&&m.g==='foerder')))};
+// Abläufe: Team überall, Thekenkräfte nur in ihrem Bereich. Übernehmen und Kommentieren: Team alles außer Aufgaben aus geschützten Bereichen, zu denen man nicht gehört, Thekenkräfte ihren Bereich, Honorarkräfte ihre Projektaufgaben
+const rAbl=b=>rTeam()||(b==='bg'&&barTheke()),
+ rAufg=t=>!!t&&!!S.me&&(rTeam()?!bb(t.b).s||darfIn(t.b):zg()==='einsatz'?barTheke()&&t.b==='bg':ownTask(t)),
+ rNehme=d=>{const t=A.find(x=>x.id===+(d.id||S.a));return rAufg(t)||(!!t&&zg()==='einsatz'&&isEinsatz(t))};
+const RECHT_ACT={zugang:rAdm,hkproj:rAdm,bestaetigen:rAdm,areastatus:rAdm,docnew:rAdm,docnext:rAdm,docreview:rAdm,docsign:rAdm,
+ fzok:rWz,fzende:rWz,fzweg:rWz,spgepostet:rPr,spok:rPr,spki:rPr,fpvnw:()=>fpDarf(),
+ gkzdel:rBar,lagdel:rBar,ftek:rFt,ftidel:rFt,ftzdel:rFt,
+ kmodus:rKasse,kmw:rKasse,kvon:rKasse,kum:rKasse,eknur:rEk,vbmeld:rTeam,
+ ftgdel:rFt,ftres:rFt,join:d=>rAbl(d.b),neueVorlage:d=>rAbl(d.b),nehmeId:rNehme,nehme:rNehme,fs:d=>rAufg(A.find(x=>x.id===+(d.id||S.a)))};
+const RECHT_FORM={zgok:rAdm,area:rAdm,verein:rVertrag,vorl:rVertrag,mg:rMg,fzneu:rWz,anw:rWz,fahrt:rWz,webed:()=>canWeb(),
+ gkz:rBar,lag:rBar,lagfrei:()=>barEdit()||barTheke(),ftadd:rFt,ftg:rFt,fti:rFt,ftz:rFt,ftze:rFt,ftzub:rFt,
+ aufgabe:rTeam,kommentar:()=>rAufg(A.find(x=>x.id===S.a)),beleg:()=>!!S.me&&zg()!=='einsatz',ftx:rFt,punkt:d=>rAbl((VL.find(x=>x.id===+d.v)||{}).b),zeit:()=>!!S.me&&zg()!=='projekt',ekneu:()=>!!S.me&&zg()!=='einsatz',dauer:rTeam,ext:rTeam,invneu:rTeam,zumiet:rTeam};
+const darfAktion=(art,name,d)=>{const t=art==='form'?RECHT_FORM:RECHT_ACT;return !Object.hasOwn(t,name)||!!t[name](d)};
+function rechtPruefen(e){const f=e.type==='submit',el=f?e.target:e.target.closest&&e.target.closest('[data-act]');if(!el)return;
+ const n=f?el.dataset.form:el.dataset.act;if(!n||darfAktion(f?'form':'act',n,el.dataset))return;
+ e.preventDefault();e.stopImmediatePropagation();if(e.type!=='input')toast('Dafür fehlt dir das Recht. Bitte frag jemanden mit Zugang.')}
+['click','submit','change','input'].forEach(t=>document.addEventListener(t,rechtPruefen,true));

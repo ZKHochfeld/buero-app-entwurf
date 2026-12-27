@@ -21,7 +21,7 @@ Beim Aufteilen wurde nichts am Verhalten geändert. Geprüft wurde das so:
 | `js/data/anschluss.js` | **Datenanschluss**: die einzige Stelle, an der echte Daten in die Seite kommen |
 | `js/data/beispiel/` | **alle erfundenen Beispieldaten** (Alex, Mira, Deniz …), getrennt nach Thema |
 | `js/ereignisse.js` | kleine Wächter für Tastatur, Zurück-Taste, Fenstergröße |
-| `js/aktionen/` | was bei Klick, Änderung, Eingabe und Absenden passiert |
+| `js/aktionen/` | was bei Klick, Änderung, Eingabe und Absenden passiert. `rechte.js` prüft vorher an einer Stelle, wer welche Aktion auslösen darf |
 | `js/start.js` | bereitet die Daten auf und zeichnet die erste Seite |
 | `js/views/inventar-verleih.js` | Scannen, QR-Etiketten, Fotos, Verleih-Seite, Leihschein, Rechnung (seit 19.12.2026 aus dem Zweig vom 11./12.12. übernommen). **Ausnahme: wird nach `js/start.js` geladen** (siehe unten) |
 

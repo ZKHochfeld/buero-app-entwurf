@@ -67,7 +67,7 @@ function vJournal(){const a=A.find(x=>x.id===S.a);if(!a||!canSee(a.b))return vSt
  return h+'</div>'}
 function tab2(n){return '<div class="scroll"><table><thead><tr><th>Wann</th><th>Wer</th><th>Nachtrag</th></tr></thead><tbody>'+n.map(x=>'<tr><td>'+esc(x.am)+'</td><td>'+esc(pn(x.von))+'</td><td>'+esc(x.t)+'</td></tr>').join('')+'</tbody></table></div>'}
 function abendzettel(v){S.zettel=v;S.zurueck=S.view;go('zettel')}
-function vZettel(){const v=S.zettel,e=VA_E[v]||{},x=VD[v]||{};if(!v)return vStart();
+function vZettel(){const v=S.zettel,e=VA_E[v]||{},x=VD[v]||{};if(!v)return zg()==='einsatz'?vEinsaetze():vStart();
  const leer='<td class="zl"></td>',kz=KASSE[v],hat=s=>kz&&kz[s]&&kSum(kz[s].a)>0&&kAktiv(kz).includes(s),vor=(s,c)=>hat(s)?'<td class="zl"><strong>'+(kz[s].a[c]||0)+'</strong></td>':leer,vsum=s=>hat(s)?'<td class="zl"><strong>'+cent(kSum(kz[s].a))+'</strong></td>':leer,
   rows=STUECK.map(c=>'<tr><td>'+stLbl(c)+'</td>'+vor('abend',c)+leer+vor('theke',c)+leer+'</tr>').join('');
  const strich=Array.from({length:12},()=>'<span class="sb"></span>').join('');
