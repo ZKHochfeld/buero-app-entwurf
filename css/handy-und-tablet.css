@@ -93,3 +93,11 @@ i.ek-z,i.ek-q,i.ek-f{font-style:normal;font-size:.65625rem;line-height:1.5;borde
  label,.row,.panel{min-width:0;max-width:100%}
  .chip{white-space:normal;max-width:100%}
 }
+/* Größere Tippflächen am Handy (Prüfbericht Punkt 26, Bilder von Özkan freigegeben am 27.12.2026): 44 px, auch wo Inline-Angaben kleiner sind */
+@media (max-width:699.98px){
+ label.chip:has(>input[type=checkbox]){min-height:44px;padding-inline:14px;box-sizing:border-box}
+ label.check,label[style*="flex-direction:row"]:has(>input[type=checkbox]){min-height:44px;box-sizing:border-box;align-items:center!important}
+ label.check>input[type=checkbox],label[style*="flex-direction:row"]:not(.chip)>input[type=checkbox]{width:20px;height:20px;flex:none}
+ html .crumb .link{min-height:44px;padding-block:10px;margin-block:0}
+ #inhalt details>summary{min-height:44px;padding-block:11px!important;box-sizing:border-box}
+}
