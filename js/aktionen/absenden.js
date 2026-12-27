@@ -38,11 +38,13 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
  else if(d.form==='kb'){if(!wz())return;const m=d.m,K=kbW(d.w),g=n=>((f.querySelector('[name="'+n+'"]')||{}).value||'').trim(),dt=g('kb-d'),art=g('kb-a'),t=g('kb-t'),bl=g('kb-b'),c=eurC(g('kb-c'));
   if(!dt||dt.slice(0,7)!==m){toast('Das Datum muss im '+monN(m)+' liegen.');return}if(dt>HEUTE){toast('Buchungen nur für heute oder früher.');return}if(kbZu(m,K.w)){toast('Dieser Monat ist abgeschlossen.');return}if(art==='um'&&kbZu(m,K.geg)){toast('In der '+kbW(K.geg).n+' ist dieser Monat schon abgeschlossen.');return}
   if(!K.art[art]||!t){toast('Bitte Art und Text eintragen.');return}if(isNaN(c)||c<=0){toast('Bitte einen Betrag größer als 0 eintragen, z. B. 12,50.');return}if(art==='aus'&&!bl){toast('Bei einer Ausgabe ohne eingereichten Beleg bitte im Feld Beleg schreiben, wo die Quittung ist.');return}
+  const kat=kbFinArt(art)?g('kb-k-'+art):'';if(kbFinArt(art)&&!kat){toast('Bitte bei „Was ist es?“ auswählen, zum Beispiel '+(art==='ein'?'Spenden.':'Deko.'));return}
   const cs=c*K.art[art][1];kbSync();if(cs<0&&Math.min(kbStand(dt,K.w),kbStand('9999-12-31',K.w))+cs<0){toast('Danach wäre weniger als 0 € in der Kasse. Bitte Betrag oder Datum prüfen.');return}
-  const nr=kbNr(K.w),z={nr,d:dt,art,t,c:cs,beleg:bl,von:S.me};K.kb.push(z);
+  if(kat&&kat!==KB_SCHON){const x=kbDoppelt(art,c,dt);if(x&&!frag('Unter Einnahmen/Ausgaben steht schon: „'+x.p+'“, '+cent(c)+' bar am '+fdJ(zahlInfo(x).d)+'. Ist das hier etwas anderes und soll zusätzlich gebucht werden?'))return}
+  const nr=kbNr(K.w),z={nr,d:dt,art,t,c:cs,beleg:bl,von:S.me};K.kb.push(z);if(kat&&kat!==KB_SCHON)kbFin(z,K.w,kat);
   // Umlegen: Gegenstück in der anderen Kasse, sonst stimmt eines der beiden Bücher nicht
   if(art==='um'){const G=kbW(K.geg);z.geg=kbNr(G.w);G.kb.push({nr:z.geg,d:dt,art:'umein',t:'Aus der '+K.n+': '+t,c,beleg:bl||'Kassenbuch '+K.n+' Nr. '+nr,von:S.me});if(!bl)z.beleg='Kassenbuch '+G.n+' Nr. '+z.geg}
-  toast('Gebucht als Nr. '+nr+'.');render()}
+  toast('Gebucht als Nr. '+nr+'.'+(z.fin?' Steht auch unter Einnahmen/Ausgaben.':''));render()}
  else if(d.form==='bk'){if(!wz())return;const m=d.m,g=n=>(f.querySelector('[name="'+n+'"]')||{}).value||'',K=kbW(d.w),x=K.bk[m]||(K.bk[m]={});if(x.ist!=null)return;
   const ist=eurC(g('bk-ist'));if(isNaN(ist)||ist<0){toast('Bitte eintragen, wie viel gezählt wurde.');return}const D=bkDaten(m,K.w),diff=ist-D.soll,gr=g('bk-grund').trim();
   if(diff&&!gr){toast('Gezählt und Soll sind nicht gleich ('+cent(diff)+'). Bitte einen Grund angeben.');return}

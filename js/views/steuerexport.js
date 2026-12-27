@@ -14,7 +14,7 @@ function stbWo(v,x){const l=/laufender/.test(v),p=x.topf&&(FP[x.topf]||x.re)?fpK
 function stbAlle(){const L=[];VERANST.forEach((v,i)=>(FIN[v]||[]).forEach((x,j)=>{if(finPlan(x)||stbIntern(x))return;const z=zahlInfo(x);L.push({v,i,j,x,d:z.d,w:z.w,offen:z.offen,jahr:(z.d||vaDatum(v)||HEUTE).slice(0,4)})}));return L}
 const stbJahre=()=>[...new Set(stbAlle().map(r=>r.jahr).concat(HEUTE.slice(0,4)))].sort().reverse();
 function stbDaten(jahr){const L=stbAlle().filter(r=>r.jahr===jahr),drin=L.filter(r=>!r.offen).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));
- return {drin,offen:L.filter(r=>r.offen),luecke:drin.filter(r=>!r.x.stoVon&&(!r.d||!r.w)),ohneSph:drin.filter(r=>!sphVon(r.x)).length,ohneMw:drin.filter(r=>!r.x.stoVon&&!r.x.bei&&!r.x.mw)}}
+ return {drin,offen:L.filter(r=>r.offen),luecke:drin.filter(r=>!r.x.stoVon&&(!r.d||!r.w)),ohneSph:drin.filter(r=>!sphVon(r.x)).length,ohneMw:drin.filter(r=>!r.x.stoVon&&!r.x.bei&&!r.x.mw&&!(r.x.kb&&/^(Spenden|Mitgliedsbeiträge)$/.test(r.x.kat)))}}
 // Löhne rechnet das Lohnbüro ab (Frage F3, Özkan 27.12.2026): Die App bucht sie nicht, sie weist nur darauf hin. Bar bezahlte Löhne stehen als Barausgabe der Kasse im Export und werden gekennzeichnet.
 function stbLohn(jahr){const L=Object.values(ZETTEL).filter(z=>z.aus&&z.aus.b>0&&(z.aus.d||z.mon).slice(0,4)===jahr);return {n:L.length,c:L.reduce((s,z)=>s+Math.round(z.aus.b*100),0)}}
 const stbLohnBar=x=>/Lohn bar: /.test(x.p||'');

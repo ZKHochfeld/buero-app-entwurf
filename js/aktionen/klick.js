@@ -194,7 +194,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='belabl'){const b=BEL.find(x=>x.id===+d.id);if(!b||!darfIn('fi'))return;S.belAbl=S.belAbl===b.id?null:b.id;S.belKl=null;render()}
  else if(act==='finsto'){S.sto={va:+d.va,j:+d.j};render()}
  else if(act==='finsto0'){S.sto=null;render()}
- else if(act==='finstook'){const v=VERANST[+d.va],x=FIN[v]&&FIN[v][+d.j],g=((document.getElementById('sto-g')||{}).value||'').trim();if(!x||x.sto||x.stoZu||x.bei)return;if(!darfIn('fi')){toast('Stornieren darf nur Finanzen.');return}if(!g){toast('Bitte den Grund für das Storno eintragen.');return}
+ else if(act==='finstook'){const v=VERANST[+d.va],x=FIN[v]&&FIN[v][+d.j],g=((document.getElementById('sto-g')||{}).value||'').trim();if(!x||x.sto||x.stoZu||x.bei||x.kb)return;if(!darfIn('fi')){toast('Stornieren darf nur Finanzen.');return}if(!g){toast('Bitte den Grund für das Storno eintragen.');return}
   if(x.bel!=null){const b=belVon(x.bel);if(b){const n=belStorno(b,g),gz=belGezahlt(b);S.sto=null;toastUndo('Storniert'+(n>1?' (alle '+n+' Teile des Belegs)':'')+'. Der Beleg „'+b.n+'“ steht wieder unter „Zur Klärung“.'+(gz>0?' Schon gezahlt bleibt vermerkt: '+cent(gz)+'.':''));render();return}}
   const y=finGegen(v,x,g);S.sto=null;
   merke('Storno: '+x.p,()=>{finWeg(y);delete x.sto;return true});toastUndo('Storniert: '+x.p+'. Die Gegenbuchung steht unten in der Liste.');render()}
