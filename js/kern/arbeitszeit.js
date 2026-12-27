@@ -30,10 +30,14 @@ function azPruef(p,t,dazu){if(!p||!isEinsatz(t)||!t.von||!t.bis)return [];
 let azHin='';function azHinweis(t){azHin=t;setTimeout(()=>{if(azHin)toast(azHin.trim())},0)}
 function azAnhang(){const t=azHin;azHin='';return t?' '+t:''}
 // Darf p übernehmen? true = weiter. dazu und mehrere Einsätze für „Alle übernehmen“
-function azOk(p,ts){const L=[].concat(ts),F=L.map(t=>({t,r:azPruef(p,t,L)})).filter(x=>x.r.length);if(!F.length)return true;
- const ich=p===S.me,was=F.map(f=>'„'+f.t.t+'“ am '+fd(f.t.datum)+': '+f.r.join('; ')).join('. ');
- if(!azAng(p)){azHinweis((ich?'Kurzer Hinweis zu ':'Kurzer Hinweis für '+pn(p)+' zu ')+was+'. Passt das für '+(ich?'dich':pn(p))+'?');return true}
- const g=fragGrund((ich?'':pn(p)+': ')+'Das passt nicht zu den Arbeitszeit-Regeln. '+was+'. Lieber anders planen? Wenn es nicht anders geht, schreib bitte kurz, warum.');if(!g)return false;
+// Dazu die Nachweise (nwPruef in js/views/nachweise.js): beides in einer einzigen Rückfrage
+function azOk(p,ts){const L=[].concat(ts),ich=p===S.me,N=L.map(t=>({t,n:nwPruef(p,t)})),soll=[...new Set(N.flatMap(x=>x.n.soll))],M=N.filter(x=>x.n.muss.length),F=L.map(t=>({t,r:azPruef(p,t,L)})).filter(x=>x.r.length);
+ const nwTxt=soll.length?'Noch offen'+(ich?'':' bei '+pn(p))+': '+soll.join(', ')+'. '+(ich?'Bitte vorher mit Personal absprechen.':'Bitte vorher absprechen.'):'',hin=t=>{const x=[t,nwTxt].filter(Boolean).join(' ');if(x)azHinweis(x)};
+ if(!F.length&&!M.length){hin('');return true}
+ const was=F.map(f=>'„'+f.t.t+'“ am '+fd(f.t.datum)+': '+f.r.join('; ')).join('. ');
+ if(!azAng(p)){hin((ich?'Kurzer Hinweis zu ':'Kurzer Hinweis für '+pn(p)+' zu ')+was+'. Passt das für '+(ich?'dich':pn(p))+'?');return true}
+ const g=fragGrund((ich?'':pn(p)+': ')+(M.length?'Noch offen: Bescheinigung vom Gesundheitsamt für '+M.map(x=>'„'+x.t.t+'“ am '+fd(x.t.datum)).join(', ')+' Angestellte brauchen sie vor dem ersten Einsatz mit Lebensmitteln. Bitte sprich mit Personal. ':'')+(F.length?'Das passt nicht zu den Arbeitszeit-Regeln. '+was+'. Lieber anders planen? ':'')+(M.length?'Wenn es trotzdem passt, schreib bitte kurz, warum.':'Wenn es nicht anders geht, schreib bitte kurz, warum.'));if(!g)return false;hin('');
+ M.forEach(x=>logA(x.t,'Bescheinigung vom Gesundheitsamt offen bei '+pn(p)+'. Begründung: '+g));
  F.forEach(f=>{(f.t.azg=f.t.azg||[]).push({p,von:S.me,am:now(),was:f.r.join('; '),g});logA(f.t,'Arbeitszeit '+pn(p)+': '+f.r.join('; ')+'. Begründung: '+g)});return true}
 // Pflichtpause beim Ausstempeln und beim Stundenzettel. L = [{a,an,ab,pause}]. Gibt true oder false
 function azPauseOk(p,L){const F=L.filter(r=>!(r.a.azp&&r.a.azp.pause===(+r.pause||0)&&r.a.azp.an===r.an&&r.a.azp.ab===r.ab)).map(r=>{const m=zDauer(r.an,r.ab)-(+r.pause||0),s=azPflicht(m);return {r,m,s}}).filter(x=>x.s>(+x.r.pause||0));if(!F.length)return true;

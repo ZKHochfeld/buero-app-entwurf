@@ -15,6 +15,9 @@ const M=[
  ['vb','alex','zuständig',1],['ft','deniz','zuständig',1],['ft','mira','Vertretung',1],['kj','sam','zuständig',1]
 ].map(x=>({b:x[0],p:x[1],r:x[2],seit:'2026-11-02',status:'aktiv'}));
 M.push({b:'pe',p:'mira',r:'zuständig',seit:'2026-11-18',status:'angefragt'});
+// Nachweise (erfunden): ga = Bescheinigung vom Gesundheitsamt, ver = Belehrung im Verein, ka = Kassen-Einweisung. Siehe js/views/nachweise.js
+const NW={mira:{ga:[{am:'2024-02-14',von:'alex'}],ver:[{am:'2024-12-03',von:'deniz'}],ka:[{am:'2026-03-12',von:'alex'}]},nele:{ka:[{am:'2026-11-05',von:'alex'}]},sam:{ver:[{am:'2026-11-05',von:'deniz'}],ka:[{am:'2026-11-05',von:'alex'}]},
+ alex:{ka:[{am:'2026-03-12',von:'deniz'}]},deniz:{ka:[{am:'2026-03-12',von:'alex'}]}},NWS={theke:false,ehr:''};
 // Führungszeugnis (§ 72a SGB VIII, Stufe 2 – erst klären): nur wer, eingesehen am, von wem. Kein Zeugnis, keine Kopie, kein Inhalt.
 const FZ=[{p:'sam',am:'2026-11-05',von:'alex'},{p:'mira',am:'',von:''},{p:'jona',am:'2026-03-02',von:'alex',ende:'2026-08-14'}];
 M.push({b:'ep',p:'sam',r:'Vertretung',seit:'2026-11-19',status:'gefragt',von:'deniz'});

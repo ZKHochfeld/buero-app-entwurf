@@ -12,11 +12,11 @@ const rAbl=b=>rTeam()||(b==='bg'&&barTheke()),
 const RECHT_ACT={zugang:rAdm,zanst:rAdm,hkproj:rAdm,bestaetigen:rAdm,areastatus:rAdm,docnew:rAdm,docnext:rAdm,docreview:rAdm,docsign:rAdm,
  fzok:rWz,fzende:rWz,fzweg:rWz,spgepostet:rPr,spok:rPr,spki:rPr,fpvnw:()=>fpDarf(),
  gkzdel:rBar,lagdel:rBar,ftek:rFt,ftidel:rFt,ftzdel:rFt,
- kmodus:rKasse,kmw:rKasse,kvon:rKasse,kum:rKasse,eknur:rEk,vbmeld:rTeam,ehrauf:rTeam,ehrfrag:rTeam,ehrz:rTeam,ehrweg:rTeam,
+ kmodus:rKasse,kmw:rKasse,kvon:rKasse,kum:rKasse,eknur:rEk,vbmeld:rTeam,ehrauf:rTeam,nwauf:rWz,nwweg:rWz,nwehr:rWz,nwtheke:rWz,ehrfrag:rTeam,ehrz:rTeam,ehrweg:rTeam,
  ftgdel:rFt,ftres:rFt,join:d=>rAbl(d.b),neueVorlage:d=>rAbl(d.b),nehmeId:rNehme,nehme:rNehme,fs:d=>rAufg(A.find(x=>x.id===+(d.id||S.a)))};
 const RECHT_FORM={zgok:rAdm,area:rAdm,verein:rVertrag,vorl:rVertrag,mg:rMg,fzneu:rWz,anw:rWz,fahrt:rWz,webed:()=>canWeb(),
  gkz:rBar,lag:rBar,lagfrei:()=>barEdit()||barTheke(),ftadd:rFt,ftg:rFt,fti:rFt,ftz:rFt,ftze:rFt,ftzub:rFt,
- aufgabe:rTeam,kommentar:()=>rAufg(A.find(x=>x.id===S.a)),beleg:()=>!!S.me&&zg()!=='einsatz',ftx:rFt,punkt:d=>rAbl((VL.find(x=>x.id===+d.v)||{}).b),zeit:()=>!!S.me&&zg()!=='projekt',ekneu:()=>!!S.me&&zg()!=='einsatz',dauer:rTeam,ext:rTeam,ehrp:rTeam,ehrauf:rTeam,invneu:rTeam,zumiet:rTeam};
+ aufgabe:rTeam,kommentar:()=>rAufg(A.find(x=>x.id===S.a)),beleg:()=>!!S.me&&zg()!=='einsatz',ftx:rFt,punkt:d=>rAbl((VL.find(x=>x.id===+d.v)||{}).b),zeit:()=>!!S.me&&zg()!=='projekt',ekneu:()=>!!S.me&&zg()!=='einsatz',dauer:rTeam,ext:rTeam,ehrp:rTeam,nwneu:rWz,ehrauf:rTeam,invneu:rTeam,zumiet:rTeam};
 const darfAktion=(art,name,d)=>{const t=art==='form'?RECHT_FORM:RECHT_ACT;return !Object.hasOwn(t,name)||!!t[name](d)};
 function rechtPruefen(e){const f=e.type==='submit',el=f?e.target:e.target.closest&&e.target.closest('[data-act]');if(!el)return;
  const n=f?el.dataset.form:el.dataset.act;if(!n||darfAktion(f?'form':'act',n,el.dataset))return;

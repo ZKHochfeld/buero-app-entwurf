@@ -108,6 +108,7 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
  else if(d.form==='ekauf'){const n=(val('ka-n')||'').trim();if(!n)return;EK.push({id:ekId++,n,m:Math.max(1,+val('ka-m')||1),grund:'für die Aufgabe „'+a.t+'“',b:a.b,quelle:'Aufgabe',aufgabe:a.id,zweck:a.ks&&a.ks!=='–'?a.ks:'',va:vaVon(a),o:'',von:S.me,am:HEUTE.slice(8,10)+'.'+HEUTE.slice(5,7)+'.'});
   logA(a,'Einkauf eingetragen: '+n);S.form='';toast('Steht auf der Einkaufsliste.');render()}
  else if(d.form==='ekneu'){EK.push({id:ekId++,n:val('ek-n'),m:Math.max(1,+val('ek-m')||1),grund:(val('ek-g')||'').trim()||'gebraucht',b:val('ek-b')||'',quelle:'eingetragen',frist:val('ek-frist')||'',o:'',von:S.me,am:'19.11.',zweck:zg()==='projekt'?((pp().proj||[])[0]||''):undefined});toast('Steht auf der Einkaufsliste.');render()}
+ else if(d.form==='nwneu')nwSubmit(val);
  else if(d.form==='ehrp'||d.form==='ehrauf')ehrSubmit(d,val);
  else if(d.form==='ext'){EX.push({id:Math.max(0,...EX.map(x=>x.id))+1,n:val('ex-n'),f:val('ex-f'),k:val('ex-k'),kond:val('ex-c')||'nach Absprache',notiz:val('ex-o')});toast('Hinzugefügt.');render()}
  else if(d.form==='eap'){if(!darfIn('fi'))return;const pk=(val('eap-p')||'').split(':'),x=eapObj(pk[0],pk[1]),nm=x?eapName(x):'',b=Math.round(+val('eap-b')*100)/100,va=val('eap-va'),zw=val('eap-zw'),w=val('eap-w');

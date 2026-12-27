@@ -56,8 +56,8 @@ function ehrKlick(act,d){if(!rTeam())return;const h=d.k?ehrVon(d.k):null;
  else if(act==='ehrz'){if(!t||!canSee(t.b)||t.z!=='angefragt'||!ehrDran(h,t)||ehrSelbst(h,t))return;ehrAntwort(t,d.z,h.n,false)}
  else if(act==='ehrweg'){if(h.app)return;const off=A.filter(x=>x.ext===h.x.id&&open(x)&&!(x.datum&&x.datum<HEUTE));if(off.length){toast(h.n+' hat noch '+(off.length===1?'eine offene Aufgabe':off.length+' offene Aufgaben')+'. Bitte zuerst klären.');return}
   if(h.x.eap){toast(h.n+' bekommt die Ehrenamtspauschale. Bitte zuerst mit Finanzen klären.');return}
-  if(!frag(h.n+' austragen? Telefon, E-Mail und Notiz werden gelöscht. Der Name bleibt nur bei alten Aufgaben stehen.'))return;
-  Object.assign(h.x,{aus:HEUTE,k:'',tel:'',mail:'',gern:'',zeit:'',notiz:'',ok:null});S.ehrF=null;toast(h.n+' ist ausgetragen, der Kontakt ist gelöscht.');render()}}
+  if(!frag(h.n+' austragen? Telefon, E-Mail, Notiz und eingetragene Nachweise werden gelöscht. Der Name bleibt nur bei alten Aufgaben stehen.'))return;
+  delete NW['x:'+h.x.id];Object.assign(h.x,{aus:HEUTE,k:'',tel:'',mail:'',gern:'',zeit:'',notiz:'',ok:null});S.ehrF=null;toast(h.n+' ist ausgetragen, der Kontakt ist gelöscht.');render()}}
 function ehrSubmit(d,val){if(!rTeam())return;const h=d.k?ehrVon(d.k):null,g=id=>(val(id)||'').trim();
  if(d.form==='ehrauf'){const t=g('ea-t'),b=val('ea-b'),fr=val('ea-d')||'';if(!h||!t)return;if(!bb(b)||!canSee(b)){toast('Bitte einen Bereich wählen.');return}if(fr&&fr<HEUTE){toast('Das Datum liegt in der Vergangenheit.');return}
   const x=T({t,b,frist:fr,ersteller:S.me,notiz:g('ea-n')});ehrAnfragen(h,x,g('ea-n'),true);return}
