@@ -7,6 +7,8 @@ function zahlInfo(x){if(x.stoVon)return zahlInfo(x.stoVon);const b=x.bel!=null&&
  if(b){const d=x.zd||belZd(b),aus=b.bez.startsWith('Auslage'),sofort=b.bez==='Barkasse'||b.bez==='Karte des Vereins';
   return {d,w:x.zw||(b.bez==='Barkasse'?'bar':sofort?b.bez:'Überweisung'+(aus?' (Auslage erstattet)':'')),offen:!d&&!sofort}}
  return {d:x.zd||'',w:x.zw||'',offen:!x.zd&&(x.q==='Gage laut Deal'||/, noch offen$/.test(x.q||''))}}
+// Fortlaufende Nummer für die PayPal-Gebühr (Regel 12, Özkan 27.12.2026), der Beleg dazu ist der Kontoauszug
+function ppNr(j){const a='PayPal '+j+'-';return a+String(Math.max(0,...Object.values(FIN).flat().map(x=>(x.bnr||'').startsWith(a)?+x.bnr.slice(a.length)||0:0))+1).padStart(3,'0')}
 function stbNr(x){if(x.stoVon)return stbNr(x.stoVon);if(x.bel!=null)return String(x.bel);if(x.bnr)return x.bnr;const m=/^Rechnung (\S+?),/.exec(x.q||'');return m?m[1]:''}
 function stbText(x){const k=katVon(x)+': ';return x.p.indexOf(k)===0?x.p.slice(k.length):x.p}
 function stbWo(v,x){const l=/laufender/.test(v),p=x.topf&&(FP[x.topf]||x.re)?fpKurz(x.topf):'';return [l?(p?'':'laufender Betrieb'):vaT(v),p].filter(Boolean).join(' / ')}

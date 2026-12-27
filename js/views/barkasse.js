@@ -87,5 +87,8 @@ function vKbDruck(){if(!wz())return kbNein();const K=kbW(S.kbW),m=S.kbM||HEUTE.s
    '<table><tr><th>Schein / Münze</th><th>Anzahl</th><th>Summe (€)</th><th>Schein / Münze</th><th>Anzahl</th><th>Summe (€)</th></tr>'+STUECK.slice(0,7).map((c,i)=>'<tr class="zl"><td>'+stLbl(c)+'</td><td style="width:80px"></td><td style="width:100px"></td><td>'+stLbl(STUECK[i+7])+'</td><td style="width:80px"></td><td style="width:100px"></td></tr>').join('')+'</table><p>Gezählt gesamt: ______________ €&nbsp;&nbsp; Differenz: ______________ €&nbsp;&nbsp; Grund: ______________________________</p>')+
   '<p style="margin-top:28px">Datum: ______________&nbsp;&nbsp; Kasse geführt von: __________________________&nbsp;&nbsp; Geprüft von: __________________________</p></div></div>'}
 // Nr. 18 (R1-GELD-07, Özkan 20.12.2026, a): fällt die Büro-Kasse durch eine Barausgabe unter 0 €, einmal nachfragen
+// Korrigierter Bar-Beleg: neue Zeile am Tag des Bons, Gegenbuchung der alten Fassung heute. alt = eine Fassung des Belegs
+function kbTauschOk(rdat,betr,alt){kbSync();const L=belKette(alt).map(x=>KB.find(k=>k.bel===x.id&&!k.storniert)).filter(Boolean).map(k=>({d:kbGegenTag(k),c:-k.c})),d=kbTag(rdat),tief=kbMin(d,'buero',L.concat({d,c:-Math.round(betr*100)}));
+ return tief>=0||frag('Mit diesem korrigierten Beleg stünde die Bürokasse zeitweise bei '+cent(tief)+', also weniger als 0 €. Stimmt der Betrag? Dann trotzdem buchen und die Kasse prüfen.')}
 function kbMinusOk(dat,betr){kbSync();const d=kbTag(dat),st=kbMin(d),c=Math.round(betr*100);
  return st-c>=0||frag('In der Bürokasse sind laut Kassenbuch nur '+cent(st)+'. Mit '+cent(c)+' bar wären es '+cent(st-c)+', also weniger als 0 €. Stimmt der Betrag? Dann trotzdem buchen und die Kasse prüfen.')}
