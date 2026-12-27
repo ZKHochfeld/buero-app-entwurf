@@ -51,17 +51,22 @@ function belZahlen(b,art,am){const s=belZahlSperre(b,art);if(s){toast(s);render(
  merke(wort+': '+(art==='erst'?pn(b.von)+', '+zahl(c/100)+' €':b.n),()=>{if(b.ersetztDurch){toast('Es gibt schon eine neuere Fassung, die mit dieser Zahlung rechnet. Bitte dort klären.');return false}delete b[art];alt.forEach(([x,q])=>x.q=q);belNotiz(b,'Vermerk „'+wort+'“ ('+cent(c)+') zurückgenommen, es war keine Zahlung',{zr:1});return true},()=>JSON.stringify([b.st,b.erst,b.bezahlt,belStorniert(b)]));return true}
 
 // ---- Storno ----
-function finGegen(v,x,g){x.sto={von:S.me,am:now(),grund:g};const y={art:x.art,p:'Storno: '+x.p,b:-x.b,kat:katVon(x),q:'Gegenbuchung von '+pn(S.me)+', '+now()+', Grund: '+g,stoZu:true,stoVon:x};
+// Punkt 10 (Özkan 27.12.2026): „Rückgängig“ löscht keine Buchung. finZurueck bucht gegen, finWieder bucht nach einem zurückgenommenen Storno neu ein.
+// finAkt(x): die Buchung, die heute gilt (x selbst oder ihre Wiederbuchung). Stornierte Kartenzahlungen zählen nicht mehr zur offenen PayPal-Auszahlung.
+const finV=x=>Object.keys(FIN).find(v=>FIN[v].includes(x)),finAkt=x=>{while(x&&x.neuAls)x=x.neuAls;return x};
+function finZurueck(x,g){x=finAkt(x);const v=x&&finV(x);if(v&&!x.sto)return finGegen(v,x,g)}
+function finWieder(x){x=finAkt(x);const v=x&&finV(x);if(!v||!x.sto)return x;const y={...x,kat:katVon(x),wieder:{von:S.me,am:now()}};if(x.sto.pp)y.pp=x.sto.pp;delete y.sto;FIN[v].push(y);x.neuAls=y;return y}
+function finGegen(v,x,g){x.sto={von:S.me,am:now(),grund:g};if(x.pp==='offen'){x.sto.pp=x.pp;delete x.pp}const y={art:x.art,p:'Storno: '+x.p,b:-x.b,kat:katVon(x),q:'Gegenbuchung von '+pn(S.me)+', '+now()+', Grund: '+g,stoZu:true,stoVon:x};
  if(x.mw)y.mw=x.mw;if(x.sph)y.sph=x.sph;if(x.topf)y.topf=x.topf;if(finPlan(x))y.plan=true;FIN[v].push(y);return y}
 // Gagen werden über die Aufgabe „Gage überweisen“ bezahlt: dort steht dann der Hinweis
 function gageNotiz(b,txt){if(!b.vertrag)return [];return A.filter(t=>open(t)&&/Gage.*überweisen/.test(t.t)&&t.ev!=null&&E[t.ev]&&b.teile.some(x=>x.va===vaId(E[t.ev]))).map(t=>{const n=[t,t.notiz];t.notiz=txt;return n})}
 // Storno einer Buchung aus einem Beleg: die ganze Freigabe fällt weg (alle Teile), der Beleg geht zurück in die Klärung. Vermerktes Geld bleibt stehen.
-function belStorno(b,g){const L=belAktiv(b),neu=L.map(({v,x})=>finGegen(v,x,g)),alt={st:b.st,kl:b.kl,vorSt:b.vorSt},gz=belGezahlt(b),ed=b.ersetztDurch;let na=null;const nt=gageNotiz(b,'Buchung storniert ('+g+'). Bitte nicht überweisen, bis die Rechnung geklärt und neu übernommen ist.');
+function belStorno(b,g){const L=belAktiv(b);L.forEach(({v,x})=>finGegen(v,x,g));const alt={st:b.st,kl:b.kl,vorSt:b.vorSt},gz=belGezahlt(b),ed=b.ersetztDurch;let na=null;const nt=gageNotiz(b,'Buchung storniert ('+g+'). Bitte nicht überweisen, bis die Rechnung geklärt und neu übernommen ist.');
  if(b.st==='geprüft'){b.st='zur Klärung';b.kl={am:now(),p:S.me,grund:'Buchung storniert: '+g,sto:1};
   if(b.von&&b.von!==S.me){na={id:++naNr,von:S.me,an:{alle:false,b:[],p:[b.von]},t:'Rückfrage zu deinem Beleg: '+b.n,text:'Finanzen hat die Buchung zu deinem Beleg „'+b.n+'“ ('+eur(b.betrag)+') storniert. Grund: '+g+(/[.!?]$/.test(g)?'':'.')+' Der Beleg wird neu geprüft.'+(gz>0?' Eine schon vermerkte Zahlung bleibt eingetragen.':''),am:HEUTE,best:false,frist:'',datei:'',ges:{},gel:{}};NA.unshift(na)}}
  else if(b.vorSt)b.vorSt='zur Klärung';
  belNotiz(b,'Buchung storniert: '+g+(gz>0?'. Schon gezahlt bleibt: '+belGezahltTxt(b):'. Keine Zahlung vermerkt'));
- merke('Storno: '+b.n,()=>{if(belAktiv(b).length||b.ersetztDurch!==ed||b.st==='abgelehnt'||belKette(b).some(x=>x!==b&&belAktiv(x).length)){toast('Der Beleg wurde inzwischen neu übernommen, korrigiert oder abgelehnt. Rückgängig geht nicht mehr.');return false}L.forEach(({x})=>delete x.sto);finWeg(...neu);b.st=alt.st;if(alt.kl)b.kl=alt.kl;else delete b.kl;if(alt.vorSt)b.vorSt=alt.vorSt;nt.forEach(([t,n])=>t.notiz=n);if(na)ausListe(NA,na);belNotiz(b,'Storno zurückgenommen');return true},()=>JSON.stringify([b.st,b.kl,b.vorSt,b.ersetztDurch,b.erst,b.bezahlt]));
+ merke('Storno: '+b.n,()=>{if(belAktiv(b).length||b.ersetztDurch!==ed||b.st==='abgelehnt'||belKette(b).some(x=>x!==b&&belAktiv(x).length)){toast('Der Beleg wurde inzwischen neu übernommen, korrigiert oder abgelehnt. Rückgängig geht nicht mehr.');return false}L.forEach(({x})=>finWieder(x));b.st=alt.st;if(alt.kl)b.kl=alt.kl;else delete b.kl;if(alt.vorSt)b.vorSt=alt.vorSt;nt.forEach(([t,n])=>t.notiz=n);if(na)ausListe(NA,na);belNotiz(b,'Storno zurückgenommen');return true},()=>JSON.stringify([b.st,b.kl,b.vorSt,b.ersetztDurch,b.erst,b.bezahlt]));
  return L.length}
 
 // ---- Korrektur ----

@@ -200,7 +200,7 @@ document.addEventListener('submit',fzStart,true);document.addEventListener('clic
 const HIST=[],WEGH=[];let hid=1;
 // M02, CL-002 (23.12.2026): Rückgängig nimmt nur die eigenen Einträge zurück, nie ganze Listen. Sonst verschwindet, was andere danach eingetragen haben.
 const ausListe=(L,...xs)=>xs.forEach(x=>{const i=L.indexOf(x);if(i>=0)L.splice(i,1)});
-const finWeg=(...xs)=>Object.values(FIN).forEach(L=>ausListe(L,...xs)); // sucht überall, weil die Veranstaltung inzwischen verschoben sein kann
+// Buchungen in FIN und Kassenbuch nimmt „Rückgängig“ nie heraus, sondern bucht sie gegen: finZurueck/finWieder in fassungen.js (Punkt 10, 27.12.2026)
 // 10.12.2026: Entfernen überall mit Rückgängig (Vorschlag „Entfernen absichern“). Nimmt ein Element aus einer Liste und merkt es sich.
 function wegUndo(arr,j,was){const x=arr.splice(+j,1)[0];if(x===undefined){render();return}const nm=was||('Entfernt'+(x&&(x.n||x.t||x.p)?': '+(x.n||x.t||x.p):''));
  merke(nm,()=>{if(!arr.includes(x))arr.splice(Math.min(+j,arr.length),0,x)},()=>arr.includes(x)?'da':'weg');toastUndo(nm+'.');render();return x}
@@ -220,7 +220,7 @@ document.addEventListener('keydown',e=>{const el=$('#toast'),b=el&&!el.hidden&&e
  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();b.click()}
  else if(e.key==='Escape'&&el.contains(document.activeElement)){el.hidden=true;const m=$('#inhalt');if(m)m.focus({preventScroll:true})}});
 function vRueck(){const m=HIST.filter(h=>h.p===S.me);
- return '<div class="wrap"><h1>Rückgängig</h1><p class="sub">Deine letzten Aktionen, die man versehentlich auslösen kann: Erledigt, Übernehmen, Abgeben und Löschen. Ohne Zeitlimit. Es bleiben die letzten 10.</p>'+
+ return '<div class="wrap"><h1>Rückgängig</h1><p class="sub">Deine letzten Aktionen, die man versehentlich auslösen kann: Erledigt, Übernehmen, Abgeben und Löschen. Ohne Zeitlimit. Es bleiben die letzten 10. Bei Geld wird nichts gelöscht: Die App hebt die Buchung mit einer Gegenbuchung auf, beides bleibt sichtbar.</p>'+
   '<section class="panel">'+(m.length?'<ul class="list">'+m.map(h=>'<li class="row" style="justify-content:space-between;align-items:center"><span><span class="muted">'+esc(h.am)+'</span> · '+esc(h.txt)+'</span><button class="small" data-act="hundo" data-h="'+h.id+'">Rückgängig</button></li>').join('')+'</ul>':'<p class="muted">Noch nichts. Hier erscheint, was du erledigst, übernimmst, abgibst oder löschst.</p>')+
   '<p class="muted" style="font-size:.8125rem;margin-bottom:0">In der Test-App ist die Liste nach dem Neuladen leer. In der echten App bleibt sie gespeichert.</p></section></div>'}
 // Daueraufgaben entfernen darf, wer im Bereich mitmacht, und wer in Finanzen ist (in jedem Bereich, Wunsch Oezkan 07.12.2026); mit „Rueckgaengig“

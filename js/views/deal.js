@@ -62,11 +62,13 @@ function breakEven(d,preis){preis=+preis||0;if(d.art==='miete')return null;
  for(let n=0;n<=3000;n++){const ein=n*preis,gage=d.dtyp==='ohne'?planW(d,'Gagen'):bandAnteil(d,ein),ksa=KSA.satz?gage*(+KSA.satz)/100:0;
   if(einOhne+ein-ausOhne-gage-ksa>=0)return n;if(!preis)break}return -1}
 // Steht die echte Gage schon in Einnahmen und Ausgaben? (aus der Kassenabrechnung „Gage laut Deal“ oder ein übernommener Beleg mit Kategorie Gagen)
-function gageIstDa(v){return (FIN[v]||[]).some(f=>f.q==='Gage laut Deal'||(f.bel!=null&&((typeof BEL!=='undefined'?BEL:[]).find(b=>b.id===f.bel)||{teile:[]}).teile.some(t=>t.va===v&&t.kat==='Gagen')))}
+function gageIstDa(v){return (FIN[v]||[]).some(f=>!f.sto&&!f.stoZu&&(f.q==='Gage laut Deal'||f.bel!=null&&((typeof BEL!=='undefined'?BEL:[]).find(b=>b.id===f.bel)||{teile:[]}).teile.some(t=>t.va===v&&t.kat==='Gagen')))}
 // Geplante Gage („Gage laut GEMA und KSK“) neu setzen – aber nur, solange die echte Gage noch fehlt. Sonst würde sie doppelt zählen.
+// Gebuchte „Gage laut Deal“ wird durch Rechnung oder Kassenabrechnung ersetzt: gegenbuchen statt löschen. ers = kein echtes Storno, die Kasse lässt sich weiter öffnen
+function finGageErsetzt(v,g){return FIN[v].filter(f=>f.q==='Gage laut Deal'&&!f.sto).map(f=>{finGegen(v,f,g);f.sto.ers=true;return f})}
 function gagePlan(v,text,betrag){if(!FIN[v])return;FIN[v]=FIN[v].filter(f=>f.q!=='Gage laut GEMA und KSK');if(gageIstDa(v)||!(+betrag))return;FIN[v].push({art:'Ausgabe',p:text,b:+betrag,q:'Gage laut GEMA und KSK',kat:'Gagen'})}
 function syncVD(e){if(e.cal!=='va')return;const v=vaId(e),x=VD[v],d=dl(e);if(!x)return;
- x.kuenstler=d.partner;x.preis=d.preis;x.gtyp={fest:'fest',garantie:'anteil',tuer:'eintritt',ohne:'ohne'}[d.dtyp];if(d.dtyp==='fest')x.gage=d.gage;else if(d.dtyp==='garantie'&&!(FIN[v]||[]).some(f=>f.q==='Gage laut Deal'))x.gage=d.sockel;
+ x.kuenstler=d.partner;x.preis=d.preis;x.gtyp={fest:'fest',garantie:'anteil',tuer:'eintritt',ohne:'ohne'}[d.dtyp];if(d.dtyp==='fest')x.gage=d.gage;else if(d.dtyp==='garantie'&&!(FIN[v]||[]).some(f=>!f.sto&&f.q==='Gage laut Deal'))x.gage=d.sockel;
  if(d.dtyp==='fest'||d.dtyp==='garantie')gagePlan(v,'Gage '+(x.kuenstler||'')+(d.dtyp==='garantie'?' (Garantie, Plan)':''),x.gage)}
 function dInp(i,k,lbl,t,extra){const d=DEAL[i];return '<label'+(extra&&/grow/.test(extra)?' class="grow"':'')+'>'+lbl+'<input data-dl="'+k+'" data-ev="'+i+'" value="'+esc(d[k])+'" '+(t||'')+'></label>'}
 function dSel(i,k,lbl,obj){const d=DEAL[i];return '<label>'+lbl+'<select data-dl="'+k+'" data-ev="'+i+'">'+Object.keys(obj).map(o=>'<option value="'+o+'"'+(d[k]===o?' selected':'')+'>'+obj[o]+'</option>').join('')+'</select></label>'}

@@ -4,7 +4,7 @@
 // Jede Zahlung steht auch als Einnahme „Mitgliedsbeiträge“ unter Finanzen › laufender Betrieb (Özkan 22.12.2026: ja, automatisch), dort nur mit Nummer, ohne Namen. Entfernen bucht dort ein Storno.
 const beiNr=m=>'FM-'+String(m.id).padStart(3,'0'),beiVa=()=>VERANST.find(v=>/laufender/.test(v));
 function beiBuch(m,z){const v=beiVa(),x={art:'Einnahme',kat:'Mitgliedsbeiträge',p:'Förderbeitrag '+beiNr(m)+' für '+z.j,b:z.b,zd:z.d,zw:z.w,bnr:beiNr(m),q:'Mitglieder, erfasst von '+pn(z.von)+', '+z.am,bei:true};if(v){FIN[v].push(x);z.fin=x}}
-function beiBuchWeg(z){const v=beiVa(),x=z.fin;if(!v||!x)return()=>{};x.sto={von:S.me,am:now(),grund:'Zahlung unter Mitglieder entfernt'};const y={art:x.art,kat:x.kat,p:'Storno: '+x.p,b:-x.b,q:'Gegenbuchung von '+pn(S.me)+', '+now(),stoZu:true,stoVon:x,bei:true};if(x.sph)y.sph=x.sph;FIN[v].push(y);return()=>{FIN[v]=FIN[v].filter(f=>f!==y);delete x.sto}}
+function beiBuchWeg(z){const v=beiVa(),x=z.fin;if(!v||!x)return()=>{};x.sto={von:S.me,am:now(),grund:'Zahlung unter Mitglieder entfernt'};const y={art:x.art,kat:x.kat,p:'Storno: '+x.p,b:-x.b,q:'Gegenbuchung von '+pn(S.me)+', '+now(),stoZu:true,stoVon:x,bei:true};if(x.sph)y.sph=x.sph;FIN[v].push(y);return()=>{z.fin=finWieder(x)}}
 const beiDarf=()=>darfIn('mi')||darfIn('fi'),beiGilt=(m,d)=>(m.vor||[]).find(v=>d<v.bis)||m;
 function beiFaellig(m,j){const L=[];for(let k=1;k<=12;k++){const a=j+'-'+String(k).padStart(2,'0')+'-01',beitr=m.seit.slice(0,7)===a.slice(0,7);
   if((m.seit>a&&!beitr)||(m.aus&&m.aus<a))continue;const g=beiGilt(m,a),n=12/(IV[g.iv]||12);if((k-1)%n===0||beitr)L.push({d:beitr?m.seit:a,b:+g.summe||0})}return L}
@@ -29,7 +29,7 @@ function beiForm(m,s,j){const Z=(m.zahl||[]).filter(z=>z.j===j);
 function beiSpeichern(d){const val=id=>(document.getElementById(id)||{}).value||'',m=MG.find(x=>x.id===+d.id),b=Math.round((+val('bei-b')||0)*100)/100,dt=val('bei-d'),w=val('bei-w');if(!m||!beiDarf())return;
  if(!(b>0)){toast('Bitte einen Betrag größer als 0 eintragen.');return}if(!dt){toast('Bitte das Zahlungsdatum eintragen.');return}if(dt>HEUTE){toast('Das Zahlungsdatum liegt nach heute. Bitte prüfen.');return}if(!w){toast('Bitte den Zahlweg wählen.');return}
  if(beiZahl(m,d.j).some(z=>z.d===dt&&z.b===b)&&!frag('Für '+m.name+' ist am '+dLang(dt)+' schon eine Zahlung über '+eur(b)+' erfasst. Trotzdem noch einmal speichern?'))return;
- const z={d:dt,b,w,j:d.j,von:S.me,am:now()};(m.zahl=m.zahl||[]).push(z);beiBuch(m,z);merke('Zahlung erfasst: '+m.name,()=>{const v=beiVa();if(v)FIN[v]=FIN[v].filter(f=>f!==z.fin);m.zahl=m.zahl.filter(x=>x!==z);return true});toastUndo('Zahlung erfasst: '+m.name+', '+eur(b)+'.');render()}
+ const z={d:dt,b,w,j:d.j,von:S.me,am:now()};(m.zahl=m.zahl||[]).push(z);beiBuch(m,z);merke('Zahlung erfasst: '+m.name,()=>{if(z.weg){toast('Die Zahlung ist schon entfernt.');return false}z.weg={von:S.me,am:now()};beiBuchWeg(z);return true});toastUndo('Zahlung erfasst: '+m.name+', '+eur(b)+'.');render()}
 function beiAkt(act,d){if(act==='beiauf'){S.bei=S.bei===+d.id?null:+d.id;render()}
  else if(act==='beicsv'){const j=beiJ(),L=beiListe(j),rows=[['Nr.','Name','Mitglied seit','Ausgetreten am','Beitrag (EUR)','Zahlweise','Erwartet '+j+' (EUR)','Bezahlt (EUR)','Fällig und offen (EUR)','Stand','Letzte Zahlung']];
   L.forEach(({m,s})=>rows.push([beiNr(m),m.name,fdJ(m.seit),fdJ(m.aus||''),zahl(m.summe),m.iv,zahl(s.soll),zahl(s.ist),zahl(s.off),s.t,fdJ(beiZahl(m,j).map(z=>z.d).sort().pop()||'')]));
