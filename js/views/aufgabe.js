@@ -156,11 +156,15 @@ function vschKonf(a,nd){const e=E[a.ev],eig=vschRb(a);if(!e.o||!e.von)return [];
 function vschRbHtml(a,nd){const rb=vschRb(a),k=vschKonf(a,nd);return (rb.length?'<p>Die Raumbelegung ('+rb.map(x=>esc(x.o)).join(', ')+') wandert mit und steht danach auf „optioniert“, bis '+raumWer()+' sie für den neuen Tag bestätigt.</p>':'')+
  (k.length?'<div class="box crit" style="margin:6px 0"><strong>Achtung, am '+fd(nd)+' ist '+esc(E[a.ev].o)+' schon belegt:</strong> '+k.map(x=>esc(x.t)+' ('+esc(x.von)+'–'+esc(x.bis||'')+')').join('; ')+'. Bitte mit '+raumWer()+' klären.</div>':'')}
 // Nr. 22 (R2-VA-06, Özkan 20.12.2026, F6 b): beim Absagen Liste zum Abhaken – was soll mit abgesagt werden?
+// Reservierungen im Inventar, die zu dieser Aufgabe gehören (Punkt 18, Özkan 27.12.2026): für den Abend, für die Raumbelegung und für die Teilaufgaben
+function absInv(a){const e=!a.parent&&a.ev!=null?E[a.ev]:null,rb=e&&rbVon(e),v=e&&vaId(e),T=[a].concat(A.filter(x=>x.parent===a.id&&open(x))).filter(x=>x.datum);
+ return INV.flatMap(x=>(x.res||[]).filter(z=>(e&&z.d===e.d&&(z.z===v||(z.rb!=null&&(E[z.rb]===e||(rb&&E[z.rb]===rb)))))||T.some(t=>z.d===t.datum&&z.z===t.t)).map(z=>({x,z})))}
 function absFolgen(a){const r=[],e=a.ev!=null?E[a.ev]:null;
  if(e&&e.st!=='abgesagt')r.push({k:'ev',t:'Termin „'+e.t+'“ am '+fd(e.d)+' im Kalender als abgesagt markieren'+(e.web?' (auch auf der Webseite)':'')});
  const rb=e&&rbVon(e);if(rb)r.push({k:'rb',t:'Raumbelegung '+rb.o+' am '+fd(rb.d)+' freigeben'});
  const k=A.filter(x=>x.parent===a.id&&open(x)),ez=k.filter(x=>x.datum&&(x.p||(x.mit||[]).length));
  if(k.length)r.push({k:'kids',t:k.length+(k.length===1?' offene Teilaufgabe':' offene Teilaufgaben')+' mit absagen'+(ez.length?', '+ez.length+(ez.length===1?' Person bekommt':' Personen bekommen')+' eine Nachricht':'')});
  const ft=E.filter(x=>x.b==='ft'&&x.anf===a.id&&!x.weg&&x.st!=='abgesagt');if(ft.length)r.push({k:'ft',t:'Foodtruck-Anfrage zurückziehen'});
+ const iv=invAn()?absInv(a):[];if(iv.length)r.push({k:'inv',t:iv.length+(iv.length===1?' Reservierung':' Reservierungen')+' im Inventar freigeben: '+[...new Set(iv.map(o=>o.x.n))].join(', ')});
  return r}
 function absFolgenHtml(a){const r=absFolgen(a);return r.length?'<fieldset style="flex-basis:100%;margin:6px 0"><legend>Was soll mit abgesagt werden?</legend>'+r.map(x=>'<label class="check"><input type="checkbox" class="ab-x" value="'+x.k+'" checked> '+esc(x.t)+'</label>').join('')+'</fieldset>':''}

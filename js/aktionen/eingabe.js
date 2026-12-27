@@ -14,6 +14,8 @@ document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  if(!d.kz&&!d.kk)return;
  const kk=KASSE[VERANST[+d.va]][d.ks],s=d.ks,set=(id,t)=>{const x=document.getElementById(id);if(x)x.innerHTML=t};
  if(d.kk==='getr')kk.getr=el.value===''?null:Math.max(0,Math.round((+el.value||0)*100));
+ else if(d.kk==='pfand'||d.kk==='schwE')kk[d.kk]=Math.max(0,Math.round((+el.value||0)*100));
+ else if(d.kk==='schw')kk.schw=el.value;
  else if(d.kk==='rein'||d.kk==='raus')kk[d.kk]=Math.max(0,Math.round((+el.value||0)*100));
  else if(d.kk==='soll')kk.soll=el.value===''?null:Math.round((+el.value||0)*100);
  else if(d.kk==='diffTxt')kk.diffTxt=el.value;

@@ -83,7 +83,7 @@ function kSum(o){return STUECK.reduce((s,c)=>s+c*(+o[c]||0),0)}
 // Geld rein/raus waehrend des Abends (z. B. Wechselgeld nachgelegt, Scheine in den Tresor) ist keine Einnahme und keine Ausgabe, wird aber verrechnet
 // IBAN mit Prüfziffer (Prüfbericht F11): Buchstaben werden zu Zahlen, der Rest beim Teilen durch 97 muss 1 sein. Deutsche IBANs haben 22 Stellen.
 function ibanOk(i){if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(i)||(i.startsWith('DE')&&!/^DE\d{20}$/.test(i)))return false;let r=0;for(const z of i.slice(4)+i.slice(0,4))for(const c of String(parseInt(z,36)))r=(r*10+ +c)%97;return r===1}
-function kCalc(k){const a=kSum(k.a),e=kSum(k.e),aus=k.aus.reduce((s,x)=>s+x.c,0),karte=k.karte||0,rein=k.rein||0,raus=k.raus||0,ein=e-a+aus-rein+raus;return {a,e,aus,karte,rein,raus,ein,ges:ein+karte,getr:k.getr,dt:(k.diffTxt||'').trim()}}
+function kCalc(k){const a=kSum(k.a),e=kSum(k.e),aus=k.aus.reduce((s,x)=>s+x.c,0),karte=k.karte||0,rein=k.rein||0,raus=k.raus||0,ein=e-a+aus-rein+raus;return {a,e,aus,karte,rein,raus,ein,ges:ein+karte,getr:k.getr,pf:k.pfand||0,sw:(k.schw||'').trim(),swE:k.schwE||0,dt:(k.diffTxt||'').trim()}}
 // Nach jeder Veranstaltung: Übersicht bei Finanzen und Aufgabe „Kasse abrechnen“ von selbst anlegen
 function vaName(e){const dt=new Date(e.d+'T12:00:00');return e.t+' ('+TAGE[(dt.getDay()+6)%7]+' '+e.d.slice(8)+'.'+e.d.slice(5,7)+'.)'}
 // F-04 (23.12.2026): Jede Veranstaltung hat eine feste Nummer (e.vid, z. B. „VA-0007“), die beim Verschieben und Umbenennen gleich bleibt.

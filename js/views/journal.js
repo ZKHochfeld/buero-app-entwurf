@@ -84,6 +84,7 @@ function vZettel(){const v=S.zettel,e=VA_E[v]||{},x=VD[v]||{};if(!v)return zg()=
   '<p>Karte laut PayPal POS: Abendkasse ________ €   Thekenkasse ________ €</p>'+
   '<h2>Geld rein oder raus während des Abends</h2><table><tr><th>Uhrzeit</th><th>Kasse</th><th>Nachgelegt (€)</th><th>Herausgenommen (€)</th><th>Wofür (z. B. Wechselgeld, Tresor)</th></tr><tr>'+leer+leer+leer+leer+leer+'</tr><tr>'+leer+leer+leer+leer+leer+'</tr></table>'+
   '<h2>Gezählt</h2><table><tr><th>Name</th><th>Uhrzeit</th><th>Unterschrift</th></tr><tr>'+leer+leer+leer+'</tr></table></div>'+
+  '<h2>Pfand und Schwund</h2><table><tr><th>Pfand übrig, nicht zurückgeholt (€)</th><th>Schwund: Was ist kaputt oder verdorben?</th></tr><tr>'+leer+leer+'</tr></table>'+
   '<h2>Barausgaben aus der Kasse (Beleg in die Kasse)</h2><table><tr><th>Wofür</th><th>Betrag</th><th>Beleg-Nr.</th></tr><tr>'+leer+leer+leer+'</tr><tr>'+leer+leer+leer+'</tr></table>'+
   (x.gtyp==='eintritt'?'<p><strong>Eintritt geht an die Band:</strong> erst zählen, dann gegen Quittung auszahlen.</p>':'')+
   '<h2>Besondere Vorkommnisse</h2><div class="l"></div><div class="l"></div>'+
