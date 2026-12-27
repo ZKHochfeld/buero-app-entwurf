@@ -5,7 +5,7 @@ function suchTreffer(q){q=(q||'').trim().toLowerCase();if(q.length<2)return null
  return {q,team,inv,
   auf:A.filter(a=>(team?canSee(a.b):ownTask(a))&&hat(a.t,a.notiz)),
   ter:team?E.filter(e=>!e.modAus&&hat(e.t,e.o)).sort((x,y)=>(x.d+x.von).localeCompare(y.d+y.von)):[],
-  kon:team?EX.filter(x=>hat(x.n,x.f,x.k,x.notiz)):[],
+  kon:team?EX.filter(x=>exAktiv(x)&&hat(x.n,x.f,x.k,x.notiz,x.gern||'')):[],
   bes:team?PROT.flatMap(x=>x.be.map(b=>({x,b}))).filter(({b})=>hat(b.t,b.nr)):[],
   inv:inv?INV.filter(x=>hat(x.n,x.k,x.o)):[]}}
 function suchMark(t,q){const m=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i').exec(t);if(!m)return esc(t);const i=m.index,j=i+m[0].length;

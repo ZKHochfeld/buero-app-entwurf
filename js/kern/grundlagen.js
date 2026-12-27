@@ -207,7 +207,7 @@ function wegUndo(arr,j,was){const x=arr.splice(+j,1)[0];if(x===undefined){render
 function merke(txt,undo,zust){const z=zust||(()=>'');HIST.unshift({id:hid++,p:S.me,am:now().slice(-5),txt,undo,zust:z,z0:z()});
  const m=HIST.filter(h=>h.p===S.me);if(m.length>10)HIST.splice(HIST.indexOf(m[10]),1)}
 const aZust=x=>()=>[x.fs,x.p||'',x.z||'',x.ext?1:0,JSON.stringify(x.done||{})].join('|');
-const aStand=x=>({fs:x.fs,p:x.p,z:x.z,ext:x.ext,ueb:x.ueb,abg:x.abg,done:x.done?Object.assign({},x.done):x.done});
+const aStand=x=>({anf:x.anf,nein:x.nein,fs:x.fs,p:x.p,z:x.z,ext:x.ext,ueb:x.ueb,abg:x.abg,done:x.done?Object.assign({},x.done):x.done});
 function aZurueck(x,s,was){Object.assign(x,s);logA(x,'Rückgängig gemacht: '+was)}
 // Meldung mit „Rückgängig“ für die zuletzt gemerkte Aktion; danach bleibt sie unter „Rückgängig“ erreichbar
 function toastUndo(t){t+=azAnhang();const el=$('#toast'),h=HIST.find(x=>x.p===S.me);el.innerHTML=esc(t)+(h?' <button type="button" data-act="hundo" data-h="'+h.id+'" class="small" style="margin-left:10px">Rückgängig</button>':'');el.hidden=false;toastOben(el);clearTimeout(toast.h);
@@ -228,7 +228,7 @@ const daWer=x=>[...new Set(M.filter(m=>(m.b===x.b||m.b==='fi')&&m.status==='akti
 let perPfad=false;
 // Herkunft merken. Klick im Pfad oben = zurueck: dann bleibt die Herkunft der Zielseite, wie sie im Pfad stand (Fund Wege-Pruefung 08.12.2026)
 // „Neue Veranstaltung“ merkt sich die Herkunft auch; der neu angelegte Vorgang übernimmt sie (Özkan 26.12.2026)
-function go(view,o){const pf=perPfad;perPfad=false;const von={v:S.view,b:S.b,a:S.a,ev:S.ev,zf:S.zFenster},hier={aufgabe:S.aufVon,deal:S.dealVon,vertrag:S.vertVon,bericht:S.vertVon}[S.view];if(view==='deal'&&!['deal','vertrag','bericht'].includes(S.view)&&!pf)S.dealVon=von;if(view==='neu'&&S.view!=='neu')S.neuVon=von;if(view==='aufgabe'&&S.view!=='aufgabe'&&!pf)S.aufVon=S.view==='neu'&&S.neuVon?S.neuVon:von;if(view==='bereich'&&S.view!=='bereich')S.berVon=pf&&hier?hier:von;if((view==='vertrag'||view==='bericht')&&!['vertrag','bericht'].includes(S.view)&&!pf)S.vertVon=S.view==='deal'?null:von;if(view==='finanzen'){view='bereich';o=Object.assign({b:'fi',tab:'geld'},o)}if(view==='gema'){view='bereich';o=Object.assign({b:darfIn('fi')?'fi':'va',tab:'gema'},o)}if(view==='zugang'){view='bereich';o=Object.assign({b:'pe',tab:'zugang'},o)}if(view==='presse'){view='bereich';o=Object.assign({b:'va',tab:'presse'},o)}if(view==='theke'){view='bereich';o=Object.assign({b:'bg',tab:'aufgaben'},o)}if(view==='zeiten'&&zg()==='team'){view='kalender';o=Object.assign({zFenster:true},o)}if(S.stTab==='ber')S.stTab=null;if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,zFenster:false,tagFenster:null,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null,_fokus:'h1'},o||{});render();window.scrollTo(0,0);verlauf('push')}
+function go(view,o){S.ehrF=null;const pf=perPfad;perPfad=false;const von={v:S.view,b:S.b,a:S.a,ev:S.ev,zf:S.zFenster},hier={aufgabe:S.aufVon,deal:S.dealVon,vertrag:S.vertVon,bericht:S.vertVon}[S.view];if(view==='deal'&&!['deal','vertrag','bericht'].includes(S.view)&&!pf)S.dealVon=von;if(view==='neu'&&S.view!=='neu')S.neuVon=von;if(view==='aufgabe'&&S.view!=='aufgabe'&&!pf)S.aufVon=S.view==='neu'&&S.neuVon?S.neuVon:von;if(view==='bereich'&&S.view!=='bereich')S.berVon=pf&&hier?hier:von;if((view==='vertrag'||view==='bericht')&&!['vertrag','bericht'].includes(S.view)&&!pf)S.vertVon=S.view==='deal'?null:von;if(view==='finanzen'){view='bereich';o=Object.assign({b:'fi',tab:'geld'},o)}if(view==='gema'){view='bereich';o=Object.assign({b:darfIn('fi')?'fi':'va',tab:'gema'},o)}if(view==='zugang'){view='bereich';o=Object.assign({b:'pe',tab:'zugang'},o)}if(view==='presse'){view='bereich';o=Object.assign({b:'va',tab:'presse'},o)}if(view==='theke'){view='bereich';o=Object.assign({b:'bg',tab:'aufgaben'},o)}if(view==='zeiten'&&zg()==='team'){view='kalender';o=Object.assign({zFenster:true},o)}if(S.stTab==='ber')S.stTab=null;if(view==='kalender'&&S.view!=='kalender')S.calBer='monat';Object.assign(S,{view,zFenster:false,tagFenster:null,form:'',bell:false,mehr:false,ichMenu:false,invMsg:'',invDel:null,invMeld:null,_fokus:'h1'},o||{});render();window.scrollTo(0,0);verlauf('push')}
 // Zurück-/Vor-Taste des Browsers und Zurück-Geste am Handy (Özkan 10.12.2026, Video „Tastatur, Fokus und Navigation“ Kap. 6/10):
 // Jeder Seitenwechsel kommt in den Browser-Verlauf. Gemerkt wird nur, WELCHE Seite offen ist – keine Daten. In der echten App (Google Apps Script) dasselbe mit google.script.history.
 const NAVK=['prot','view','b','tab','a','ev','zFenster','tagFenster','calView','calM','calTag','bd','bm','bt','ftv','m','na','vo','vorlage','y','v','aufVon','neuVon','dealVon','vertVon','berVon','jVon','jAbs','jArt','stTab','reId','kbW','kbM'];
@@ -244,7 +244,7 @@ function tagSchliessen(){const d=S.tagFenster,n=history.state&&history.state.bue
 function zfSchliessen(){if(S.tagFenster){tagSchliessen();return}if(history.state&&history.state.bueroNav&&history.state.bueroNav.zFenster){nachZurueck='[data-act="zfauf"]';history.back();return}
  S.zFenster=false;render();const b=$('[data-act="zfauf"]');if(b)b.focus()}
 function logA(a,t){a.log.unshift({p:S.me,t,am:now()})}
-const wer=a=>a.ext?esc(exN(a.ext))+' <span class="chip">extern</span>':(a.p?esc(pn(a.p)):'<strong>noch niemand</strong>');
+const wer=a=>a.ext?esc(exN(a.ext))+' <span class="chip">'+(EX.some(x=>x.id===a.ext&&x.ehr)?'ehrenamtlich':'extern')+'</span>':(a.p?esc(pn(a.p)):'<strong>noch niemand</strong>');
 const ohneP=a=>!a.p&&!a.ext;
 // Einsatz, den diese Person abgesagt hat und der noch frei ist (Kritik Schichtabsage 11.12.2026)
 const meineAbs=(a,me)=>!a.p&&!a.ext&&!!a.abg&&!!a.abg.abs&&a.abg.von===me;
@@ -298,7 +298,8 @@ function konflikte(){const r=[],rb=E.filter(e=>e.von&&e.o&&rbAktiv(e)&&(e.cal===
 function hinweise(){const me=S.me,h=[];
  A.forEach(a=>{
   if(isEinsatz(a)&&!a.p&&!a.ext&&a.abg&&a.abg.abs&&a.abg.von!==me&&a.datum>=HEUTE){const v=a.parent&&A.find(x=>x.id===a.parent);if(v&&v.p===me)h.push({a,t:'Ersatz gesucht: '+pn(a.abg.von)+' hat abgesagt: '+a.t+' ('+fd(a.datum)+', '+a.von+'–'+a.bis+')'})}
-  if(a.p===me&&a.z==='angefragt')h.push({a,t:'Neue Einsatzanfrage: '+a.t+' ('+fd(a.datum)+', '+a.von+'–'+a.bis+')'});
+  if(a.nein&&a.nein.von===me&&!a.p&&!a.ext&&open(a))h.push({a,t:a.nein.n+' hat abgesagt: '+a.t+'. Die Aufgabe ist wieder frei'});
+  if(a.p===me&&a.z==='angefragt')h.push({a,t:isEinsatz(a)?'Neue Einsatzanfrage: '+a.t+' ('+fd(a.datum)+', '+a.von+'–'+a.bis+')':'Neue Anfrage: '+a.t+' ('+ehrWann(a)+')'});
   else if(a.p===me&&open(a)&&a.frist&&a.frist>=HEUTE&&a.frist<=dPlus(HEUTE,2))h.push({a,t:'Frist naht: '+a.t+' ('+fd(a.frist)+')'});
   if(a.p===me&&open(a)&&isEinsatz(a)&&a.datum>=HEUTE&&abwesend(me,a.datum))h.push({a,t:'Einsatz in deinem Urlaub: '+a.t+' ('+fd(a.datum)+') – bitte abgeben'});
   else if(a.p===me&&open(a)&&!isEinsatz(a)&&a.frist&&a.frist>=HEUTE&&abwesend(me,a.frist)&&!(a.uebg&&a.uebg.von===me))h.push({a,t:'Frist fällt in deinen Urlaub: '+a.t+' ('+fd(a.frist)+') – abgeben?'});

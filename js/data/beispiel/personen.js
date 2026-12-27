@@ -1,6 +1,6 @@
 // BEISPIELDATEN (erfunden, keine echten Personen): personen. Für echte Daten wird diese Datei nicht geladen
 const P=[
- {id:'alex',name:'Alex',info:'Admin'},{id:'deniz',name:'Deniz'},{id:'mira',name:'Mira',anst:'ang'},{id:'sam',name:'Sam',anst:'ehr'},{id:'jona',name:'Jona'},
+ {id:'alex',name:'Alex',info:'Admin'},{id:'deniz',name:'Deniz'},{id:'mira',name:'Mira',anst:'ang'},{id:'sam',name:'Sam',anst:'ehr',tel:'0170 0000000',mail:'sam@example.org',gern:'Theke, Aufbau',zeit:'Freitag und Samstag abends',ok:{von:'alex',am:'01.11., 10:00'}},{id:'jona',name:'Jona'},
  {id:'nele',name:'Nele',anst:'ang',info:'Thekenkraft',zugang:'einsatz',fach:'Theke',lohn:13.9,ausw:'ueb',kinh:'Nele Beispiel',iban:'DE89 3704 0044 0532 0130 00'},{id:'bora',name:'Bora',info:'Sicherheit',zugang:'einsatz',fach:'Sicherheit'},{id:'kim',name:'Kim',info:'Honorarkraft',zugang:'projekt',proj:['Projekt Nachbarschaft (Fördermittel)']}];
 const B=[
  {id:'vm',name:'Vermietung',k:'VM'},{id:'va',name:'Veranstaltungen',k:'VA'},{id:'bg',name:'Bar und Gastronomie',k:'BG'},

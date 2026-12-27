@@ -88,8 +88,10 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='aufgabe')go('aufgabe',{a:+d.id});
  else if(act==='suche'){go('suche');const f=$('#such-q');if(f)f.focus()}
  else if(act==='suchtermin'){S.cals[d.c]=1;go('kalender',{calView:'woche',calTag:d.d,calM:{y:+d.d.slice(0,4),m:+d.d.slice(5,7)-1}})}
- else if(act==='suchziel'){go(d.v);suchZeige(d.k)}
- else if(act==='tab'){S.tab=d.t;S.form='';S.reId=null;render();verlauf('push')} // Reiter kommen in den Browser-Verlauf: Zurueck fuehrt zum vorherigen Reiter (Oezkan 20.12.2026)
+ else if(act==='suchziel'){if(d.v==='externe'){S.ehrF=null;S.exTab=EX.some(x=>'ex'+x.id===d.k&&isEhr(x))?'ehr':'ext'}go(d.v);suchZeige(d.k)}
+ else if(act==='extab'){S.exTab=d.t;S.ehrF=null;render()}
+ else if(['ehrauf','ehrfrag','ehrz','ehrweg'].includes(act))ehrKlick(act,d);
+ else if(act==='tab'){S.tab=d.t;S.ehrF=null;S.form='';S.reId=null;render();verlauf('push')} // Reiter kommen in den Browser-Verlauf: Zurueck fuehrt zum vorherigen Reiter (Oezkan 20.12.2026)
  else if(act==='fzok'){const f=FZ.find(x=>x.p===d.p);f.am=HEUTE;f.von=S.me;toast('Eingesehen am '+fd(HEUTE)+HEUTE.slice(0,4)+'. Gespeichert ist nur das Datum.');render()}
  else if(act==='fzende'){const f=FZ.find(x=>x.p===d.p&&!x.ende);if(!f)return;f.ende=HEUTE;merke('Tätigkeit beendet: '+pn(d.p),()=>{delete f.ende;return true});toastUndo(pn(d.p)+': Tätigkeit beendet. Der Eintrag bleibt bei Personal, löschen bis '+fzD(fzLoesch(HEUTE))+'.');render()}
  else if(act==='fzweg'){const j=FZ.findIndex(x=>x.p===d.p&&x.ende);if(j<0)return;if(!frag('Eintrag für '+pn(d.p)+' endgültig löschen? Das Datum „eingesehen am“ ist dann weg.'))return;const f=FZ.splice(j,1)[0];merke('Gelöscht: Führungszeugnis-Eintrag '+pn(d.p),()=>{FZ.splice(j,0,f);return true});toastUndo('Eintrag für '+pn(d.p)+' gelöscht.');render()}
@@ -400,11 +402,13 @@ else if(act==='hkproj'){const q=P.find(x=>x.id===d.p),k=fpListe()[+d.k];if(!q||!
    if(kurz&&!frag('Du hast gerade erst um '+a.stz.an+' Uhr angefangen. Wirklich schon fertig?'))return;stempeln(a,'ab',t,false,p);return}
   stempeln(a,'an',now().slice(-5),false)}
  else if(act==='zusage'){const t=A.find(x=>x.id===+d.id);if(!t)return;
+  // Einzelaufgabe (Reiter „Ehrenamtliche“): nur die gefragte Person antwortet
+  if(!isEinsatz(t)){if(t.p===S.me&&t.z==='angefragt')ehrAntwort(t,d.z,pn(S.me),true);return}
   if(d.z==='zugesagt'&&urlaubSperre(t)){toast('Am '+fd(t.datum)+' bist du laut Urlaubskalender abwesend. Zusagen geht nicht, bitte absagen.');return}
   if(d.z==='zugesagt'&&(!t.p||t.p===S.me)&&(!konfliktOk(t)||(t.z!=='zugesagt'&&!azOk(S.me,t))))return; // R3-PERS-02: nicht zwei Einsätze gleichzeitig
   // Absagen: bei schon zugesagtem Einsatz erst nachfragen, danach 10 Sekunden „Rückgängig“ (Probelauf Ehrenamt mit Handy, 05.12.2026)
   if(d.z==='abgesagt'){const q='Einsatz „'+t.t+'“ am '+fd(t.datum)+' wirklich absagen? Die zuständige Person sieht das.';if(t.z==='zugesagt'){if(!frag(q))return;JA.delete(q)}
-   const st=aStand(t);t.abg={von:t.p||S.me,abs:1};t.p='';t.z='';logA(t,'Einsatz abgesagt, Platz wieder frei');merke('Abgesagt: „'+t.t+'“',()=>aZurueck(t,st,'Absage zurückgenommen'),aZust(t));toastUndo('Abgesagt. Der Platz ist wieder frei, die zuständige Person sieht das.');render();return}
+   const st=aStand(t);t.abg={von:t.p||S.me,abs:1};if(t.anf)t.nein={n:pn(S.me),von:t.anf.von,am:now()};t.p='';t.z='';logA(t,'Einsatz abgesagt, Platz wieder frei');merke('Abgesagt: „'+t.t+'“',()=>aZurueck(t,st,'Absage zurückgenommen'),aZust(t));toastUndo('Abgesagt. Der Platz ist wieder frei, die zuständige Person sieht das.');render();return}
   const vorher=t.abg&&t.abg.abs&&!t.p?'abgesagt':t.z;if(!t.p){t.p=S.me;t.abg=null}t.z=d.z;logA(t,vorher==='abgesagt'?'Doch zugesagt (nach Absage)':'Zugesagt');toast('Zugesagt. Danke!');render()}
  else if(act==='anfragen'){const k=einsatzKonflikt(d.p,a,true);if(k){toast(pn(d.p)+' hat zu der Zeit schon einen Einsatz: „'+k.t+'“, '+k.von+'–'+k.bis+'.');return}const mk=mitKonflikt(d.p,a);if(mk&&!frag(pn(d.p)+' hilft zu der Zeit schon mit bei '+eTxt(mk)+'. Trotzdem anfragen?'))return;const st=aStand(a),er=ersatzOk(a,pn(d.p));if(!er)return;
   a.ext=null;a.abg=null;a.p=d.p;a.z='angefragt';if(er.p)a.ueb={von:er.p,an:d.p,anN:pn(d.p),durch:S.me,am:now(),anfrage:true};logA(a,pn(d.p)+' angefragt'+(er.vor?' (statt '+er.vor+', hatte zugesagt)':''));

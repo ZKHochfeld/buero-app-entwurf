@@ -13,5 +13,5 @@ const EX=[
  {id:1,n:'Kai Brandt',f:'Ton',k:'kai@example.org',kond:'Honorar, ca. 4 Stunden pro Abend',notiz:'Kennt unsere Anlage, bringt eigene Mikrofone mit.'},
  {id:2,n:'Ömer Aydın',f:'Ton',k:'0157 0000000',kond:'Honorar, Pauschale pro Abend',notiz:'Auch für draußen, hat eigene Boxen.'},
  {id:3,n:'Sven Hoffmann',f:'Licht',k:'sven@example.org',kond:'Honorar',notiz:''},
- {id:4,n:'Nadja K.',f:'Theke',k:'0160 0000000',kond:'ehrenamtlich',notiz:'Am liebsten samstags.',eap:true,eapErk:'2026'},
- {id:5,n:'Lea M.',f:'Fotografie',k:'lea@example.org',kond:'ehrenamtlich, Nennung im Bildnachweis',notiz:''}];
+ {id:4,n:'Nadja K.',f:'Theke',k:'0160 0000000',ehr:true,tel:'0160 0000000',gern:'Theke, Kochen',zeit:'am liebsten samstags',ok:{von:'alex',am:'01.11., 10:00'},kond:'ehrenamtlich',notiz:'',eap:true,eapErk:'2026'},
+ {id:5,n:'Lea M.',f:'Fotografie',k:'lea@example.org',ehr:true,mail:'lea@example.org',gern:'Fotografieren',zeit:'nach Absprache',ok:{von:'alex',am:'01.11., 10:00'},kond:'ehrenamtlich, Nennung im Bildnachweis',notiz:''}];
