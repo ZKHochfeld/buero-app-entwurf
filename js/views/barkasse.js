@@ -17,6 +17,9 @@ const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','Sept
 const kbNr=w=>Math.max(0,...kbW(w).kb.map(k=>k.nr))+1,kbZu=(m,w)=>{const bk=kbW(w).bk;return Object.keys(bk).some(k=>k>=m&&bk[k].ist!=null)},kbSort=w=>kbW(w).kb.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.nr-b.nr),
  kbStand=(bis,w)=>kbW(w).kb.filter(k=>k.d<=bis).reduce((s,k)=>s+k.c,0);
 // Buchungstag fuer einen Bar-Beleg: sein Rechnungsdatum – ausser der Monat ist schon gezaehlt (gesperrt). Dann heute bzw. der erste offene Monat danach (R1-GELD-03).
+// Tiefster Stand ab einem Tag, auch an den Tagen dazwischen (Geld-Test 27.12.2026): Eine Ausgabe mit früherem Datum senkt jeden Tag danach
+// zus = Zeilen, die gleich dazukommen sollen
+function kbMin(ab,w,zus=[]){const L=kbW(w).kb.concat(zus),st=d=>L.reduce((s,k)=>s+(k.d<=d?k.c:0),0);return Math.min(st(ab),...L.filter(k=>k.d>ab).map(k=>st(k.d)))}
 function kbTag(rdat,w){if(!kbZu(rdat.slice(0,7),w))return rdat;let d=HEUTE>rdat?HEUTE:rdat;while(kbZu(d.slice(0,7),w)){const y=+d.slice(0,4),n=+d.slice(5,7);d=(n===12?(y+1)+'-01':y+'-'+String(n+1).padStart(2,'0'))+'-01'}return d}
 function kbSync(){BEL.filter(b=>b.bez==='Barkasse'&&b.st!=='ersetzt'&&b.st!=='abgelehnt'&&!belTauschOffen(b)&&b.rdat&&!KB.some(k=>k.bel===b.id)).forEach(b=>{const d=kbTag(b.rdat);KB.push({nr:kbNr(),d,art:'beleg',t:b.n+(b.empf?' ('+b.empf+')':'')+(d!==b.rdat?' – nachträglich, Bon vom '+fd(b.rdat)+b.rdat.slice(0,4):''),c:-Math.round(b.betrag*100),bel:b.id,beleg:'Einreichung '+b.id,von:b.von||''})})}
 // Kasse nach einer Veranstaltung abgerechnet: je Kasse Wechselgeld hinaus, gezähltes Bargeld hinein; dazu, was bar an die Band ging. Barausgaben sind beim Zählen schon weg.
@@ -35,7 +38,8 @@ function kbDoppelt(art,c,d){const a=dPlus(d,-7),b=dPlus(d,7);return Object.value
 const kbKatFeld=art=>{const n=kbFinArt(art);return '<label data-kbkat="'+art+'" style="display:none">Was ist es?<select name="kb-k-'+art+'"><option value="">– bitte wählen –</option>'+(art==='ein'?['Spenden','Mitgliedsbeiträge'].concat(KPOS[n].filter(k=>k!=='Spenden'&&k!=='Mitgliedsbeiträge')):KPOS[n]).map(k=>'<option>'+esc(k)+'</option>').join('')+'<option value="'+KB_SCHON+'">Steht schon unter Einnahmen/Ausgaben (z. B. '+(art==='ein'?'Förderbeitrag, Rechnung':'Gage, Rechnung')+')</option></select></label>'};
 // Zurückgenommenes Storno: neue Zeile mit neuer Nummer, die alte und ihr Storno bleiben stehen
 function kbWieder(k,w){const nr=kbNr(w),z={...k,nr,d:kbTag(k.d,w),t:k.t+' (wieder gebucht, vorher Nr. '+k.nr+')',von:S.me};delete z.storniert;kbW(w).kb.push(z);return nr}
-function kbGegen(k,w,zus){if(k.fin&&!k.fin.sto){const v=Object.keys(FIN).find(q=>FIN[q].includes(k.fin));if(v)finGegen(v,k.fin,'im '+k.fin.bnr+' storniert')}const nr=kbNr(w),d0=kbTag(k.d,w),d=HEUTE.slice(0,7)===d0.slice(0,7)&&HEUTE>d0?HEUTE:d0;kbW(w).kb.push({nr,d,art:'storno',t:'Storno von Nr. '+k.nr+': '+k.t+(zus||''),c:-k.c,beleg:k.beleg,von:S.me,ref:k.nr,...(k.va?{va:k.va,vn:k.vn}:{}),...(k.ueb?{ueb:k.ueb}:{})});k.storniert=nr;return nr}
+function kbGegenTag(k,w){const d0=kbTag(k.d,w);return HEUTE.slice(0,7)===d0.slice(0,7)&&HEUTE>d0?HEUTE:d0}
+function kbGegen(k,w,zus){if(k.fin&&!k.fin.sto){const v=Object.keys(FIN).find(q=>FIN[q].includes(k.fin));if(v)finGegen(v,k.fin,'im '+k.fin.bnr+' storniert')}const nr=kbNr(w),d=kbGegenTag(k,w);kbW(w).kb.push({nr,d,art:'storno',t:'Storno von Nr. '+k.nr+': '+k.t+(zus||''),c:-k.c,beleg:k.beleg,von:S.me,ref:k.nr,...(k.va?{va:k.va,vn:k.vn}:{}),...(k.ueb?{ueb:k.ueb}:{})});k.storniert=nr;return nr}
 function bkDaten(m,w){kbSync();const ende=m+'-31',x=kbW(w).bk[m]||{},alle=kbSort(w),vorher=alle.filter(k=>k.d<m+'-01'),zeilen=alle.filter(k=>k.d.slice(0,7)===m);
  const anf=vorher.reduce((s,k)=>s+k.c,0),soll=kbStand(ende,w);return {x,anf,zeilen,soll,zu:x.ist!=null}}
 // Zeile anklickbar (Özkan 25.12.2026): Abend führt zu seinen Einnahmen und Ausgaben, Beleg klappt unter der Zeile auf. Im Ausdruck bleibt alles Text.
@@ -83,5 +87,5 @@ function vKbDruck(){if(!wz())return kbNein();const K=kbW(S.kbW),m=S.kbM||HEUTE.s
    '<table><tr><th>Schein / Münze</th><th>Anzahl</th><th>Summe (€)</th><th>Schein / Münze</th><th>Anzahl</th><th>Summe (€)</th></tr>'+STUECK.slice(0,7).map((c,i)=>'<tr class="zl"><td>'+stLbl(c)+'</td><td style="width:80px"></td><td style="width:100px"></td><td>'+stLbl(STUECK[i+7])+'</td><td style="width:80px"></td><td style="width:100px"></td></tr>').join('')+'</table><p>Gezählt gesamt: ______________ €&nbsp;&nbsp; Differenz: ______________ €&nbsp;&nbsp; Grund: ______________________________</p>')+
   '<p style="margin-top:28px">Datum: ______________&nbsp;&nbsp; Kasse geführt von: __________________________&nbsp;&nbsp; Geprüft von: __________________________</p></div></div>'}
 // Nr. 18 (R1-GELD-07, Özkan 20.12.2026, a): fällt die Büro-Kasse durch eine Barausgabe unter 0 €, einmal nachfragen
-function kbMinusOk(dat,betr){kbSync();const d=kbTag(dat),st=Math.min(kbStand(d),kbStand('9999-12-31')),c=Math.round(betr*100);
+function kbMinusOk(dat,betr){kbSync();const d=kbTag(dat),st=kbMin(d),c=Math.round(betr*100);
  return st-c>=0||frag('In der Bürokasse sind laut Kassenbuch nur '+cent(st)+'. Mit '+cent(c)+' bar wären es '+cent(st-c)+', also weniger als 0 €. Stimmt der Betrag? Dann trotzdem buchen und die Kasse prüfen.')}

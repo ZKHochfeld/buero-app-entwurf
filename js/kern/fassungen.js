@@ -54,8 +54,14 @@ function belZahlen(b,art,am){const s=belZahlSperre(b,art);if(s){toast(s);render(
 // Punkt 10 (Özkan 27.12.2026): „Rückgängig“ löscht keine Buchung. finZurueck bucht gegen, finWieder bucht nach einem zurückgenommenen Storno neu ein.
 // finAkt(x): die Buchung, die heute gilt (x selbst oder ihre Wiederbuchung). Stornierte Kartenzahlungen zählen nicht mehr zur offenen PayPal-Auszahlung.
 const finV=x=>Object.keys(FIN).find(v=>FIN[v].includes(x)),finAkt=x=>{while(x&&x.neuAls)x=x.neuAls;return x};
+// Änderung an einer gebuchten Zeile immer mit Vermerk (wer, wann, vorher, nachher), auch beim Rückgängig (Geld-Test 27.12.2026)
+const FIN_NAM={zd:'Zahlungsdatum',zw:'Zahlweg',mw:'MwSt-Satz',sph:'Sphäre'};
+function finAend(x,f,neu,zur){const alt=x[f]||'';neu=neu||'';if(alt===neu)return;(x.aend=x.aend||[]).push({f,von:alt,auf:neu,p:S.me,am:now(),zur:!!zur});if(neu)x[f]=neu;else delete x[f]}
+function finAendUndo(x,f,alt){const neu=x[f]||'';return ()=>{const y=finAkt(x);if(y.sto||(y[f]||'')!==neu){toast(y.sto?'Die Buchung ist inzwischen storniert und bleibt, wie sie ist.':FIN_NAM[f]+' wurde inzwischen noch einmal geändert.');return false}finAend(y,f,alt,true);return true}}
+function finAendHtml(x){if(!x.aend||!x.aend.length)return '';const w=(f,s)=>s?(f==='zd'?fdJ(s):s):'leer';
+ return '<details style="font-size:.8125rem;margin-top:4px;text-decoration:none"><summary>Geändert ('+x.aend.length+')</summary>'+x.aend.map(a=>'<div>'+esc(FIN_NAM[a.f]+': '+w(a.f,a.von)+' → '+w(a.f,a.auf)+', '+pn(a.p)+', '+a.am+(a.zur?' (Rückgängig)':''))+'</div>').join('')+'</details>'}
 function finZurueck(x,g){x=finAkt(x);const v=x&&finV(x);if(v&&!x.sto)return finGegen(v,x,g)}
-function finWieder(x){x=finAkt(x);const v=x&&finV(x);if(!v||!x.sto)return x;const y={...x,kat:katVon(x),wieder:{von:S.me,am:now()}};if(x.sto.pp)y.pp=x.sto.pp;delete y.sto;FIN[v].push(y);x.neuAls=y;return y}
+function finWieder(x){x=finAkt(x);const v=x&&finV(x);if(!v||!x.sto)return x;const y={...x,kat:katVon(x),wieder:{von:S.me,am:now()}};if(x.sto.pp)y.pp=x.sto.pp;if(x.aend)y.aend=x.aend.slice();delete y.sto;FIN[v].push(y);x.neuAls=y;return y}
 function finGegen(v,x,g){x.sto={von:S.me,am:now(),grund:g};if(x.pp==='offen'){x.sto.pp=x.pp;delete x.pp}const y={art:x.art,p:'Storno: '+x.p,b:-x.b,kat:katVon(x),q:'Gegenbuchung von '+pn(S.me)+', '+now()+', Grund: '+g,stoZu:true,stoVon:x};
  if(x.mw)y.mw=x.mw;if(x.sph)y.sph=x.sph;if(x.topf)y.topf=x.topf;if(finPlan(x))y.plan=true;FIN[v].push(y);return y}
 // Gagen werden über die Aufgabe „Gage überweisen“ bezahlt: dort steht dann der Hinweis

@@ -4,7 +4,7 @@
 // Jede Zahlung steht auch als Einnahme „Mitgliedsbeiträge“ unter Finanzen › laufender Betrieb (Özkan 22.12.2026: ja, automatisch), dort nur mit Nummer, ohne Namen. Entfernen bucht dort ein Storno.
 const beiNr=m=>'FM-'+String(m.id).padStart(3,'0'),beiVa=()=>VERANST.find(v=>/laufender/.test(v));
 function beiBuch(m,z){const v=beiVa(),x={art:'Einnahme',kat:'Mitgliedsbeiträge',p:'Förderbeitrag '+beiNr(m)+' für '+z.j,b:z.b,zd:z.d,zw:z.w,bnr:beiNr(m),q:'Mitglieder, erfasst von '+pn(z.von)+', '+z.am,bei:true};if(v){FIN[v].push(x);z.fin=x}}
-function beiBuchWeg(z){const v=beiVa(),x=z.fin;if(!v||!x)return()=>{};x.sto={von:S.me,am:now(),grund:'Zahlung unter Mitglieder entfernt'};const y={art:x.art,kat:x.kat,p:'Storno: '+x.p,b:-x.b,q:'Gegenbuchung von '+pn(S.me)+', '+now(),stoZu:true,stoVon:x,bei:true};if(x.sph)y.sph=x.sph;FIN[v].push(y);return()=>{z.fin=finWieder(x)}}
+function beiBuchWeg(z){const v=beiVa(),x=z.fin;if(!v||!x)return()=>{};finGegen(v,x,'Zahlung unter Mitglieder entfernt').bei=true;return()=>{z.fin=finWieder(x)}}
 const beiDarf=()=>darfIn('mi')||darfIn('fi'),beiGilt=(m,d)=>(m.vor||[]).find(v=>d<v.bis)||m;
 function beiFaellig(m,j){const L=[];for(let k=1;k<=12;k++){const a=j+'-'+String(k).padStart(2,'0')+'-01',beitr=m.seit.slice(0,7)===a.slice(0,7);
   if((m.seit>a&&!beitr)||(m.aus&&m.aus<a))continue;const g=beiGilt(m,a),n=12/(IV[g.iv]||12);if((k-1)%n===0||beitr)L.push({d:beitr?m.seit:a,b:+g.summe||0})}return L}

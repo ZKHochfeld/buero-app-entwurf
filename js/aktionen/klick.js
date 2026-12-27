@@ -158,7 +158,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='invzur'){if(!invAusDarf())return;const e=AUSG[+d.i];if(!e)return;const x=e.x,war=INV.includes(x);x.m+=e.m;if(!war)INV.push(x);AUSG.splice(+d.i,1); // Nr. 14: Ausgetragenes zurückholen
   merke(x.n+' wieder im Inventar',()=>{x.m-=e.m;if(!war){const i=INV.indexOf(x);if(i>=0)INV.splice(i,1)}AUSG.push(e);return true});toastUndo(e.m+' × '+x.n+' ist wieder im Inventar'+(x.res&&x.res.length?', mit den Reservierungen':'')+'.');render()}
  else if(act==='invdel'){S.invDel=S.invDel===+d.x?null:+d.x;if(S.invDel===null)S.invMeld=null;render()}
- else if(act==='kbstorno'){if(!wz())return;const K=kbW(d.w),k=K.kb.find(x=>x.nr===+d.n);if(!k||k.storniert||kbZu(k.d.slice(0,7),K.w))return;const g=k.geg&&kbW(K.geg).kb.find(x=>x.nr===k.geg);if(g&&kbZu(g.d.slice(0,7),K.geg)){toast('In der '+kbW(K.geg).n+' ist dieser Monat schon abgeschlossen.');return}const nr=kbGegen(k,K.w);if(g&&!g.storniert)kbGegen(g,K.geg);toast('Nr. '+k.nr+' storniert (Gegenbuchung Nr. '+nr+')'+(g?', auch in der '+kbW(K.geg).n:'')+'.');render()}
+ else if(act==='kbstorno'){if(!wz())return;const K=kbW(d.w),k=K.kb.find(x=>x.nr===+d.n);if(!k||k.storniert||kbZu(k.d.slice(0,7),K.w))return;const g=k.geg&&kbW(K.geg).kb.find(x=>x.nr===k.geg);if(g&&kbZu(g.d.slice(0,7),K.geg)){toast('In der '+kbW(K.geg).n+' ist dieser Monat schon abgeschlossen.');return}kbSync();const zuTief=[[k,K.w],[g,K.geg]].find(([z,w])=>z&&!z.storniert&&z.c>0&&kbMin(kbGegenTag(z,w),w)<z.c);if(zuTief){toast('Storno geht so nicht: In der '+kbW(zuTief[1]).n+' wäre danach weniger als 0 €. Fehlt eine Einnahme? Bitte zuerst eintragen.');return}const nr=kbGegen(k,K.w);if(g&&!g.storniert)kbGegen(g,K.geg);toast('Nr. '+k.nr+' storniert (Gegenbuchung Nr. '+nr+')'+(g?', auch in der '+kbW(K.geg).n:'')+'.');render()}
  else if(act==='kbauf'){S.kbAuf=S.kbAuf===d.k?null:d.k;render()}
  else if(act==='kbva'){(S.finAuf=S.finAuf||{})['va'+d.va]=true;go('bereich',{b:'fi',tab:'geld'});const el=document.getElementById('fin-va-'+d.va);if(el){el.scrollIntoView({block:'start'});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}}
  else if(act==='kassenbuch'||act==='kbdruck')go(act,{kbW:d.w||'buero',kbM:d.m||HEUTE.slice(0,7)});
@@ -177,7 +177,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='kaus'){const kk=KASSE[VERANST[+d.va]][d.ks],g=id=>(document.getElementById('k-'+d.ks+'-'+id).value||'').trim(),p=g('ap'),c=Math.round((+g('ab')||0)*100);
   if(!p||c<=0){toast('Bitte eintragen, wofür und wie viel.');return}kk.aus.push({p,c,beleg:g('ag')});render()}
  else if(act==='kausdel'){const L=KASSE[VERANST[+d.va]][d.ks].aus,x=L[+d.j];if(x)wegUndo(L,d.j,'Ausgabe aus der Kasse entfernt: '+x.p)}
- else if(act==='ppok'){const v=VERANST[+d.va],w=id=>(document.getElementById(id+d.va)||{}).value||'',geb=Math.round((+w('pp-')||0)*100),istS=w('pp-ist-'),am=w('pp-am-');
+ else if(act==='ppok'){if(!darfIn('fi')){toast('PayPal-Auszahlungen vermerkt nur Finanzen.');return}const v=VERANST[+d.va],w=id=>(document.getElementById(id+d.va)||{}).value||'',geb=Math.round((+w('pp-')||0)*100),istS=w('pp-ist-'),am=w('pp-am-');
   if(istS===''||!am){toast('Bitte eintragen, wie viel auf dem Konto angekommen ist und wann (Kontoauszug).');return}
   // Prüfbericht F7: keine negative Gebühr, keine Auszahlung in der Zukunft
   if(geb<0){toast('Die Gebühr kann nicht negativ sein. Bitte ohne Minus eintragen.');return}
@@ -189,7 +189,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   PPA[v]={ka,geb,erw:ka-geb,ist,am,von:S.me,grund:ist!==ka-geb?gr:''};if(geb>0)FIN[v].push(geZ={art:'Ausgabe',p:'PayPal-Gebühren',b:geb/100,zd:am,zw:'PayPal (einbehalten)',q:'Auszahlung laut Kontoauszug'});merke('PayPal-Auszahlung abgehakt',()=>{if(geZ)finZurueck(geZ,'PayPal-Auszahlung rückgängig gemacht');ppAlt.forEach(x=>{x=finAkt(x);if(!x.sto)x.pp='offen'});if(ppaA)PPA[v]=ppaA;else delete PPA[v];return true});toastUndo(ist===ka-geb?'Auszahlung abgehakt. Der Betrag stimmt.':'Auszahlung abgehakt. Achtung: '+cent(Math.abs(ist-(ka-geb)))+(ist<ka-geb?' weniger':' mehr')+' angekommen als erwartet.');render()}
  else if(act==='kueb')kUeb(d.vn,d.ks);
  else if(act==='kuebweg')kUebWeg(d.vn,d.ks);
- else if(act==='kfertig')kFertig(+d.va);
+ else if(act==='kfertig'){if(!kDarf(VERANST[+d.va])){toast('Diese Kasse kannst du nicht abrechnen. Bitte Finanzen fragen.');return}kFertig(+d.va)}
  else if(act==='kwauf')kWiederAuf(+d.va);
  else if(act==='kwauf0'){S.kwauf=null;render()}
  else if(act==='kwaufok')kWiederAuf(+d.va,((document.getElementById('kw-g')||{}).value||'').trim());
@@ -286,8 +286,11 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
    const mis=b.teile.filter(t=>{const pa=pA(t),ka=KAT_NICHT[t.kat];return pa&&ka&&pa!==ka}).map(t=>'Die Kategorie „'+t.kat+'“ gehört zu '+KAT_NICHT[t.kat]+', die Position „'+t.fpos+'“ ist '+pA(t)+'.');
    if(mis.length&&!frag(mis.join(' ')+' Trotzdem so buchen? Im Verwendungsnachweis steht der Beleg dann unter „'+b.teile.find(t=>{const pa=pA(t),ka=KAT_NICHT[t.kat];return pa&&ka&&pa!==ka}).fpos+'“.'))return}
   if(n>1){if(b.teile.some(t=>!(+t.b>0))){toast('Bitte bei jedem Teil einen Betrag eintragen.');render();return}const su=Math.round(b.teile.reduce((x,t)=>x+(+t.b),0)*100)/100;if(Math.abs(su-b.betrag)>=0.005){toast('Die Teile ergeben '+zahl(su)+' €, der Beleg hat '+zahl(b.betrag)+' €. Bitte die Beträge prüfen.');render();return}}
+  // Korrigierter Beleg aus der Bürokasse: neue Zeile am Tag des Bons, Gegenbuchung der alten heute. Dazwischen darf die Kasse nicht unbemerkt ins Minus
+  if(b.bez==='Barkasse'&&b.rdat&&belTauschOffen(b)){const L=belKette(b).filter(x=>x!==b&&x.vorSt).map(x=>KB.find(k=>k.bel===x.id&&!k.storniert)).filter(Boolean).map(k=>({d:kbGegenTag(k),c:-k.c})),d=kbTag(b.rdat),tief=kbMin(d,'buero',L.concat({d,c:-Math.round(b.betrag*100)}));
+   if(tief<0&&!frag('Mit diesem korrigierten Beleg stünde die Bürokasse zeitweise bei '+cent(tief)+', also weniger als 0 €. Stimmt der Betrag? Dann trotzdem buchen und die Kasse prüfen.'))return}
   const vas0=[...new Set(b.teile.map(t=>t.va))],tausch=belTausch(b),finRaus=[],finNeu=[],bAlt={st:b.st,prVon:b.prVon,prAm:b.prAm,kat:b.kat},notA=[];
-  b.teile.forEach(t=>{if(t.kat==='Gagen')FIN[t.va]=FIN[t.va].filter(f=>{const w=f.q==='Gage laut GEMA und KSK';if(w)finRaus.push([t,f]);return !w});if(t.kat==='Gagen')finGageErsetzt(t.va,'ersetzt durch die Rechnung „'+b.n+'“').forEach(f=>finRaus.push([t,f]))});
+  b.teile.forEach(t=>{if(t.kat==='Gagen')FIN[t.va]=FIN[t.va].filter(f=>{const w=f.q==='Gage laut GEMA und KSK'&&!f.sto&&!f.stoZu;if(w)finRaus.push([t,f]);return !w});if(t.kat==='Gagen')finGageErsetzt(t.va,'ersetzt durch die Rechnung „'+b.n+'“').forEach(f=>finRaus.push([t,f]))});
   b.teile.forEach((t,j)=>FIN[t.va].push(finNeu[j]={art:'Ausgabe',p:t.kat+': '+b.n+(n>1?' (Teil '+(j+1)+' von '+n+')':''),b:+t.b,bel:b.id,fas:belFas(b),datei:b.datei||'',teil:j,topf:t.zweck,...(t.mw?{mw:t.mw}:{}),q:'Einreichung '+b.id+(b.datei?' ('+b.datei+')':' (Quittung fehlt)')+(n>1?', Teil '+(j+1)+' von '+n:'')+', von '+pn(b.von)+', '+t.zweck+(b.bez.startsWith('Auslage')?', Auslagenerstattung an '+pn(b.von)+' offen':'')}));
   if(b.vertrag)A.filter(t=>open(t)&&/Gage.*überweisen/.test(t.t)&&t.ev!=null&&E[t.ev]&&b.teile.some(x=>x.va===vaId(E[t.ev]))).forEach(t=>{notA.push([t,t.notiz]);const pa=dl(E[t.ev]).partner;t.notiz='Rechnung ist geprüft und übernommen. Jetzt überweisen: '+zahl(b.betrag)+' €'+(pa?' an '+pa:'')+'. Die Bankverbindung steht auf der Rechnung.'});
   b.st='geprüft';b.prVon=S.me;b.prAm=now();b.kat=[...new Set(b.teile.map(t=>t.kat))].join(' + ');belNotiz(b,'Übernommen: '+eur(b.betrag)+(b.datei?', '+b.datei:', ohne Quittung')+(tausch?'. Die Buchung der früheren Fassung ist gegengebucht':''));const geld0=[b.erst,b.bezahlt],ang=belAnrechnen(b),geld=[b.erst,b.bezahlt];

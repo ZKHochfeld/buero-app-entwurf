@@ -75,15 +75,17 @@ function kUebHtml(v,kk,ks){const spaet=vaDatum(v)<HEUTE,z=ks.map(s=>{if(kk[s].ue
  return z?'<div style="margin-top:10px"><p style="margin:0"><strong>Wechselgeld übergeben</strong> <span class="muted" style="font-size:.8125rem">· Nur das gezählte Geld geht aus der Einnahmenkasse heraus, der Rest bleibt dort. Die Übergabe steht sofort im Kassenbuch.</span></p>'+z+'</div>':''}
 function kUeb(v,s){const k=KASSE[v],kk=k&&k[s],an=(document.getElementById('kueb-'+s)||{}).value,c=kk?kSum(kk.a):0;
  if(k&&k.fertig||kk&&kk.ueb||vaDatum(v)<HEUTE)return;if(!c){toast('Bitte zuerst das Wechselgeld für die '+KS2[s]+' zählen.');return}if(!an){toast('Bitte wählen, wer das Wechselgeld bekommt.');return}
- const d=kbTag(HEUTE,'ein'),st=kbStand(d,'ein');if(st-c<0&&!frag((wz()?'In der Einnahmenkasse sind laut Kassenbuch nur '+cent(st)+'.':'In der Einnahmenkasse ist laut Kassenbuch weniger Geld.')+' Übergeben werden sollen '+cent(c)+'. Bitte noch einmal zählen. Trotzdem übergeben?'))return;
+ const d=kbTag(HEUTE,'ein'),st=kbMin(d,'ein');if(st-c<0&&!frag((wz()?'In der Einnahmenkasse sind laut Kassenbuch nur '+cent(st)+'.':'In der Einnahmenkasse ist laut Kassenbuch weniger Geld.')+' Übergeben werden sollen '+cent(c)+'. Bitte noch einmal zählen. Trotzdem übergeben?'))return;
  const nr=kbNr('ein'),vn=' · '+vaT(v);S.kvAuf=v;kk.ueb={an,von:S.me,am:HEUTE,um:new Date().toTimeString().slice(0,5),c,nr};
  EKB.push({nr,d,art:'ueb',t:'Wechselgeld an '+KS2[s]+', übergeben an '+pn(an)+vn,c:-c,beleg:'Übergabe Wechselgeld',von:S.me,va:v,vn,ueb:{...kk.ueb,s,a:{...kk.a}}});
  toast(cent(c)+' an '+pn(an)+' übergeben. Jetzt den Abendzettel drucken und beide unterschreiben lassen.');render()}
 function kUebWeg(v,s){const k=KASSE[v],kk=k&&k[s];if(!kk||!kk.ueb||k.fertig)return;
  if(!frag('Übergabe von '+cent(kk.ueb.c)+' an '+pn(kk.ueb.an)+' zurücknehmen? Im Kassenbuch wird sie storniert, die Zählung bleibt stehen.'))return;
  const z=EKB.find(x=>x.nr===kk.ueb.nr);if(z&&!z.storniert)kbGegen(z,'ein',' (Übergabe zurückgenommen)');delete kk.ueb;S.kvAuf=v;toast('Übergabe zurückgenommen.');render()}
-function kasseHtml(v){const h=kasseHtml0(v);return (darfIn('fi')||(ftVa(v)&&darfIn('ft'))?azFotoHtml(v):'')+h}
-function kasseHtml0(v){if(!(darfIn('fi')||(ftVa(v)&&darfIn('ft'))))return '<div class="box"><p>Die Kassenabrechnung sehen nur die Personen, die Finanzen machen.</p></div>';
+// Wer darf an die Kasse und die Einnahmen dieses Abends: Finanzen, beim Foodtruck auch das Foodtruck-Team
+function kDarf(v){return darfIn('fi')||!!(ftVa(v)&&darfIn('ft'))}
+function kasseHtml(v){const h=kasseHtml0(v);return (kDarf(v)?azFotoHtml(v):'')+h}
+function kasseHtml0(v){if(!kDarf(v))return '<div class="box"><p>Die Kassenabrechnung sehen nur die Personen, die Finanzen machen.</p></div>';
  if(KKEINE[v])return '<section class="panel"><h3>Keine Kasse: '+esc(vaT(v))+'</h3><p>An diesem Abend gab es keine Kasse. Vermerkt von '+esc(pn(KKEINE[v].von))+' am '+esc(KKEINE[v].am)+'.</p><button class="small" data-act="kkeinweg" data-vn="'+esc(v)+'">Doch eine Kasse abrechnen</button></section>';
  const i=VERANST.indexOf(v),k=kAnlegen(v);
  // Lohn bar am Abend (Stundenzettel): kommt von selbst als Barausgabe in die passende Kasse
@@ -120,7 +122,7 @@ function kFertig(i){const v=VERANST[i],k=KASSE[v];if(!k)return;if(k.fertig){toas
   if(x.karte)FIN[v].push({art:'Einnahme',p:POS2[s]+' Karte (PayPal POS)',b:x.karte/100,mw,kat:kt,q:'Tagesbericht PayPal POS',pp:'offen'})}
   k[s].aus.forEach(a=>FIN[v].push({art:'Ausgabe',p:a.p+' (bar aus der '+KS2[s].split(' ')[0]+')',b:a.c/100,q:'Beleg '+(a.beleg||'fehlt')}))});
  if(k.modus==='band_aus'&&r.abend.ges)FIN[v].push({art:'Ausgabe',p:'Eintritt an die Band ausgezahlt',b:r.abend.ges/100,q:'Quittung der Band'});
- const dd=dealVon(v);if(dd&&dd.dtyp==='garantie'&&r.abend){FIN[v]=FIN[v].filter(f=>f.q!=='Gage laut GEMA und KSK');finGageErsetzt(v,'ersetzt durch Kassenabrechnung '+k.nr).forEach(f=>{gg.push(f);finVor.push(FIN[v].find(y=>y.stoVon===f))});const g=Math.round(bandAnteil(dd,r.abend.ges/100)*100)/100;FIN[v].push({art:'Ausgabe',p:'Gage '+dd.partner+' laut Deal (Garantie + Beteiligung)',b:g,q:'Gage laut Deal',kat:'Gagen'});if(VD[v])VD[v].gage=String(g)}
+ const dd=dealVon(v);if(dd&&dd.dtyp==='garantie'&&r.abend){FIN[v]=FIN[v].filter(f=>f.q!=='Gage laut GEMA und KSK'||f.sto||f.stoZu);finGageErsetzt(v,'ersetzt durch Kassenabrechnung '+k.nr).forEach(f=>{gg.push(f);finVor.push(FIN[v].find(y=>y.stoVon===f))});const g=Math.round(bandAnteil(dd,r.abend.ges/100)*100)/100;FIN[v].push({art:'Ausgabe',p:'Gage '+dd.partner+' laut Deal (Garantie + Beteiligung)',b:g,q:'Gage laut Deal',kat:'Gagen'});if(VD[v])VD[v].gage=String(g)}
  if(VD[v]){if(k.gaeste)VD[v].gaeste=k.gaeste;if(k.modus==='band_aus'&&r.abend){VD[v].gtyp='eintritt';VD[v].gage=String(r.abend.ges/100)}}
  A.filter(t=>t.kasse&&t.kasse.va===v&&open(t)).forEach(t=>{t.fs='erledigt';logA(t,'Kasse abgerechnet: Einnahmen '+cent(r.ges))});
  // Nr. 62: Zahlungsdatum = Tag der Veranstaltung, Zahlweg und Nummer der Kassenabrechnung; die Gage laut Deal gilt erst als bezahlt, wenn sie bar am Abend floss
@@ -136,6 +138,8 @@ function kWiederAuf(i,g){const v=VERANST[i],k=KASSE[v];if(!k||!k.fertig)return;i
  if(neu.some(x=>x.sto&&!x.sto.ers)){toast('Eine Buchung aus dieser Kasse ist schon storniert. Bitte die Korrektur über Storno weiterführen.');return}
  if(g===undefined){S.kwauf=v;render();const f=document.getElementById('kw-g');if(f)f.focus();return}
  if(!g){toast('Bitte den Grund eintragen, zum Beispiel „50-€-Schein vergessen“.');return}
+ {const L=(k.ekb||[]).map(n=>EKB.find(x=>x.nr===n)).filter(z=>z&&!z.storniert),c=L.reduce((s,z)=>s+z.c,0),tief=L.length?kbMin(kbGegenTag(L[0],'ein'),'ein')-c:0;
+  if(tief<0&&!frag('Von dem Geld dieser Kasse ist schon etwas ausgegeben oder weggebracht. Bis du neu abrechnest, steht die Einnahmenkasse bei '+cent(tief)+', also weniger als 0 €. Trotzdem wieder öffnen?'))return}
  S.kwauf=null;neu.forEach(x=>finZurueck(x,'Kassenabrechnung wieder geöffnet: '+g));FIN[v].push(...au.weg.filter(x=>!FIN[v].includes(x)));(au.gg||[]).forEach(x=>{if(!gageIstDa(v))finWieder(x)});if(au.vd&&VD[v])Object.assign(VD[v],au.vd);ekbZurueck(k);
  au.t.forEach(([id,fs])=>{const t=A.find(x=>x.id===id);if(t){t.fs=fs;logA(t,'Kassenabrechnung wieder geöffnet von '+pn(S.me))}});
  (k.wieder=k.wieder||[]).push({von:S.me,am:now(),grund:g});delete k.fertig;delete k.auf;S.kasse=v;toast('Kassenabrechnung wieder geöffnet. Nach dem Korrigieren erneut abrechnen.');render()}
