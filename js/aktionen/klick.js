@@ -199,9 +199,10 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='finsto'){S.sto={va:+d.va,j:+d.j};render()}
  else if(act==='finsto0'){S.sto=null;render()}
  else if(act==='finstook'){const v=VERANST[+d.va],x=FIN[v]&&FIN[v][+d.j],g=((document.getElementById('sto-g')||{}).value||'').trim();if(!x||x.sto||x.stoZu||x.bei||x.kb)return;if(!darfIn('fi')){toast('Stornieren darf nur Finanzen.');return}if(!g){toast('Bitte den Grund für das Storno eintragen.');return}
+  if(reGesperrt(x)){toast('Diese Buchung gehört zu einer stornierten Rechnung und bleibt, wie sie ist.');return}
   if(x.bel!=null){const b=belVon(x.bel);if(b){const n=belStorno(b,g),gz=belGezahlt(b);S.sto=null;toastUndo('Storniert'+(n>1?' (alle '+n+' Teile des Belegs)':'')+'. Der Beleg „'+b.n+'“ steht wieder unter „Zur Klärung“.'+(gz>0?' Schon gezahlt bleibt vermerkt: '+cent(gz)+'.':''));render();return}}
   finGegen(v,x,g);S.sto=null;
-  merke('Storno: '+x.p,()=>{finWieder(x);return true});toastUndo('Storniert: '+x.p+'. Die Gegenbuchung steht unten in der Liste.');render()}
+  merke('Storno: '+x.p,()=>{if(reGesperrt(x)){toast('Die Rechnung dazu ist inzwischen storniert. Rückgängig geht nicht mehr.');return false}finWieder(x);return true});toastUndo('Storniert: '+x.p+'. Die Gegenbuchung steht unten in der Liste.');render()}
  else if(act==='calview'){const t=S.calTag||HEUTE,mon=S.calM.y+'-'+String(S.calM.m+1).padStart(2,'0');
   if(d.v==='woche'&&S.calView!=='woche'&&t.slice(0,7)!==mon)S.calTag=HEUTE.slice(0,7)===mon?HEUTE:mon+'-01';
   if(d.v!=='woche'&&S.calView==='woche')S.calM={y:+t.slice(0,4),m:+t.slice(5,7)-1};
