@@ -109,6 +109,7 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
   logA(a,'Einkauf eingetragen: '+n);S.form='';toast('Steht auf der Einkaufsliste.');render()}
  else if(d.form==='ekneu'){EK.push({id:ekId++,n:val('ek-n'),m:Math.max(1,+val('ek-m')||1),grund:(val('ek-g')||'').trim()||'gebraucht',b:val('ek-b')||'',quelle:'eingetragen',frist:val('ek-frist')||'',o:'',von:S.me,am:'19.11.',zweck:zg()==='projekt'?((pp().proj||[])[0]||''):undefined});toast('Steht auf der Einkaufsliste.');render()}
  else if(d.form==='nwneu')nwSubmit(val);
+ else if(d.form==='pb')pbSubmit(f);
  else if(d.form==='ehrp'||d.form==='ehrauf')ehrSubmit(d,val);
  else if(d.form==='ext'){EX.push({id:Math.max(0,...EX.map(x=>x.id))+1,n:val('ex-n'),f:val('ex-f'),k:val('ex-k'),kond:val('ex-c')||'nach Absprache',notiz:val('ex-o')});toast('Hinzugefügt.');render()}
  else if(d.form==='eap'){if(!darfIn('fi'))return;const pk=(val('eap-p')||'').split(':'),x=eapObj(pk[0],pk[1]),nm=x?eapName(x):'',b=Math.round(+val('eap-b')*100)/100,va=val('eap-va'),zw=val('eap-zw'),w=val('eap-w');
@@ -310,13 +311,13 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   const par=T({ersteller:S.me,t:name,b:v.b,p:S.me,frist:dd,fs:'arbeit',notiz:rg.name+'. Angelegt aus dem Ablauf „'+v.name+'“.',pub,pack:v.items.filter(i=>i.typ==='Packliste').map(i=>({t:i.t,ok:false})),vl:v.id});
   if(ev)par.ev=ev.i;else par.zt={d:dd,von,bis};if(!par.pack.length)par.pack=null;logA(par,'Vorgang aus Ablauf „'+v.name+'“ angelegt'+(ev?'; Termin '+fd(dd)+' '+von+'–'+bis+' in '+kal:'')+(f.dataset.trotz&&f.dataset.grund?'; Raum trotz Belegung eingetragen, Grund: „'+f.dataset.grund+'“':''));
   v.items.filter(i=>(i.typ==='Schritt'||i.typ==='Anforderung')&&!weg(i.t)).forEach(i=>T({t:(i.typ==='Anforderung'?'Klären: ':'')+i.t,b:v.b,parent:par.id,frist:vlFrist(i,dd)}));
-  v.items.filter(i=>i.typ==='Einsatz').forEach(i=>T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',datum:dd,von,bis,frist:dd,notiz:'Uhrzeit ist die Zeit der Veranstaltung. Bitte nach der Zeitleiste anpassen.'}));
-  {const ks=[...f.querySelectorAll('input[name=bst]:checked')].map(x=>x.value);if(o)par.notiz+=' Ort: '+o+'.';if(ks.length)bstAdd(par,ks,weg);
+  v.items.filter(i=>i.typ==='Einsatz').forEach((i,j)=>{const k=T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',datum:dd,von,bis,frist:dd,notiz:'Uhrzeit ist die Zeit der Veranstaltung. Bitte nach der Zeitleiste anpassen.'});for(let n=pbAnzahl(f)('vl',j);n>1;n--)pbKlon(k)});
+  {const ks=[...f.querySelectorAll('input[name=bst]:checked')].map(x=>x.value);if(o)par.notiz+=' Ort: '+o+'.';if(ks.length)bstAdd(par,ks,weg,pbAnzahl(f));
    // Neue Veranstaltung gleich in GEMA & KSK und Finanzen fuehren, sonst hat „Bei der GEMA anmelden“ kein Arbeitsfeld (Fund Oezkan 13.12.2026)
    if(ev&&ev.cal==='va'){const vn=vaId(ev);if(!VERANST.includes(vn)){VERANST.splice(Math.max(0,VERANST.length-1),0,vn);FIN[vn]=FIN[vn]||[]}if(!VD[vn])VD[vn]={gema:ks.includes('M'),setlist:ks.includes('M')?'offen':'nicht',gaeste:'',preis:'',ksk:ks.includes('Ü'),gtyp:'ohne',gage:'',kuenstler:''}}}
   if(v.b==='ft'){const w=((f.querySelector('#nv-ftw')||{}).value||'').trim();if(w){par.notiz+=' Wunsch der Kundschaft: '+w+'.';if(ev)ftk(vaId(ev)).wunsch=w}}
   toast((ev?'Termin eingetragen in '+kal+'. ':'')+A.filter(x=>x.parent===par.id).length+' Teilaufgaben angelegt – mit gestaffelten Fristen, Zuständigkeit und Vertretung.');if(v.b==='ft'&&ev&&canFt())go('foodtruck',{ftv:ev.i});else go('aufgabe',{a:par.id})}
- else if(d.form==='bst'){const par=A.find(x=>x.id===+d.id),ks=[...f.querySelectorAll('input[name=bst]:checked:not(:disabled)')].map(x=>x.value);if(!ks.length){toast('Bitte mindestens einen Baustein anhaken.');return}const n=bstAdd(par,ks);S.form='';toast(n+' Teilaufgaben angelegt.');render()}
+ else if(d.form==='bst'){const par=A.find(x=>x.id===+d.id),ks=[...f.querySelectorAll('input[name=bst]:checked:not(:disabled)')].map(x=>x.value);if(!ks.length){toast('Bitte mindestens einen Baustein anhaken.');return}const n=bstAdd(par,ks,null,pbAnzahl(f));S.form='';toast(n+' Teilaufgaben angelegt.');render()}
  else if(d.form==='naschreiben'){const an={alle:!!(document.getElementById('na-alle')||{}).checked,b:[...f.querySelectorAll('[name=na-b]:checked')].map(x=>x.value),p:[...f.querySelectorAll('[name=na-p]:checked')].map(x=>x.value)};
   const t=(val('na-t')||'').trim(),text=(val('na-text')||'').trim(),best=!!(document.getElementById('na-best')||{}).checked,fr=val('na-frist')||'',fi=document.getElementById('na-datei');
   if(!an.alle&&!an.b.length&&!an.p.length){toast('Bitte wähle, an wen die Nachricht geht.');return}if(!t||!text){toast('Bitte Betreff und Text schreiben.');return}if(best&&!fr){toast('Bitte eine Frist zum Lesen wählen.');return}

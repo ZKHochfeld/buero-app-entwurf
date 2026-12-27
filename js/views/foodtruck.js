@@ -45,13 +45,14 @@ function vGerichte(){if(!canFt()&&!wz())return vFtAlle();const ed=canFt(),zl=['g
  return h+'</div>'}
 // Foodtruck für alle außerhalb von Foodtruck und Finanzen: kommende Einsätze, Speisekarte, freie Schichten – keine Preise, keine Kasse
 function vFtAlle(){const evs=ftEvents().filter(evKommt),vg=e=>A.find(x=>!x.parent&&x.ev===e.i),
- frei=e=>{const p=vg(e);return A.filter(x=>isEinsatz(x)&&open(x)&&!x.p&&(x.ev===e.i||(p&&x.parent===p.id)))};
+ gl=(a,b)=>a.parent===b.parent&&a.ev===b.ev&&a.t===b.t&&a.datum===b.datum&&a.von===b.von&&a.bis===b.bis,
+  frei=e=>{const p=vg(e);return A.filter(x=>isEinsatz(x)&&open(x)&&ohneP(x)&&(x.ev===e.i||(p&&x.parent===p.id)))};
  let h='<div class="wrap"><h1>Foodtruck</h1><p class="sub">Wann und wo der Foodtruck unterwegs ist, was es gibt und wo noch Leute fehlen.</p>'+(wz()?'<p><button data-act="nav" data-v="gerichte">Unsere Gerichte (Rezepte)</button></p>':'')+'';
  if(!evs.length)return h+'<div class="box"><p>Gerade ist kein Einsatz geplant.</p></div></div>';
  h+=evs.map(e=>{const k=FTK[vaId(e)],gs=k?k.gs.map(x=>gg(x.g)).filter(Boolean).map(g=>g.n):[],fr=frei(e);
   return '<section class="panel" style="margin-bottom:12px"><h2 style="margin-top:0">'+esc(e.t)+'</h2><p class="muted" style="margin:0 0 8px">'+fd(e.d)+(e.von?', '+zeitE(e)+' Uhr':'')+(e.o?' · '+esc(e.o):'')+' · '+(e.cal==='va'||e.pub?'öffentlich':'privat')+(e.st==='angefragt'?' <span class="chip warn">angefragt</span>':'')+'</p>'+
   '<p style="margin:0 0 8px"><strong>Speisekarte:</strong> '+(gs.length?esc(gs.join(', ')):'<span class="muted">noch nicht geplant</span>')+'</p>'+
-  '<p style="margin:0 0 4px"><strong>Freie Schichten</strong></p>'+(fr.length?'<ul class="list">'+fr.map(a=>'<li class="row" style="justify-content:space-between"><span>'+esc(a.t)+' · '+a.von+'–'+a.bis+' Uhr</span>'+(urlaubSperre(a)?URL_CHIP:'<button class="small primary" data-act="nehmeId" data-id="'+a.id+'">Ich mach das</button>')+'</li>').join('')+'</ul>':'<p class="muted" style="margin:0">Gerade fehlt niemand.</p>')+'</section>'}).join('');
+  '<p style="margin:0 0 4px"><strong>Freie Schichten</strong></p>'+(fr.length?'<ul class="list">'+fr.filter((a,i)=>fr.findIndex(b=>gl(a,b))===i).map(a=>{const n=fr.filter(b=>gl(a,b)).length,dabei=A.some(b=>gl(a,b)&&b.p===S.me&&b.fs!=='abgesagt'&&b.z!=='abgesagt');return '<li class="row" style="justify-content:space-between"><span>'+esc(a.t)+' · '+a.von+'–'+a.bis+' Uhr'+(n>1?' · <strong>'+n+' Plätze frei</strong>':'')+'</span>'+(dabei?'<span class="chip ok">du bist dabei</span>':urlaubSperre(a)?URL_CHIP:'<button class="small primary" data-act="nehmeId" data-id="'+a.id+'">Ich mach das</button>')+'</li>'}).join('')+'</ul>':'<p class="muted" style="margin:0">Gerade fehlt niemand.</p>')+'</section>'}).join('');
  return h+'</div>'}
 function vFoodtruck(){if(!canFt())return vFtAlle();
  const evs=ftEvents();if(!evs.length)return '<div class="wrap"><h1>Foodtruck</h1><p class="muted">Noch keine Foodtruck-Termine im Kalender.</p><p class="row"><button class="primary" data-act="neu" data-b="ft">+ Neuer Einsatz</button><button data-act="nav" data-v="gerichte">Unsere Gerichte</button></p></div>';
@@ -61,6 +62,7 @@ function vFoodtruck(){if(!canFt())return vFtAlle();
   '<p class="sub">Aus dem Foodtruck heraus wird verkauft. Je Einsatz: Speisekarte mit Preisen, Einkaufsliste'+(invAn()?' und Inventar':'')+' aus den Gerichten, Kalkulation, Einnahmen und Ausgaben, Kasse (Barkasse und PayPal POS). Sehen alle im Bereich Foodtruck und Finanzen. <span class="nurentw">Nur im Entwurf</span> Alle Zahlen sind erfunden.</p>'+
   ftAnfHtml()+'<p class="row"><button class="primary" data-act="neu" data-b="ft">+ Neuer Einsatz</button><button data-act="nav" data-v="gerichte">Unsere Gerichte</button></p>'+
   '<label style="max-width:460px">Einsatz<select data-act="ftwahl">'+evs.map(x=>'<option value="'+x.i+'"'+(x.i===e.i?' selected':'')+'>'+esc(vaT(vaId(x)))+(evVorbei(x)?' · vorbei':'')+(x.st==='angefragt'?' · angefragt':'')+'</option>').join('')+'</select></label>';
+ h+=pbHtml(pbFt(e)); // Personalbedarf (Özkan 27.12.2026: der Foodtruck braucht das auch)
  // Speisekarte
  const frei=GER.filter(g=>!k.gs.some(x=>+x.g===g.id));
  h+='<h2>Anfrage, Stellplatz, Strom und Wasser</h2>'+ftAnfFeld(e);h+='<h2>Speisekarte</h2><section class="panel">'+(k.wunsch?'<div class="box" style="margin:0 0 10px"><strong>Wunsch der Kundschaft:</strong> '+esc(k.wunsch)+'</div>':'')+'<p class="muted" style="font-size:.8125rem;margin-top:0">Die Preise gelten nur für diesen Einsatz. Der übliche Preis steht unter „Unsere Gerichte“. „Verkauft“ nach dem Einsatz laut Strichliste eintragen, dann lässt sich die Menge beim nächsten Mal besser planen.</p>'+

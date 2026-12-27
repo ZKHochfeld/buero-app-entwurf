@@ -91,6 +91,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='suchziel'){if(d.v==='externe'){S.ehrF=null;S.exTab=EX.some(x=>'ex'+x.id===d.k&&isEhr(x))?'ehr':'ext'}go(d.v);suchZeige(d.k)}
  else if(act==='extab'){S.exTab=d.t;S.ehrF=null;render()}
  else if(act==='nwauf'||act==='nwweg')nwKlick(act,d);
+ else if(act==='pbz')pbKlick(el);
  else if(['ehrauf','ehrfrag','ehrz','ehrweg'].includes(act))ehrKlick(act,d);
  else if(act==='tab'){S.tab=d.t;S.ehrF=null;S.nwF=null;S.form='';S.reId=null;render();verlauf('push')} // Reiter kommen in den Browser-Verlauf: Zurueck fuehrt zum vorherigen Reiter (Oezkan 20.12.2026)
  else if(act==='fzok'){const f=FZ.find(x=>x.p===d.p);f.am=HEUTE;f.von=S.me;toast('Eingesehen am '+fd(HEUTE)+HEUTE.slice(0,4)+'. Gespeichert ist nur das Datum.');render()}

@@ -82,7 +82,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.
  h+='<h1>'+esc(a.t)+'</h1><div class="chips" style="margin-bottom:12px">'+chipsFor(a)+' <button class="small" data-act="journal" data-id="'+a.id+'">Journal (Drucken / als PDF)</button>'+(a.abs||[]).map(x=>' <button class="small" data-act="journal" data-id="'+a.id+'" data-abs="'+x.nr+'">Abschluss-Journal '+x.nr+'</button>').join('')+'</div>';
  h+=uebBox(a);
  h+=(!a.parent&&a.ev!=null&&(E[a.ev].cal==='va'||E[a.ev].miete)&&canDeal(E[a.ev])?'<p style="margin:-2px 0 12px"><button class="go" data-act="deal" data-ev="'+a.ev+'">Deal und Vertrag · Unterlagen</button></p>':'');
-  h+=(!a.parent&&a.ev!=null&&E[a.ev]?blickHtml(a):'');
+  h+=(!a.parent&&a.ev!=null&&E[a.ev]?blickHtml(a):'')+(a.parent?'':pbHtml(a));
   h+=(!a.parent&&a.ev!=null&&E[a.ev]&&(darfIn(a.b)||wz())?vschHtml(a):'');
  {const zev=a.ev!=null?a.ev:par&&par.ev!=null?par.ev:null;if(zev!=null&&E[zev]&&/^Abendzettel/.test(a.t))h+='<p style="margin:-2px 0 12px"><button class="primary" data-act="zettel" data-ev="'+zev+'">Abendzettel öffnen und drucken</button></p>'}
  const colsAt=h.length;

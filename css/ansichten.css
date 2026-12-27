@@ -280,3 +280,8 @@ label.na-knopf:has(input:focus-visible){outline:2px solid var(--klick);outline-o
 .sch-b::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--feld);transition:left .15s}
 .schalter[aria-checked="true"] .sch-b{background:var(--ok);border-color:var(--ok)}.schalter[aria-checked="true"] .sch-b::after{left:23px;background:var(--surface)}
 @media (prefers-reduced-motion:reduce){.sch-b::after{transition:none}}
+/* Personalbedarf je Abend */
+.pb-step{display:flex;align-items:center;gap:6px;flex:none}.pb-step button{min-width:44px;min-height:44px}.pb-step strong{min-width:24px;text-align:center;font-size:1.125rem}
+.pb-zeile{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.pb-anz{display:none;padding-left:28px;font-size:.875rem}label:has(input[name=bst]:checked)+.pb-anz{display:block}.pb-anz .pb-zeile{border-top:0;padding:4px 0}
+li.pb-li{display:block;padding:10px 0}.pb-kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px}.pb-kopf .chip{white-space:nowrap;flex:none}

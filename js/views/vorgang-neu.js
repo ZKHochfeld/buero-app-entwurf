@@ -1,7 +1,7 @@
 // Ansicht: vorgang-neu
 function bstZeit(key,e){const v=e&&e.von||'18:00',b=e&&e.bis||'22:00',z=(e&&DEAL[e.i])||{},zl=z.zl||{};
  return {theke:[v,b],kasse:[z.einlass||tPlus(v,-30),tPlus(v,60)],aufbau:[zl.aufbau||tPlus(v,-120),tPlus(v,-30)],abbau:[zl.abbau?tPlus(zl.abbau,-60):b,zl.abbau||tPlus(b,60)],technik:[zl.soundcheck||tPlus(v,-60),b],betreuung:[tPlus(v,-60),b]}[key]||[v,b]}
-function bstAdd(par,keys,weg){weg=weg||(()=>false);const e=par.ev!=null?E[par.ev]:par.zt||null,dd=e?e.d:(par.frist||HEUTE),fr=n=>{const x=dPlus(dd,n);return x<HEUTE?HEUTE:x};let n=0;
+function bstAdd(par,keys,weg,anz){weg=weg||(()=>false);const e=par.ev!=null?E[par.ev]:par.zt||null,dd=e?e.d:(par.frist||HEUTE),fr=n=>{const x=dPlus(dd,n);return x<HEUTE?HEUTE:x};let n=0;
  // Nr. 23 (R2-VA-07): Regeln auch gegen schon vorhandene Bausteine prüfen; passende offene Aufgabe zusammenlegen statt doppelt anlegen
  const alt=(par.bst||[]).filter(y=>!keys.includes(y)),alle=keys.concat(alt),skip=new Set(),bn=k=>(BAUST.find(x=>x.k===k)||{}).n||k;let zus=0;
  A.filter(x=>x.parent===par.id&&open(x)&&alt.includes(x.bst)).forEach(x=>{const B1=BAUST.find(y=>y.k===x.bst),src=B1&&B1.i.find(i=>i[0]==='S'&&i[4]&&(i[1]===x.t||i[4].t===x.t));if(!src)return;const rg=src[4];
@@ -18,7 +18,9 @@ function bstAdd(par,keys,weg){weg=weg||(()=>false);const e=par.ev!=null?E[par.ev
   if(i[0]==='S'||i[0]==='A'){neu[ix]=T({ersteller:S.me,t:(i[0]==='A'?'Klären: ':'')+txt,b:i[2],parent:par.id,frist:fr(i[3]),bst:k});n++}
   else if(i[0]==='E'){const z=bstZeit(i[3],e);neu[ix]=T({ersteller:S.me,t:i[1],b:i[2],parent:par.id,art:i[4]||'Einsatz',fach:i[5]||'',datum:dd,von:z[0],bis:z[1],frist:dd,bst:k,notiz:'Uhrzeit ist ein Vorschlag. Bitte nach der Zeitleiste anpassen.'});n++}
   else if(i[0]==='P'){par.pack=par.pack||[];if(!par.pack.some(x=>x.t===i[1]))par.pack.push({t:i[1],ok:false})}});
-  B0.i.forEach(i=>{const z=i[0]==='H'&&neu[i[2]];if(z)z.notiz=(z.notiz?z.notiz+' ':'')+'Tipp: '+i[1]})});
+  B0.i.forEach(i=>{const z=i[0]==='H'&&neu[i[2]];if(z)z.notiz=(z.notiz?z.notiz+' ':'')+'Tipp: '+i[1]});
+  // Personalbedarf: mehrere Leute = mehrere gleiche Einsätze
+  if(anz)B0.i.forEach((i,ix)=>{if(i[0]==='E'&&neu[ix])for(let j=anz(k,ix);j>1;j--){pbKlon(neu[ix]);n++}})});
  if(keys.includes('FT')&&par.b!=='ft')ftAnfrage(par,e,dd);par.bst=(par.bst||[]).concat(keys);logA(par,'Bausteine hinzugefügt: '+keys.map(k=>BAUST.find(x=>x.k===k).n).join(', '));return n}
 // Baustein „Foodtruck“: Anfrage an das Foodtruck-Team – Einsatz „angefragt“ + Aufgabe ohne Person im Bereich Foodtruck
 function ftAnfrage(par,e,dd){const ev={cal:'te',d:dd,von:(e&&e.von)||'18:00',bis:(e&&e.bis)||'22:00',t:'Foodtruck: '+par.t,o:(e&&e.o)||'',b:'ft',st:'angefragt',i:E.length,wer:S.me,anf:par.id,pub:!!(e&&e.cal==='va')};E.push(ev);
@@ -42,7 +44,7 @@ function ftAnfHtml(){const an=E.filter(e=>e.b==='ft'&&e.anf!=null&&e.st==='angef
 // Saal = immer mit Theke
 const SAAL_BST=o=>/Saal/i.test(o||'')?['K']:[];
 const ohneSp=t=>modAus('oe')?t.replace('Ankündigung, Sharepic und','Ankündigung und').replace('Sharepic, ','').replace('kein Sharepic, ',''):t;
-function bstRows(vor,hat){vor=vor||[];hat=hat||[];return BAUST.filter(x=>x.k!=='FT'||!modAus('ft')).map(x=>{const da=hat.includes(x.k),an=da||vor.includes(x.k);return '<label class="check" style="flex-direction:row;align-items:center;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:.875rem;line-height:1.35;color:var(--fg)"><input type="checkbox" name="bst" value="'+x.k+'" style="flex-shrink:0;margin:0"'+(an?' checked':'')+(da?' disabled':'')+'><span><strong>'+esc(x.n)+'</strong> <span class="muted">· '+esc(ohneSp(x.h))+(da?' · <em>schon hinzugefügt</em>':'')+'</span></span></label>'}).join('')}
+function bstRows(vor,hat){vor=vor||[];hat=hat||[];return BAUST.filter(x=>x.k!=='FT'||!modAus('ft')).map(x=>{const da=hat.includes(x.k),an=da||vor.includes(x.k);return '<label class="check" style="flex-direction:row;align-items:center;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:.875rem;line-height:1.35;color:var(--fg)"><input type="checkbox" name="bst" value="'+x.k+'" style="flex-shrink:0;margin:0"'+(an?' checked':'')+(da?' disabled':'')+'><span><strong>'+esc(x.n)+'</strong> <span class="muted">· '+esc(ohneSp(x.h))+(da?' · <em>schon hinzugefügt</em>':'')+'</span></span></label>'+(da?'':pbBaustein(x))}).join('')}
 // Bausteine passen nur zu Abenden: Veranstaltung, Vermietung, Aufgabe mit Termin – oder wenn schon Bausteine dran sind
 const bstPasst=a=>a.ev!=null||!!a.zt||a.b==='va'||a.b==='vm'||!!(a.bst&&a.bst.length);
 function bstForm(a){const hat=a.bst||[],par=a.parent&&A.find(x=>x.id===a.parent),ev=a.ev!=null?E[a.ev]:par&&par.ev!=null?E[par.ev]:null;return '<form class="panel" data-form="bst" data-id="'+a.id+'" style="width:100%"><h3 style="margin-top:0">Bausteine hinzufügen</h3>'+
@@ -65,6 +67,7 @@ const NV_REGEL={
 const nvPub=()=>{const x=document.querySelector('form[data-form="neu"] input[name=nv-pub]:checked');return x?x.value:''};
 function nvBst(){const g=id=>(document.getElementById(id)||{}).value,v=VL.find(x=>x.id===+g('nv-v')),o=g('nv-o'),rg=NV_REGEL[nvPub()],soll=(v?v.bst:[]).concat(SAAL_BST(o)).filter(k=>!rg||!rg.nichtAnhaken.includes(k));
  const inf=document.getElementById('nv-pub-info');if(inf)inf.textContent=rg?ohneSp(rg.info):'Bitte wählen. Davon hängt ab, welcher Kalender und welche Aufgaben entstehen.';document.querySelectorAll('form[data-form="neu"] input[name=bst]').forEach(c=>c.checked=soll.includes(c.value));
+ const pb=document.getElementById('nv-pb');if(pb&&v&&pb.dataset.v!==String(v.id)){pb.dataset.v=v.id;pb.innerHTML=pbVorlage(v)}
  const ft=document.getElementById('nv-ft');if(ft){ft.style.display=v&&v.b==='ft'?'':'none';nvFtEk()}}
 // Foodtruck: beim Anlegen nur der Wunsch der Kundschaft als Text. Gerichte und Portionen plant das Foodtruck-Team später auf der Foodtruck-Seite.
 function nvFtHtml(){return '<label style="max-width:560px">Was wünscht sich die Kundschaft? (freiwillig)<textarea id="nv-ftw" rows="3" placeholder="z. B. vegetarisch, ca. 80 Leute, gern etwas Warmes"></textarea></label><p class="muted" style="margin:4px 0 0;font-size:.8125rem">Gerichte und Portionen trägt das Foodtruck-Team später selbst ein. Daraus rechnet die App dann Einkaufsliste und Kalkulation.</p>'}
@@ -96,5 +99,6 @@ function vNeu(){const vs=VL.filter(nvErlaubt);const sel=S.vorlage||(vs.length===
  '<p class="muted" style="font-size:.8125rem;margin:2px 0 0">Alles, womit man den Ort findet: Adresse oder eine Beschreibung.</p></div>'+
  '<div id="nv-warn"></div>'+
  '<div><h3 style="margin:0 0 2px;font-size:.9375rem">Bausteine</h3><p class="muted" style="margin:0 0 4px;font-size:.8125rem">Passend zum Ablauf schon angehakt. Im Saal ist die Theke immer dabei. Du kannst Häkchen dazunehmen oder abwählen.</p>'+bstRows((VL.find(v=>v.id==sel)||{bst:[]}).bst)+'</div>'+
+ '<div id="nv-pb">'+pbVorlage(VL.find(v=>v.id==sel))+'</div>'+
  '<div id="nv-ft"'+((VL.find(v=>v.id==sel)||{}).b==='ft'?'':' style="display:none"')+'>'+nvFtHtml()+'</div>'+
  '<p class="muted" style="margin:0;font-size:.8125rem">Die App trägt den Termin in den Kalender ein, je nach „Öffentlich“ oder „Privat“ (siehe oben). Mit Raum prüft sie vorher, ob er frei ist, und merkt ihn vor. Dann legt sie alle Schritte und Einsätze als Teilaufgaben an und übernimmt die Packliste. Personen trägst du danach ein, für Einsätze schlägt die App passende Leute vor.</p><button class="primary">Anlegen</button></form>':'<p>Für diesen Bereich gibt es noch keinen Ablauf.</p>')+'</div>'}
