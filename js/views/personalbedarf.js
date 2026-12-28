@@ -16,12 +16,13 @@ const pbStep=(name,wert,min,was)=>'<div class="pb-step"><button type="button" da
 // Nur die Zahl im Formular ändern, nicht neu zeichnen: sonst wären die anderen Eingaben weg
 function pbKlick(el){const w=el.parentElement,i=w.querySelector('input'),n=Math.max(+el.dataset.min,Math.min(PB_MAX,+i.value+ +el.dataset.r));i.value=n;w.querySelector('strong').textContent=n}
 // Neben den Bausteinen beim Anlegen (sichtbar, sobald das Häkchen sitzt, siehe .pb-anz im CSS)
-const pbBaustein=x=>{const l=x.i.map((i,ix)=>({i,ix})).filter(y=>y.i[0]==='E');return l.length?'<div class="pb-anz">'+l.map(({i,ix})=>'<div class="pb-zeile"><span>'+esc(i[1])+': wie viele Leute?</span>'+pbStep('pb-'+x.k+'-'+ix,1,1,i[1])+'</div>').join('')+'</div>':''};
-const pbAnzahl=f=>(k,ix)=>{const i=f.querySelector('input[name="pb-'+k+'-'+ix+'"]');return i?Math.max(1,Math.min(PB_MAX,+i.value||1)):1};
+const pbBaustein=x=>{const l=x.i.map((i,ix)=>({i,ix})).filter(y=>y.i[0]==='E');return l.length?'<div class="pb-anz">'+l.map(({i,ix})=>'<div class="pb-zeile"><span>'+esc(i[1])+': wie viele Leute?</span>'+pbStep('pb-'+x.k+'-'+ix,1,0,i[1])+'</div>').join('')+'</div>':''};
+// 0 = niemand nötig: Der Einsatz wird nicht angelegt, die übrigen Aufgaben des Bausteins schon (Özkan 28.12.2026)
+const pbAnzahl=f=>(k,ix)=>{const i=f.querySelector('input[name="pb-'+k+'-'+ix+'"]');return i?Math.max(0,Math.min(PB_MAX,+i.value||0)):1};
 function pbKlon(k){return T({ersteller:S.me,t:k.t,b:k.b,parent:k.parent,art:k.art,fach:k.fach,datum:k.datum,von:k.von,bis:k.bis,frist:k.frist,ks:k.ks,bst:k.bst,notiz:k.notiz})}
 // Einsätze, die schon im Ablauf stehen (z. B. Foodtruck: „Theke am Foodtruck“): Anzahl beim Anlegen
 const pbVlEins=v=>v?v.items.filter(i=>i.typ==='Einsatz'):[];
-const pbVorlage=v=>{const l=pbVlEins(v);return l.length?'<h3 style="margin:0 0 2px;font-size:.9375rem">Wie viele Leute braucht ihr?</h3>'+l.map((i,j)=>'<div class="pb-zeile"><span>'+esc(i.t)+'</span>'+pbStep('pb-vl-'+j,1,1,i.t)+'</div>').join(''):''};
+const pbVorlage=v=>{const l=pbVlEins(v);return l.length?'<h3 style="margin:0 0 2px;font-size:.9375rem">Wie viele Leute braucht ihr?</h3>'+l.map((i,j)=>'<div class="pb-zeile"><span>'+esc(i.t)+'</span>'+pbStep('pb-vl-'+j,1,0,i.t)+'</div>').join(''):''};
 // Foodtruck-Seite: gehört zum Einsatz noch kein Vorgang (z. B. dazugebucht), legt ihn erst das Speichern an
 const pbFt=e=>vorgangEv(e)||{id:'',ev:e.i,b:'ft',p:''};
 function pbVonForm(d){if(d.id)return A.find(x=>x.id===+d.id)||null;const e=d.ev!==''&&d.ev!=null&&E[+d.ev];return e&&e.b==='ft'&&!e.weg?pbFt(e):null}

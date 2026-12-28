@@ -16,7 +16,7 @@ function bstAdd(par,keys,weg,anz){weg=weg||(()=>false);const e=par.ev!=null?E[pa
   // Entdoppeln: {ohne:'K'} entfällt, wenn Baustein K mit angehakt ist; {mit:'E',t:…} wird dann zur gemeinsamen Aufgabe
   const rg=i[0]==='S'&&i[4];if(rg&&rg.ohne&&alle.includes(rg.ohne))return;const txt=rg&&rg.mit&&alle.includes(rg.mit)?rg.t:i[1];
   if(i[0]==='S'||i[0]==='A'){neu[ix]=T({ersteller:S.me,t:(i[0]==='A'?'Klären: ':'')+txt,b:i[2],parent:par.id,frist:fr(i[3]),bst:k});n++}
-  else if(i[0]==='E'){const z=bstZeit(i[3],e);neu[ix]=T({ersteller:S.me,t:i[1],b:i[2],parent:par.id,art:i[4]||'Einsatz',fach:i[5]||'',datum:dd,von:z[0],bis:z[1],frist:dd,bst:k,notiz:'Uhrzeit ist ein Vorschlag. Bitte nach der Zeitleiste anpassen.'});n++}
+  else if(i[0]==='E'){if(anz&&anz(k,ix)<1)return;const z=bstZeit(i[3],e);neu[ix]=T({ersteller:S.me,t:i[1],b:i[2],parent:par.id,art:i[4]||'Einsatz',fach:i[5]||'',datum:dd,von:z[0],bis:z[1],frist:dd,bst:k,notiz:'Uhrzeit ist ein Vorschlag. Bitte nach der Zeitleiste anpassen.'});n++}
   else if(i[0]==='P'){par.pack=par.pack||[];if(!par.pack.some(x=>x.t===i[1]))par.pack.push({t:i[1],ok:false})}});
   B0.i.forEach(i=>{const z=i[0]==='H'&&neu[i[2]];if(z)z.notiz=(z.notiz?z.notiz+' ':'')+'Tipp: '+i[1]});
   // Personalbedarf: mehrere Leute = mehrere gleiche Einsätze
