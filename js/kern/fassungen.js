@@ -30,6 +30,12 @@ function hvSperre(b){const h=b.hon&&b.hon.hv?hvFind(b.hon.hv):null;if(!h)return 
  if(!v)return 'Der Vertrag „'+h.v.leist+'“ ist storniert. Bitte zuerst einen Ersatzvertrag anlegen oder die Rechnung ablehnen.';
  if(v.ersetzt||(v.fass||[]).length){const g=hvVerbraucht(v,b);if(g+belC(b)>hvSum(v))return 'Auf den Vertrag „'+v.leist+'“ ('+cent(hvSum(v))+') sind schon '+cent(g)+' freigegeben oder bezahlt, auch aus früheren Fassungen. Mit dieser Rechnung wären es '+cent(g+belC(b))+'. Bitte klären oder einen Nachtrag anlegen.'}return ''}
 
+// B06 (Stresstest 28.12.2026): gleicher Betrag, gleicher Tag, gleiches Geschäft in einer anderen Einreichung, egal von wem
+function belGleich(b,ohne){const em=x=>(x.empf||'').trim().toLowerCase(),kt=ohne&&belKt(ohne),L=BEL.filter(x=>x!==b&&(!kt||belKt(x)!==kt)&&!['ersetzt','abgelehnt'].includes(x.st)&&Math.abs(x.betrag-b.betrag)<0.005&&(x.rdat||'')===(b.rdat||'')&&!!em(b)&&em(x)===em(b));return L.find(x=>x.von===b.von)||L[0]||null}
+// PT-03: Förderpositionen, die mit diesem Beleg über dem Budget liegen (nur schon übernommene Belege zählen mit)
+function belUeber(b){const m={};b.teile.forEach(t=>{const p=FP[t.zweck]&&t.fpos&&FP[t.zweck].pos.find(q=>q.n===t.fpos);if(!p)return;const k=t.zweck+'|'+p.n,e=m[k]=m[k]||{p,k:t.zweck,c:fpTeile(t.zweck).filter(x=>x.b.st==='geprüft'&&x.t.fpos===p.n&&belKt(x.b)!==belKt(b)).reduce((s,x)=>s+x.c,0)};e.c+=Math.round(teilB(b,t)*100)});
+ return Object.values(m).filter(e=>e.c>Math.round(e.p.b*100)).map(e=>'„'+e.p.n+'“ bei „'+fpKurz(e.k)+'“ um '+cent(e.c-Math.round(e.p.b*100)))}
+
 // ---- Freigabe und Zahlung: Grund, warum es nicht geht ('' = erlaubt) ----
 function belFreiSperre(b){if(!darfIn('fi'))return 'Belege übernehmen darf nur Finanzen.';
  if(b.st==='ersetzt')return 'Diese Fassung ist durch eine Korrektur ersetzt. Bitte die neue Fassung prüfen.';

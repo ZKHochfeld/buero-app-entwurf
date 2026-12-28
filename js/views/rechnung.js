@@ -2,7 +2,9 @@
 // Daten: REN, RE_VEREIN, reId. Offene Rechnung: S.reId. Druckansicht: Seite „redruck“.
 const RE_SATZ=[['','– wählen –'],['19','19 %'],['7','7 %'],['0','0 % (steuerfrei)']],RE_EINH=[['C62','Stück'],['HUR','Stunden'],['DAY','Tage'],['LS','pauschal']];
 const RE_NAME=()=>VEREIN.name.replace(/ \(SGDV\)$/,''),reDat=s=>s?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'';
-const reHol=()=>REN.find(r=>r.id===S.reId),reMuster=()=>/^[0\/ ]+$/.test(RE_VEREIN.stnr)||/^VR 0+$/.test(RE_VEREIN.reg);
+const reHol=()=>REN.find(r=>r.id===S.reId),reMuster=r=>{const v=r?reVer(r):RE_VEREIN;return /^[0\/ ]+$/.test(v.stnr)||/^VR 0+$/.test(v.reg)};
+// B08 (Stresstest 28.12.2026): Beim Fertigstellen hält die Rechnung die Angaben des Vereins fest. Spätere Änderungen gelten nur für neue Rechnungen
+const reVerJetzt=()=>({...RE_VEREIN,name:VEREIN.name,haus:VEREIN.haus,anschrift:VEREIN.anschrift,konto:VEREIN.konto}),reVer=r=>r&&r.ver||reVerJetzt();
 const reTitel=r=>r.nr?(r.storno?'Stornorechnung ':'Rechnung ')+r.nr:'Rechnungsentwurf';
 // Rechnen in Cent, damit nichts durch Rundung abweicht. Steuer je Steuersatz, nicht je Zeile (so verlangt es die E-Rechnung).
 const reRund=x=>Math.sign(x)*Math.round(Math.abs(x))+0; // auch bei Storno (Minus) auf denselben Cent
@@ -55,7 +57,7 @@ function reFormHtml(r){const f=reFehlt(r),null0=r.pos.some(p=>p.s==='0');
  '</div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="primary" id="re-fertig" data-ract="fertig"'+(f.length?' disabled':'')+'>Rechnung fertigstellen</button><button data-ract="druck">Vorschau</button><button data-ract="weg">Entwurf löschen</button></div></div>'}
 
 function vReDruck(){const r=reHol();if(!darfIn('fi')||!r)return '<div class="wrap"><h1>Rechnung nicht gefunden</h1><button data-act="bereich" data-b="fi" data-t="rechnungen">Zu den Rechnungen</button></div>';
- const ent=r.st==='entwurf',v=RE_VEREIN,eh=k=>(RE_EINH.find(x=>x[0]===k)||['',''])[1];
+ const ent=r.st==='entwurf',v=reVer(r),eh=k=>(RE_EINH.find(x=>x[0]===k)||['',''])[1];
  let h='<div class="wrap zettel"><div class="crumb noprint"><button class="link" data-act="nav" data-v="bereiche">Bereiche</button> › <button class="link" data-ract="liste">Rechnungen</button></div><div class="row noprint" style="margin:12px 0;gap:8px;flex-wrap:wrap">'+
  (ent?'<button class="primary" data-ract="auf" data-id="'+r.id+'">Weiter bearbeiten</button>':'<button class="primary" data-ract="xml">E-Rechnung herunterladen</button><button data-ract="papier">Drucken / als PDF</button>'+reStand(r)+(r.storno||r.stoDurch?'':'<button data-ract="storno">Rechnung stornieren</button>')+(r.stoDurch?'<button data-ract="kopie">Als neuen Entwurf kopieren</button>':''))+'</div>';
  const gegen=r.stoDurch?REN.find(x=>x.storno===r.id):r.storno?REN.find(x=>x.id===r.storno):null;
@@ -64,18 +66,18 @@ function vReDruck(){const r=reHol();if(!darfIn('fi')||!r)return '<div class="wra
  if(!ent&&!r.stoDurch&&!zahlWeg(reFin(r))&&(!r.storno||r.rueck>0))h+=zahlFeld(r,reFin(r));
  if(!ent&&!reMailOk(r))h+='<div class="box warn noprint"><label>Für die E-Rechnung fehlt die E-Mail des Kunden<input type="email" data-re="mail" value="'+esc(r.mail)+'"></label></div>';
  if(!ent)h+='<p class="muted noprint" style="font-size:.8125rem">Die E-Rechnung ist eine XML-Datei (Format XRechnung). Sie ist für das Buchhaltungsprogramm gedacht und sieht beim Öffnen wie Code aus. Das PDF zeigt dasselbe lesbar.</p>';
- return h+'<div class="vl-brief re-brief">'+vlKopf()+(ent||reMuster()?'<p class="re-muster">'+(ent?'ENTWURF':'MUSTER')+' – keine gültige Rechnung</p>':'')+(r.stoDurch?'<p class="re-muster">STORNIERT durch '+esc(r.stoDurch)+'</p>':'')+
+ return h+'<div class="vl-brief re-brief">'+vlKopf(v)+(ent||reMuster(r)?'<p class="re-muster">'+(ent?'ENTWURF':'MUSTER')+' – keine gültige Rechnung</p>':'')+(r.stoDurch?'<p class="re-muster">STORNIERT durch '+esc(r.stoDurch)+'</p>':'')+
  '<div class="vl-an">'+[r.name,r.str,(r.plz+' '+r.ort).trim()].filter(Boolean).map(esc).join('<br>')+'</div><p class="vl-ort">Duisburg, '+reDat(r.am)+'</p><h1>'+esc(reTitel(r))+'</h1><p>Datum der Leistung: '+reDat(r.leist)+(r.ref?'<br>Eure Referenz: '+esc(r.ref):'')+'</p>'+(r.storno?'<p>Diese Stornorechnung hebt unsere Rechnung '+esc(r.stoNr)+' vom '+reDat(r.stoAm)+' vollständig auf.<br>Grund: '+esc(r.stoGrund)+'</p>':'')+
  '<div class="scroll"><table class="vl-tab"><thead><tr><th>Leistung</th><th>Menge</th><th>Einzelpreis</th><th>MwSt</th><th>Netto</th></tr></thead><tbody>'+r.pos.map(p=>'<tr><td>'+esc(p.n)+'</td><td>'+esc(String(p.m).replace('.',','))+' '+eh(p.e)+'</td><td>'+eur(+p.p||0)+'</td><td>'+(p.s===''?'–':p.s+' %')+'</td><td>'+eur(reZeile(p)/100)+'</td></tr>').join('')+'</tbody></table></div>'+reSummeHtml(r)+
  (r.pos.some(p=>p.s==='0')?'<p>Zu 0 % MwSt: '+esc(r.grund)+'</p>':'')+
- (r.storno?(r.rueck>0?'<p>'+(r.bezahlt?'Den bezahlten Betrag von '+cent(r.rueck)+' haben wir am '+reDat(r.bezahlt)+' zurückgezahlt.':'Bereits bezahlt waren '+cent(r.rueck)+'. Diesen Betrag zahlen wir zurück.')+'</p>':'<p>Aus der Rechnung '+esc(r.stoNr)+' ist nichts mehr zu zahlen.</p>'):r.stoDurch?'':r.bezahlt?'<p>Der Betrag wurde am '+reDat(r.bezahlt)+' bezahlt. Vielen Dank!</p>':'<p>'+((r.zahl||[]).length?'Schon bezahlt: '+cent(zahlStand(r,reFin(r)).da)+'. Noch offen: <strong>'+cent(zahlStand(r,reFin(r)).offen)+'</strong>.<br>Bitte überweist den offenen Betrag':'Bitte überweist den Betrag')+' bis '+reDat(r.bis)+' auf das Konto des Vereins:<br>'+esc(VEREIN.konto)+(r.nr?'<br>Verwendungszweck: '+esc(r.nr):'')+'</p>')+
+ (r.storno?(r.rueck>0?'<p>'+(r.bezahlt?'Den bezahlten Betrag von '+cent(r.rueck)+' haben wir am '+reDat(r.bezahlt)+' zurückgezahlt.':'Bereits bezahlt waren '+cent(r.rueck)+'. Diesen Betrag zahlen wir zurück.')+'</p>':'<p>Aus der Rechnung '+esc(r.stoNr)+' ist nichts mehr zu zahlen.</p>'):r.stoDurch?'':r.bezahlt?'<p>Der Betrag wurde am '+reDat(r.bezahlt)+' bezahlt. Vielen Dank!</p>':'<p>'+((r.zahl||[]).length?'Schon bezahlt: '+cent(zahlStand(r,reFin(r)).da)+'. Noch offen: <strong>'+cent(zahlStand(r,reFin(r)).offen)+'</strong>.<br>Bitte überweist den offenen Betrag':'Bitte überweist den Betrag')+' bis '+reDat(r.bis)+' auf das Konto des Vereins:<br>'+esc(v.konto)+(r.nr?'<br>Verwendungszweck: '+esc(r.nr):'')+'</p>')+
  '<p class="vl-klein">'+[v.stnr&&'Steuernummer '+v.stnr,v.ustid&&'USt-IdNr. '+v.ustid,v.reg&&'Vereinsregister '+v.reg].filter(Boolean).map(esc).join(' · ')+'</p></div></div>'}
 
 // Fertigstellen: Nummer vergeben, Angaben des Vereins festhalten, Einnahme je MwSt-Satz und Sphäre bei Finanzen eintragen
 function reFertig(r){if(r.st!=='entwurf'||reFehlt(r).length)return false;
  // Datum älter als die letzte Rechnung: nachfragen, damit Nummern und Daten zusammenpassen
  const letzte=REN.filter(x=>x.nr).reduce((m,x)=>!m||x.am>m.am?x:m,null);if(letzte&&r.am<letzte.am&&!frag('Das Rechnungsdatum '+reDat(r.am)+' ist älter als die letzte Rechnung ('+letzte.nr+' vom '+reDat(letzte.am)+'). Trotzdem so fertigstellen?'))return false;
- r.nr=reNr(r.am);r.topf=reTopf(r);r.st='fertig';
+ r.nr=reNr(r.am);r.topf=reTopf(r);r.ver=reVerJetzt();r.st='fertig';
  if(r.va&&FIN[r.va])reZeilen(r).forEach(x=>FIN[r.va].push({art:'Einnahme',p:'Rechnung '+r.nr+' ('+r.name+')',b:x.c/100,topf:r.topf,...(x.sph?{sph:x.sph}:{}),q:'Rechnung '+r.nr+', noch offen',mw:x.s==='0'?'steuerfrei':x.s+' %',re:r.id}));return true}
 // „Geld ist da“ bei Rechnung und Verleihgebühr (Geld-Test, Özkan 27.12.2026): nur an der gültigen Buchung, mit Name und Rückgängig.
 // o = Rechnung oder v.rechnung, Z = alle Zeilen dazu unter Einnahmen (auch stornierte und wieder gebuchte)
@@ -120,7 +122,7 @@ function zahlFeld(o,Z){const s=zahlStand(o,Z),L=o.zahl||[];return '<section clas
 const reNr=am=>{const a='RE-'+am.slice(0,4)+'-';return a+String(REN.filter(x=>x.nr.startsWith(a)).reduce((m,x)=>Math.max(m,+x.nr.slice(8)),0)+1).padStart(4,'0')};
 function reStornieren(r){if(r.st!=='fertig'||r.storno||r.stoDurch)return null;const Z=reFin(r),da=zahlStand(r,Z).da;
  const g=fragGrund(r.nr+' stornieren? Die App schreibt dazu eine Stornorechnung mit eigener Nummer. Das lässt sich nicht zurücknehmen.'+(da>0?' Bezahlt sind schon '+cent(da)+'. Dieses Geld müsst ihr zurückzahlen.':''));if(!g)return null;
- const n={...r,id:reId++,nr:reNr(HEUTE),storno:r.id,stoNr:r.nr,stoAm:r.am,stoGrund:g,rueck:da,am:HEUTE,bis:HEUTE,bezahlt:'',pos:r.pos.map(p=>({...p,m:-(+p.m)}))};delete n.zahl;delete n.bezVon;
+ const n={...r,id:reId++,nr:reNr(HEUTE),storno:r.id,stoNr:r.nr,stoAm:r.am,stoGrund:g,rueck:da,am:HEUTE,bis:HEUTE,bezahlt:'',ver:reVerJetzt(),pos:r.pos.map(p=>({...p,m:-(+p.m)}))};delete n.zahl;delete n.bezVon;
  REN.unshift(n);r.stoDurch=n.nr;Z.filter(x=>!x.sto).forEach(x=>{const v=finV(x);if(!x.zd)finGegen(v,x,'Stornorechnung '+n.nr+': '+g);
   else{const y={art:x.art,p:'Rückzahlung '+n.nr+' ('+r.name+')',b:-x.b,kat:katVon(x),q:'Rechnung '+n.nr+', Rückzahlung, noch offen',re:n.id};['mw','sph','topf'].forEach(k=>{if(x[k])y[k]=x[k]});FIN[v].push(y)}});
  toast(r.nr+' ist storniert. '+(da>0?'Bitte '+cent(da)+' zurückzahlen und hier eintragen.':r.va?'Die offene Einnahme ist ausgeglichen.':'Steht die Einnahme schon bei Finanzen, bitte dort auch stornieren.'));return n}
@@ -130,16 +132,16 @@ function reStand(x){if(x.st==='entwurf')return '<span class="chip">Entwurf</span
  return zahlChip(x,Z)||(x.bis<HEUTE?'<span class="chip warn">überfällig</span>':'<span class="chip">offen</span>')}
 
 // Die Rechnung in der Form, die das Hilfsprogramm e-invoice-eu versteht
-function reDaten(r){const s=reSumme(r),v=RE_VEREIN,T={'cac:TaxScheme':{'cbc:ID':'VAT'}},E=(k,c)=>({[k]:(c/100).toFixed(2),[k+'@currencyID']:'EUR'}),kat=x=>x==='0'?'E':'S';
- const adr=(st,p,o)=>({'cbc:StreetName':st,'cbc:CityName':o,'cbc:PostalZone':p,'cac:Country':{'cbc:IdentificationCode':'DE'}}),[vs,vo]=VEREIN.anschrift.split(', '),iban=(VEREIN.konto.match(/DE[\d ]{20,}/)||[''])[0].replace(/ /g,'');
+function reDaten(r){const s=reSumme(r),v=reVer(r),vn=v.name.replace(/ \(SGDV\)$/,''),T={'cac:TaxScheme':{'cbc:ID':'VAT'}},E=(k,c)=>({[k]:(c/100).toFixed(2),[k+'@currencyID']:'EUR'}),kat=x=>x==='0'?'E':'S';
+ const adr=(st,p,o)=>({'cbc:StreetName':st,'cbc:CityName':o,'cbc:PostalZone':p,'cac:Country':{'cbc:IdentificationCode':'DE'}}),[vs,vo]=v.anschrift.split(', '),iban=(v.konto.match(/DE[\d ]{20,}/)||[''])[0].replace(/ /g,'');
  const st=[];if(v.ustid)st.push({'cbc:CompanyID':v.ustid,...T});if(v.stnr)st.push({'cbc:CompanyID':v.stnr,'cac:TaxScheme':{'cbc:ID':'FC'}});
  return {'ubl:Invoice':{'cbc:CustomizationID':'urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0','cbc:ProfileID':'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0',
- 'cbc:ID':r.nr,'cbc:IssueDate':r.am,'cbc:DueDate':r.bis,'cbc:InvoiceTypeCode':r.storno?'384':'380',...(reMuster()?{'cbc:Note':['MUSTER, keine gültige Rechnung']}:{}),'cbc:DocumentCurrencyCode':'EUR','cbc:BuyerReference':r.ref.trim()||'-',...(r.storno?{'cac:BillingReference':[{'cac:InvoiceDocumentReference':{'cbc:ID':r.stoNr,'cbc:IssueDate':r.stoAm}}]}:{}),
- 'cac:AccountingSupplierParty':{'cac:Party':{'cbc:EndpointID':'kontakt@sgdv.org','cbc:EndpointID@schemeID':'EM','cac:PartyName':{'cbc:Name':RE_NAME()},'cac:PostalAddress':adr(vs,vo.slice(0,5),vo.slice(6)),'cac:PartyTaxScheme':st,
-  'cac:PartyLegalEntity':{'cbc:RegistrationName':RE_NAME(),...(v.reg?{'cbc:CompanyID':v.reg}:{})},'cac:Contact':{'cbc:Name':'Finanzen','cbc:Telephone':'0000 0000000','cbc:ElectronicMail':'kontakt@sgdv.org'}}},
+ 'cbc:ID':r.nr,'cbc:IssueDate':r.am,'cbc:DueDate':r.bis,'cbc:InvoiceTypeCode':r.storno?'384':'380',...(reMuster(r)?{'cbc:Note':['MUSTER, keine gültige Rechnung']}:{}),'cbc:DocumentCurrencyCode':'EUR','cbc:BuyerReference':r.ref.trim()||'-',...(r.storno?{'cac:BillingReference':[{'cac:InvoiceDocumentReference':{'cbc:ID':r.stoNr,'cbc:IssueDate':r.stoAm}}]}:{}),
+ 'cac:AccountingSupplierParty':{'cac:Party':{'cbc:EndpointID':'kontakt@sgdv.org','cbc:EndpointID@schemeID':'EM','cac:PartyName':{'cbc:Name':vn},'cac:PostalAddress':adr(vs,vo.slice(0,5),vo.slice(6)),'cac:PartyTaxScheme':st,
+  'cac:PartyLegalEntity':{'cbc:RegistrationName':vn,...(v.reg?{'cbc:CompanyID':v.reg}:{})},'cac:Contact':{'cbc:Name':'Finanzen','cbc:Telephone':'0000 0000000','cbc:ElectronicMail':'kontakt@sgdv.org'}}},
  'cac:AccountingCustomerParty':{'cac:Party':{'cbc:EndpointID':r.mail.trim(),'cbc:EndpointID@schemeID':'EM','cac:PostalAddress':adr(r.str,r.plz,r.ort),'cac:PartyLegalEntity':{'cbc:RegistrationName':r.name}}},
  'cac:Delivery':{'cbc:ActualDeliveryDate':r.leist},
- 'cac:PaymentMeans':[{'cbc:PaymentMeansCode':'58','cbc:PaymentID':r.nr,'cac:PayeeFinancialAccount':{'cbc:ID':iban,'cbc:Name':RE_NAME()}}],'cac:PaymentTerms':{'cbc:Note':r.storno?'Storno zu '+r.stoNr+' vom '+reDat(r.stoAm)+'. Grund: '+r.stoGrund:'Zahlbar bis '+reDat(r.bis)},
+ 'cac:PaymentMeans':[{'cbc:PaymentMeansCode':'58','cbc:PaymentID':r.nr,'cac:PayeeFinancialAccount':{'cbc:ID':iban,'cbc:Name':vn}}],'cac:PaymentTerms':{'cbc:Note':r.storno?'Storno zu '+r.stoNr+' vom '+reDat(r.stoAm)+'. Grund: '+r.stoGrund:'Zahlbar bis '+reDat(r.bis)},
  'cac:TaxTotal':[{...E('cbc:TaxAmount',s.steuer),'cac:TaxSubtotal':s.saetze.map(x=>({...E('cbc:TaxableAmount',x.netto),...E('cbc:TaxAmount',x.steuer),'cac:TaxCategory':{'cbc:ID':kat(x.s),'cbc:Percent':x.s,...(x.s==='0'?{'cbc:TaxExemptionReason':r.grund}:{}),...T}}))}],
  'cac:LegalMonetaryTotal':{...E('cbc:LineExtensionAmount',s.netto),...E('cbc:TaxExclusiveAmount',s.netto),...E('cbc:TaxInclusiveAmount',s.brutto),...E('cbc:PayableAmount',s.brutto)},
  'cac:InvoiceLine':r.pos.map((p,i)=>({'cbc:ID':String(i+1),'cbc:InvoicedQuantity':String(+p.m),'cbc:InvoicedQuantity@unitCode':p.e,...E('cbc:LineExtensionAmount',reZeile(p)),'cac:Item':{'cbc:Name':p.n,'cac:ClassifiedTaxCategory':{'cbc:ID':kat(p.s),'cbc:Percent':p.s,...T}},'cac:Price':E('cbc:PriceAmount',Math.round(+p.p*100))}))}}}
@@ -162,7 +164,7 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
  else if(a==='xml')reHerunter(r);
  else if(a==='bezahlt'&&!ent){const w=(k,i)=>el.dataset[k]!=null?el.dataset[k]:(document.getElementById(i)||{}).value,am=w('am','za-am'),b=w('b','za-b');fragQuelle={ract:'bezahlt',am:am||'',b:b||''};const ok=zahlDa(r,reFin(r),am==null?HEUTE:am||'-',b==null?null:Math.round(+String(b).replace(',','.')*100));fragQuelle=null;if(ok){const f=document.getElementById('za-am');if(f)f.value=HEUTE;render()}}
  else if(a==='storno'&&!ent){fragQuelle={ract:'storno'};const n=reStornieren(r);fragQuelle=null;if(n)zeig('redruck',n.id)}
- else if(a==='kopie'&&r.stoDurch){const n={...r,id:reId++,nr:'',st:'entwurf',am:HEUTE,bis:dPlus(HEUTE,14),bezahlt:'',pos:r.pos.map(p=>({...p}))};['stoDurch','zahl','bezVon'].forEach(k=>delete n[k]);REN.unshift(n);toast('Neuer Entwurf mit denselben Angaben. Bitte berichtigen und fertigstellen.');zeig('bereich',n.id)}
+ else if(a==='kopie'&&r.stoDurch){const n={...r,id:reId++,nr:'',st:'entwurf',am:HEUTE,bis:dPlus(HEUTE,14),bezahlt:'',pos:r.pos.map(p=>({...p}))};['stoDurch','zahl','bezVon','ver'].forEach(k=>delete n[k]);REN.unshift(n);toast('Neuer Entwurf mit denselben Angaben. Bitte berichtigen und fertigstellen.');zeig('bereich',n.id)}
  else if(a==='posneu'&&ent){r.pos.push({n:'',m:1,e:'C62',p:'',s:''});render()}
  else if(a==='posweg'&&ent){r.pos.splice(+el.dataset.i,1);render()}
  else if(a==='fertig'&&ent){fragQuelle={ract:'fertig'};const ok=reFertig(r);fragQuelle=null;if(ok){toast(r.nr+' ist fertig.');zeig('redruck',r.id)}}

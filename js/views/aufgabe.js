@@ -159,6 +159,9 @@ function vschRbHtml(a,nd){const rb=vschRb(a),k=vschKonf(a,nd);return (rb.length?
 // Reservierungen im Inventar, die zu dieser Aufgabe gehören (Punkt 18, Özkan 27.12.2026): für den Abend, für die Raumbelegung und für die Teilaufgaben
 function absInv(a){const e=!a.parent&&a.ev!=null?E[a.ev]:null,rb=e&&rbVon(e),v=e&&vaId(e),T=[a].concat(A.filter(x=>x.parent===a.id&&open(x))).filter(x=>x.datum);
  return INV.flatMap(x=>(x.res||[]).filter(z=>(e&&z.d===e.d&&(z.z===v||(z.rb!=null&&(E[z.rb]===e||(rb&&E[z.rb]===rb)))))||T.some(t=>z.d===t.datum&&z.z===t.t)).map(z=>({x,z})))}
+// PT-05: Was ist für die Veranstaltung schon gebucht oder unterschrieben? Dafür legt die Absage eine Aufgabe bei Finanzen an
+function absGeld(a){const e=!a.parent&&a.ev!=null?E[a.ev]:null;if(!e||e.cal!=='va')return '';const L=(FIN[vaId(e)]||[]).filter(x=>!finPlan(x)&&!x.sto&&!x.stoZu),su=art=>L.filter(x=>x.art===art).reduce((s,x)=>s+(+x.b||0),0),au=su('Ausgabe'),ei=su('Einnahme'),r=[];
+ if(au)r.push('Ausgaben '+eur(au));if(ei)r.push('Einnahmen '+eur(ei));if((DEAL[a.ev]||{}).vstat==='unterschrieben')r.push('Vertrag ist unterschrieben');return r.join(', ')}
 function absFolgen(a){const r=[],e=a.ev!=null?E[a.ev]:null;
  if(e&&e.st!=='abgesagt')r.push({k:'ev',t:'Termin „'+e.t+'“ am '+fd(e.d)+' im Kalender als abgesagt markieren'+(e.web?' (auch auf der Webseite)':'')});
  const rb=e&&rbVon(e);if(rb)r.push({k:'rb',t:'Raumbelegung '+rb.o+' am '+fd(rb.d)+' freigeben'});
@@ -166,5 +169,6 @@ function absFolgen(a){const r=[],e=a.ev!=null?E[a.ev]:null;
  if(k.length)r.push({k:'kids',t:k.length+(k.length===1?' offene Teilaufgabe':' offene Teilaufgaben')+' mit absagen'+(ez.length?', '+ez.length+(ez.length===1?' Person bekommt':' Personen bekommen')+' eine Nachricht':'')});
  const ft=E.filter(x=>x.b==='ft'&&x.anf===a.id&&!x.weg&&x.st!=='abgesagt');if(ft.length)r.push({k:'ft',t:'Foodtruck-Anfrage zurückziehen'});
  const iv=invAn()?absInv(a):[];if(iv.length)r.push({k:'inv',t:iv.length+(iv.length===1?' Reservierung':' Reservierungen')+' im Inventar freigeben: '+[...new Set(iv.map(o=>o.x.n))].join(', ')});
+ const ge=absGeld(a);if(ge)r.push({k:'geld',t:'Aufgabe bei Finanzen anlegen: schon Gebuchtes und Vertrag klären ('+ge+')'});
  return r}
 function absFolgenHtml(a){const r=absFolgen(a);return r.length?'<fieldset style="flex-basis:100%;margin:6px 0"><legend>Was soll mit abgesagt werden?</legend>'+r.map(x=>'<label class="check"><input type="checkbox" class="ab-x" value="'+x.k+'" checked> '+esc(x.t)+'</label>').join('')+'</fieldset>':''}

@@ -350,6 +350,7 @@ function chipsFor(a){let c='';
  if(a.art!=='Büro')c+='<span class="chip">'+esc(a.art)+'</span>';
  if(a.z)c+='<span class="chip'+(a.z==='zugesagt'?' ok':a.z==='abgesagt'?' crit':' warn')+'">'+(a.z==='angefragt'?'Zusage offen':a.z)+'</span>';
 
+ if(isEinsatz(a)&&a.p&&a.z==='zugesagt'&&open(a)&&abwesend(a.p,a.datum))c+='<span class="chip crit">an dem Tag abwesend</span>';
  if(a.abg&&!a.p&&!a.ext)c+=a.abg.abs?'<span class="chip crit">Ersatz gesucht: '+esc(pn(a.abg.von))+' hat abgesagt</span>':'<span class="chip warn">abgegeben von '+esc(pn(a.abg.von))+(a.abg.grund?': '+esc(a.abg.grund):'')+'</span>';
  return c}
 const bChip=b=>'<span class="chip bk">'+esc(bb(b).name)+'</span>';

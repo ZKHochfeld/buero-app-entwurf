@@ -66,7 +66,9 @@ function gageIstDa(v){return (FIN[v]||[]).some(f=>!f.sto&&!f.stoZu&&(f.q==='Gage
 // Geplante Gage („Gage laut GEMA und KSK“) neu setzen – aber nur, solange die echte Gage noch fehlt. Sonst würde sie doppelt zählen.
 // Gebuchte „Gage laut Deal“ wird durch Rechnung oder Kassenabrechnung ersetzt: gegenbuchen statt löschen. ers = kein echtes Storno, die Kasse lässt sich weiter öffnen
 function finGageErsetzt(v,g){return FIN[v].filter(f=>f.q==='Gage laut Deal'&&!f.sto).map(f=>{finGegen(v,f,g);f.sto.ers=true;return f})}
-function gagePlan(v,text,betrag){if(!FIN[v])return;FIN[v]=FIN[v].filter(f=>f.q!=='Gage laut GEMA und KSK'||f.sto||f.stoZu);if(gageIstDa(v)||!(+betrag))return;FIN[v].push({art:'Ausgabe',p:text,b:+betrag,q:'Gage laut GEMA und KSK',kat:'Gagen'})}
+// PT-07: Von Hand geplante Gage zählt mit, aus dem Deal kommt nur der Rest dazu. extra = ausdrücklich zusätzlich geplant
+const finHandGage=v=>(FIN[v]||[]).filter(f=>f.art==='Ausgabe'&&f.q!=='Gage laut GEMA und KSK'&&!f.extra&&!f.sto&&!f.stoZu&&finPlan(f)&&katVon(f)==='Gagen').reduce((s,f)=>s+(+f.b||0),0);
+function gagePlan(v,text,betrag){if(!FIN[v])return;FIN[v]=FIN[v].filter(f=>f.q!=='Gage laut GEMA und KSK'||f.sto||f.stoZu);betrag=Math.max(0,Math.round((+betrag||0)*100-finHandGage(v)*100)/100);if(gageIstDa(v)||!betrag)return;FIN[v].push({art:'Ausgabe',p:text,b:+betrag,q:'Gage laut GEMA und KSK',kat:'Gagen'})}
 function syncVD(e){if(e.cal!=='va')return;const v=vaId(e),x=VD[v],d=dl(e);if(!x)return;
  x.kuenstler=d.partner;x.preis=d.preis;x.gtyp={fest:'fest',garantie:'anteil',tuer:'eintritt',ohne:'ohne'}[d.dtyp];if(d.dtyp==='fest')x.gage=d.gage;else if(d.dtyp==='garantie'&&!(FIN[v]||[]).some(f=>!f.sto&&f.q==='Gage laut Deal'))x.gage=d.sockel;
  if(d.dtyp==='fest'||d.dtyp==='garantie')gagePlan(v,'Gage '+(x.kuenstler||'')+(d.dtyp==='garantie'?' (Garantie, Plan)':''),x.gage)}
