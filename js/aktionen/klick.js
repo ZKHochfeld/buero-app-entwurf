@@ -329,6 +329,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='rki'){a.rider.ki=true;if(!KIPL().some(k=>k.art==='rider'&&k.a===a.id&&k.stand==='zu prüfen'))kiLog({art:'rider',t:'Tech-Rider ausgewertet',b:a.b,a:a.id,was:'Tech-Rider gelesen und mit dem Inventar verglichen',quelle:'Tech-Rider im Vorgang',erg:'Entwurf: was fehlt, dazu Vorschläge für Teilaufgaben',verl:'nicht verifiziert'});a.log.unshift({p:'ki',t:'Tech-Rider ausgewertet (Entwurf), angefragt von '+pn(S.me),am:now()});toast('Die KI hat einen Entwurf erstellt.');render()}
  else if(act==='rok'){const neu=RIDER.filter(x=>x[3]);a.rider.ok=true;a.rider.okVon=S.me;neu.forEach(x=>T({t:x[3],b:a.b,parent:a.id,art:/Essen/.test(x[3])?'Einkauf':'Büro',frist:'2026-11-25',ks:a.ks}));if(a.fs==='offen')a.fs='arbeit';logA(a,'KI-Entwurf geprüft, '+neu.length+' Teilaufgaben angelegt');kiDone({art:'rider',a:a.id},'übernommen');toast(neu.length+' Teilaufgaben angelegt.');render()}
  else if(act==='rweg'){a.rider.ki=false;logA(a,'KI-Entwurf verworfen');kiDone({art:'rider',a:a.id},'verworfen');render()}
+ else if(act==='vtfeld')vtFeld(d);
  else if(act==='deal')go('deal',{ev:+d.ev});
  else if(act==='bericht')go('bericht',{ev:+d.ev,bt:d.bt});
  else if(act==='monat')go('bericht',{bt:'monat',bm:S.gm||S.bm||'2026-11'});
