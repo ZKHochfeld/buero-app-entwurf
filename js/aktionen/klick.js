@@ -5,7 +5,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  fragQuelle=Object.assign({},el.dataset);setTimeout(()=>{fragQuelle=null});
  perPfad=!!el.closest('.crumb');const d=el.dataset,act=d.act,a=S.a&&A.find(x=>x.id===S.a);if(act&&act!=='vgneu'&&act!=='vganlegen')S.vgFrage=null;
  {const mf=(d.f||'').match(/^gk(?:del|l)?(\d+)(?:-\d+)?$/);if(act==='form'&&mf)S.gkOffen=+mf[1]}
- if(act==='login'){S.me=d.p;S.stTab=null;verlaufErsetzen=true;if(isMem('fi',d.p))go('bereich',{b:'fi',tab:'cockpit'});else go('start')}
+ if(act==='login'){S.me=d.p;S.stTab=null;S.myAlle=false;verlaufErsetzen=true;if(isMem('fi',d.p))go('bereich',{b:'fi',tab:'cockpit'});else go('start')}
  else if(act==='sttab'){S.stTab=d.t;render()}
  else if(act==='zfauf'){S.zFenster=true;render();verlauf('push');const x=$('.zf-x');if(x)x.focus()}
  else if(act==='zfzu')zfSchliessen()
@@ -342,6 +342,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   if(d.z==='hilft'){if(t.p!==S.me&&!t.mit.includes(S.me))t.mit.push(S.me);logA(t,pn(S.me)+' hilft');toast('Danke! '+pn(x.von)+' bekommt sofort Bescheid. Du stehst jetzt bei „Weitere Personen“.')}
   else{logA(t,pn(S.me)+' kann gerade nicht helfen');toast(pn(x.von)+' bekommt sofort Bescheid und kann jemand anderen fragen.')}render()}
  else if(act==='nehmeId'){const t=A.find(x=>x.id===+d.id),st=aStand(t);if(!urlaubOk(t)||!konfliktOk(t)||!azOk(S.me,t))return;t.ext=null;t.p=S.me;t.z=isEinsatz(t)?'zugesagt':'';if(t.fs==='offen')t.fs='arbeit';logA(t,'Übernommen');merke('Übernommen: „'+t.t+'“',()=>aZurueck(t,st,'nicht mehr übernommen'),aZust(t));toastUndo('Übernommen. Steht jetzt unter „Meine Aufgaben“.');render()}
+ else if(act==='myAlle'){S.myAlle=!S.myAlle;render()}
  else if(act==='topfAlle'){S.topfAlle=!S.topfAlle;render()}
  else if(act==='dadel'){const i=DA.findIndex(x=>x.id===+d.id);if(i<0)return;const x=DA[i];
   if(!canDa(x)){toast('Entfernen darf, wer im Bereich '+bb(x.b).name+' mitmacht oder in Finanzen ist.');return}
