@@ -69,7 +69,11 @@ function finGageErsetzt(v,g){return FIN[v].filter(f=>f.q==='Gage laut Deal'&&!f.
 // PT-07: Von Hand geplante Gage zählt mit, aus dem Deal kommt nur der Rest dazu. extra = ausdrücklich zusätzlich geplant
 const finHandGage=v=>(FIN[v]||[]).filter(f=>f.art==='Ausgabe'&&f.q!=='Gage laut GEMA und KSK'&&!f.extra&&!f.sto&&!f.stoZu&&finPlan(f)&&katVon(f)==='Gagen').reduce((s,f)=>s+(+f.b||0),0);
 function gagePlan(v,text,betrag){if(!FIN[v])return;FIN[v]=FIN[v].filter(f=>f.q!=='Gage laut GEMA und KSK'||f.sto||f.stoZu);betrag=Math.max(0,Math.round((+betrag||0)*100-finHandGage(v)*100)/100);if(gageIstDa(v)||!betrag)return;FIN[v].push({art:'Ausgabe',p:text,b:+betrag,q:'Gage laut GEMA und KSK',kat:'Gagen'})}
+// K5: Raum zur Veranstaltung noch nicht fest: Hinweis und, wer Räume vergibt, ein Knopf
+function rbFestHtml(e){const rb=rbVon(e);return rb&&['angefragt','optioniert'].includes(rb.st)?'<p style="margin:8px 0 0"><span class="chip warn">'+esc(rb.o)+' am '+fd(rb.d)+' ist nur vorgemerkt</span>'+(raumDarf()?' <button class="small" data-act="rbfest" data-i="'+rb.i+'">'+esc(rb.o)+' fest buchen</button>':' <span class="muted" style="font-size:.8125rem">Fest buchen kann '+raumWer()+'.</span>')+'</p>':''}
 function syncVD(e){if(e.cal!=='va')return;const v=vaId(e),x=VD[v],d=dl(e);if(!x)return;
+ // K3: Gage an eine Band = Häkchen „KSK“ einmal von selbst setzen. Wer es wegnimmt, bei dem bleibt es weg
+ {const gg=d.art==='band'&&d.dtyp!=='ohne'&&!!d.partner;if(gg&&!x.kskAuto){x.kskAuto=true;x.ksk=true}else if(!gg&&x.kskAuto){x.kskAuto=false;x.ksk=false}}
  x.kuenstler=d.partner;x.preis=d.preis;x.gtyp={fest:'fest',garantie:'anteil',tuer:'eintritt',ohne:'ohne'}[d.dtyp];if(d.dtyp==='fest')x.gage=d.gage;else if(d.dtyp==='garantie'&&!(FIN[v]||[]).some(f=>!f.sto&&f.q==='Gage laut Deal'))x.gage=d.sockel;
  if(d.dtyp==='fest'||d.dtyp==='garantie')gagePlan(v,'Gage '+(x.kuenstler||'')+(d.dtyp==='garantie'?' (Garantie, Plan)':''),x.gage)}
 function dInp(i,k,lbl,t,extra){const d=DEAL[i];return '<label'+(extra&&/grow/.test(extra)?' class="grow"':'')+'>'+lbl+'<input data-dl="'+k+'" data-ev="'+i+'" value="'+esc(d[k])+'" '+(t||'')+'></label>'}
@@ -111,7 +115,7 @@ function vDeal(){const e=E[S.ev];if(!e)return vStart();
   FF.map(n=>'<label>'+esc(n)+'<input data-dlf="'+esc(n)+'" data-ev="'+i+'" value="'+esc(d.ff[n]||'')+'"></label>').join('')+'</div>'+
   '<form class="inline" data-form="ffneu" style="margin-top:8px"><label>Neues Freifeld für alle Termine<input id="ff-n" required placeholder="z. B. Merch-Stand"></label><button>Freifeld anlegen</button></form></section>';
  h+=zeitHtml(e,d);h+=kalkHtml(e,d,v);
- h+='<section class="panel"><h3>Vertrag</h3>'+vtFassHtml(e,d)+'<div class="row" style="align-items:flex-end">'+dSel(i,'vstat','Stand',VSTAT)+'<label>Vertragsnummer<input value="'+esc(d.vnr||'kommt beim Erzeugen')+'" disabled style="width:150px"></label><button class="primary" data-act="vertrag" data-ev="'+i+'">Vertrag erzeugen</button></div><p class="muted" style="font-size:.8125rem">Die App füllt die Vorlage mit den Feldern oben. Was fehlt, ist rot markiert. Ein Mensch prüft, bevor er rausgeht.</p></section>';
+ h+='<section class="panel"><h3>Vertrag</h3>'+vtFassHtml(e,d)+'<div class="row" style="align-items:flex-end">'+dSel(i,'vstat','Stand',VSTAT)+'<label>Vertragsnummer<input value="'+esc(d.vnr||'kommt beim Erzeugen')+'" disabled style="width:150px"></label><button class="primary" data-act="vertrag" data-ev="'+i+'">Vertrag erzeugen</button></div>'+rbFestHtml(e)+'<p class="muted" style="font-size:.8125rem">Die App füllt die Vorlage mit den Feldern oben. Was fehlt, ist rot markiert. Ein Mensch prüft, bevor er rausgeht.</p></section>';
  h+=berHtml(e)+kopHtml(e);
  return dGliedern(h,e,d)+'</div>'}
 // Deal und Vertrag: alle Unterlagen zum Termin an einer Stelle (Tech-Rider, Vertrag, Belege nur für Finanzen, Pressematerial, GEMA)

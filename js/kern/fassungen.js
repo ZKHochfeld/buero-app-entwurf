@@ -32,6 +32,11 @@ function hvSperre(b){const h=b.hon&&b.hon.hv?hvFind(b.hon.hv):null;if(!h)return 
 
 // B06 (Stresstest 28.12.2026): gleicher Betrag, gleicher Tag, gleiches Geschäft in einer anderen Einreichung, egal von wem
 function belGleich(b,ohne){const em=x=>(x.empf||'').trim().toLowerCase(),kt=ohne&&belKt(ohne),L=BEL.filter(x=>x!==b&&(!kt||belKt(x)!==kt)&&!['ersetzt','abgelehnt'].includes(x.st)&&Math.abs(x.betrag-b.betrag)<0.005&&(x.rdat||'')===(b.rdat||'')&&!!em(b)&&em(x)===em(b));return L.find(x=>x.von===b.von)||L[0]||null}
+// K1 (Konzert durchgespielt 28.12.2026): Rechnung der Band laut Deal erkennen. Mit b.vertrag läuft die Zahlung nur über die Aufgabe „Gage überweisen“, nicht noch einmal über die Rechnungsliste
+function belGageDeal(b){if(b.vertrag||b.hon||b.eap||b.honorar||b.teile.length!==1)return null;const v=b.teile[0].va,e=VA_E[v],d=e&&dealVon(v);if(!d||d.art!=='band'||!d.partner||d.dtyp==='ohne'||b.bez!==(d.zweg==='bar'?'Barkasse':'Überweisung (Rechnung)'))return null;
+ return BEL.some(x=>x!==b&&x.vertrag&&!['ersetzt','abgelehnt'].includes(x.st)&&x.teile.some(t=>t.va===v))?null:{e,d}}
+function belVonBand(b,d){const n=s=>(s||'').trim().toLowerCase(),em=n(b.empf);return em.length>2&&[d.partner,d.firma,d.kinh,d.ansprech].map(n).some(x=>x.length>2&&(x===em||x.includes(em)||em.includes(x)))}
+function belIstGage(b,g){b.vertrag=true;if(g.d.zweg!=='bar'&&!g.d.rdat){g.d.rdat=b.rdat||HEUTE;gageAufg(g.e)}}
 // PT-03: Förderpositionen, die mit diesem Beleg über dem Budget liegen (nur schon übernommene Belege zählen mit)
 function belUeber(b){const m={};b.teile.forEach(t=>{const p=FP[t.zweck]&&t.fpos&&FP[t.zweck].pos.find(q=>q.n===t.fpos);if(!p)return;const k=t.zweck+'|'+p.n,e=m[k]=m[k]||{p,k:t.zweck,c:fpTeile(t.zweck).filter(x=>x.b.st==='geprüft'&&x.t.fpos===p.n&&belKt(x.b)!==belKt(b)).reduce((s,x)=>s+x.c,0)};e.c+=Math.round(teilB(b,t)*100)});
  return Object.values(m).filter(e=>e.c>Math.round(e.p.b*100)).map(e=>'„'+e.p.n+'“ bei „'+fpKurz(e.k)+'“ um '+cent(e.c-Math.round(e.p.b*100)))}

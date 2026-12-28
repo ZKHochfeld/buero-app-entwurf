@@ -109,8 +109,10 @@ function vaNummern(){const um=new Map();E.filter(e=>e.cal==='va').forEach(e=>{co
  VA_SPEICHER.forEach(n=>{let st;try{st=(0,eval)(n)}catch(_){return}geh(st)});E.forEach(e=>{if(e.cal==='va')VA_E[vaId(e)]=e})}
 // Verschieben: Die Daten hängen fest an der Nummer, nur der Grund auf der Einkaufsliste nennt den Tag im Text
 function vaEkText(alt,neu,id){if(alt===neu)return;EK.forEach(x=>{if(x.va===id&&typeof x.grund==='string')x.grund=x.grund.split(alt).join(neu)})}
-function nachVeranstaltung(){E.filter(e=>e.cal==='va'&&evVorbei(e)).forEach(e=>{const v=vaId(e);if(VERANST.includes(v)||(e.st==='abgesagt'&&!(FIN[v]||[]).length))return;
- VERANST.unshift(v);FIN[v]=[];
+function nachVeranstaltung(){E.filter(e=>e.cal==='va'&&evVorbei(e)).forEach(e=>{const v=vaId(e),da=VERANST.includes(v);if(e.st==='abgesagt'&&(da||!(FIN[v]||[]).length))return;
+ // K2: In der App angelegte Veranstaltungen stehen schon in der Übersicht, brauchen die Aufgabe aber auch
+ if(da&&(!A.some(a=>a.ev===e.i&&a.vl!=null)||A.some(a=>a.kasse&&a.kasse.va===v)||KKEINE[v]||(KASSE[v]&&KASSE[v].fertig)))return;
+ if(!da){VERANST.unshift(v);FIN[v]=[]}
  const t=T({t:'Kasse abrechnen: '+vaT(v),b:'fi',frist:new Date(Date.parse(e.d)+7*864e5).toISOString().slice(0,10),ks:/Foodtruck/.test(vaT(v))?'Foodtruck':'Eigenveranstaltung',kasse:{va:v},
   notiz:'Von selbst angelegt, weil die Veranstaltung vorbei ist. Die Übersicht „Einnahmen und Ausgaben“ ist auch schon angelegt. Bitte das Zählprotokoll ausfüllen.'});
  t.log=[{p:'auto',t:'Nach der Veranstaltung von selbst angelegt',am:e.d.slice(8)+'.'+e.d.slice(5,7)+'., 23:00'}]})}
@@ -301,6 +303,8 @@ function hinweise(){const me=S.me,h=[];
   if(a.nein&&a.nein.von===me&&!a.p&&!a.ext&&open(a))h.push({a,t:a.nein.n+' hat abgesagt: '+a.t+'. Die Aufgabe ist wieder frei'});
   if(a.p===me&&a.z==='angefragt')h.push({a,t:isEinsatz(a)?'Neue Einsatzanfrage: '+a.t+' ('+fd(a.datum)+', '+a.von+'–'+a.bis+')':'Neue Anfrage: '+a.t+' ('+ehrWann(a)+')'});
   else if(a.p===me&&open(a)&&a.frist&&a.frist>=HEUTE&&a.frist<=dPlus(HEUTE,2))h.push({a,t:'Frist naht: '+a.t+' ('+fd(a.frist)+')'});
+  // K5: Raum kurz vor dem Termin noch nicht fest
+  if(a.p===me&&open(a)&&!a.parent&&a.ev!=null&&E[a.ev]&&E[a.ev].cal==='va'&&E[a.ev].d>=HEUTE&&E[a.ev].d<=dPlus(HEUTE,14)){const rb=rbVon(E[a.ev]);if(rb&&['angefragt','optioniert'].includes(rb.st))h.push({a,t:'Raum ist nur vorgemerkt: '+rb.o+' am '+fd(rb.d)+' für „'+a.t+'“ – bitte fest buchen'})}
   if(a.p===me&&open(a)&&isEinsatz(a)&&a.datum>=HEUTE&&abwesend(me,a.datum))h.push({a,t:'Einsatz in deinem Urlaub: '+a.t+' ('+fd(a.datum)+') – bitte abgeben'});
   else if(a.p===me&&open(a)&&!isEinsatz(a)&&a.frist&&a.frist>=HEUTE&&abwesend(me,a.frist)&&!(a.uebg&&a.uebg.von===me))h.push({a,t:'Frist fällt in deinen Urlaub: '+a.t+' ('+fd(a.frist)+') – abgeben?'});
   if(a.ueb&&a.ueb.von===me&&!a.ueb.gesehen)h.push({a,t:a.ueb.anfrage?pn(a.ueb.durch)+' hat statt dir '+a.ueb.anN+' angefragt: '+a.t+' ('+fd(a.datum)+'). Du bist dort nicht mehr eingeplant.':pn(a.ueb.an)+' hat deine Aufgabe übernommen: '+a.t});
