@@ -76,11 +76,12 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
  }else if((b.id==='fm'||fin)&&S.tab==='fp'&&fpDarf()){h+=fpHtml();
  }else if(b.id==='ht'&&S.tab==='prf'){h+=prfListeHtml();
  }else if(S.tab==='aufgaben'){
-  const top=A.filter(a=>a.b===b.id&&!a.parent),op=top.filter(open).sort((x,y)=>(x.frist||'9').localeCompare(y.frist||'9')),zu=top.filter(a=>!open(a));
+  const top=A.filter(a=>a.b===b.id&&!a.parent),op=top.filter(open).sort((x,y)=>(x.frist||'9').localeCompare(y.frist||'9')),zu=top.filter(a=>!open(a)),teil=A.filter(a=>a.b===b.id&&a.parent&&open(a)).sort((x,y)=>(x.frist||x.datum||'9').localeCompare(y.frist||y.datum||'9'));
   h+='<div class="row" style="margin-bottom:10px"><button class="primary" data-act="neu" data-b="'+b.id+'">'+(NV_VA(b.id)?'+ Neue Veranstaltung':'Neuer Vorgang aus Ablauf')+'</button><button data-act="form" data-f="neueAufgabe">Einzelne Aufgabe anlegen</button></div>';
   if(S.form==='neueAufgabe')h+=formNeueAufgabe(b.id,null);
   if(b.id==='ht')h+=htMeldHtml();
-  h+='<section class="panel"><h3>Offen ('+op.length+')</h3>'+(op.length?'<ul class="list">'+op.map(a=>aItem(a)).join('')+'</ul>':'<p class="muted">Nichts offen.</p>')+'</section>';
+  h+='<section class="panel"><h3>Offen ('+op.length+')</h3>'+(op.length?'<ul class="list">'+op.map(a=>aItem(a)).join('')+'</ul>':'<p class="muted">'+(teil.length?'Keine einzelnen Aufgaben offen.':'Nichts offen.')+'</p>')+
+   (teil.length?'<details style="margin-top:8px"'+(op.length?'':' open')+'><summary style="cursor:pointer;padding:8px 0"><strong>Dazu '+teil.length+(teil.length===1?' offene Teilaufgabe':' offene Teilaufgaben')+'</strong> aus Veranstaltungen und Vorgängen</summary><ul class="list">'+teil.map(a=>aItem(a,true)).join('')+'</ul></details>':'')+'</section>';
   if(zu.length)h+='<section class="panel" style="margin-top:12px"><h3>Erledigt und abgesagt ('+zu.length+')</h3><ul class="list">'+zu.map(a=>aItem(a)).join('')+'</ul></section>';
  }else if(S.tab==='ablaeufe'){
   const vs=VL.filter(v=>v.b===b.id);
@@ -142,6 +143,6 @@ function mgHtml(g){const F=g==='foerder',L=MG.filter(m=>m.g===g&&!(m.aus&&m.aus<
  return h}
 // Nr. 41 (R2-VA-10): Datum wie der Vorgang, wenn der noch kommt, sonst in einer Woche
 function formNeueAufgabe(b,parent){const pa=parent&&A.find(x=>x.id===+parent),pd=pa?(pa.ev!=null&&E[pa.ev]?E[pa.ev].d:pa.frist)||'':'',dv=pd>=HEUTE?pd:dPlus(HEUTE,7);return '<form class="inline panel" data-form="aufgabe" data-b="'+b+'" data-parent="'+(parent||'')+'" style="margin-bottom:12px">'+
- '<label class="grow">Was ist zu tun?<input id="na-t" required></label><label>Art<select id="na-art">'+ARTEN.map(x=>'<option>'+x+'</option>').join('')+'</select></label><label class="grow">Checkliste (optional)<input id="na-k" placeholder="Punkte mit ; trennen, z. B. Lampe getauscht; Schalter geprüft"></label>'+
+ '<label class="grow">Was ist zu tun?<input id="na-t" required></label><label>Art<select id="na-art">'+ARTEN.map(x=>'<option>'+x+'</option>').join('')+'</select></label><label class="grow">Checkliste (optional)<input id="na-k" placeholder="Punkte mit ; trennen, z. B. Lampe; Schalter"></label>'+
  '<label>Bis wann / am<input id="na-d" type="date" value="'+dv+'"></label><label class="check"><input id="na-of" type="checkbox" onchange="document.getElementById(\'na-d\').disabled=this.checked"> ohne Frist</label><div style="display:flex;gap:8px;align-items:flex-end;min-width:0"><label style="flex:1;min-width:0">Von<input id="na-von" type="time" value="14:00"></label><label style="flex:1;min-width:0">Bis<input id="na-bis" type="time" value="16:00"></label></div>'+
  '<button class="primary">Anlegen</button><span class="muted" style="font-size:.75rem;flex-basis:100%">Von und Bis gelten nur für Einsätze und Theke.</span></form>'}

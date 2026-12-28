@@ -40,7 +40,7 @@ function header(){const h=hinweise().filter(x=>hOk(x.a)),hn=h.filter(x=>!hGel(x)
 const istLokal=()=>location.protocol==='file:'||/^(localhost$|127\.|192\.168\.)/.test(location.hostname);
 function vLogin(){return '<div class="wrap"><div class="login panel"><h1>Büro-App Kulturzentrum'+(istLokal()?' · Spielwiese':'')+'</h1>'+
  '<p class="sub">In der echten App meldest du dich mit deinem Google-Konto des Vereins an. Ein eigenes Passwort für die App gibt es nicht.</p>'+
- '<button class="primary" disabled>Mit dem Google-Konto des Vereins anmelden</button>'+
+ '<button class="primary" disabled style="opacity:.6">Mit dem Google-Konto des Vereins anmelden</button>'+
  '<p style="margin-top:18px"><span class="nurentw">Nur im Entwurf</span> Wähle eine Beispielperson. So siehst du die App aus ihrer Sicht.</p>'+
  '<div class="people">'+P.map(p=>'<button data-act="login" data-p="'+p.id+'"><strong>'+p.name+'</strong><br><span class="muted" style="font-size:.8125rem">'+
  (zg(p.id)!=='team'?'Zugang '+ZUG[zg(p.id)]:(B.filter(b=>isMem(b.id,p.id)).map(b=>b.name).join(', ')||'noch kein Bereich'))+(p.info?' · '+p.info:'')+'</span></button>').join('')+'</div></div></div>'}

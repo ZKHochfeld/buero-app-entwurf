@@ -112,7 +112,7 @@ function tagesberichtHtml(){const y=S.finM.y,m=S.finM.m;
   '<p style="margin:8px 0">Einnahmen '+eur(e)+' · Ausgaben '+eur(a)+' · <strong>Ergebnis '+eur(e-a)+'</strong></p>'+
   (k&&k.fertig?'<p class="muted" style="font-size:.8125rem;margin:0">Kasse abgerechnet von '+esc(pn(k.fertig.von))+' am '+esc(k.fertig.am)+'.</p>'+kAktiv(k).map(s=>'<details open><summary>Zählprotokoll '+KS2[s]+'</summary>'+kProtokoll(k[s],false,i,s)+'</details>').join('')
    :KKEINE[v]?'<p class="muted" style="font-size:.8125rem;margin:0">Keine Kasse an diesem Abend (vermerkt von '+esc(pn(KKEINE[v].von))+').</p>'
-   :'<p class="row" style="margin:0"><span class="chip warn">Kasse noch nicht abgerechnet</span><button class="small" data-act="kopen" data-va="'+i+'">Kasse abrechnen (Zählprotokoll)</button></p>')+'</div>'});
+   :'<p class="row" style="margin:0"><span class="chip warn">Kasse noch nicht abgerechnet</span><button class="small" data-act="kopen" data-z="1" data-va="'+i+'">Kasse abrechnen (Zählprotokoll)</button></p>')+'</div>'});
  if(vs.length>1)h+='<p style="margin-top:10px"><strong>Tag gesamt:</strong> Einnahmen '+eur(ge)+' · Ausgaben '+eur(ga)+' · <strong>Ergebnis '+eur(ge-ga)+'</strong></p>';
  return h+'</div></div></section>'}
 function rechnungHtml(a){const r=a.rechnung,ohneP=r.pos.filter(p=>PREIS[p.inv]==null).length;let sum=0;

@@ -34,7 +34,7 @@ function gkKalk(g){const r={we:0,n:0,ohne:[],offen:[],fehlt:[]};
 function gkKalkHtml(g){const r=gkKalk(g),netto=g.vk/UST_GETR,fak=KFAK[g.k],ist=r.we>0?netto/r.we:null,f1=x=>x.toFixed(1).replace('.',','),
   hin=(t,a)=>a.length?'<p class="muted" style="font-size:.8125rem;margin:4px 0 0">'+t+': '+esc(a.join(', '))+'</p>':'';
  return '<div class="box" style="margin-top:10px"><p style="margin:0 0 4px"><strong>Kalkulation</strong> <span class="muted">(ohne MwSt.)</span></p>'+
-  (r.n?'<p style="margin:0">Wareneinsatz'+(r.offen.length||r.fehlt.length?' (vorläufig)':'')+' <strong>'+eur(r.we)+'</strong> · Kartenpreis ohne MwSt. '+eur(netto)+' · Rohgewinn <strong>'+eur(netto-r.we)+'</strong>'+(g.k!=='Softdrinks und Säfte'?' · Ist-Faktor '+f1(ist):'')+'</p>'+
+  (r.n?'<p style="margin:0">Wareneinsatz'+(r.offen.length||r.fehlt.length?' (vorläufig)':'')+' <strong>'+eur(r.we)+'</strong> · Kartenpreis ohne MwSt. '+eur(netto)+' · Rohgewinn <strong>'+eur(Math.round(netto*100)/100-Math.round(r.we*100)/100)+'</strong>'+(g.k!=='Softdrinks und Säfte'?' · Ist-Faktor '+f1(ist):'')+'</p>'+
    (fak?'<p style="margin:4px 0 0">Preisvorschlag mit Faktor '+fak+': <strong>'+eur(r.we*fak*UST_GETR)+'</strong> (auf der Karte: '+eur(g.vk)+')</p>':'')
    :'<p class="muted" style="margin:0">Noch nicht zu rechnen: erst die Zutaten mit dem Lager verbinden.</p>')+
   hin('Nicht gerechnet (nicht aus dem Lager)',r.ohne)+hin('Noch mit dem Lager verbinden',r.offen)+hin('Es fehlt',r.fehlt)+'</div>'}
