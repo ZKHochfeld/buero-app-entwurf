@@ -6,11 +6,10 @@
  .tabs.st-tabs{gap:2px}
  .tabs.st-tabs button{white-space:nowrap;padding:8px 6px;font-size:.875rem}
  .st-body{display:flex;flex-direction:column;gap:14px;margin-top:4px}
- .st-body>.cols{display:contents}
+ .st-body>.cols,.st-links{display:contents}
  .st-body [data-st]{display:none}
  .st-fuer [data-st="fuer"],.st-mit [data-st="mit"],.st-heute [data-st="heute"]{display:block}
  .st-body [data-st][data-leer]{display:none}
- .st-body [data-o="1"]{order:1}.st-body [data-o="2"]{order:2}.st-body [data-o="3"]{order:3}.st-body [data-o="4"]{order:4}.st-body [data-o="5"]{order:5}.st-body [data-o="6"]{order:6}
  /* Kurzer Kopf, Unterstrich statt dunkler Reiter, Aufgaben über die ganze Breite (Özkan 23.12.2026) */
  .st-seite .nur-pc{display:none}
  .st-seite div.nur-hd,.st-seite .st-list li.nur-hd{display:block}.st-seite span.nur-hd{display:inline}
@@ -23,8 +22,8 @@
  .st-auf>.st-sort{margin:0;padding:6px 16px;background:var(--bg);max-width:none;justify-content:flex-end!important}.st-sort:empty{display:none}
  .st-sort label{display:flex;flex-direction:row;align-items:center;gap:8px}.st-sort select{width:auto}
  .st-seite .st-list li{padding:9px 16px;flex-wrap:nowrap;align-items:center}
- .st-seite .st-list li.st-gr{padding:9px 16px 7px;background:var(--bg)}.st-gr h4{margin:0;font-size:.9375rem}.st-seite .st-list .st-gr+li{border-top:0}
- .st-list .main{flex:1 1 0}.st-list .go{font-weight:600;min-height:0}.st-list .go::after{content:none}
+ .st-seite .st-list li.st-gr{padding:9px 16px 7px;background:var(--bg)}.st-gr h3{margin:0;font-size:.9375rem}.st-seite .st-list .st-gr+li{border-top:0}
+ .st-list .main{flex:1 1 0}.st-list .go{font-weight:600;min-height:0;padding-block:5px;margin-block:-5px}.st-list .go::after{content:none}
  .st-list .erl-knopf{flex:none}
  .st-meta{font-size:.875rem;color:var(--muted);line-height:1.35}.st-rot{color:var(--crit)}
 }
@@ -289,7 +288,10 @@ label.na-knopf:has(input:focus-visible){outline:2px solid var(--klick);outline-o
 li.pb-li{display:block;padding:10px 0}.pb-kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px}.pb-kopf .chip{white-space:nowrap;flex:none}
 
 /* Startseite, unterer Teil (Özkan 28.12.2026): Was fehlt, Meine Bereiche, Heute */
-@media(min-width:761px){.st-body{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}.st-body>*{margin:0}.st-zwei{align-items:start;gap:12px}}
+@media(min-width:761px){.st-body{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}.st-body>*{margin:0}.st-zwei{align-items:start;gap:12px}.st-links{display:grid;gap:12px}.st-links>*{margin:0}.st-body .go,.st-body .link,.st-body .evlink{padding-block:3px;margin-block:-3px}
+ .ueb-ber .ueb-li{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px 28px}.ueb-ber .ueb-li>li{border-top:0;padding:0;align-items:flex-start}}
+.st-body h2{font-size:1.25rem;line-height:1.3;font-weight:600;margin:0 0 10px}
+.ueb-ch .leise{background:none;border-color:var(--muted);color:var(--muted)}
 .st-wart .list{margin:0}
 .ueb-u{font-size:.875rem;color:var(--muted)}.ueb-pk .ueb-rot{color:var(--crit);font-weight:600}
 .ueb-li{list-style:none;margin:0;padding:0}.ueb-li>li{padding:10px 0;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px}.ueb-li>li:first-child{border-top:0;padding-top:0}
