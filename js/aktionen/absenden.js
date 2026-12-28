@@ -186,7 +186,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
  else if(d.form==='fpauf'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k],g=(val('fu-g')||'').trim();if(!f||!f.ab)return;if(!g){toast('Bitte den Grund eintragen.');return}
   A.filter(t=>(f.ab.auf||[]).includes(t.id)&&t.fs==='erledigt').forEach(t=>{t.fs='offen';logA(t,'Wieder offen: Projekt wieder geöffnet ('+g+')')});
   delete f.ab;(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Wieder geöffnet',grund:g});S.fpAuf=null;S.fpK=k;S.fpAbK=null;toast('„'+fpKurz(k)+'“ ist wieder geöffnet.');render()}
- else if(d.form==='fpplan'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k];if(!f||f.ab)return;const grund=(val('fpp-g')||'').trim();if(!grund){toast('Bitte den Grund der Änderung eintragen.');return}
+ else if(d.form==='fpplan'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k];if(!f||f.ab)return;const anl=fpPlanNeu(k,f),grund=(val('fpp-g')||'').trim()||(anl?'Finanzplan angelegt':'');if(!grund){toast('Bitte den Grund der Änderung eintragen.');return}
   const dif=[],neu=[],eu=x=>x===''?'leer':eur(+x);
   f.pos.forEach((p,j)=>{const w=document.getElementById('fpp-w-'+j);if(w&&w.checked&&!fpPosFest(k,p)){dif.push('Position entfernt: '+p.n+' ('+eu(p.b)+')');return}
    const v=String(val('fpp-b-'+j)||'').trim(),nb=v===''?'':Math.max(0,Math.round(+v*100)/100);if(String(nb)!==String(p.b))dif.push(p.n+': '+eu(p.b)+' → '+eu(nb));neu.push(Object.assign({},p,{b:nb}))});
@@ -195,10 +195,11 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
    if(neu.some(p=>p.n.toLowerCase()===n.toLowerCase())){toast('Die Position „'+n+'“ gibt es schon.');return}neu.push({n,b,art});dif.push('Neue Position: '+n+' ('+art+', '+eur(b)+')')}
   if(!dif.length){toast('Nichts geändert.');return}
   const zwf=fpZwf(f),sum=neu.reduce((s,p)=>s+(+p.b||0),0),ab=zwf!=null&&Math.abs(sum-zwf)>0.004;
-  if(ab&&!frag('Der Finanzplan ergibt danach '+eur(sum)+'. Laut Bescheid sind '+eur(zwf)+' zuwendungsfähig. Trotzdem speichern? Die Abweichung steht dann im Verlauf.'))return;
+  const wird=anl&&ab&&sum<zwf;
+  if(ab&&!wird&&!frag('Der Finanzplan ergibt danach '+eur(sum)+'. Laut Bescheid sind '+eur(zwf)+' zuwendungsfähig. Trotzdem speichern? Die Abweichung steht dann im Verlauf.'))return;
   const alt=f.pos;f.pos=neu;(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Finanzplan: '+dif.join('; ')+(ab?' (Summe jetzt '+eur(sum)+', laut Bescheid '+eur(zwf)+')':''),grund});S.fpPlan=null;
   merke('Finanzplan geändert: '+fpKurz(k),()=>{f.pos=alt;f.verlauf.push({am:now(),p:S.me,t:'Finanzplan: Änderung rückgängig gemacht',grund:'Rückgängig'});return true},()=>JSON.stringify(f.pos));
-  toastUndo('Finanzplan gespeichert ('+dif.length+(dif.length===1?' Änderung':' Änderungen')+')'+(ab?'. Achtung: weicht vom Bescheid ab':'')+'.');render()}
+  toastUndo('Finanzplan gespeichert ('+dif.length+(dif.length===1?' Änderung':' Änderungen')+')'+(wird?'. Bis zum Bescheid fehlen noch '+eur(zwf-sum):ab?'. Achtung: weicht vom Bescheid ab':'')+'.');render()}
  else if(d.form==='fppos'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],n=(val('fpn-'+d.k)||'').trim(),b=+val('fpb-'+d.k)||0,art=val('fpa-'+d.k)||'';if(!n)return;if(!art){toast('Bitte die Art der Position wählen.');return}
   if(fpNichtL(FP[k]).includes(art)){const hi=(FP[k].st||{}).nichtH;toast('Der Geldgeber zahlt keine '+art+'. Diese Position gehört nicht in den Finanzplan.'+(hi?' Hinweis vom Geldgeber: '+hi:''));return}
   if(FP[k].pos.some(p=>p.n.toLowerCase()===n.toLowerCase())){toast('Die Position „'+n+'“ gibt es schon.');return}FP[k].pos.push({n,b,art});toast('Position „'+n+'“ hinzugefügt.');render()}
@@ -308,11 +309,13 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
    if(raum){const r0=rbE();if(ev)r0.va=ev.i;kal+=' und „Raumbelegung“ – '+ST[rbSt]}}
   else if(raum){ev=rbE();kal='„Raumbelegung“ – '+ST[rbSt]}
   else{ev={cal:'te',d:dd,von,bis,t:name,b:v.b,i:E.length,wer:S.me};if(oA)ev.o=oA;E.push(ev);kal='„Allgemein“'}
-  const weg=t=>rg.ohne.some(re=>re.test(t))||(raum&&/^Ort festlegen/.test(t));
+  const weg=t=>rg.ohne.some(re=>re.test(t))||(raum&&/^Ort festlegen/.test(t))||(/^Stromanschluss vor Ort/.test(t)&&v.items.some(i=>i.typ==='Schritt'&&/^Strom/.test(i.t))); // F3: Strom nicht doppelt fragen
   const par=T({ersteller:S.me,t:name,b:v.b,p:S.me,frist:dd,fs:'arbeit',notiz:rg.name+'. Angelegt aus dem Ablauf „'+v.name+'“.',pub,pack:v.items.filter(i=>i.typ==='Packliste').map(i=>({t:i.t,ok:false})),vl:v.id});
   if(ev)par.ev=ev.i;else par.zt={d:dd,von,bis};if(!par.pack.length)par.pack=null;logA(par,'Vorgang aus Ablauf „'+v.name+'“ angelegt'+(ev?'; Termin '+fd(dd)+' '+von+'–'+bis+' in '+kal:'')+(f.dataset.trotz&&f.dataset.grund?'; Raum trotz Belegung eingetragen, Grund: „'+f.dataset.grund+'“':''));
   v.items.filter(i=>(i.typ==='Schritt'||i.typ==='Anforderung')&&!weg(i.t)).forEach(i=>T({t:(i.typ==='Anforderung'?'Klären: ':'')+i.t,b:v.b,parent:par.id,frist:vlFrist(i,dd)}));
-  v.items.filter(i=>i.typ==='Einsatz').forEach((i,j)=>{const anz=pbAnzahl(f)('vl',j);if(anz<1)return;const k=T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',datum:dd,von,bis,frist:dd,notiz:'Uhrzeit ist die Zeit der Veranstaltung. Bitte nach der Zeitleiste anpassen.'});for(let n=anz;n>1;n--)pbKlon(k)});
+  // F1: Aufbau liegt vor dem Beginn, Abbau nach dem Ende (wie bei den Bausteinen), damit eine Person beides übernehmen kann
+  const eZeit=t=>/abbau/i.test(t)?[bis,tPlus(bis,60)]:/aufbau/i.test(t)?[tPlus(von,-120),von]:[von,bis];
+  v.items.filter(i=>i.typ==='Einsatz').forEach((i,j)=>{const ez=eZeit(i.t);const anz=pbAnzahl(f)('vl',j);if(anz<1)return;const k=T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',datum:dd,von:ez[0],bis:ez[1],frist:dd,notiz:ez[0]===von&&ez[1]===bis?'Uhrzeit ist die Zeit der Veranstaltung. Bitte nach der Zeitleiste anpassen.':'Uhrzeit ist ein Vorschlag. Bitte nach der Zeitleiste anpassen.'});for(let n=anz;n>1;n--)pbKlon(k)});
   {const ks=[...f.querySelectorAll('input[name=bst]:checked')].map(x=>x.value);if(o)par.notiz+=' Ort: '+o+'.';if(ks.length)bstAdd(par,ks,weg,pbAnzahl(f));
    // Neue Veranstaltung gleich in GEMA & KSK und Finanzen fuehren, sonst hat „Bei der GEMA anmelden“ kein Arbeitsfeld (Fund Oezkan 13.12.2026)
    if(ev&&ev.cal==='va'){const vn=vaId(ev);if(!VERANST.includes(vn)){VERANST.splice(Math.max(0,VERANST.length-1),0,vn);FIN[vn]=FIN[vn]||[]}if(!VD[vn])VD[vn]={gema:ks.includes('M'),setlist:ks.includes('M')?'offen':'nicht',gaeste:'',preis:'',ksk:ks.includes('Ü'),gtyp:'ohne',gage:'',kuenstler:''}}}

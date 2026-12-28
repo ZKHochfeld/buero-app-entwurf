@@ -44,6 +44,8 @@ function fpOffen(k){const f=FP[k],L=fpTeile(k),r=[],su=a=>cent(a.reduce((s,x)=>s
  if(nb.length)r.push(bel(nb.length)+' geprüft, aber noch nicht bezahlt ('+su(nb)+')');
  if(op.length)r.push(bel(op.length)+' ohne Position im Finanzplan ('+su(op)+')');
  hv.forEach(v=>r.push('Honorarvertrag „'+v.leist+'“ von '+pn(v.p)+': noch '+cent(hvSum(v)-hvAbger(v))+' nicht abgerechnet'));
+ // P1: Mehr Geld erhalten als gebucht: vor dem Abschluss darauf hinweisen
+ {const er=(f.mittel||[]).reduce((s,m)=>s+Math.round(m.b*100),0),gb=ge.reduce((s,x)=>s+x.c,0);if(er>gb)r.push('Vom Geldgeber sind '+cent(er)+' da, gebucht sind erst '+cent(gb)+'. '+cent(er-gb)+' sind übrig: Rückzahlung mit dem Geldgeber klären')}
  return r}
 function fpBelZeile(x){const b=x.b,bz=belBez(b);return '<li><div class="main">'+esc(b.n)+(b.teile.length>1?' (Teil '+(x.j+1)+' von '+b.teile.length+')':'')+'<div class="muted" style="font-size:.8125rem">Einreichung '+b.id+(belRd(b)?' · Rechnung vom '+hvFd(belRd(b)):'')+(belEm(b)?' · an '+esc(belEm(b)):'')+' · eingereicht '+esc(b.am)+' von '+esc(pn(b.von))+' · '+esc(b.bez)+'</div></div><div class="row"><strong>'+cent(x.c)+'</strong>'+(b.st==='zur Klärung'?'<span class="chip warn">zur Klärung</span>':bz?'<span class="chip ok">bezahlt '+esc(bz)+'</span>':'<span class="chip warn">noch nicht bezahlt</span>')+(b.datei?'<button class="small" data-act="belzeig" data-id="'+b.id+'">'+(S.belZeig===b.id?'Beleg schließen':'Beleg ansehen')+'</button>':'<span class="chip crit">Beleg fehlt</span>')+'</div></li>'+(S.belZeig===b.id?'<li>'+quittungHtml(b)+'</li>':'')}
 function fpHtml(){if(!fpDarf())return '<p class="muted">Diese Liste sehen nur Förderprojekte, Finanzen und wer Förderprojekte anlegen darf.</p>';
@@ -203,6 +205,8 @@ function fpPosFest(k,p){const L=fpTeile(k).filter(x=>x.b.st!=='abgelehnt');if(L.
  if(L.some(x=>belOffen(x.b)&&fpPosV(x.b,x.t)===p.n))return 'ein offener Beleg gehört dazu';
  if((FP[k].hv||[]).some(v=>!v.storno&&v.pos===p.n))return 'ein Honorarvertrag gehört dazu';return ''}
 const fpZwf=f=>f.st&&f.st.zwf!==''&&f.st.zwf!=null?+f.st.zwf:null;
+// P2: Der Finanzplan entsteht gerade erst (noch keine Belege, Summe unter dem Bescheid): kein Grund nötig, keine Rückfrage
+const fpPlanNeu=(k,f)=>{const z=fpZwf(f),s=f.pos.reduce((n,p)=>n+(+p.b||0),0);return !fpTeile(k).length&&!(f.hv||[]).length&&(z!=null?s<z-0.004:!f.pos.length)};
 function fpPlanHtml(f,k,i,Z,offen){const zwf=fpZwf(f),sum=f.pos.reduce((s,p)=>s+(+p.b||0),0),ab=zwf!=null&&Math.abs(sum-zwf)>0.004;
  const warn=ab?'<p style="margin:10px 0 0"><span class="chip warn">Finanzplan '+eur(sum)+' · laut Bescheid zuwendungsfähig '+eur(zwf)+'</span> <span class="muted" style="font-size:.8125rem">Bitte prüfen: Rest und Ampel rechnen mit dem Finanzplan.</span></p>':'';
  if(!fpAnlDarf())return warn+'<p class="muted" style="font-size:.8125rem;margin:10px 0 0">Den Finanzplan ändern Finanzen und wer „Förderprojekte anlegen“ darf. Jede Änderung steht mit Grund im Verlauf.</p>';
@@ -211,6 +215,6 @@ function fpPlanHtml(f,k,i,Z,offen){const zwf=fpZwf(f),sum=f.pos.reduce((s,p)=>s+
   Z.map(z=>'<div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap"><label class="grow">'+esc(z.p.n)+'<input id="fpp-b-'+z.j+'" type="number" step="0.01" min="0" value="'+(z.p.b===''?'':z.p.b)+'" aria-label="Budget '+esc(z.p.n)+' in Euro"></label>'+
    (fpPosFest(k,z.p)?'<span class="muted" style="font-size:.75rem">bleibt: '+esc(fpPosFest(k,z.p))+'</span>':'<label style="flex-direction:row;align-items:center;gap:6px;color:var(--fg)"><input type="checkbox" id="fpp-w-'+z.j+'"> entfernen</label>')+'</div>').join('')+
   '<div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap"><label class="grow">Neue Position (wenn nötig)<input id="fpp-n" placeholder="z. B. Honorare"></label><label>Art<select id="fpp-a"><option value="">– bitte wählen –</option>'+FP_NICHT.filter(a=>!fpNichtL(f).includes(a)).map(a=>'<option>'+esc(a)+'</option>').join('')+'</select></label><label>Budget (€)<input id="fpp-nb" type="number" step="0.01" min="0" style="width:110px"></label></div>'+
-  '<label>Grund der Änderung<input id="fpp-g" required placeholder="z. B. Änderungsbescheid vom 10.12.: Honorare erhöht"></label>'+
+  (fpPlanNeu(k,f)?'<label>Bemerkung (wenn nötig)<input id="fpp-g" placeholder="z. B. Finanzplan laut Antrag"></label>':'<label>Grund der Änderung<input id="fpp-g" required placeholder="z. B. Änderungsbescheid vom 10.12.: Honorare erhöht"></label>')+
   '<p class="muted" style="font-size:.8125rem;margin:0">Der Grund steht mit „vorher → nachher“ im Verlauf.'+(zwf!=null?' Laut Bescheid sind '+eur(zwf)+' zuwendungsfähig.':'')+'</p>'+
   '<div class="row"><button class="primary">Speichern</button><button type="button" data-act="fpplan" data-k="">Abbrechen</button></div></form>'}

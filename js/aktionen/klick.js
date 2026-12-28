@@ -66,7 +66,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='erledigt'){const x=A.find(y=>y.id===+d.id);if(!x||!erlKnopf(x)||prfStatt(x))return;const offen=A.filter(k=>k.parent===x.id&&open(k)).length,liste=el.closest('ul'),nr=liste?[...liste.querySelectorAll('.erl-knopf')].indexOf(el):-1,lsel=liste&&liste.closest('[data-st]')?'[data-st="'+liste.closest('[data-st]').dataset.st+'"] ul':null;
   const st=aStand(x);let msg='';
   if(x.erl==='jeder'){x.done[S.me]=true;logA(x,pn(S.me)+' hat abgehakt');const alle=[x.p].concat(x.mit).filter(Boolean);if(alle.every(p=>x.done[p])){x.fs='erledigt';logA(x,'Alle haben abgehakt');msg='Abgehakt. Alle sind fertig, die Aufgabe ist erledigt.'}else msg='Dein Teil ist abgehakt. Die anderen haken selbst ab.'}
-  else{if(offen&&!frag(offen+(offen===1?' Teilaufgabe ist':' Teilaufgaben sind')+' noch offen. Trotzdem abschließen?'))return;x.fs='erledigt';logA(x,'Erledigt');msg='Erledigt: '+x.t+'.'+(x.dauer?' Die Daueraufgabe kommt beim nächsten Mal von selbst wieder.':'')}
+  else{const ids=new Set([x.id].concat(A.filter(k=>k.parent===x.id).map(k=>k.id))),va=!x.parent&&x.ev!=null&&E[x.ev]&&E[x.ev].cal==='va'?vaId(E[x.ev]):null,ekO=x.parent?0:EK.filter(i=>ids.has(i.aufgabe)||(va&&i.va===va)).length, // F2: offene Einkäufe mitzählen
+    was=[offen?offen+(offen===1?' Teilaufgabe':' Teilaufgaben'):'',ekO?ekO+(ekO===1?' Einkauf':' Einkäufe'):''].filter(Boolean).join(' und ');
+   if(was&&!frag(was+(offen+ekO===1?' ist':' sind')+' noch offen. Trotzdem abschließen?'))return;x.fs='erledigt';logA(x,'Erledigt');msg='Erledigt: '+x.t+'.'+(x.dauer?' Die Daueraufgabe kommt beim nächsten Mal von selbst wieder.':'')}
   let neuAbs=null;if(x.fs==='erledigt'&&!x.parent&&(x.ev!=null||A.some(k=>k.parent===x.id))){jAbschluss(x);neuAbs=x.abs[x.abs.length-1];msg+=' Abschluss-Journal '+neuAbs.nr+' ist angelegt'+(neuAbs.fin?' (Team und Finanzen)':'')+'.'}
   merke((x.erl==='jeder'?'Abgehakt: ':'Erledigt: ')+'„'+x.t+'“',()=>{if(neuAbs)x.abs=x.abs.filter(y=>y!==neuAbs);return aZurueck(x,st,'wieder offen')},aZust(x));toastUndo(msg);
   if(!liste)S._fokus='h1';render();
