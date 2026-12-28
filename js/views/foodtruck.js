@@ -61,7 +61,7 @@ function vFoodtruck(){if(!canFt())return vFtAlle();
  let h='<div class="wrap"><div class="crumb"><button class="link" data-act="bereich" data-b="ft">Foodtruck</button> › Einsätze</div><h1>Foodtruck: Einsatz planen und abrechnen</h1>'+
   '<p class="sub">Aus dem Foodtruck heraus wird verkauft. Je Einsatz: Speisekarte mit Preisen, Einkaufsliste'+(invAn()?' und Inventar':'')+' aus den Gerichten, Kalkulation, Einnahmen und Ausgaben, Kasse (Barkasse und PayPal POS). Sehen alle im Bereich Foodtruck und Finanzen. <span class="nurentw">Nur im Entwurf</span> Alle Zahlen sind erfunden.</p>'+
   ftAnfHtml()+'<p class="row"><button class="primary" data-act="neu" data-b="ft">+ Neuer Einsatz</button><button data-act="nav" data-v="gerichte">Unsere Gerichte</button></p>'+
-  '<label style="max-width:460px">Einsatz<select data-act="ftwahl">'+evs.map(x=>'<option value="'+x.i+'"'+(x.i===e.i?' selected':'')+'>'+esc(vaT(vaId(x)))+(evVorbei(x)?' · vorbei':'')+(x.st==='angefragt'?' · angefragt':'')+'</option>').join('')+'</select></label>';
+  '<label style="max-width:460px">Einsatz<select data-act="ftwahl">'+evs.map(x=>'<option value="'+x.i+'"'+(x.i===e.i?' selected':'')+'>'+esc(vaT(vaId(x)))+(evVorbei(x)?' · vorbei':'')+(x.st==='angefragt'?' · angefragt':'')+'</option>').join('')+'</select></label>'+leisteHtml(e,'ft');
  h+=pbHtml(pbFt(e)); // Personalbedarf (Özkan 27.12.2026: der Foodtruck braucht das auch)
  // Speisekarte
  const frei=GER.filter(g=>!k.gs.some(x=>+x.g===g.id));

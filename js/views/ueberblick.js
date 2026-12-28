@@ -22,7 +22,7 @@ function uebFehlt(e){const allein=E.filter(x=>x.cal==='va'&&!x.weg&&x.d===e.d).l
  if(deal&&['entwurf','verschickt'].includes((DEAL[e.i]||{}).vstat))F.push(['Vertrag nicht unterschrieben',deal]);
  such(/Plakat/,'Plakat');such(/GEMA anmelden/,'GEMA-Anmeldung');such(/Tech-Rider/,'Tech-Rider');
  // Webseite zurückhaltend und immer zuletzt (Özkan 28.12.2026)
- if(!e.web)F.push(['nicht auf der Webseite',deal,1]);else if(webFehlt(e).length)F.push(['Webseite unvollständig',deal,1]);return F}
+ const web=deal&&'data-act="leiste" data-ev="'+e.i+'" data-z="web"';if(!e.web)F.push(['nicht auf der Webseite',web,1]);else if(webFehlt(e).length)F.push(['Webseite unvollständig',web,1]);return F}
 const uebTag=d=>'<strong>'+(d===HEUTE?'Heute':fd(d).split(' ')[0])+'</strong> <span class="ueb-nr">'+fd(d).split(' ').pop()+'</span>';
 function meineBereicheHtml(){const ber=B.filter(b=>isMem(b.id,S.me)&&!modAus(b.id)).map(b=>({b,F:uebBereich(b.id)})),laut=ber.filter(x=>x.F.length),ruhig=ber.filter(x=>!x.F.length);
  return '<section class="panel ueb-ber" data-st="fuer"><h2>Meine Bereiche</h2>'+(laut.length?'<ul class="ueb-li">'+laut.map(({b,F})=>'<li><div class="ueb-tx"><button class="go" data-act="bereich" data-b="'+b.id+'">'+esc(b.name)+'</button><span class="ueb-pk">'+F.map(f=>'<button class="link'+(f[2]?' ueb-rot':'')+'" data-act="bereich" data-b="'+b.id+'" data-t="'+f[1]+'">'+esc(f[0])+'</button>').join('')+'</span></div></li>').join('')+'</ul>':'')+

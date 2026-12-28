@@ -11,25 +11,6 @@ function gebAb(liste){const g=(document.getElementById('ag-g')||{}).value||'',gr
  const sts=liste.map(aStand);liste.forEach(x=>{x.p='';x.z='';x.abg={von:S.me,grund:gr};logA(x,'Abgegeben'+(gr?': '+gr:''))});
  merke(liste.length>1?liste.length+' Aufgaben abgegeben':'Abgegeben: „'+liste[0].t+'“',()=>liste.forEach((x,i)=>aZurueck(x,sts[i],'wieder bei '+pn(sts[i].p))),()=>liste.map(x=>aZust(x)()).join('#'));
  S.form='';toastUndo(liste.length>1?liste.length+' Aufgaben abgegeben. Sie stehen jetzt in der Runde unter „Noch frei“.':'Abgegeben. Die Aufgabe steht jetzt in der Runde unter „Noch frei“.');render()}
-// Seite des Abends: Kasten "Auf einen Blick" (Termin, Raum, Webseite, Deal, Einsaetze, Aufgaben, Belege)
-function blickHtml(a){const e=E[a.ev];if(!e)return '';
- const kids=A.filter(x=>x.parent===a.id&&x.fs!=='abgesagt'),ein=kids.filter(isEinsatz),auf=kids.filter(x=>!isEinsatz(x)&&open(x)),
-  dl=canDeal(e),d=DEAL[e.i],va=e.cal==='va',g=va?VD[vaId(e)]:null,
-  kf=e.von?konflikte().filter(p=>p.some(x=>x.o===e.o&&ueberlapp(x,e))):[];
- let c='';
- if(va)c+=webChip(e);
- if(dl)c+=!d?'<span class="chip warn">Deal fehlt</span>':'<span class="chip'+(d.vstat==='unterschrieben'?' ok':' warn')+'">Vertrag: '+VSTAT[d.vstat]+'</span>'+vtAendChip(e,d);
- if(g&&g.gema)c+='<span class="chip'+(g.setlist==='eingereicht'?' ok':' warn')+'">Setlist: '+SETL[g.setlist]+'</span>';
- if(kf.length)c+='<span class="chip warn">Raum doppelt belegt</span>';
- const li=(k,v)=>'<li><span class="muted">'+k+':</span> '+v+'</li>';
- let r=li('Termin','<strong>'+fd(e.d)+'</strong>'+(e.von?', '+e.von+(e.bis?'–'+e.bis:'')+' Uhr':''))+li('Raum',e.o?esc(e.o)+(kf.length?ausnHtml(kf[0]):''):'noch kein Raum eingetragen');
- const mitP=ein.filter(x=>!ohneP(x)&&x.z==='zugesagt').length,ang=ein.filter(x=>x.p&&x.z==='angefragt').length,off=ein.filter(x=>ohneP(x)||x.z==='abgesagt').length;
- r+=li('Einsätze',ein.length?ein.length+' geplant: '+mitP+' zugesagt'+(ang?', '+ang+' angefragt':'')+(off?', <strong>'+off+' noch frei</strong>':''):'keine Einsätze eingeplant');
- const oP=auf.filter(ohneP).length,bl=auf.filter(x=>x.blk).length;
- r+=li('Aufgaben (ohne Einsätze)',auf.length?auf.length+' offen'+(oP?', <strong>'+oP+' frei</strong>':'')+(bl?', '+bl+' blockiert':''):'alles erledigt');
- if(dl&&va){const bel=BEL.filter(b=>b.st!=='ersetzt'&&b.teile.some(t=>t.va===vaId(e))),zp=bel.filter(belOffen).length;
-  r+=li('Belege',bel.length?bel.length+(bel.length===1?' Beleg':' Belege')+(zp?', '+zp+' noch offen':', alle geprüft'):'noch keine Belege')}
- return '<section class="panel" style="margin-bottom:14px"><h2 style="margin-top:0">Auf einen Blick</h2>'+(c?'<div class="chips" style="margin-bottom:8px">'+c+'</div>':'')+'<ul style="margin:0;padding-left:18px;line-height:1.7">'+r+'</ul>'+(va?webForm(e):'')+'</section>'}
 // Seite des Abends: Teilaufgaben nach vorher / am Abend / danach, jeweils zum Aufklappen (offen, solange etwas offen ist)
 function phasenHtml(kids,d){const of=k=>{const t=k.datum||k.frist;return !t||t<d?'vorher':t===d?'abend':'danach'},dt=k=>k.datum||k.frist||'';
  return [['vorher','Vorher','bis zum Tag davor'],['abend','Am Abend',fd(d)],['danach','Danach','Nacharbeit, z. B. Abrechnung und Setlist']].map(([id,n,h])=>{
@@ -81,8 +62,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;if(a.ueb&&a.
  let h='<div class="wrap"><div class="crumb">'+vonCrumb(S.aufVon,b.id)+(par?' › <button class="link" data-act="aufgabe" data-id="'+par.id+'">'+esc(par.t)+'</button>':'')+'</div>';
  h+='<h1>'+esc(a.t)+'</h1><div class="chips" style="margin-bottom:12px">'+chipsFor(a)+' <button class="small" data-act="journal" data-id="'+a.id+'">Journal (Drucken / als PDF)</button>'+(a.abs||[]).map(x=>' <button class="small" data-act="journal" data-id="'+a.id+'" data-abs="'+x.nr+'">Abschluss-Journal '+x.nr+'</button>').join('')+'</div>';
  h+=uebBox(a);
- h+=(!a.parent&&a.ev!=null&&(E[a.ev].cal==='va'||E[a.ev].miete)&&canDeal(E[a.ev])?'<p style="margin:-2px 0 12px"><button class="go" data-act="deal" data-ev="'+a.ev+'">Deal und Vertrag · Unterlagen</button></p>':'');
-  h+=(!a.parent&&a.ev!=null&&E[a.ev]?blickHtml(a):'')+(a.parent?'':pbHtml(a));
+  h+=(!a.parent&&a.ev!=null&&E[a.ev]?leisteHtml(E[a.ev],lsVg(E[a.ev])===a?'auf':''):a.parent?'':pbHtml(a));
   h+=(!a.parent&&a.ev!=null&&E[a.ev]&&(darfIn(a.b)||wz())?vschHtml(a):'');
  {const zev=a.ev!=null?a.ev:par&&par.ev!=null?par.ev:null;if(zev!=null&&E[zev]&&/^Abendzettel/.test(a.t))h+='<p style="margin:-2px 0 12px"><button class="primary" data-act="zettel" data-ev="'+zev+'">Abendzettel öffnen und drucken</button></p>'}
  const colsAt=h.length;

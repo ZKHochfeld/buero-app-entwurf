@@ -311,3 +311,13 @@ li.pb-li{display:block;padding:10px 0}.pb-kopf{display:flex;justify-content:spac
 .fk-fuss{align-items:center;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
 .fk .chip{font-size:.875rem;white-space:normal}.fk-alle summary{padding:10px 0;cursor:pointer}
 @media (max-width:640px){.fk{padding:14px 16px}.fk-zahlen{grid-template-columns:1fr 1fr}.fk-fuss>button{width:100%}}
+/* Leiste „Alles zu dieser Veranstaltung“ (29.12.2026) */
+.ls-kopf{margin:4px 0 0}
+.ls{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:1px;border:1px solid var(--line);border-radius:var(--r);background:var(--line);overflow:hidden;margin:12px 0 16px}
+.ls button{display:block;text-align:left;border:0;border-radius:0;background:var(--surface);color:var(--fg);padding:10px 14px;min-height:60px;font-weight:400;white-space:normal}
+.ls button:focus-visible{outline-offset:-3px}
+.ls strong,.ls span{display:block}.ls strong{font-size:1rem}.ls span{font-size:.8125rem;color:var(--muted)}
+.ls .w{color:var(--ora);font-weight:600}.ls .g{color:var(--ok);font-weight:600}
+.ls [aria-current]{background:var(--tab-bg,var(--fg));color:var(--tab-fg,var(--bg))}.ls [aria-current] span{color:inherit}
+@media (max-width:700px){.ls{grid-template-columns:repeat(6,minmax(0,1fr))}.ls button{grid-column:span 2;padding:8px 10px;min-height:56px}.ls span{font-size:.75rem}.ls strong{font-size:.9375rem}
+ .ls button:nth-last-child(2):nth-child(3n+1),.ls button:nth-last-child(1):nth-child(3n+2){grid-column:span 3}.ls button:last-child:nth-child(3n+1){grid-column:1/-1}}

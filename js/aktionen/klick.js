@@ -340,6 +340,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='rweg'){a.rider.ki=false;logA(a,'KI-Entwurf verworfen');kiDone({art:'rider',a:a.id},'verworfen');render()}
  else if(act==='vtfeld')vtFeld(d);
  else if(act==='deal')go('deal',{ev:+d.ev});
+ else if(act==='leiste')leisteGeh(E[+d.ev],d.z);
  else if(act==='bericht')go('bericht',{ev:+d.ev,bt:d.bt});
  else if(act==='monat')go('bericht',{bt:'monat',bm:S.gm||S.bm||'2026-11'});
  else if(act==='zxdel'){wegUndo(dl(E[+d.ev]).zx,d.k)}

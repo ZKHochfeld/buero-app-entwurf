@@ -25,12 +25,9 @@ function csvDl(name,rows){const s='﻿'+rows.map(r=>r.map(c=>{c=c==null?'':Strin
  const u=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Excel-Datei (CSV) wird gespeichert.')}
 const zahl=x=>(Math.round((+x||0)*100)/100).toFixed(2).replace('.',',');
 // Reiter „GEMA & KSK“ in den Bereichen Finanzen und Veranstaltungen (kein eigener Menüpunkt mehr)
-function gemaHtml(){const fin=darfIn('fi');if(!(darfIn('va')||fin))return '<div class="box"><p>Diesen Reiter sehen Veranstaltungen und Finanzen.</p></div>';
- const vs=VERANST.filter(v=>VD[v]).sort((p,q)=>vaDatum(p).localeCompare(vaDatum(q)));
- let h='<p class="sub">Je Veranstaltung: Ist sie GEMA-pflichtig, wie viele zahlende Gäste, wo steht die Setlist? Gibt es eine Gage, die für die Künstlersozialkasse (KSK) zählt? Veranstaltungen kümmert sich um die GEMA, Finanzen um Gagen und Zahlung. Beträge sieht nur Finanzen.</p>';
- vs.forEach(v=>{const x=VD[v],i=VERANST.indexOf(v),inp=(k,t,extra)=>'<input data-vd="'+k+'" data-va="'+i+'" value="'+esc(x[k]||'')+'" '+(t||'')+' '+(extra||'')+'>';
-  const auf=(S.gemaOffen=S.gemaOffen||{})[i],stand=(x.gema?'<span class="chip">GEMA</span> <span class="chip'+(x.setlist==='eingereicht'?'':' warn')+'">Setlist: '+SETL[x.setlist]+'</span>'+(x.gaeste?'':' <span class="chip warn">Gäste fehlt</span>'):'<span class="chip">ohne GEMA</span>')+(x.ksk?' <span class="chip">KSK</span>':'');
-  h+='<details class="panel" style="margin-bottom:10px" data-gemaauf="'+i+'"'+(auf?' open':'')+'><summary style="cursor:pointer"><strong>'+esc(vaT(v))+'</strong><div style="margin-top:4px">'+stand+'</div></summary><div class="row" style="align-items:flex-end;margin-top:10px">'+
+// Felder einer Veranstaltung für GEMA und KSK: im Reiter „GEMA & KSK“ und in der Leiste der Veranstaltung
+function gemaFelder(v){const fin=darfIn('fi'),x=VD[v],i=VERANST.indexOf(v),inp=(k,t,extra)=>'<input data-vd="'+k+'" data-va="'+i+'" value="'+esc(x[k]||'')+'" '+(t||'')+' '+(extra||'')+'>';
+  return '<div class="row" style="align-items:flex-end;margin-top:10px">'+
   '<label style="flex-direction:row;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" data-vd="gema" data-va="'+i+'"'+(x.gema?' checked':'')+'> GEMA-pflichtig</label>'+
   (x.gema?'<label>Setlist<select data-vd="setlist" data-va="'+i+'">'+Object.keys(SETL).filter(s=>s!=='nicht').map(s=>'<option value="'+s+'"'+(x.setlist===s?' selected':'')+'>'+SETL[s]+'</option>').join('')+'</select></label>':'')+
   '<label>Zahlende Gäste'+inp('gaeste','type="number" min="0" style="width:110px"','placeholder="aus der Strichliste"')+'</label>'+
@@ -40,7 +37,13 @@ function gemaHtml(){const fin=darfIn('fi');if(!(darfIn('va')||fin))return '<div 
   '<label>Gage-Art<select data-vd="gtyp" data-va="'+i+'">'+Object.keys(GTYP).map(g=>'<option value="'+g+'"'+(x.gtyp===g?' selected':'')+'>'+GTYP[g]+'</option>').join('')+'</select></label>'+
   (fin?'<label>Gage (€)'+inp('gage','type="number" min="0" step="0.01" style="width:110px"')+'</label><label>Gage bezahlt am'+inp('gbez','type="date"')+'</label>':'')+'</div>'+
   (x.gema&&x.setlist!=='eingereicht'?'<p class="muted" style="font-size:.8125rem">Setlist spätestens 6 Wochen nach der Veranstaltung einreichen'+(vaDatum(v)?': bis '+fd(new Date(Date.parse(vaDatum(v))+42*864e5).toISOString().slice(0,10)):'')+'.</p>':'')+
-  '<div class="row" style="margin-top:8px"><button class="small" data-act="zettel" data-va="'+i+'">Abendzettel drucken</button>'+(VA_E[v]?'<button class="small" data-act="deal" data-ev="'+VA_E[v].i+'">Deal und Vertrag</button>':'')+'</div></details>'});
+  '<div class="row" style="margin-top:8px"><button class="small" data-act="zettel" data-va="'+i+'">Abendzettel drucken</button>'+(VA_E[v]&&S.view!=='evteil'?'<button class="small" data-act="deal" data-ev="'+VA_E[v].i+'">Deal und Vertrag</button>':'')+'</div>'}
+function gemaHtml(){const fin=darfIn('fi');if(!(darfIn('va')||fin))return '<div class="box"><p>Diesen Reiter sehen Veranstaltungen und Finanzen.</p></div>';
+ const vs=VERANST.filter(v=>VD[v]).sort((p,q)=>vaDatum(p).localeCompare(vaDatum(q)));
+ let h='<p class="sub">Je Veranstaltung: Ist sie GEMA-pflichtig, wie viele zahlende Gäste, wo steht die Setlist? Gibt es eine Gage, die für die Künstlersozialkasse (KSK) zählt? Veranstaltungen kümmert sich um die GEMA, Finanzen um Gagen und Zahlung. Beträge sieht nur Finanzen.</p>';
+ vs.forEach(v=>{const x=VD[v],i=VERANST.indexOf(v);
+  const auf=(S.gemaOffen=S.gemaOffen||{})[i],stand=(x.gema?'<span class="chip">GEMA</span> <span class="chip'+(x.setlist==='eingereicht'?'':' warn')+'">Setlist: '+SETL[x.setlist]+'</span>'+(x.gaeste?'':' <span class="chip warn">Gäste fehlt</span>'):'<span class="chip">ohne GEMA</span>')+(x.ksk?' <span class="chip">KSK</span>':'');
+  h+='<details class="panel" style="margin-bottom:10px" data-gemaauf="'+i+'"'+(auf?' open':'')+'><summary style="cursor:pointer"><strong>'+esc(vaT(v))+'</strong><div style="margin-top:4px">'+stand+'</div></summary>'+gemaFelder(v)+'</details>'});
  const gm=gemaMon(),gl=gemaListe(gm);
  h+='<h2>GEMA-Liste '+gemaMonName(gm)+'</h2><div class="row" style="margin:-4px 0 8px"><button class="small" data-act="gemaM" data-n="-1" aria-label="Monat davor">‹ Monat davor</button><button class="small" data-act="gemaM" data-n="1" aria-label="Monat danach">Monat danach ›</button></div><section class="panel"><div class="scroll"><table><thead><tr><th>Datum</th><th>Veranstaltung</th><th>Ort</th><th>Eintritt</th><th>Zahlende Gäste</th><th>Setlist</th></tr></thead><tbody>'+
   gl.map(v=>{const x=VD[v],e=VA_E[v]||{};return '<tr><td>'+fd(vaDatum(v))+'</td><td>'+esc(vaT(v).replace(/ \(.*\)$/,''))+'</td><td>'+esc(e.o||'')+'</td><td>'+(x.preis&&+x.preis?eur(+x.preis):'frei')+'</td><td>'+(x.gaeste||'<span class="chip warn">fehlt</span>')+'</td><td>'+SETL[x.setlist]+'</td></tr>'}).join('')+(gl.length?'':'<tr><td colspan="6" class="muted">Keine GEMA-pflichtige Veranstaltung im '+gemaMonName(gm)+'.</td></tr>')+'</tbody></table></div>'+
