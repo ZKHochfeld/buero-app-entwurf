@@ -67,15 +67,17 @@ const VT_FELD={'Einlass':'einlass','Ende':'ende','Veranstaltungs-Typ':'vtyp','Ei
  'Eintritt AK':'preis','Eintritt ermäßigt':'erm','Eintritt VVK':'vvkPreis','VVK-Kontingent':'vvkKont','Gage':'gage','Garantie':'sockel','Prozente Band':'pBand','Abzugskosten':'kosten','Ansprechperson am Abend':'abendAp','Unterkunft Bemerkung':'unterkBem',
  'Besetzung':'besetz','Mietzeit von':'mStart','Mietzeit bis':'mEnde','Raummiete':'miete','Prozente Verein':'pVer','MwSt-Satz':'mw','Kontoinhaber*in':'kinh','IBAN':'iban','Umsatzsteuer':'ust','Auslagen bei Ausfall':'ausfall'};
 function vtFehltKn(e,L){return L.map(p=>'<button type="button" class="small vt-f" data-act="vtfeld" data-ev="'+e.i+'" data-p="'+esc(p)+'" aria-label="'+esc(p)+' fehlt im Vertrag, zum Feld">'+esc(p)+'</button>').join(' ')}
-function vtFehltHtml(e,L){return L.length?' <span class="chip warn">fehlt im Vertrag:</span> '+vtFehltKn(e,L):''}
+// Deal-Seite (Özkan, 28.12.2026): oben nur die Anzahl, zugeklappt dazu die Namen, aufgeklappt ist das fehlende Feld selbst markiert
+function vtFehltHtml(L){return L.length?' <span class="chip warn">'+(L.length===1?'1 Angabe fehlt':L.length+' Angaben fehlen')+' im Vertrag</span>':''}
+function vtMark(body,L){L.forEach(p=>{const k=VT_FELD[p];if(k)body=body.replace(new RegExp('(<label[^>]*>)([^<]*)(<(?:input|select|textarea) )(data-dl="'+k+'")'),(m,a,t,f,d)=>a+'<span>'+t.trim()+'<span class="vt-h"> · fehlt im Vertrag</span></span>'+f+'class="vt-l" '+d)});return body}
 function vtFeld(d){const e=E[+d.ev];if(!e||!canDeal(e))return;const k=VT_FELD[d.p],q=()=>k&&document.querySelector('[data-dl="'+k+'"][data-ev="'+e.i+'"]');if(!q())go('deal',{ev:e.i});
  setTimeout(()=>{const f=q();if(!f){toast('„'+d.p+'“ hat hier kein eigenes Feld. Bitte beim Termin oder in der Vertragsvorlage nachsehen.');return}
   for(let x=f.closest('details');x;x=x.parentElement.closest('details'))x.open=true;f.scrollIntoView({block:'center'});f.focus({preventScroll:true})},60)}
 function dGliedern(h,e,d){const f=vtFehlt(e,d),st=S.dealAuf||{},fi=darfIn('fi');
- return h.replace(/<section class="panel"><h3>([^<]*)(.*?)<\/h3>([\s\S]*?)<\/section>/g,(all,t,rest,body)=>{t=t.trim();const L=f.filter(p=>(DSEK[t]||[]).includes(p)||(VT_FELD[p]&&body.includes('data-dl="'+VT_FELD[p]+'"')));if(D_OFFEN.includes(t))return L.length?all.replace('</h3>','</h3><p class="row" style="margin:0 0 8px">'+vtFehltHtml(e,L)+'</p>'):all;
+ return h.replace(/<section class="panel"><h3>([^<]*)(.*?)<\/h3>([\s\S]*?)<\/section>/g,(all,t,rest,body)=>{t=t.trim();const L=f.filter(p=>(DSEK[t]||[]).includes(p)||(VT_FELD[p]&&body.includes('data-dl="'+VT_FELD[p]+'"')));if(D_OFFEN.includes(t))return L.length?'<section class="panel"><h3>'+t+' '+rest+vtFehltHtml(L)+'</h3>'+vtMark(body,L)+'</section>':all;
   const key=e.i+'|'+t,n=L.length,auf=st[key]!==undefined?st[key]:fi||n>0,info=dSekInfo(t,body);
-  return '<details class="panel" data-dealauf="'+esc(key)+'"'+(auf?' open':'')+'><summary style="cursor:pointer"><strong>'+t+'</strong>'+rest+vtFehltHtml(e,L)+
-   (info?'<div class="muted" style="font-size:.8125rem;margin-top:2px">'+info+'</div>':'')+'</summary><div style="margin-top:10px">'+body+'</div></details>'})}
+  return '<details class="panel" data-dealauf="'+esc(key)+'"'+(auf?' open':'')+'><summary style="cursor:pointer"><strong>'+t+'</strong>'+rest+vtFehltHtml(L)+
+   (info?'<div class="muted" style="font-size:.8125rem;margin-top:2px">'+info+'</div>':'')+(n?'<div class="vt-z">Es fehlt: '+esc(L.join(', '))+'</div>':'')+'</summary><div style="margin-top:10px">'+vtMark(body,L)+'</div></details>'})}
 function vVertrag(){const e=E[S.ev];if(!e||!canDeal(e))return vStart();const d=dl(e),fz=S.vfass&&S.vfass.ev===e.i&&vtFass(e,d).find(f=>f.nr===S.vfass.n),w=fz?fz.w:phWerte(e,d),k=fz?fz.k:S.vo||vtStd(d),vo=fz?{n:fz.n,t:fz.t}:VORL[k];
  let fehlt=0;const FN=[],FREI=VT_FREI,L='\u0001';
  const txt=esc(vo.t.replace(/\{\{([^}]+)\}\}/g,(m,p)=>w[p]&&/\{\{/.test(w[p])?w[p]:m)).replace(/\{\{([^}]+)\}\}/g,(m,p)=>{const x=w[p];if(x===undefined||x===''){if(FREI.includes(p))return L;if(!FN.includes(p)){FN.push(p);fehlt++}return '<mark class="fehlt">['+esc(p)+' fehlt]</mark>'}return '<b>'+esc(x)+'</b>'})
