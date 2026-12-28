@@ -3,6 +3,8 @@ document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  if(d.uebt){(S.uebT||(S.uebT={}))[d.uebt]=el.value;return}
  if(d.prs){S.prQ=el.value;const r=document.getElementById('pr-erg');if(r)r.innerHTML=prErgHtml();return}
  if(d.such){S.q=el.value;const r=document.getElementById('such-erg');if(r)r.innerHTML=suchErgHtml();return}
+ // Zählfelder der Kasse haben keinen Knopf-Namen, deshalb hier dieselbe Regel wie in rechte.js: nur Berechtigte, nur solange die Kasse offen ist
+ if((d.kg||d.kz||d.kk)&&!rKasse(d))return;
  if(d.kg){const v=VERANST[+d.va],k=KASSE[v];k.gaeste=el.value;const x=document.getElementById('kz-'+d.va+'-abend-erg');if(x&&k.abend)x.innerHTML=ergHtml(kCalc(k.abend),'abend',kSoll(v,'abend'));return}
  if(d.sp&&S.sp){S.sp[d.sp]=el.value;spDraw();return}
  if(d.sptext&&S.sp){S.sp.text=el.value;if(S.sp.ok){S.sp.ok=null;PM[S.sp.i].status='';const st=document.getElementById('sp-st');if(st)st.innerHTML='<span class="chip warn">Geändert, bitte neu freigeben</span>';const b=document.querySelector('[data-act="spok"]');if(b)b.disabled=false}return}

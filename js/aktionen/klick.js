@@ -181,7 +181,9 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='kkeinweg'){const v=d.vn;if(!KKEINE[v])return;(KKEINE[v].ts||[]).forEach(([id,st])=>{const t=A.find(x=>x.id===id);if(t){Object.assign(t,st);logA(t,'Doch eine Kasse')}});delete KKEINE[v];S.kasse=v;toast('Jetzt die Kasse abrechnen.');render()}
  else if(act==='kaus'){const kk=KASSE[VERANST[+d.va]][d.ks],g=id=>(document.getElementById('k-'+d.ks+'-'+id).value||'').trim(),p=g('ap'),c=Math.round((+g('ab')||0)*100);
   if(!p||c<=0){toast('Bitte eintragen, wofür und wie viel.');return}kk.aus.push({p,c,beleg:g('ag')});render()}
- else if(act==='kausdel'){const L=KASSE[VERANST[+d.va]][d.ks].aus,x=L[+d.j];if(x)wegUndo(L,d.j,'Ausgabe aus der Kasse entfernt: '+x.p)}
+ else if(act==='kausdel'){const k=KASSE[VERANST[+d.va]],L=k[d.ks].aus,j=+d.j,x=L[j];if(!x)return;const nm='Ausgabe aus der Kasse entfernt: '+x.p;L.splice(j,1);
+  // Rückgängig nur, solange die Kasse offen ist: Eine abgeschlossene Abrechnung ändert sich nicht mehr (Stresstest B03, 28.12.2026)
+  merke(nm,()=>{if(k.fertig){toast('Diese Kasse ist inzwischen abgeschlossen. Bitte zuerst wieder öffnen.');return false}if(!L.includes(x))L.splice(Math.min(j,L.length),0,x);return true},()=>L.includes(x)?'da':'weg');toastUndo(nm+'.');render()}
  else if(act==='ppok'){if(!darfIn('fi')){toast('PayPal-Auszahlungen vermerkt nur Finanzen.');return}const v=VERANST[+d.va],w=id=>(document.getElementById(id+d.va)||{}).value||'',geb=Math.round((+w('pp-')||0)*100),istS=w('pp-ist-'),am=w('pp-am-');
   if(istS===''||!am){toast('Bitte eintragen, wie viel auf dem Konto angekommen ist und wann (Kontoauszug).');return}
   // Prüfbericht F7: keine negative Gebühr, keine Auszahlung in der Zukunft
