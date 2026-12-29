@@ -13,12 +13,20 @@ const PHI=[];
 function phImg(i){if(PHI[i])return PHI[i];const c=document.createElement('canvas');c.width=1200;c.height=900;const g=c.getContext('2d'),f=[['#3a2618','#e63323','#f2b134'],['#20384a','#7aa6c2','#f4ecdf'],['#2f4a1f','#9cc069','#f2b134']][i%3];
  const gr=g.createLinearGradient(0,0,1200,900);gr.addColorStop(0,f[0]);gr.addColorStop(1,f[1]);g.fillStyle=gr;g.fillRect(0,0,1200,900);
  g.fillStyle=f[2];g.globalAlpha=.35;for(let k=0;k<7;k++){g.beginPath();g.arc(150+k*160,450+Math.sin(k+i)*200,60+((k*37+i*11)%90),0,7);g.fill()}g.globalAlpha=1;
- g.fillStyle='rgba(255,255,255,.9)';g.font='600 46px system-ui,Arial';g.textAlign='center';g.fillText('Bild aus der Einreichung',600,460);PHI[i]=c;return c}
-function spInit(i){const p=PM[i];S.sp={i,fmt:S.sp?S.sp.fmt:'post',stil:S.sp?S.sp.stil:'rot',logo:S.sp?S.sp.logo:'rot',titel:p.titel,zeile:p.datum+' · '+p.zeit,ort:p.ort,hinweis:p.hinweis,upl:null,text:'',var:0,ki:false,ok:null}}
+ g.fillStyle='rgba(255,255,255,.9)';g.font='600 46px system-ui,Arial';g.textAlign='center';g.fillText(i===3?'Noch kein Foto':'Bild aus der Einreichung',600,460);PHI[i]=c;return c}
+// Jede kommende öffentliche Veranstaltung steht von selbst im Pressematerial (Özkan 29.12.2026: neu angelegte fehlten). Angaben, Text und Foto kommen aus dem Termin und aus „Für die Webseite“.
+// PM wird nur hinten ergänzt, weil S.sp und das KI-Protokoll sich die Stelle in der Liste merken
+const SP_FOTO={};
+function spFoto(src){if(!SP_FOTO[src]){const im=new Image();im.onload=()=>spDraw();im.src=src;SP_FOTO[src]=im}return SP_FOTO[src]}
+function pmSync(){E.forEach(e=>{if(e.cal!=='va'||e.weg)return;const v=vaId(e);let p=PM.find(x=>x.va===v);if(p&&!p.auto||!p&&!evKommt(e))return;if(!p)PM.push(p={va:v,auto:true,status:''});
+  const w=webWb(e);Object.assign(p,{titel:e.t,datum:TAGE[(new Date(e.d+'T12:00:00').getDay()+6)%7]+' '+fdJ(e.d),zeit:e.von?zeitE(e)+' Uhr':'',ort:e.o?'ZK Hochfeld, '+e.o:'',hinweis:w.ein||'',text:w.txt||'',bildnw:w.foto?w.bn||'':'',foto:w.foto||'',rechte:!!w.foto&&w.recht,img:3,quelle:'aus dem Kalender'})})}
+const pmTag=x=>VA_NR[x.va]?VA_NR[x.va].d:'';
+const pmFuer=e=>{if(!e||e.cal!=='va')return -1;pmSync();const v=vaId(e);return PM.findIndex(x=>x.va===v)};
+function spInit(i){const p=PM[i];S.sp={i,fmt:S.sp?S.sp.fmt:'post',stil:S.sp?S.sp.stil:'rot',logo:S.sp?S.sp.logo:'rot',titel:p.titel,zeile:[p.datum,p.zeit].filter(Boolean).join(' · '),ort:p.ort,hinweis:p.hinweis,upl:null,text:'',var:0,ki:false,ok:null}}
 function spWrap(g,t,maxW){const w=t.split(' '),l=[];let cur='';w.forEach(x=>{const tt=cur?cur+' '+x:x;if(g.measureText(tt).width>maxW&&cur){l.push(cur);cur=x}else cur=tt});if(cur)l.push(cur);return l}
 function spCover(g,img,x,y,w,h){const iw=img.width,ih=img.height,s=Math.max(w/iw,h/ih),sw=w/s,sh=h/s;g.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h)}
 function spDraw(){const cv=document.getElementById('spc');if(!cv||!S.sp)return;const sp=S.sp,F=SPF[sp.fmt],st=SPS[sp.stil],p=PM[sp.i];cv.setAttribute('aria-label','Vorschau des Sharepics: '+sp.titel+', '+sp.zeile);cv.width=F.w;cv.height=F.h;const g=cv.getContext('2d');
- g.fillStyle=st.bg;g.fillRect(0,0,F.w,F.h);const img=sp.upl||phImg(p.img);
+ g.fillStyle=st.bg;g.fillRect(0,0,F.w,F.h);const ft=p.foto&&spFoto(p.foto),img=sp.upl||(ft&&ft.complete&&ft.naturalWidth?ft:phImg(p.img));
  let ix=0,iy=0,iw=F.w,ih=Math.round(F.h*(sp.fmt==='story'?.52:.56)),tx=64,ty=ih+70,tw=F.w-128;
  if(sp.fmt==='quer'){iw=Math.round(F.w*.5);ih=F.h;tx=iw+48;ty=90;tw=F.w-iw-96}
  spCover(g,img,ix,iy,iw,ih);
@@ -38,16 +46,19 @@ function spBlock(g,sp,st,F,tx,ty,tw,k,draw){g.textAlign='left';let y=ty,fs=(sp.f
  if(sp.ort){g.font='500 '+m+'px system-ui,Arial';spWrap(g,sp.ort,tw).forEach(l=>{y+=m;if(draw)g.fillText(l,tx,y);y+=10})}
  if(sp.hinweis){y+=16;g.font='700 '+(m-4)+'px system-ui,Arial';const hw=Math.min(g.measureText(sp.hinweis).width+36,tw);if(draw){g.fillStyle=st.ak;g.fillRect(tx,y,hw,m+18);g.fillStyle=sp.stil==='rot'?'#e63323':'#fff';g.fillText(sp.hinweis,tx+18,y+m+2)}y+=m+18}
  return y}
-function spTexte(p,v){const kurz=p.text.split('. ')[0].replace(/\.$/,'')+'.';
+function spTexte(p,v){const kurz=p.text?p.text.split('. ')[0].replace(/\.$/,'')+'.':'';
  const anf=['Save the date!','Kommt vorbei!','Wir freuen uns auf euch!'][v%3];
- return anf+'\n\n'+(S.sp.titel||p.titel)+'\n'+(S.sp.zeile||p.datum+', '+p.zeit)+'\n'+(S.sp.ort||p.ort)+(S.sp.hinweis?'\n'+S.sp.hinweis:'')+'\n\n'+kurz+(v%2?'\n\nAlle Infos auf zkhochfeld.de':'')+'\n\n#Hochfeld #Duisburg #ZKHochfeld'}
+ return anf+'\n\n'+(S.sp.titel||p.titel)+'\n'+(S.sp.zeile||[p.datum,p.zeit].filter(Boolean).join(', '))+'\n'+(S.sp.ort||p.ort)+(S.sp.hinweis?'\n'+S.sp.hinweis:'')+(kurz?'\n\n'+kurz:'')+(v%2?'\n\nAlle Infos auf zkhochfeld.de':'')+'\n\n#Hochfeld #Duisburg #ZKHochfeld'}
 // Reiter „Sharepics“ im Bereich Veranstaltungen, nur für die WZ-Liste (kein eigener Menüpunkt mehr)
-function presseHtml(){const me=S.me;if(!S.sp)spInit(0);const sp=S.sp,p=PM[sp.i];
+// e = Veranstaltung der Aufgabe: Sie steht oben und ist beim Öffnen schon ausgewählt. Ohne e (Reiter „Sharepics“) bleibt die letzte Auswahl
+function presseHtml(e){pmSync();const eig=pmFuer(e);if(eig>=0&&S.spA!==S.a){if(!S.sp||S.sp.i!==eig)spInit(eig)}S.spA=eig>=0?S.a:null;if(!S.sp)spInit(0);const sp=S.sp,p=PM[sp.i],ohne=p.auto&&!p.foto,
+  L=PM.map((x,i)=>({x,i})).filter(o=>o.i===sp.i||!(VA_NR[o.x.va]&&VA_NR[o.x.va].weg)).sort((a,b)=>(b.i===eig)-(a.i===eig)||pmTag(a.x).localeCompare(pmTag(b.x)));
  let h='<p class="sub">Pressematerial und Sharepics: Bilder und Texte zu den Veranstaltungen. Die Künstler*innen schicken sie per Mail, ihr ladet sie beim Termin unter „Für die Webseite“ hoch. Daraus entstehen Sharepics. Die KI schlägt einen Text vor, ein Mensch entscheidet.</p>';
- h+='<h2>Pressematerial</h2><section class="panel"><ul class="list">'+PM.map((x,i)=>'<li class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0;flex:1"><strong>'+esc(x.titel)+'</strong> <span class="muted">· '+esc(x.datum)+'</span><br><span class="muted" style="font-size:.8125rem">'+esc(x.quelle)+' · '+esc(x.bildnw)+'</span><br>'+
-  (x.rechte?'<span class="chip ok">Bildrechte bestätigt</span>':'<span class="chip crit">Bildrechte nicht bestätigt</span>')+(x.status?' <span class="chip ok">'+esc(x.status)+'</span>':'')+'</div><button class="small'+(i===sp.i?' primary':'')+'" data-act="spwahl" data-i="'+i+'">'+(i===sp.i?'Ausgewählt':'Sharepic machen')+'</button></li>').join('')+'</ul></section>';
+ h+='<h2>Pressematerial</h2><section class="panel"><ul class="list">'+L.map(({x,i})=>'<li class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0;flex:1"><strong>'+esc(x.titel)+'</strong> <span class="muted">· '+esc(x.datum)+'</span><br><span class="muted" style="font-size:.8125rem">'+esc([x.quelle,x.bildnw].filter(Boolean).join(' · '))+'</span><br>'+
+  (x.auto&&!x.foto?'<span class="chip">Noch kein Foto</span>':x.rechte?'<span class="chip ok">Bildrechte bestätigt</span>':'<span class="chip crit">Bildrechte nicht bestätigt</span>')+(x.status?' <span class="chip ok">'+esc(x.status)+'</span>':'')+'</div><button class="small'+(i===sp.i?' primary':'')+'" data-act="spwahl" data-i="'+i+'">'+(i===sp.i?'Ausgewählt':'Sharepic machen')+'</button></li>').join('')+'</ul></section>';
  h+='<h2>Sharepic: '+esc(p.titel)+'</h2>';
- if(!p.rechte)h+='<div class="box crit"><p><strong>Bildrechte fehlen.</strong> Dieses Bild bitte erst nutzen, wenn die Band oder die Fotografin bestätigt hat, dass wir es verwenden dürfen. Bis dahin ein eigenes Bild hochladen.</p></div>';
+ if(ohne)h+='<div class="box"><p><strong>Noch kein Foto.</strong> Lade unten ein eigenes Bild hoch oder beim Termin unter „Für die Webseite“ ein Foto mit geklärten Bildrechten.</p></div>';
+ else if(!p.rechte)h+='<div class="box crit"><p><strong>Bildrechte fehlen.</strong> Dieses Bild bitte erst nutzen, wenn die Band oder die Fotografin bestätigt hat, dass wir es verwenden dürfen. Bis dahin ein eigenes Bild hochladen.</p></div>';
  h+='<div class="grid-sp"><section class="panel"><form data-form="sp">'+
   '<label>Format<select data-sp="fmt">'+Object.keys(SPF).map(k=>'<option value="'+k+'"'+(k===sp.fmt?' selected':'')+'>'+SPF[k].n+'</option>').join('')+'</select></label>'+
   '<label>Farbe<select data-sp="stil">'+Object.keys(SPS).map(k=>'<option value="'+k+'"'+(k===sp.stil?' selected':'')+'>'+SPS[k].n+'</option>').join('')+'</select></label>'+
@@ -59,7 +70,7 @@ function presseHtml(){const me=S.me;if(!S.sp)spInit(0);const sp=S.sp,p=PM[sp.i];
   '<label>Eigenes Bild statt des eingereichten<input type="file" accept="image/jpeg,image/png" data-spfile="1"></label>'+
   '<p class="muted" style="font-size:.8125rem;margin:0">Das Bild bleibt auf diesem Gerät, es wird nirgends hochgeladen.</p></form></section>'+
   '<section class="panel"><canvas id="spc" class="spc" role="img" aria-label="Vorschau des Sharepics: '+esc(sp.titel)+', '+esc(sp.zeile)+'"></canvas>'+
-  '<div class="row" style="margin-top:10px"><button class="primary" data-act="spdl"'+(!p.rechte&&!sp.upl?' disabled aria-describedby="sp-grund"':'')+'>Als PNG herunterladen</button>'+(!p.rechte&&!sp.upl?'<span id="sp-grund" class="muted" style="font-size:.8125rem;flex-basis:100%">Erst Bildrechte klären oder eigenes Bild nehmen.</span>':'')+'</div>'+
+  '<div class="row" style="margin-top:10px"><button class="primary" data-act="spdl"'+(!p.rechte&&!sp.upl?' disabled aria-describedby="sp-grund"':'')+'>Als PNG herunterladen</button>'+(!p.rechte&&!sp.upl?'<span id="sp-grund" class="muted" style="font-size:.8125rem;flex-basis:100%">'+(ohne?'Erst ein Bild hochladen.':'Erst Bildrechte klären oder eigenes Bild nehmen.')+'</span>':'')+'</div>'+
   '<p class="muted" style="font-size:.8125rem">Weiterbearbeiten in Canva: PNG herunterladen und im Team-Konto hochladen. <span class="nurentw">Nur im Entwurf</span> Statt Bricolage Grotesk steht hier eine Systemschrift.</p></section></div>';
  h+='<h2>Text für den Post</h2><section class="panel">'+
   // Textfeld immer da: selbst schreiben oder Vorschlag der KI holen (Wunsch Oezkan 07.12.2026)
