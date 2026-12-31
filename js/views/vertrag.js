@@ -19,7 +19,7 @@ function phWerte(e,d){const n=x=>x===''||x==null?'':zahl(x),dd=x=>x?x.slice(8)+'
   'Eintritt AK':n(d.preis),'Eintritt ermäßigt':n(d.erm),'Vorverkauf':d.vvk?'ja':'nein','Eintritt VVK':d.vvk?n(d.vvkPreis):'–','VVK-Kontingent':d.vvk?d.vvkKont:'–',
   'Gage-Art':DTYP[d.dtyp],'Gage':n(d.gage),'Garantie':n(d.sockel),'Prozente Band':d.pBand,'Abzugskosten':n(d.kosten),'Gage-Regel':gageRegel(d),'Gage-Bemerkung':d.gtext,'Reisekosten':n(d.reise||'0'),
   'Reisekosten-Regel':d.rkart==='inkl'?'Reise- und Fahrtkosten sind mit der Gage abgegolten':d.rkart==='beleg'?'Reise- und Fahrtkosten werden nach Beleg erstattet, höchstens '+n(d.reise||'0')+' €':'Reise- und Fahrtkosten: Pauschale '+n(d.reise||'0')+' €',
-  'Vertreten durch':d.vertr||d.ansprech,'Verein vertreten durch':VEREIN.vertreten,'Umsatzsteuer':{id:'umsatzsteuerpflichtig, Rechnung mit Umsatzsteuer',klein:'Kleinunternehmer*in nach § 19 UStG, Rechnung ohne Umsatzsteuer',privat:'Privatperson, keine Umsatzsteuer'}[d.ust]||'',
+  'Vertreten durch':d.vertr||d.ansprech,'Verein vertreten durch':VEREIN.vertreten,...(d.art==='band'?{'GEMA':(VD[vaId(e)]||{}).gema?'ja':'nein'}:{}),'Umsatzsteuer':{id:'umsatzsteuerpflichtig, Rechnung mit Umsatzsteuer',klein:'Kleinunternehmer*in nach § 19 UStG, Rechnung ohne Umsatzsteuer',privat:'Privatperson, keine Umsatzsteuer'}[d.ust]||'',
   'Gage und Umsatzsteuer':d.dtyp==='ohne'?'':d.brutto==='netto'?'Die Gage ist ein Nettobetrag, die gesetzliche Umsatzsteuer kommt hinzu.':'Die Gage ist ein Bruttobetrag, eine etwaige Umsatzsteuer ist darin enthalten.',
   'Zahlung':d.dtyp==='ohne'?'':d.zweg==='bar'?'Die Gage wird am Abend nach dem Auftritt bar gegen Quittung gezahlt.':'Die Künstler*in stellt eine Rechnung. Der Veranstalter zahlt innerhalb von 14 Tagen nach Eingang der Rechnung an {{Kontoinhaber*in}}, IBAN {{IBAN}}.',
   'Kontoinhaber*in':d.kinh,'IBAN':d.iban,'Vorschuss':+d.vorsch?'Ein Vorschuss von '+n(d.vorsch)+' € '+(d.vsdat?'wurde am '+dd(d.vsdat)+' gezahlt':'wird vor dem Auftritt gezahlt')+' und mit der Gage verrechnet.':'',
@@ -39,7 +39,7 @@ function vtFass(e,d){if(!d.fass){d.fass=[];if(d.vstat==='unterschrieben')vtSnap(
 // V-01 (23.12.2026): eine leere oder fast leere Vorlage nicht speichern und nicht als unterschrieben einfrieren
 const VT_MIN=200,vtLeer=t=>String(t||'').trim().length<VT_MIN;
 function vtSnap(e,d,am,von){const k=(S.view==='vertrag'&&S.ev===e.i&&S.vo)||vtStd(d),vo=VORL[k],w=JSON.parse(JSON.stringify(phWerte(e,d))),L=(d.fass=d.fass||[])[d.fass.length-1];
- if(L&&L.k===k&&L.t===vo.t&&JSON.stringify(L.w)===JSON.stringify(w))return L;const f={nr:d.fass.length+1,am:am||HEUTE,von:von===undefined?S.me:von,k,n:vo.n,t:vo.t,w};d.fass.push(f);return f}
+ if(L&&L.k===k&&L.t===vo.t&&JSON.stringify(L.w)===JSON.stringify(w))return L;const f={nr:d.fass.length+1,am:am||HEUTE,von:von===undefined?S.me:von,k,n:vo.n,t:vo.t,tt:vtSatz(vo.t,w),w};d.fass.push(f);return f}
 function vtAend(e,d){const F=vtFass(e,d),f=F[F.length-1];if(!f)return [];const w=phWerte(e,d),k=(S.view==='vertrag'&&S.ev===e.i&&S.vo)||vtStd(d);
  const a=[...new Set(Object.keys(w).concat(Object.keys(f.w)))].filter(p=>String(w[p]==null?'':w[p])!==String(f.w[p]==null?'':f.w[p]));
  if(k!==f.k)a.push('Vorlage');else if(VORL[k]&&VORL[k].t!==f.t)a.push('Vertragstext');return a}
@@ -48,9 +48,13 @@ function vtFassHtml(e,d){const F=vtFass(e,d);if(!F.length)return '';const a=d.vs
  return (a.length?'<div class="box crit" style="margin:0 0 10px"><p style="margin:0"><strong>Seit der Unterschrift geändert:</strong> '+esc(a.join(', '))+'.</p><p style="margin:4px 0 0">Das wird <strong>Fassung '+(L.nr+1)+'</strong>. Bitte den Vertrag neu erzeugen, verschicken und neu unterschreiben lassen (Stand auf „verschickt“, dann wieder „unterschrieben“). Fassung '+L.nr+' bleibt gespeichert.</p></div>':'')+
   '<p class="muted" style="font-size:.8125rem;margin:0 0 8px">Eingefroren: '+F.map(f=>'Fassung '+f.nr+' unterschrieben am '+fd(f.am)+(f.von?' (eingetragen von '+esc(pn(f.von))+')':'')+' <button class="small" data-act="vfass" data-ev="'+e.i+'" data-n="'+f.nr+'">Ansehen</button>').join(' · ')+'</p>'}
 function vtStd(d){return d.art==='miete'?(d.mart==='ohne'?'nutzung':d.mart==='proz'?'miete_proz':'miete_fest'):d.art==='koop'?'koop':d.dtyp==='tuer'?'eintritt':'band'}
-// Leere Angaben als ganze Sätze (Özkan 31.12.2026). Gilt für alle Vorlagen, unterschriebene Fassungen bleiben, wie sie sind.
+// Leere Angaben als ganze Sätze (Özkan 31.12.2026). Gilt für alle Vorlagen. Unterschriebene Fassungen behalten den Text, der beim Unterschreiben dastand (tt).
+const VT_OHNE_GEMA='Nach Angabe der Künstler*in wird keine Musik gespielt, die von der GEMA vertreten wird. Wird Musik gespielt, bestätigt sie das spätestens 7 Kalendertage vor dem Auftritt mit einer vollständigen Liste der Stücke (Titel, Komponist*innen, Texter*innen).';
 function vtSatz(t,w){const e=w['Eintritt ermäßigt'];if(!e)t=t.replace(/, ermäßigt \{\{Eintritt ermäßigt\}\} €| \(ermäßigt \{\{Eintritt ermäßigt\}\} €\)/g,'');else if(/^0([.,]0+)?$/.test(e))t=t.replace(/ermäßigt \{\{Eintritt ermäßigt\}\} €/g,'ermäßigt frei');
  if(w['Vorverkauf']==='nein')t=t.replace(/Vorverkauf: \{\{Vorverkauf\}\}( \([^)]*\))?\./g,'Einen Vorverkauf gibt es nicht.');
+ if(w['Catering']===CATB.wir)t=t.replace(/Catering: \{\{Catering\}\}\./g,'Der Veranstalter stellt Essen und Getränke.');
+ // Ohne Haken „GEMA-pflichtig“ sagt § 6 dasselbe wie die App (Özkan 01.01.2027)
+ if(w['GEMA']==='nein')t=t.replace(/(§ \d+ GEMA\n)Der Veranstalter meldet[^\n]*/,(m,a)=>a+VT_OHNE_GEMA).replace(/Setlist: Die Band gibt[^\n]*\nGEMA: Der Verein meldet[^\n]*/,()=>'GEMA: '+VT_OHNE_GEMA);
  return w['Unterkunft Bemerkung']==='–'?t.replace(/Übernachtung: \{\{Unterkunft\}\}( \([^)]*\))?\./g,'Eine Übernachtung ist nicht vereinbart.'):t}
 function vtFehlt(e,d){const w=phWerte(e,d),f=[];vtSatz(VORL[vtStd(d)].t,w).replace(/\{\{([^}]+)\}\}/g,(m,p)=>w[p]&&/\{\{/.test(w[p])?w[p]:m).replace(/\{\{([^}]+)\}\}/g,(m,p)=>{const x=w[p];if((x===undefined||x==='')&&!VT_FREI.includes(p)&&!f.includes(p))f.push(p);return m});return f}
 // Deal-Seite gegliedert: Abschnitte zum Aufklappen mit Kurzinfo. Offen bleibt, wo für den Vertrag noch etwas fehlt; für Finanzen ist alles offen (Rechenschaft); Zahlung und Steuer (Finanzen) und Vertrag sind nie zugeklappt.
@@ -72,7 +76,8 @@ const VT_VER={'Verein vertreten durch':'ve-v','Verein Anschrift':'ve-a','Verein 
 const VT_FELD={'Einlass':'einlass','Ende':'ende','Veranstaltungs-Typ':'vtyp','Eintreffen':'eintr','Spieldauer':'dauer','Tech-Rider bis':'riderBis','Band':'partner','Name':'partner','Straße':'str','PLZ / Ort':'ort','Vertreten durch':'vertr',
  'Eintritt AK':'preis','Eintritt ermäßigt':'erm','Eintritt VVK':'vvkPreis','VVK-Kontingent':'vvkKont','Gage':'gage','Garantie':'sockel','Prozente Band':'pBand','Abzugskosten':'kosten','Ansprechperson am Abend':'abendAp','Unterkunft Bemerkung':'unterkBem',
  'Besetzung':'besetz','Mietzeit von':'mStart','Mietzeit bis':'mEnde','Raummiete':'miete','Prozente Verein':'pVer','MwSt-Satz':'mw','Kontoinhaber*in':'kinh','IBAN':'iban','Umsatzsteuer':'ust','Auslagen bei Ausfall':'ausfall'};
-function vtFehltKn(e,L){return L.map(p=>'<button type="button" class="small vt-f" data-act="vtfeld" data-ev="'+e.i+'" data-p="'+esc(p)+'" aria-label="'+esc(p)+' fehlt im Vertrag, zum Feld">'+esc(p)+'</button>').join(' ')}
+const vtName=p=>p==='Verein vertreten durch'?'Wer unterschreibt für den SGDV?':p;
+function vtFehltKn(e,L){return L.map(p=>'<button type="button" class="small vt-f" data-act="vtfeld" data-ev="'+e.i+'" data-p="'+esc(p)+'" aria-label="'+esc(vtName(p))+' fehlt im Vertrag, zum Feld">'+esc(vtName(p))+'</button>').join(' ')}
 // Deal-Seite (Özkan, 28.12.2026): oben nur die Anzahl, zugeklappt dazu die Namen, aufgeklappt ist das fehlende Feld selbst markiert
 function vtFehltHtml(L){return L.length?' <span class="chip warn">'+(L.length===1?'1 Angabe fehlt':L.length+' Angaben fehlen')+' im Vertrag</span>':''}
 function vtMark(body,L){L.forEach(p=>{const k=VT_FELD[p];if(k)body=body.replace(new RegExp('(<label[^>]*>)([^<]*)(<(?:input|select|textarea) )(data-dl="'+k+'")'),(m,a,t,f,d)=>a+'<span>'+t.trim()+'<span class="vt-h"> · fehlt im Vertrag</span></span>'+f+'class="vt-l" '+d)});return body}
@@ -86,9 +91,9 @@ function dGliedern(h,e,d){const f=vtFehlt(e,d),st=S.dealAuf||{},fi=darfIn('fi');
   const key=e.i+'|'+t,n=L.length,auf=st[key]!==undefined?st[key]:fi||n>0,info=dSekInfo(t,body);
   return '<details class="panel" data-dealauf="'+esc(key)+'"'+(auf?' open':'')+'><summary style="cursor:pointer"><strong>'+t+'</strong>'+rest+vtFehltHtml(L)+
    (info?'<div class="muted" style="font-size:.8125rem;margin-top:2px">'+info+'</div>':'')+(n?'<div class="vt-z">Es fehlt: '+esc(L.join(', '))+'</div>':'')+'</summary><div style="margin-top:10px">'+vtMark(body,L)+'</div></details>'})}
-function vVertrag(){const e=E[S.ev];if(!e||!canDeal(e))return vStart();const d=dl(e),fz=S.vfass&&S.vfass.ev===e.i&&vtFass(e,d).find(f=>f.nr===S.vfass.n),w=fz?fz.w:phWerte(e,d),k=fz?fz.k:S.vo||vtStd(d),vo=fz?{n:fz.n,t:fz.t}:VORL[k];
+function vVertrag(){const e=E[S.ev];if(!e||!canDeal(e))return vStart();const d=dl(e),fz=S.vfass&&S.vfass.ev===e.i&&vtFass(e,d).find(f=>f.nr===S.vfass.n),w=fz?fz.w:phWerte(e,d),k=fz?fz.k:S.vo||vtStd(d),vo=fz?{n:fz.n,t:fz.tt||fz.t}:VORL[k];
  let fehlt=0;const FN=[],FREI=VT_FREI,L='\u0001';
- const txt=esc((fz?vo.t:vtSatz(vo.t,w)).replace(/\{\{([^}]+)\}\}/g,(m,p)=>w[p]&&/\{\{/.test(w[p])?w[p]:m)).replace(/\{\{([^}]+)\}\}/g,(m,p)=>{const x=w[p];if(x===undefined||x===''){if(FREI.includes(p))return L;if(!FN.includes(p)){FN.push(p);fehlt++}return '<mark class="fehlt">['+esc(p)+' fehlt]</mark>'}return '<b>'+esc(x)+'</b>'})
+ const txt=esc((fz?vo.t:vtSatz(vo.t,w)).replace(/\{\{([^}]+)\}\}/g,(m,p)=>w[p]&&/\{\{/.test(w[p])?w[p]:m)).replace(/\{\{([^}]+)\}\}/g,(m,p)=>{const x=w[p];if(x===undefined||x===''){if(FREI.includes(p))return L;if(!FN.includes(p)){FN.push(p);fehlt++}return '<mark class="fehlt">['+esc(vtName(p))+' fehlt]</mark>'}return '<b>'+esc(x)+'</b>'})
   .replace(new RegExp(', '+L,'g'),'').replace(new RegExp(L+', ','g'),'').replace(new RegExp(' ?'+L,'g'),'');
  // Schluss zusammenhalten: letzter Paragraf + Ort/Datum + Unterschriften nie getrennt (sonst rutschen die Unterschriften allein auf Seite 2)
  const iU=txt.indexOf('___'),iP=iU<0?-1:txt.lastIndexOf('\n§ ',iU),iA=iU<0?-1:txt.lastIndexOf('\n\n',iU-3),iS=iP>=0?iP+1:iA>=0?iA+2:-1;

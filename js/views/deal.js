@@ -8,7 +8,7 @@ const DTYP={fest:'Festgage',garantie:'Garantie + Beteiligung',tuer:'Türdeal (Ba
 const VSTAT={keiner:'noch keiner',entwurf:'Entwurf',verschickt:'verschickt',unterschrieben:'unterschrieben'};
 const MART={fest:'Feste Miete',proz:'Prozente vom Eintritt',ohne:'Ohne Miete (kostenlos)'};
 const UNTERK={keine:'keine',hotel:'Hotel',penn:'Pennplatz / privat'};
-const CATB={nein:'kein Catering',wir:'wir kochen (Wareneinsatz)',pauschale:'Pauschale / Buyout'};
+const CATB={nein:'kein Catering',wir:'wir kochen selbst',pauschale:'Pauschale / Buyout'};
 // Auftrittsvertrag nach Mustervertrag: Steuer, Zahlung, Reisekosten, Fotos
 const USTB={'':'– noch klären –',id:'stellt Rechnung mit USt',klein:'Kleinunternehmer*in, ohne USt',privat:'privat, ohne USt'};
 const BRUT={brutto:'brutto (USt ist drin)',netto:'netto (USt kommt dazu)'};
