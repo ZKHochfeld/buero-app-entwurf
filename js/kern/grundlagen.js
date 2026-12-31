@@ -222,8 +222,10 @@ const aZustL=l=>Object.assign(()=>l.map(x=>aZust(x)()).join('#'),{xs:l});
 const aStand=x=>({anf:x.anf,nein:x.nein,fs:x.fs,p:x.p,z:x.z,ext:x.ext,ueb:x.ueb,abg:x.abg,done:x.done?Object.assign({},x.done):x.done});
 // Hinweise an abgelöste Personen (Befund 76): eine Liste, damit die nächste Übernahme den Hinweis der vorigen Person nicht überschreibt. Je Person zählt der neueste
 let uebNr=0;function uebNeu(a,u){a.ueb=(a.ueb||[]).filter(x=>x.von!==u.von).concat(Object.assign({nr:++uebNr,am:now()},u))}
+// Anfrage statt einer anderen Person zurückgenommen: Die bisherige Person erfährt, dass sie wieder eingeplant ist
+function anfZurueck(a,p){if(p&&p!==S.me)uebNeu(a,{von:p,durch:S.me,zurueck:true,anfrage:true})}
 function uebText(a,u){const e=isEinsatz(a),w=a.t+(e?' ('+fd(a.datum)+', '+a.von+'–'+a.bis+')':'');
- if(u.zurueck)return pn(u.durch)+' hat die Übernahme zurückgenommen. '+(e?'Du bist wieder eingeplant: ':'Die Aufgabe liegt wieder bei dir: ')+w+'.';
+ if(u.zurueck)return pn(u.durch)+' hat die '+(u.anfrage?'Anfrage':'Übernahme')+' zurückgenommen. '+(e?'Du bist wieder eingeplant: ':'Die Aufgabe liegt wieder bei dir: ')+w+'.';
  if(u.anfrage)return pn(u.durch)+' hat statt dir '+u.anN+' angefragt: '+a.t+' ('+fd(a.datum)+'). Du bist dort nicht mehr eingeplant.';
  return e?pn(u.an)+' hat deinen Einsatz übernommen: '+w+'. Du bist dort nicht mehr eingeplant.':pn(u.an)+' hat deine Aufgabe übernommen: '+a.t}
 function aZurueck(x,s,was){Object.assign(x,s);logA(x,'Rückgängig gemacht: '+was)}

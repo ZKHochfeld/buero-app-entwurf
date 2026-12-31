@@ -59,7 +59,7 @@ function invKopfHtml(PR){
   '<p style="margin:0 0 4px"><strong>'+x.m+'</strong> Stück · '+esc(x.o||'Standort offen')+'</p><p style="margin:0 0 4px">Zustand: '+esc(x.zustand||'offen')+(x.st==='reparatur'?' · <span class="chip crit">in Reparatur</span>':'')+'</p>'+
   (x.code?'<p class="muted" style="margin:0 0 4px">Code: '+esc(x.code)+'</p>':'')+
   (vlRaus(x)?'<p style="margin:0 0 4px">Verliehen: '+vlOffen().filter(v=>v.posten.some(p=>p.aid===x.assetId&&!p.zurueck)).map(v=>esc(v.an)+' bis '+fd(v.bis)).join(', ')+'</p>':'')+
-  (x.res&&x.res.length?'<p style="margin:0 0 4px">Reserviert: '+x.res.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(r=>fd(r.d)+' '+esc(vaT(r.z))).join(', ')+'</p>':'<p class="muted" style="margin:0 0 4px">Zurzeit frei.</p>')+
+  (x.res&&x.res.length?'<p style="margin:0 0 4px">Reserviert: '+x.res.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(r=>fd(r.d)+' '+esc(resName(r))).join(', ')+'</p>':'<p class="muted" style="margin:0 0 4px">Zurzeit frei.</p>')+
   '<div class="row" style="margin-top:10px"><label class="btn iv-datei">'+(x.fotoKlein?'Neues Foto':'Foto aufnehmen')+'<input type="file" accept="image/*" capture="environment" data-iinput="foto" data-x="'+x.id+'" class="sr-only"></label>'+
   (PR?'':(x.st!=='reparatur'?'<button type="button" class="primary" data-iact="vlgeben" data-x="'+x.id+'">Verleihen</button>':'')+'<button type="button" data-iact="etikett1" data-x="'+x.id+'">Etikett drucken</button>')+'<button type="button" data-iact="zu">Schließen</button></div></div>'+
   '<div class="iv-qr" title="QR-Code dieses Gegenstands">'+ivQr(ivCodeText(x),x.assetId)+'<span class="muted">'+esc(x.assetId)+'</span></div></div></section>';
@@ -183,7 +183,7 @@ function vlBelegung(x,ab,bis){const L=[];VLG.forEach(v=>{const ende=v.bis<HEUTE?
 function vlBelegtText(x,ab,bis){const b=vlBelegung(x,ab,bis),t=[];
  if(x.st==='reparatur')t.push('in Reparatur');
  b.verl.forEach(o=>t.push((o.m>1||x.m>1?o.m+' verliehen':'verliehen')+' an '+o.v.an+' bis '+fd(o.v.bis)+(o.ueber?' (überfällig, noch nicht zurück)':'')));
- b.res.forEach(r=>t.push('reserviert am '+fd(r.d)+' für '+r.z));return t}
+ b.res.forEach(r=>t.push('reserviert am '+fd(r.d)+(resFremd(r)?'':' für '+vaT(r.z))));return t}
 function vlStatus(v){const z=v.posten.filter(p=>p.zurueck).length;return z===0?'verliehen':z<v.posten.length?'teilweise zurück':'zurück'}
 function vlTage(bis){return Math.round((new Date(bis+'T12:00')-new Date(HEUTE+'T12:00'))/864e5)}
 function vlFristChip(v){if(v.status==='zurück')return '<span class="chip ok">zurück</span>';if(v.ab>HEUTE)return '<span class="chip">ab '+fd(v.ab)+' bis '+fd(v.bis)+'</span>';const t=vlTage(v.bis);

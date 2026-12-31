@@ -94,6 +94,7 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
  else if(d.form==='invneu'){const id=invId++;S.invNeuCode='';INV.push({id,assetId:invNr(id),klasse:val('in-kl'),serie:val('in-sn'),anschaffung:val('in-an'),wert:val('in-wert'),eigentum:val('in-eig'),zustand:'gut',wartung:[],pruefprotokoll:[],korrekturen:[],pr:val('in-pr')||'',code:(val('in-code')||'').trim(),mb:+val('in-mb')||0,k:val('in-k'),n:val('in-n'),m:Math.max(1,+val('in-m')||1),o:val('in-o')||'noch festlegen',res:[]});const na=A.length;pruefAufgaben(true);toast('Ins Inventar aufgenommen. Asset-ID '+invNr(id)+'.'+(A.length>na?' Aufgabe „Prüfung fällig“ für Haus und Technik angelegt.':''));render()}
  else if(d.form==='fintag'){const t=val('ft-d');if(t){S.finTag=t;S.finM={y:+t.slice(0,4),m:+t.slice(5,7)-1}}render()}
  else if(d.form==='beleg'){const x=belLesen(),sum=+x.betrag||0;if(sum<=0){toast('Bitte den Betrag vom Bon eintragen.');return}if(!x.bez){toast('Bitte wählen, womit bezahlt wurde. Eigenes Geld = „Auslage“, dann bekommst du es zurück.');return}if(!(x.empf||'').trim()){toast('Bitte eintragen, bei wem gekauft wurde. Das steht meist oben auf dem Bon.');return}if(x.rdat&&x.rdat>HEUTE){toast('Das Rechnungsdatum liegt nach heute. Bitte prüfen.');return}
+  {const t=x.teile.find(y=>!projTeilOk(y));if(t){toast('Dafür kannst du keinen Beleg mehr einreichen, du bist dort nicht mehr zugeordnet. Bitte neu wählen, wofür es war, oder sprich Finanzen an.');return}}
   if(x.teile.length===1)x.teile[0].b=sum;else{const t=x.teile.reduce((s,y)=>s+(+y.b||0),0);if(Math.abs(t-sum)>0.005){toast('Die Teile ergeben '+eur(t)+', der Bon '+eur(sum)+'. Bitte angleichen.');return}}
   // Nr. 16: gleicher Betrag, gleiches Datum, gleiches Geschäft schon eingereicht? Einmal nachfragen.
   {const du=belGleich({betrag:sum,rdat:x.rdat||HEUTE,empf:x.empf,von:S.me},x.korr?belVon(x.korr):null);
@@ -225,7 +226,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   // 12.12.2026: auch Verliehenes zählt (Verleih-Maske)
   const vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(x,dd):0;if(vl&&am.length+vl>=x.m){S.invMsg='<strong>Verliehen:</strong> '+esc(x.n)+' ist am '+fd(dd)+' '+esc(vlBelegtText(x,dd,dd).join(', ')).replace(/\.?$/,'.');render();return}
   if(x.st==='reparatur'){S.invMsg='<strong>In Reparatur:</strong> '+esc(x.n)+' ist gerade nicht verfügbar.';render();return}
-  if(am.length>=x.m){S.invMsg='<strong>Schon belegt:</strong> '+esc(x.n)+' ist am '+fd(dd)+' reserviert für „'+esc(am[0].z)+'“. Sprich dich mit '+esc(pn(am[0].p))+' ab.';render()}
+  if(am.length>=x.m){S.invMsg='<strong>Schon belegt:</strong> '+esc(x.n)+' ist am '+fd(dd)+' reserviert'+(resFremd(am[0])?'. Bitte sprich das Team an.':' für „'+esc(vaT(am[0].z))+'“. Sprich dich mit '+esc(pn(am[0].p))+' ab.');render()}
   else{const rb=val('iv-rb');x.res.push(Object.assign({d:dd,z,p:S.me},rb&&E[+rb]&&E[+rb].d===dd?{rb:+rb}:{}));S.invMsg='';toast('Reserviert: '+x.n+', '+fd(dd));render()}}
  else if(d.form==='abgeben'&&a)gebAb([a]);
  else if(d.form==='abgebenalle'&&a)gebAb(meineHier(a));
@@ -344,7 +345,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
  else if(d.form==='afres'){const t=A.find(i=>i.id===+d.a),x=INV.find(i=>i.id===+val('ar-x'));if(!t||!x||!t.datum)return;const dd=t.datum;
   if(x.st==='reparatur'){toast(x.n+' ist gerade in Reparatur.');return}x.res=x.res||[];const am=x.res.filter(z=>z.d===dd);
   {const vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(x,dd):0;if(vl&&am.length+vl>=(+x.m||1)){toast((x.n+' ist am '+fd(dd)+' '+vlBelegtText(x,dd,dd).join(', ')).replace(/\.?$/,'.'));return}}
-  if(am.length>=(+x.m||1)){toast(x.n+' ist am '+fd(dd)+' schon reserviert für „'+am[0].z+'“. Sprich dich mit '+pn(am[0].p)+' ab.');return}
+  if(am.length>=(+x.m||1)){toast(x.n+' ist am '+fd(dd)+' schon reserviert'+(resFremd(am[0])?'. Bitte sprich das Team an.':' für „'+vaT(am[0].z)+'“. Sprich dich mit '+pn(am[0].p)+' ab.'));return}
   x.res.push({d:dd,z:t.t,p:S.me});logA(t,'Reserviert: '+x.n);toast('Reserviert: '+x.n+', '+fd(dd)+'. Steht auch im Inventar.');render()}
  else if(d.form==='afzum'){const t=A.find(i=>i.id===+d.a);if(!t)return;const n=(val('az-n')||'').trim(),m=Math.max(1,+val('az-m')||1),bei=val('az-bei');if(!n)return;
   const wof=t.t+(t.datum?' am '+fd(t.datum):'');ZM.push({n,m,bei,va:wof,aufgabe:t.id});

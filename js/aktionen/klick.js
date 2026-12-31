@@ -5,7 +5,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  fragQuelle=Object.assign({},el.dataset);setTimeout(()=>{fragQuelle=null});
  perPfad=!!el.closest('.crumb');const d=el.dataset,act=d.act,a=S.a&&A.find(x=>x.id===S.a);if(act&&act!=='vgneu'&&act!=='vganlegen')S.vgFrage=null;
  {const mf=(d.f||'').match(/^gk(?:del|l)?(\d+)(?:-\d+)?$/);if(act==='form'&&mf)S.gkOffen=+mf[1]}
- if(act==='login'){toastWeg();S.me=d.p;S.stTab=null;S.myAlle=false;verlaufErsetzen=true;if(isMem('fi',d.p))go('bereich',{b:'fi',tab:'cockpit'});else go('start')}
+ if(act==='login'){toastWeg();S.bel=null;S.ekSel=[];S.invMsg='';S.me=d.p;S.stTab=null;S.myAlle=false;verlaufErsetzen=true;if(isMem('fi',d.p))go('bereich',{b:'fi',tab:'cockpit'});else go('start')}
  else if(act==='sttab'){S.stTab=d.t;render()}
  else if(act==='zfauf'){S.zFenster=true;render();verlauf('push');const x=$('.zf-x');if(x)x.focus()}
  else if(act==='zfzu')zfSchliessen()
@@ -154,7 +154,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='bestaetigen'){const m=M.find(x=>x.b===d.b&&x.p===d.p&&x.status==='angefragt');if(m)m.status='aktiv';toast('Bestätigt. In echt bekommt die Person jetzt Zugang zu den geschützten Daten des Bereichs.');render()}
  else if(act==='exta'){const e=EX.find(x=>x.id===+d.x),st=aStand(a),er=ersatzOk(a,e.n+' (extern)');if(!er)return;
   if(er.p)uebNeu(a,{von:er.p,an:'',anN:e.n+' (extern)',durch:S.me,anfrage:true});a.ext=e.id;a.p='';a.z='angefragt';logA(a,e.n+' (extern) per Termineinladung angefragt'+(er.vor?' (statt '+er.vor+', hatte zugesagt)':''));
-  merke(e.n+' (extern) angefragt: „'+a.t+'“'+(er.vor?' (vorher '+er.vor+')':''),()=>aZurueck(a,st,'Anfrage an '+e.n+' zurückgenommen'),aZust(a));toastUndo('Einladung an '+e.n+' vorbereitet.'+(er.p?' '+er.vor+' bekommt einen Hinweis.':''));render()}
+  merke(e.n+' (extern) angefragt: „'+a.t+'“'+(er.vor?' (vorher '+er.vor+')':''),()=>{aZurueck(a,st,'Anfrage an '+e.n+' zurückgenommen');anfZurueck(a,er.p)},aZust(a));toastUndo('Einladung an '+e.n+' vorbereitet.'+(er.p?' '+er.vor+' bekommt einen Hinweis.':''));render()}
  else if(act==='extz'){a.z=d.z;logA(a,(d.z==='zugesagt'?'Zusage':'Absage')+' von '+exN(a.ext)+' eingetragen');toast('Eingetragen.');render()}
  else if(act==='extweg'){logA(a,'Externe Person entfernt: '+exN(a.ext));a.ext=null;a.z='';render()}
  else if(act==='alleext'){a.fach='';render()}
@@ -267,14 +267,14 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='hundo'){const i=HIST.findIndex(h=>h.id===+d.h&&h.p===S.me);if(i<0){toast('Das ist schon rückgängig gemacht.');render();return}const h=HIST[i],zu=undoSperre(h);if(zu){toast(zu);return}
   if(modMitAllem(h.zust)!==h.z0&&!frag('Inzwischen hat jemand daran etwas geändert. Trotzdem rückgängig machen?'))return;
   if(modMitAllem(h.undo)===false)return;HIST.splice(i,1);const tf=$('#toast').contains(document.activeElement);$('#toast').hidden=true;toast('Rückgängig gemacht: '+h.txt);render();if(tf){const m=$('#inhalt');if(m)m.focus({preventScroll:true})}}
- else if(act==='ekok'){const e=EK.find(x=>x.id===+d.e);S.bel={key:'ek'+e.id,ekId:e.id,n:e.n+(e.e?' ('+menge(e.m)+' '+(e.e==='Packung'&&e.m!==1?'Packungen':e.e)+')':e.m>1?' ('+e.m+' Stück)':''),betrag:'',bez:'',datei:'',aufgabe:e.aufgabe||null,teile:[{zweck:e.zweck||'',va:e.va||VERANST[VERANST.length-1],b:''}]};render()}
+ else if(act==='ekok'){const e=EK.find(x=>x.id===+d.e);S.bel={key:'ek'+e.id,ekId:e.id,n:e.n+(e.e?' ('+menge(e.m)+' '+(e.e==='Packung'&&e.m!==1?'Packungen':e.e)+')':e.m>1?' ('+e.m+' Stück)':''),betrag:'',bez:'',datei:'',aufgabe:e.aufgabe||null,teile:[{zweck:e.zweck||'',va:e.va||VERANST[VERANST.length-1],b:'',fest:e.va||''}]};render()}
  else if(act==='eksel0'){S.ekSel=[];render()}
- else if(act==='ekzus'){const es=EK.filter(x=>(S.ekSel||[]).includes(x.id));if(es.length<2)return;const n={};es.forEach(e=>{const k=e.va||VERANST[VERANST.length-1];n[k]=(n[k]||0)+1});const va=Object.keys(n).sort((a,b)=>n[b]-n[a])[0],zw=es.every(e=>(e.zweck||'')===(es[0].zweck||''))?es[0].zweck||'':'';
-  S.bel={key:'ekm',ekIds:es.map(e=>e.id),n:es.map(e=>e.n).join(', '),betrag:'',bez:'',datei:'',aufgabe:null,teile:[{zweck:zw,va,b:''}]};render()}
+ else if(act==='ekzus'){const es=EK.filter(x=>(S.ekSel||[]).includes(x.id)&&rKauf({e:x.id}));if(es.length<2)return;const n={};es.forEach(e=>{const k=e.va||VERANST[VERANST.length-1];n[k]=(n[k]||0)+1});const va=Object.keys(n).sort((a,b)=>n[b]-n[a])[0],zw=es.every(e=>(e.zweck||'')===(es[0].zweck||''))?es[0].zweck||'':'';
+  S.bel={key:'ekm',ekIds:es.map(e=>e.id),n:es.map(e=>e.n).join(', '),betrag:'',bez:'',datei:'',aufgabe:null,teile:[{zweck:zw,va,b:'',fest:va}]};render()}
  else if(act==='eknur'){const i=EK.findIndex(x=>x.id===+d.e);const e=EK[i];EK.splice(i,1);S.bel=null;toast('Abgehakt, ohne Beleg.'+ekZurueck(e));render()}
  else if(act==='belscan'){const x=belLesen();belScan(x);if(!(x.empf||'').trim())x.empf='Großmarkt (Beispiel, vom Bon gelesen)';if(!x.rdat)x.rdat=HEUTE;toast('Bon gelesen: '+x.pos.length+' Posten, '+eur(+x.betrag)+'.');render()}
  else if(act==='belpreis'){const x=belLesen(),s=x.scan[+d.i];if(ZP[s.n])ZP[s.n].preis=s.neu;s.ok=true;toast('Gemerkt: '+s.n+' kostet jetzt '+eur(s.neu)+'.'+(modAus('ft')?'':' Der Foodtruck rechnet ab sofort damit.'));render()}
- else if(act==='belneu'){S.bel={key:'frei',n:'',betrag:'',bez:'',datei:'',teile:[{zweck:zg()==='projekt'?((pp().proj||[])[0]||''):'',va:VERANST[VERANST.length-1],b:''}]};render()}
+ else if(act==='belneu'){S.bel={key:'frei',n:'',betrag:'',bez:'',datei:'',teile:[{zweck:zg()==='projekt'?(projOffen()[0]||''):'',va:VERANST[VERANST.length-1],b:''}]};render()}
  else if(act==='nachreich'){const b=belVon(+d.id);if(!b||(b.von!==S.me&&!darfIn('fi')))return;if(b.datei&&(b.st==='geprüft'||belBuch(b).length)){toast('Die Quittung ist geprüft und bleibt bei der Buchung. Bitte „Korrigieren“ benutzen, dann wird neu geprüft.');return}const inp=document.createElement('input');inp.type='file';inp.accept='image/*,application/pdf';inp.onchange=()=>{const fl=inp.files[0];if(!fl||!dateiOk(fl))return;if(belDateiSetzen(b,fl))toast('Quittung gespeichert: '+fl.name);render()};inp.click()}
  else if(act==='belkorr'){const b=belVon(+d.id);if(b)belKorrStart(b)}
  else if(act==='belrueck'){const b=belVon(+d.id);if(!b||!(b.zuviel>0)||b.rueck||!darfIn('fi'))return;if(!frag('Hat '+pn(b.von)+' die '+cent(b.zuviel)+' wirklich zurückgezahlt?'))return;b.rueck={c:b.zuviel,von:S.me,am:now().slice(0,10)};belNotiz(b,'Zu viel gezahltes Geld zurückbekommen: '+cent(b.rueck.c));toast('Rückzahlung vermerkt.');render()}
@@ -428,7 +428,7 @@ else if(act==='hkproj'){const q=P.find(x=>x.id===d.p),k=fpListe()[+d.k];if(!q||!
   const vorher=t.abg&&t.abg.abs&&!t.p?'abgesagt':t.z;if(!t.p){t.p=S.me;t.abg=null}t.z=d.z;logA(t,vorher==='abgesagt'?'Doch zugesagt (nach Absage)':'Zugesagt');toast('Zugesagt. Danke!');render()}
  else if(act==='anfragen'){const k=einsatzKonflikt(d.p,a,true);if(k){toast(pn(d.p)+' hat zu der Zeit schon einen Einsatz: „'+k.t+'“, '+k.von+'–'+k.bis+'.');return}const mk=mitKonflikt(d.p,a);if(mk&&!frag(pn(d.p)+' hilft zu der Zeit schon mit bei '+eTxt(mk)+'. Trotzdem anfragen?'))return;const st=aStand(a),er=ersatzOk(a,pn(d.p));if(!er)return;
   a.ext=null;a.abg=null;a.p=d.p;a.z='angefragt';if(er.p)uebNeu(a,{von:er.p,an:d.p,anN:pn(d.p),durch:S.me,anfrage:true});logA(a,pn(d.p)+' angefragt'+(er.vor?' (statt '+er.vor+', hatte zugesagt)':''));
-  merke(pn(d.p)+' angefragt: „'+a.t+'“'+(er.vor?' (vorher '+er.vor+')':''),()=>aZurueck(a,st,'Anfrage an '+pn(d.p)+' zurückgenommen'),aZust(a));toastUndo(pn(d.p)+' wurde angefragt und bekommt einen Hinweis.'+(er.p?' '+er.vor+' bekommt auch einen Hinweis.':''));render()}
+  merke(pn(d.p)+' angefragt: „'+a.t+'“'+(er.vor?' (vorher '+er.vor+')':''),()=>{aZurueck(a,st,'Anfrage an '+pn(d.p)+' zurückgenommen');anfZurueck(a,er.p)},aZust(a));toastUndo(pn(d.p)+' wurde angefragt und bekommt einen Hinweis.'+(er.p?' '+er.vor+' bekommt auch einen Hinweis.':''));render()}
  else if(act==='zdel'){const i=V.findIndex(x=>x.id===+d.id);if(i>-1){const v=V[i],txt=v.tag+' '+v.von+'–'+v.bis;V.splice(i,1);
   merke('Zeit entfernt: '+txt,()=>{if(!V.includes(v))V.splice(Math.min(i,V.length),0,v)},()=>V.includes(v)?'da':'weg');toastUndo('Entfernt: '+txt)}render()}
  else if(act==='neueVorlage'){VL.push({id:VL.length+1,b:d.b,name:'Ablauf '+bb(d.b).name,items:[],bst:[]});S.tab='ablaeufe';render()}

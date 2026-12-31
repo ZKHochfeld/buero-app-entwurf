@@ -5,6 +5,8 @@ const rAdm=()=>isAdm(S.me),rPr=()=>wz()&&!modAus('oe'),rTeam=()=>!!S.me&&zg()===
  // Kasse: nur wer sie abrechnen darf, und nur solange sie offen ist. Abgeschlossen heißt gesperrt, auch für Finanzen (erst „wieder öffnen“ mit Grund)
  rKasse=d=>{const v=VERANST[+d.va];return kDarf(v)&&!(KASSE[v]&&KASSE[v].fertig)},rVertrag=()=>{const e=E[S.ev];return !!e&&canDeal(e)},
  rEk=d=>{if(rTeam())return true;const e=EK.find(x=>x.id===+d.e);return zg()==='projekt'&&!!e&&(e.von===S.me||(pp().proj||[]).includes(e.zweck))},
+ // „Gekauft“: Projekt-Honorarkräfte nur bei Sachen, die sie auch sehen
+ rKauf=d=>zg()!=='projekt'||rEk(d),
  rMg=d=>{const m=S.mgEdit&&MG.find(x=>x.id===S.mgEdit);return canSee('mi')&&zg()==='team'&&(wz()||(d.g!=='foerder'&&!(m&&m.g==='foerder')))};
 // Abläufe: Team überall, Thekenkräfte nur in ihrem Bereich. Übernehmen und Kommentieren: Team alles außer Aufgaben aus geschützten Bereichen, zu denen man nicht gehört, Thekenkräfte ihren Bereich, Honorarkräfte ihre Projektaufgaben
 const rAbl=b=>rTeam()||(b==='bg'&&barTheke()),
@@ -14,7 +16,7 @@ const rHier=()=>rAufg(A.find(x=>x.id===S.a)),rId=d=>rAufg(A.find(x=>x.id===+d.id
 const RECHT_ACT={pack:d=>{const h=A.find(x=>x.id===S.a),z=d.pa?A.find(x=>x.id===+d.pa):h;return rAufg(z)||(!!h&&!!z&&h.parent===z.id&&(h.p===S.me||(h.mit||[]).includes(S.me)))},extrow:d=>rTeam()&&rId(d),ks:rHier,extweg:rHier,anfragen:rHier,extz:d=>d.id?rId(d):rHier(),nehmealle:rId,erl:rHier,exta:rHier,vganlegen:rTeam,evresweg:rTeam,zugang:rAdm,zanst:rAdm,hkproj:rAdm,bestaetigen:rAdm,areastatus:rAdm,docnew:rAdm,docnext:rAdm,docreview:rAdm,docsign:rAdm,
  fzok:rWz,fzende:rWz,fzweg:rWz,spgepostet:rPr,spok:rPr,spki:rPr,fpvnw:()=>fpDarf(),
  gkzdel:rBar,gkdel:rBar,fincsv:()=>darfIn('fi'),fserledigt:rId,lagdel:rBar,ftek:rFt,ftidel:rFt,ftzdel:rFt,
- kmodus:rKasse,kmw:rKasse,kvon:rKasse,kum:rKasse,kaus:rKasse,kausdel:rKasse,eknur:rEk,vbmeld:rTeam,vtfeld:d=>!!E[+d.ev]&&canDeal(E[+d.ev]),ehrauf:rTeam,nwauf:rWz,nwweg:rWz,nwehr:rWz,nwtheke:rWz,mitadd:rHier,rbfest:d=>{const r=E[+d.i],v=r&&E.find(e=>e.cal==='va'&&!e.weg&&rbVon(e)===r);return raumDarf()&&!!v&&canDeal(v)},ehrfrag:rTeam,ehrz:rTeam,ehrweg:rTeam,
+ kmodus:rKasse,kmw:rKasse,kvon:rKasse,kum:rKasse,kaus:rKasse,kausdel:rKasse,eknur:rEk,ekok:rKauf,vbmeld:rTeam,vtfeld:d=>!!E[+d.ev]&&canDeal(E[+d.ev]),ehrauf:rTeam,nwauf:rWz,nwweg:rWz,nwehr:rWz,nwtheke:rWz,mitadd:rHier,rbfest:d=>{const r=E[+d.i],v=r&&E.find(e=>e.cal==='va'&&!e.weg&&rbVon(e)===r);return raumDarf()&&!!v&&canDeal(v)},ehrfrag:rTeam,ehrz:rTeam,ehrweg:rTeam,
  ftgdel:rFt,ftres:rFt,join:d=>rAbl(d.b),neueVorlage:d=>rAbl(d.b),nehmeId:rNehme,nehme:rNehme,fs:d=>rAufg(A.find(x=>x.id===+(d.id||S.a)))};
 const RECHT_FORM={packneu:rHier,evres:rTeam,afres:rHier,afzum:rHier,zgok:rAdm,area:rAdm,verein:rVertrag,vorl:rVertrag,mg:rMg,fzneu:rWz,anw:rWz,fahrt:rWz,webed:()=>canWeb(),
  gkz:rBar,lag:rBar,lagfrei:()=>barEdit()||barTheke(),ftadd:rFt,ftg:rFt,fti:rFt,ftz:rFt,ftze:rFt,ftzub:rFt,
