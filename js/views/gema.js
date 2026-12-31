@@ -57,7 +57,10 @@ function gemaHtml(){const fin=darfIn('fi');if(!(darfIn('va')||fin))return '<div 
  return h}
 // Fotos vom ausgefuellten Abendzettel (je Veranstaltung und Person eine Liste, seit 31.12.2026 hat der Zettel ein Blatt je Kasse). Papier bleibt in der Barkasse und geht spaeter an Finanzen (Entscheidung Oezkan 07.12.2026)
 const AZFOTO={};
-function azBtn(a){const v=einsVa(a);if(!v)return '';const f=((AZFOTO[v]||{})[S.me]||[]).length;
+// Sicherheit braucht den Abendzettel nicht, darauf steht das Wechselgeld (Özkan 31.12.2026). Ausnahme: Die Kasse wurde genau dieser Person übergeben.
+const azSicher=a=>a.fach==='Sicherheit'||(!a.fach&&/Sicherheit/.test(a.t));
+function azDarf(v){const k=KASSE[v];return zg()!=='einsatz'||A.some(a=>a.p===S.me&&isEinsatz(a)&&!azSicher(a)&&einsVa(a)===v)||!!k&&['abend','theke','ft'].some(s=>k[s]&&k[s].ueb&&k[s].ueb.an===S.me)}
+function azBtn(a){const v=einsVa(a);if(!v||!azDarf(v))return '';const f=((AZFOTO[v]||{})[S.me]||[]).length;
  return '<button class="small" data-act="azoffen" data-v="'+esc(v)+'">Abendzettel</button>'+(a.datum!==HEUTE&&a.datum!==dPlus(HEUTE,-1)?'':(f?'<span class="chip ok">'+(f>1?f+' Fotos':'Foto')+' vom Zettel hochgeladen</span>':'')+'<label class="small" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;font-size:.8125rem">'+(f?'Noch ein Foto, z. B. zweites Blatt':'Foto vom ausgefüllten Zettel')+'<input type="file" style="max-width:100%" accept="image/*" capture="environment" data-azfoto="'+esc(v)+'" aria-label="Foto vom ausgefüllten Abendzettel hochladen"></label>')}
 function azFotoHtml(v){const o=AZFOTO[v];if(!o||!Object.keys(o).length)return '';
  return '<section class="panel" style="margin-bottom:12px"><h3 style="margin-top:0">Foto vom Abendzettel</h3>'+Object.keys(o).flatMap(p=>o[p].map(f=>'<figure style="margin:8px 0"><img src="'+f.foto+'" alt="Foto vom Abendzettel, hochgeladen von '+esc(pn(p))+'" style="max-width:100%;border:1px solid var(--line);border-radius:8px"><figcaption class="muted" style="font-size:.8125rem">Hochgeladen von '+esc(pn(p))+' am '+esc(f.am)+'. Der Papierzettel liegt in der Barkasse.</figcaption></figure>')).join('')+'</section>'}

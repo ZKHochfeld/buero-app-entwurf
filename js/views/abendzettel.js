@@ -32,7 +32,7 @@ function azBand(v,k,akt,fi,n){const voll={e:1e7,a:0,rein:0,ein:1e7,karte:0,ges:1
  else if(g)z=zeile(g.aus==='konto'?'Gage':'Gage bar',cent(g.bar),g.bar?aus(g):'Mit dem Vorschuss schon bezahlt',[g.bar?sub(g):'',vs&&g.bar?'Vorschuss von '+cent(P.vs)+' ist schon abgezogen':''].filter(Boolean).join('. '),g.aus==='konto'||!g.bar);
  if(f)z+=zeile('Fahrtpauschale',cent(f.bar),aus(f),sub(f),f.aus==='konto');
  return '<section class="azblock">'+kopf(bar?wann:'')+'<p>'+nm+(ab?'. Vereinbart: <strong>'+ab+'</strong>':'')+'</p>'+P.hin.map(h=>'<p class="azhin">'+esc(h)+'</p>').join('')+(r?'<div class="azzwei azeng">'+r+'</div>':'')+(z?tab(z):'')+(P.L.some(x=>x.aus!=='konto'&&x.bar)?unt:'')+'</section>'}
-function vZettel(){const v=S.zettel,e=VA_E[v]||{},x=VD[v]||{};if(!v)return zg()==='einsatz'?vEinsaetze():vStart();
+function vZettel(){const v=S.zettel,e=VA_E[v]||{},x=VD[v]||{};if(!v||!azDarf(v))return zg()==='einsatz'?vEinsaetze():vStart();
  const kz=KASSE[v],ft=ftVa(v),neu=()=>({a:{}}),k=kModusRicht(v,kz||{abend:neu(),theke:neu(),ft:ft?neu():null,modus:ft?'kein':'verein'}),akt=kAktiv(k),fi=darfIn('fi'),dz=dealVon(v)||{zl:{},zx:[]},preis=kC(vaPreis(v)),vvk=!!(kBand(v)||{}).vvk,
   mitE=akt.includes('abend'),mitT=akt.includes('theke'),band=k.ft?'':azBand(v,k,akt,fi,mitE?'3. ':''),vorn=mitE||(!k.ft&&(band||k.modus==='band_selbst'||!mitT)),wg=s=>kSum(k[s].a)?azZahl(kSum(k[s].a)):'',
   ablauf='<table class="azab"><tr><th>Aufbau</th><th>Soundcheck</th><th>Einlass</th><th>Beginn</th><th>Ende</th><th>Abbau bis</th><th>GEMA</th></tr><tr>'+[dz.zl.aufbau,dz.zl.soundcheck,dz.einlass,e.von,dz.ende||e.bis,dz.zl.abbau,x.gema?'ja':'nein'].map(u=>'<td>'+esc(u||'')+'</td>').join('')+'</tr></table>',
