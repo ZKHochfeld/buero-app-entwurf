@@ -35,6 +35,18 @@ function elFinde(m){const p=[...document.querySelectorAll('#app '+m.tag.toLowerC
 const dateiFoto=fl=>/^(image\/(jpeg|png|webp|gif|heic|heif|avif|bmp)|application\/pdf)$/i.test(fl.type),dateiCode=fl=>/svg|html|xml$/i.test(fl.type)||/\.(svgz?|x?html?|xml|js|mjs)$/i.test(fl.name);
 function dateiOk(fl,frei){if(!dateiCode(fl)&&(frei||dateiFoto(fl)))return true;toast('Diese Datei geht hier nicht. Bitte ein Foto (JPG, PNG) oder ein PDF wählen.');return false}
 window.addEventListener('change',e=>{const el=e.target;if(!el||el.type!=='file'||!el.files||[...el.files].every(f=>dateiOk(f,!el.accept)))return;el.value='';e.stopImmediatePropagation()},true);
+// Uhrzeit und Datum Ziffer für Ziffer (Befunde 04, 39, 89; 31.12.2026): Der Browser meldet „change“ schon nach der ersten Ziffer. Baut die App dann die Seite neu,
+// beginnt die zweite Ziffer von vorn (aus 17:35 wird 05:03, aus 2026 das Jahr 0002). Beim Tippen darum warten, bis das Feld verlassen oder Enter gedrückt wird.
+// Auswahl im Kalender oder Uhrzeit-Fenster gilt weiter sofort.
+let zeitTipp=null,zeitWart=null;
+const zeitFeld=el=>!!el&&el.tagName==='INPUT'&&/^(time|date|month)$/.test(el.type);
+// Jahr vertippt (z. B. 0002 oder 20261): nicht übernehmen, der Wert von vorher bleibt
+function jahrOk(el){if(el.type==='time'||!el.value)return true;const j=+el.value.split('-')[0];if(j>=1900&&j<=2100)return true;el.value=el.defaultValue;toast('Das Jahr stimmt nicht. Bitte vierstellig eintragen, zum Beispiel '+HEUTE.slice(0,4)+'.');return false}
+function zeitFertig(el){if(zeitWart!==el)return;zeitWart=null;zeitTipp=null;if(el.isConnected&&jahrOk(el))el.dispatchEvent(new Event('change',{bubbles:true}))}
+window.addEventListener('keydown',e=>{const el=e.target;if(!zeitFeld(el))return;if(e.key==='Enter')zeitFertig(el);else if(e.key!=='Tab')zeitTipp=el},true);
+window.addEventListener('mousedown',()=>{zeitTipp=null},true);
+window.addEventListener('focusout',e=>{zeitFertig(e.target);zeitTipp=null},true);
+window.addEventListener('change',e=>{const el=e.target;if(!zeitFeld(el)||!e.isTrusted)return;if(zeitTipp===el){zeitWart=el;e.stopImmediatePropagation()}else{zeitWart=null;if(!jahrOk(el))e.stopImmediatePropagation()}},true);
 document.addEventListener('change',()=>{eingAendert=true;setTimeout(()=>{eingAendert=false})},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');eingKlick=b?b.dataset.act:'';setTimeout(()=>{eingKlick=''});if(e.isTrusted)eingZiel=null},true);
 document.addEventListener('keydown',e=>{const el=document.activeElement;eingZiel=e.key==='Tab'&&!e.altKey&&!e.ctrlKey&&el&&$('#app').contains(el)?{tab:e.shiftKey?-1:1,el,m:elMerk(el)}:null},true);

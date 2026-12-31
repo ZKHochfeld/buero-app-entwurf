@@ -209,7 +209,9 @@ function wegUndo(arr,j,was){const x=arr.splice(+j,1)[0];if(x===undefined){render
 // Wer hat die Aufgabe gerade: Person aus dem Team oder extern
 const halter=x=>x.p||(x.ext?'ext'+x.ext:'');
 // M10 (Befund 75): Hat seit der gemerkten Aktion jemand anderes die Aufgabe, nimmt „Rückgängig“ sie nicht wieder weg. Liefert den Text der Meldung oder ''
-function undoSperre(h){const w=h.wer.find(([x,p])=>{const j=halter(x);return j&&j!==p&&j!==S.me});if(!w)return '';const x=w[0],n=x.p?pn(x.p):(EX.find(e=>e.id===x.ext)||{n:'Jemand anderes'}).n;
+function undoSperre(h){const w=h.wer.find(([x,p])=>{const j=halter(x);return (j||p)&&j!==p&&j!==S.me});if(!w)return '';const x=w[0];
+ if(!halter(x))return 'Geht nicht mehr: „'+x.t+'“ ist inzwischen wieder frei. Bitte sprecht euch direkt ab.';
+ const n=x.p?pn(x.p):(EX.find(e=>e.id===x.ext)||{n:'Jemand anderes'}).n;
  return 'Geht nicht mehr: '+(x.z==='angefragt'?n+' ist für „'+x.t+'“ inzwischen angefragt.':n+' hat „'+x.t+'“ inzwischen übernommen.')+' Bitte sprecht euch direkt ab.'}
 function merke(txt,undo,zust){const z=zust||(()=>'');HIST.unshift({id:hid++,p:S.me,am:now().slice(-5),txt,undo,zust:z,z0:z(),wer:(z.xs||[]).map(x=>[x,halter(x)])});
  const m=HIST.filter(h=>h.p===S.me);if(m.length>10)HIST.splice(HIST.indexOf(m[10]),1)}
