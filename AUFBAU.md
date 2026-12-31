@@ -15,6 +15,7 @@ Beim Aufteilen wurde nichts am Verhalten geändert. Geprüft wurde das so:
 | `index.html` | nur noch das Gerüst: lädt CSS und JavaScript in fester Reihenfolge |
 | `css/` | Aussehen: `schriften`, `grundlagen`, `ansichten`, `handy-und-tablet`, `cockpit`, `inventar-verleih` |
 | `fonts/` | die Schriften Bricolage Grotesque und Barlow (liegen hier, kein Laden von Google) |
+| `vorlagen/` | leere Setlist-Vorlage für Bands (Excel), verlinkt bei „GEMA“ |
 | `js/lib/` | zwei fremde Hilfsprogramme für QR-Codes, unverändert: `jsqr.js` (QR lesen, Apache-2.0) und `qrcode-generator.js` (QR erzeugen, MIT) |
 | `js/kern/` | Grundlagen, die alle Seiten brauchen: Zustand `S`, Hilfsfunktionen, Rechte, Navigation, Zeichnen (`render`) |
 | `js/views/` | eine Datei je Ansicht, z. B. `finanzen.js`, `foodtruck.js`, `kalender.js`, `aufgabe.js` |

@@ -1,7 +1,10 @@
 // Ansicht: vorgang-neu
 function bstZeit(key,e){const v=e&&e.von||'18:00',b=e&&e.bis||'22:00',z=(e&&DEAL[e.i])||{},zl=z.zl||{};
  return {theke:[v,b],kasse:[z.einlass||tPlus(v,-30),tPlus(v,60)],aufbau:[zl.aufbau||tPlus(v,-120),tPlus(v,-30)],abbau:[zl.abbau?tPlus(zl.abbau,-60):b,zl.abbau||tPlus(b,60)],technik:[zl.soundcheck||tPlus(v,-60),b],betreuung:[tPlus(v,-60),b]}[key]||[v,b]}
-function bstAdd(par,keys,weg,anz){weg=weg||(()=>false);const e=par.ev!=null?E[par.ev]:par.zt||null,dd=e?e.d:(par.frist||HEUTE),fr=n=>{const x=dPlus(dd,n);return x<HEUTE?HEUTE:x};let n=0;
+// Baustein GEMA oder KSK bei einem Termin, den es schon gab: Haken nachtragen (01.01.2027)
+function bstHaken(par,keys){const e=par.ev!=null&&E[par.ev],v=e&&e.cal==='va'?vaId(e):'',x=v&&VD[v];if(!x)return;
+ if(keys.includes('M')&&!x.gema){const dd=dealVon(v);if(dd)vtFass(e,dd);x.gema=true;if(x.setlist==='nicht')x.setlist='offen'}if(keys.includes('Ü'))x.ksk=true}
+function bstAdd(par,keys,weg,anz){bstHaken(par,keys);weg=weg||(()=>false);const e=par.ev!=null?E[par.ev]:par.zt||null,dd=e?e.d:(par.frist||HEUTE),fr=n=>{const x=dPlus(dd,n);return x<HEUTE?HEUTE:x};let n=0;
  // Nr. 23 (R2-VA-07): Regeln auch gegen schon vorhandene Bausteine prüfen; passende offene Aufgabe zusammenlegen statt doppelt anlegen
  const alt=(par.bst||[]).filter(y=>!keys.includes(y)),alle=keys.concat(alt),skip=new Set(),bn=k=>(BAUST.find(x=>x.k===k)||{}).n||k;let zus=0;
  A.filter(x=>x.parent===par.id&&open(x)&&alt.includes(x.bst)).forEach(x=>{const B1=BAUST.find(y=>y.k===x.bst),src=B1&&B1.i.find(i=>i[0]==='S'&&i[4]&&(i[1]===x.t||i[4].t===x.t));if(!src)return;const rg=src[4];

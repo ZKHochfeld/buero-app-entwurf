@@ -21,7 +21,7 @@ function kskListe(j){return VERANST.filter(v=>VD[v]&&VD[v].ksk&&kskDat(v).slice(
 function kskHon(j){return BEL.filter(b=>b.hon&&b.st==='geprüft').map(b=>({b,h:hvFind(b.hon.hv)})).filter(x=>x.h&&x.h.v.kuenst).map(({b,h})=>{const z=belZd(b),r=belRd(b);return {z,r,d:z||r,wer:pn(h.v.p),was:h.v.leist+' ('+fpKurz(h.k)+')',b:b.betrag}}).filter(x=>x.d.slice(0,4)===j).sort((p,q)=>p.d.localeCompare(q.d))}
 // Aufgabe „Setlist einreichen“ erledigt: der Stand bei GEMA zieht mit (Befund 33, 31.12.2026). Gibt die Rücknahme zurück
 // Frist 3 Wochen (31.12.2026): Tarif U-K verlangt 21 Arbeitstage ab dem Vortag; 3 Wochen sind immer rechtzeitig, auch für andere Abende (dort 6 Wochen)
-function setlFertig(a){const e=/Setlist.*(einreichen|bei der GEMA melden)/.test(a.t)&&a.fs==='erledigt'?aufgEv(a)||evTermin(a):null,x=e&&e.cal==='va'&&VD[vaId(e)];if(!x||!x.gema||x.setlist==='eingereicht')return ()=>{};const alt=x.setlist;x.setlist='eingereicht';return ()=>{if(x.setlist==='eingereicht')x.setlist=alt}}
+function setlFertig(a){const e=/Setlist.*(einreichen|bei der GEMA melden)/.test(a.t)&&a.fs==='erledigt'?aufgEv(a)||evTermin(a):null,x=e&&e.cal==='va'&&VD[vaId(e)];if(!x||!x.gema||x.setlist==='eingereicht')return ()=>{};const alt=x.setlist;x.setlist='eingereicht';slEin(x);return ()=>{if(x.setlist==='eingereicht'){x.setlist=alt;delete x.setlE}}}
 // Veranstaltung abgesagt? Dann keine Setlist, keine GEMA-Liste, keine offene Kasse (M14, 31.12.2026)
 function vaAbg(v){const L=E.filter(e=>(e.cal==='va'||e.b==='ft')&&vaId(e)===v);return L.length>0&&L.every(e=>e.st==='abgesagt')}
 function gemaListe(m){return VERANST.filter(v=>VD[v]&&VD[v].gema&&!vaAbg(v)&&vaDatum(v).slice(0,7)===m).sort((p,q)=>vaDatum(p).localeCompare(vaDatum(q)))}
@@ -30,13 +30,21 @@ function csvDl(name,rows){const s='﻿'+rows.map(r=>r.map(c=>{c=c==null?'':Strin
  const u=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Excel-Datei (CSV) wird gespeichert.')}
 const zahl=x=>(Math.round((+x||0)*100)/100).toFixed(2).replace('.',',');
 // Reiter „GEMA & KSK“ in den Bereichen Finanzen und Veranstaltungen (kein eigener Menüpunkt mehr)
+// Setlist der Band als Datei (Özkan 01.01.2027): anhängen statt Lieder abtippen. Auch ohne GEMA-Haken, dann belegt sie, dass nur freie Musik lief
+const SL_VORL='vorlagen/GEMA-Setlist_Vorlage_Band.xlsx',slEin=x=>{x.setlE={von:S.me,am:HEUTE}};
+function slHtml(v){const x=VD[v],f=x.setl,ein=x.gema&&x.setlist==='eingereicht',e=ein&&x.setlE?'bei der GEMA eingereicht von '+esc(pn(x.setlE.von))+', '+fd(x.setlE.am):'';if(!f&&vaAbg(v))return '';
+ return '<div class="row" style="align-items:center;margin-top:10px">'+(f?'<span><strong>Setlist:</strong> <a style="color:inherit" href="'+f.url+'" target="_blank" rel="noopener"'+(/\.(pdf|jpe?g|png|webp)$/i.test(f.n)?'':' download="'+esc(f.n)+'"')+'>'+esc(f.n)+'</a> <span class="muted" style="font-size:.8125rem">von '+esc(pn(f.von))+', '+fd(f.am)+(e?' · '+e:'')+'</span></span>':e?'<span class="muted" style="font-size:.8125rem">'+e.replace(/^b/,'B')+'</span>':'')+
+  '<label class="btn iv-datei">'+(f?'Ersetzen':'Setlist anhängen')+'<input type="file" class="sr-only" accept=".pdf,.xlsx,.xls,.ods,.csv,image/*" data-setl="'+VERANST.indexOf(v)+'"></label>'+(f||ein?'':'<a style="color:inherit" href="'+SL_VORL+'" download>Leere Vorlage für die Band</a>')+'</div>'}
+function slDatei(v,fl){const x=VD[v];if(!x||zg()!=='team')return;
+ if(fl.size>15e6){toast('Die Datei ist zu groß (höchstens 15 MB).');return}
+ x.setl={n:fl.name,url:URL.createObjectURL(fl),von:S.me,am:HEUTE};if(x.gema&&['offen','angefordert'].includes(x.setlist))x.setlist='da';const a=S.view==='aufgabe'&&A.find(t=>t.id===S.a);if(a)logA(a,'Setlist angehängt: '+fl.name);toast('Setlist angehängt.');render()}
 // Felder einer Veranstaltung für GEMA und KSK: im Reiter „GEMA & KSK“ und in der Leiste der Veranstaltung
 function gemaFelder(v){const fin=darfIn('fi'),x=VD[v],i=VERANST.indexOf(v),inp=(k,t,extra)=>'<input data-vd="'+k+'" data-va="'+i+'" value="'+esc(x[k]||'')+'" '+(t||'')+' '+(extra||'')+'>';
   return '<div class="row" style="align-items:flex-end;margin-top:10px">'+
   '<label style="flex-direction:row;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" data-vd="gema" data-va="'+i+'"'+(x.gema?' checked':'')+'> GEMA-pflichtig</label>'+
   (x.gema?'<label>Setlist<select data-vd="setlist" data-va="'+i+'">'+Object.keys(SETL).filter(s=>s!=='nicht').map(s=>'<option value="'+s+'"'+(x.setlist===s?' selected':'')+'>'+SETL[s]+'</option>').join('')+'</select></label>':'')+
   '<label>Zahlende Gäste'+inp('gaeste','type="number" min="0" style="width:110px"','placeholder="aus der Strichliste"')+'</label>'+
-  '<label>Eintritt (€)'+inp('preis','type="number" min="0" step="0.5" style="width:100px"')+'</label></div>'+
+  '<label>Eintritt (€)'+inp('preis','type="number" min="0" step="0.5" style="width:100px"')+'</label></div>'+slHtml(v)+
   '<div class="row" style="align-items:flex-end;margin-top:10px"><label style="flex-direction:row;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" data-vd="ksk" data-va="'+i+'"'+(x.ksk?' checked':'')+'> KSK: Gage an Künstler*innen</label>'+
   '<label class="grow">Künstler*in / Band'+inp('kuenstler','','placeholder="Name"')+'</label>'+
   '<label>Gage-Art<select data-vd="gtyp" data-va="'+i+'">'+Object.keys(GTYP).map(g=>'<option value="'+g+'"'+(x.gtyp===g?' selected':'')+'>'+GTYP[g]+'</option>').join('')+'</select></label>'+
