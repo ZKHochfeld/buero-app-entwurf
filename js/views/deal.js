@@ -50,10 +50,10 @@ function planW(d,pos){return d.plan[pos]!==undefined&&d.plan[pos]!==''?+d.plan[p
 function katVon(x){if(x.kat)return x.kat;const p=x.p||'';
  // Übernommene Belege heißen „Kategorie: Name“ (Nr. 02): Kategorie vorn erkennen
  {const k0=(KPOS[x.art]||[]).filter(k=>p.indexOf(k+':')===0).sort((a,b)=>b.length-a.length)[0];if(k0)return k0}
- if(/^Eintritt (bar|Karte)/.test(p))return 'Eintritt Abendkasse';if(/^Getränke|Theke/.test(p))return 'Getränke';
+ if(/^Eintritt (bar|Karte)/.test(p))return 'Eintritt Abendkasse';const ein=x.art==='Einnahme';if(ein&&/^Getränke|Theke/.test(p))return 'Getränke'; // nur Einnahmen: „Eis (bar aus der Thekenkasse)“ ist eine Ausgabe (Befund 30, 31.12.2026)
  if(/Gage|Eintritt an die Band|Honorar(?! Ton)/.test(p))return x.art==='Ausgabe'?'Gagen':'Sonstige Einnahmen';
- if(/PayPal/.test(p))return 'PayPal-Gebühren';if(/Getränkeeinkauf|Lebensmittel|Verbrauch|Pommes/.test(p))return 'Wareneinsatz Getränke und Essen';
- if(/Foodtruck/.test(p))return 'Essen und Foodtruck';if(/Tontechnik|Technik/.test(p))return 'Veranstaltungstechnik';
+ if(/PayPal/.test(p))return 'PayPal-Gebühren';if(/Getränkeeinkauf|Lebensmittel|Verbrauch|Pommes/.test(p)||!ein&&/^(Eis|Getränke)(?![a-zäöü])/.test(p))return 'Wareneinsatz Getränke und Essen';
+ if(ein&&/Foodtruck/.test(p))return 'Essen und Foodtruck';if(/Tontechnik|Technik/.test(p))return 'Veranstaltungstechnik';
  return x.art==='Einnahme'?'Sonstige Einnahmen':'Sonstige Kosten'}
 function istW(v,pos){return (FIN[v]||[]).filter(x=>!finPlan(x)&&katVon(x)===pos).reduce((s,x)=>s+x.b,0)}
 function posFuer(d,art){return KPOS[art].filter(p=>p!=='Mitgliedsbeiträge'&&p!=='Spenden').filter(p=>d.art==='miete'?(art==='Ausgabe'||['Raummiete','Catering (wir bieten an)','Getränke','Sonstige Einnahmen'].includes(p)):p!=='Raummiete'&&(d.vvk||p!=='Eintritt Vorverkauf'))}
@@ -122,7 +122,7 @@ function vDeal(){const e=E[S.ev];if(!e)return vStart();
    h+='<section class="panel"><h3>Besetzung und Fotos</h3><label class="grow">Besetzung: wer spielt mit, wer entscheidet für die Band<textarea data-dl="besetz" data-ev="'+i+'" rows="2" placeholder="z. B. 4 Musiker*innen, 1 Tontechniker. Entscheidet: Ana Beispiel">'+esc(d.besetz||'')+'</textarea></label><div class="row" style="align-items:flex-end;margin-top:8px">'+dSel(i,'fotos','Fotos und Aufnahmen vom Auftritt (Vertrag § 7)',FOTO)+'</div></section>'}}
  else{const ma=d.mart||'fest';h+='<section class="panel"><h3>Mietzins</h3><div class="row" style="align-items:flex-end">'+dSel(i,'mart','Miete',MART)+dInp(i,'mStart','Mietzeit von','type="time"')+dInp(i,'mEnde','bis','type="time"')+'</div>'+
   (ma==='ohne'?'<p class="muted" style="margin:8px 0 0">Keine Miete. Der Vertrag wird eine <strong>Nutzungsvereinbarung ohne Miete</strong>. Wenn doch etwas zu zahlen ist (zum Beispiel Technik), oben „Feste Miete“ wählen.</p></section>':
-   ma==='proz'?'<div class="row" style="align-items:flex-end">'+dInp(i,'pVer','Prozente vom Eintritt für uns',NUM)+dInp(i,'miete','mindestens (€)',NUM)+'</div></section>':
+   ma==='proz'?'<div class="row" style="align-items:flex-end">'+dInp(i,'pVer','Prozente vom Eintritt für uns',NUM)+dInp(i,'preis','Eintritt AK (€)',NUM)+dInp(i,'miete','mindestens (€)',NUM)+'</div></section>':
   '<div class="row" style="align-items:flex-end">'+dInp(i,'miete','Raummiete (€)',NUM)+dInp(i,'pa','PA / Anlage (€)',NUM)+dInp(i,'techniker','Technik-Personal (€)',NUM)+dInp(i,'ordner','Ordner*innen (€)',NUM)+dInp(i,'mcat','Catering (€)',NUM)+dInp(i,'licht','Licht (€)',NUM)+dInp(i,'msonst','Sonstiges (€)',NUM)+
   '<label>MwSt<select data-dl="mw" data-ev="'+i+'">'+MWST.map(m=>'<option value="'+m+'"'+(d.mw===m?' selected':'')+'>'+(m||'– Finanzen klärt –')+'</option>').join('')+'</select></label></div><p><strong>Summe netto: '+eur(mSumme(d))+'</strong>'+(d.mw==='19 %'||d.mw==='7 %'?' · MwSt '+d.mw+': '+eur(mSumme(d)*parseInt(d.mw)/100)+' · brutto '+eur(mSumme(d)*(1+parseInt(d.mw)/100)):'')+'</p><p class="muted" style="font-size:.8125rem;margin:0">Nur ausgefüllte Posten stehen im Vertrag.</p></section>')}
  h+='<section class="panel"><h3>Catering, das wir anbieten</h3><div class="row" style="align-items:flex-end">'+dChk(i,'catWir','Wir machen Catering für Gäste'+(modAus('ft')?'':' (z. B. Foodtruck)'))+(d.catWir?dInp(i,'catWirPreis','Preis (€)',NUM):'')+'</div></section>';
