@@ -361,8 +361,10 @@ function hinweise(){const me=S.me,h=[];
  // Verwendungsnachweis in vier Wochen faellig: Hinweis an Finanzen (die Aufgabe selbst liegt bei Foerdermittel)
  if(isMem('fi',me))A.forEach(t=>{if(t.fproj&&open(t)&&!(FP[t.fproj]||{}).ab&&t.frist&&tageZw(HEUTE,t.frist)<=28)h.push({a:{id:'fpf'+t.id},t:'Verwendungsnachweis „'+fpKurz(t.fproj)+'“ fällig am '+fd(t.frist)+': bitte die Belege des Projekts prüfen',ziel:{v:'bereich',b:'fm',tab:'fp'}})});
  // Foodtruck-Anfrage beantwortet: Hinweis an die Person, die angefragt hat
- // Neue Foodtruck-Anfrage: beim Foodtruck-Team, bis jemand zu- oder absagt (M13, 31.12.2026)
- if(!modAus('ft')&&isMem('ft',me))E.forEach(e=>{if(e.b!=='ft'||e.anfA==null||e.st!=='angefragt'||e.weg||e.wer===me||e.d<HEUTE)return;const a=A.find(y=>y.id===e.anfA);if(a&&open(a))h.push({a,t:a.t.replace(/^Foodtruck-Anfrage/,'Foodtruck angefragt')+', bitte zu- oder absagen'})});
+ // Foodtruck-Anfrage ohne Antwort: beim Foodtruck-Team, bis jemand zu- oder absagt. Ab 5 Tage vor dem Termin auch bei der Person, die angefragt hat (M13, 31.12.2026)
+ if(!modAus('ft'))E.forEach(e=>{if(e.b!=='ft'||e.anfA==null||e.st!=='angefragt'||e.weg||e.d<HEUTE)return;const q=A.find(y=>y.id===e.anfA),bis=dPlus(e.d,-5),spaet=HEUTE>=bis,ich=e.wer===me,a=ich?A.find(y=>y.id===e.anf):q;
+  if(!q||!a||!(ich?spaet:isMem('ft',me)))return;const t=q.t.replace(/^Foodtruck-Anfrage: /,''),z=besetzung('ft').z.map(pn).join(', ');
+  h.push({a,t:spaet?'Foodtruck: noch keine Antwort für '+t+'. Die Zusage sollte bis '+fd(bis)+' stehen'+(z?', zuständig: '+z:''):'Foodtruck angefragt: '+t+', bitte zu- oder absagen'})});
  E.forEach(e=>{if(modAus('ft')||e.b!=='ft'||e.anf==null||e.wer!==me||!e.antwVon||e.antwVon===me)return;const a=A.find(y=>y.id===e.anf);if(a&&(e.st==='fest'||e.st==='abgesagt'))h.push({a,t:pn(e.antwVon)+(e.st==='fest'?' hat den Foodtruck zugesagt: ':' hat den Foodtruck abgesagt: ')+a.t})});
  uebHinweise(me,h);h.forEach(x=>x.k=x.a.id+'|'+x.t+'|'+(x.z||''));return h}
 // Hinweise als gelesen (Punkt 5d): je Person; Schlüssel = Aufgabe + Text, also wird etwas Neues zur selben Aufgabe wieder ungelesen
