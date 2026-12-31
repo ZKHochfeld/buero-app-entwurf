@@ -166,7 +166,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   merke(x.n+' wieder im Inventar',()=>{x.m-=e.m;if(!war){const i=INV.indexOf(x);if(i>=0)INV.splice(i,1)}AUSG.push(e);return true});toastUndo(e.m+' × '+x.n+' ist wieder im Inventar'+(x.res&&x.res.length?', mit den Reservierungen':'')+'.');render()}
  else if(act==='invdel'){S.invDel=S.invDel===+d.x?null:+d.x;if(S.invDel===null)S.invMeld=null;render()}
  else if(act==='kbstorno'){if(!wz())return;const K=kbW(d.w),k=K.kb.find(x=>x.nr===+d.n);if(!k||k.storniert||kbZu(k.d.slice(0,7),K.w))return;const g=k.geg&&kbW(K.geg).kb.find(x=>x.nr===k.geg);if(g&&kbZu(g.d.slice(0,7),K.geg)){toast('In der '+kbW(K.geg).n+' ist dieser Monat schon abgeschlossen.');return}kbSync();const zuTief=[[k,K.w],[g,K.geg]].find(([z,w])=>z&&!z.storniert&&z.c>0&&kbMin(kbGegenTag(z,w),w)<z.c);if(zuTief){toast('Storno geht so nicht: In der '+kbW(zuTief[1]).n+' wäre danach weniger als 0 €. Fehlt eine Einnahme? Bitte zuerst eintragen.');return}const nr=kbGegen(k,K.w);if(g&&!g.storniert)kbGegen(g,K.geg);toast('Nr. '+k.nr+' storniert (Gegenbuchung Nr. '+nr+')'+(g?', auch in der '+kbW(K.geg).n:'')+'.');render()}
- else if(['kzja','kzschon','kznicht','kzzur'].includes(act))kzAkt(act,d);
+ else if(['kzja','kzschon','kznicht'].includes(act))kzAkt(act,d);
  else if(act==='kbauf'){S.kbAuf=S.kbAuf===d.k?null:d.k;render()}
  else if(act==='kbva'){(S.finAuf=S.finAuf||{})['va'+d.va]=true;go('bereich',{b:'fi',tab:'geld'});const el=document.getElementById('fin-va-'+d.va);if(el){el.scrollIntoView({block:'start'});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}}
  else if(act==='kassenbuch'||act==='kbdruck')go(act,{kbW:d.w||'buero',kbM:d.m||HEUTE.slice(0,7)});

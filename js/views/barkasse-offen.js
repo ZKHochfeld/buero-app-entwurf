@@ -8,23 +8,20 @@ const kzC=x=>(x.art==='Einnahme'?1:-1)*Math.round(x.b*100),
  kzErledigt=x=>{if(!x.kz)return false;const k=kzZeile(x);return k?!k.storniert:!!x.kz.weg};
 // Gehört das Bargeld in diese Liste? Nicht dabei: Belege „Barkasse“ (kbSync), Kassenabrechnungen, Gage aus der Abrechnung und Zeilen, die im Kassenbuch selbst entstanden sind
 const kzGilt=x=>x.zw==='bar'&&!!x.zd&&x.bel==null&&!x.kb&&!x.band&&!/^Kasse /.test(x.bnr||'')&&!x.sto&&!x.stoZu&&!finPlan(x)&&kzC(x)!==0;
-function kzListe(erl){const L=[];VERANST.forEach((v,i)=>(FIN[v]||[]).forEach((x,j)=>{if(kzGilt(x)&&(erl?!!(x.kz&&x.kz.weg)&&kzErledigt(x):!kzErledigt(x)))L.push({v,i,j,x})}));return L.sort((a,b)=>a.x.zd<b.x.zd?-1:a.x.zd>b.x.zd?1:0)}
+function kzListe(){const L=[];VERANST.forEach((v,i)=>(FIN[v]||[]).forEach((x,j)=>{if(kzGilt(x)&&!kzErledigt(x))L.push({v,i,j,x})}));return L.sort((a,b)=>a.x.zd<b.x.zd?-1:a.x.zd>b.x.zd?1:0)}
 const kzWo=v=>/laufender/.test(v)?'':' · '+vaT(v);
-function kzHtml(w){const L=kzListe(),E1=kzListe(true);if(!L.length&&!E1.length)return '';
- const zl=({v,i,j,x},kn)=>{const c=kzC(x);return '<li><div class="main"><strong>'+fdJ(x.zd)+' · '+esc(x.p+kzWo(v))+' · '+(c>0?'+ ':'− ')+cent(Math.abs(c))+'</strong><div class="muted" style="font-size:.8125rem">'+esc(x.q||'')+(x.kz&&x.kz.weg&&kn==='erl'?' · '+(x.kz.weg==='schon'?'steht schon im Kassenbuch'+(x.kz.nr?' '+kbW(x.kz.w).n+' Nr. '+x.kz.nr:''):'nicht aus unserer Kasse')+', vermerkt von '+esc(pn(x.kz.von))+', '+esc(x.kz.am):'')+'</div></div>'+
-  '<div class="row" style="flex-wrap:wrap;gap:6px">'+(kn==='erl'?kzKn('kzzur',i,j,w,'Zurück in die Liste'):
-   (c>0?kzKn('kzja',i,j,w,'Liegt jetzt in der Kasse',1):w==='buero'?kzKn('kzja',i,j,w,'Aus der Kasse genommen',1):'<button type="button" class="small" data-act="kassenbuch" data-w="buero">Zur Bürokasse</button>')+
-   kzKn('kzschon',i,j,w,'Steht schon im Kassenbuch')+(c<0?kzKn('kznicht',i,j,w,'Nicht aus unserer Kasse'):''))+'</div></li>'};
+function kzHtml(w){const L=kzListe();if(!L.length)return '';
+ const zl=({v,i,j,x})=>{const c=kzC(x);return '<li><div class="main"><strong>'+fdJ(x.zd)+' · '+esc(x.p+kzWo(v))+' · '+(c>0?'+ ':'− ')+cent(Math.abs(c))+'</strong><div class="muted" style="font-size:.8125rem">'+esc(x.q||'')+'</div></div>'+
+  '<div class="row" style="flex-wrap:wrap;gap:6px">'+(c>0?kzKn('kzja',i,j,w,'Liegt jetzt in der Kasse',1):w==='buero'?kzKn('kzja',i,j,w,'Aus der Kasse genommen',1):'<button type="button" class="small" data-act="kassenbuch" data-w="buero">Zur Bürokasse</button>')+
+   kzKn('kzschon',i,j,w,'Steht schon im Kassenbuch')+(c<0?kzKn('kznicht',i,j,w,'Nicht aus unserer Kasse'):'')+'</div></li>'};
  return '<section class="panel" id="kz-liste"><h3>Bar, noch nicht im Kassenbuch ('+L.length+')</h3>'+
-  (L.length?'<p class="muted" style="margin:0 0 6px;font-size:.875rem">Bitte erst bestätigen, wenn du an der Kasse bist. Gebucht wird mit dem heutigen Datum in die '+kbW(w).n+'.'+(w==='ein'&&L.some(z=>kzC(z.x)<0)?' Ausgaben bitte in der Bürokasse bestätigen.':'')+'</p><ul class="list">'+L.map(z=>zl(z,'')).join('')+'</ul>':'<p class="muted" style="margin:0">Nichts offen.</p>')+
-  (E1.length?'<details style="margin-top:8px"><summary>Ohne neue Zeile erledigt ('+E1.length+')</summary><ul class="list">'+E1.map(z=>zl(z,'erl')).join('')+'</ul></details>':'')+'</section>'}
+  '<p class="muted" style="margin:0 0 6px;font-size:.875rem">Bitte erst bestätigen, wenn du an der Kasse bist. Gebucht wird mit dem heutigen Datum in die '+kbW(w).n+'.'+(w==='ein'&&L.some(z=>kzC(z.x)<0)?' Ausgaben bitte in der Bürokasse bestätigen.':'')+'</p><ul class="list">'+L.map(zl).join('')+'</ul></section>'}
 const kzKn=(act,i,j,w,t,p)=>'<button type="button" class="small'+(p?' primary':'')+'" data-act="'+act+'" data-va="'+i+'" data-j="'+j+'" data-w="'+w+'">'+t+'</button>';
 // Hinweis vor dem Kassensturz
 const kzSturz=()=>{const n=kzListe().length;return n?'<div class="box" style="margin:0 0 8px"><strong>'+(n===1?'Eine Barzahlung wartet':n+' Barzahlungen warten')+' noch oben in der Liste.</strong> Bitte vor dem Zählen klären, sonst stimmt die Kasse vielleicht nicht mit dem Kassenbuch überein.</div>':''};
 // Zeile ins Kassenbuch, Buchungstag heute (oder der erste offene Monat danach)
 function kzBuchen(v,x,w){const K=kbW(w),nr=kbNr(w),d=kbTag(HEUTE,w),c=kzC(x);K.kb.push({nr,d,art:c>0?'ein':'aus',t:x.p+kzWo(v)+(x.zd!==d?' – bezahlt am '+fdJ(x.zd):''),c,beleg:x.bnr||'',von:S.me});x.kz={w,nr};return nr}
 function kzAkt(act,d){if(!wz())return;const v=VERANST[+d.va],x=FIN[v]&&FIN[v][+d.j],w=d.w==='ein'?'ein':'buero',K=kbW(w);if(!x||!kzGilt(x))return;const c=kzC(x);
- if(act==='kzzur'){if(!x.kz||!x.kz.weg)return;delete x.kz;toast('Steht wieder in der Liste.');render();return}
  if(kzErledigt(x))return;kbSync();
  if(act==='kzja'){if(c<0&&w!=='buero')return;const tag=kbTag(HEUTE,w);
   if(c<0&&kbMin(tag,w)+c<0){toast('In der '+K.n+' sind laut Kassenbuch nur '+cent(kbMin(tag,w))+'. Bitte prüfen, ob das Geld wirklich aus dieser Kasse kam oder ob eine Einnahme fehlt.');return}
