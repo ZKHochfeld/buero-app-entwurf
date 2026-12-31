@@ -16,7 +16,7 @@ function uebBereich(b){const F=[],bis=dPlus(HEUTE,14),L=A.filter(a=>a.b===b&&ope
  return F}
 // Was fehlt bis zum Termin? Nur für Bereiche, die mit Veranstaltungen zu tun haben
 const uebVaDarf=()=>['va','bg','ft','oe'].some(b=>!modAus(b)&&isMem(b,S.me));
-function uebFehlt(e){const allein=E.filter(x=>x.cal==='va'&&!x.weg&&x.d===e.d).length===1,tag=e.d.slice(8)+'.'+e.d.slice(5,7)+'.',K=evAufg(e).filter(a=>open(a)&&canSee(a.b)&&(allein||a.t.indexOf(tag)>=0)),F=[];
+function uebFehlt(e){const K=evAufg(e).filter(a=>open(a)&&canSee(a.b)),F=[];
  const s=K.filter(k=>isEinsatz(k)&&ohneP(k)),auf=a=>'data-act="aufgabe" data-id="'+a.id+'"',such=(r,t)=>{const a=K.find(k=>r.test(k.t));if(a)F.push([t,auf(a)])},deal=canDeal(e)?'data-act="deal" data-ev="'+e.i+'"':'';
  if(s.length)F.push([s.length===1?'1 Schicht frei':s.length+' Schichten frei',auf(s.length>1&&A.find(x=>x.id===s[0].parent)||s[0])]);
  if(deal&&['entwurf','verschickt'].includes((DEAL[e.i]||{}).vstat))F.push(['Vertrag nicht unterschrieben',deal]);

@@ -5,11 +5,11 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  fragQuelle=Object.assign({},el.dataset);setTimeout(()=>{fragQuelle=null});
  perPfad=!!el.closest('.crumb');const d=el.dataset,act=d.act,a=S.a&&A.find(x=>x.id===S.a);if(act&&act!=='vgneu'&&act!=='vganlegen')S.vgFrage=null;
  {const mf=(d.f||'').match(/^gk(?:del|l)?(\d+)(?:-\d+)?$/);if(act==='form'&&mf)S.gkOffen=+mf[1]}
- if(act==='login'){S.me=d.p;S.stTab=null;S.myAlle=false;verlaufErsetzen=true;if(isMem('fi',d.p))go('bereich',{b:'fi',tab:'cockpit'});else go('start')}
+ if(act==='login'){toastWeg();S.me=d.p;S.stTab=null;S.myAlle=false;verlaufErsetzen=true;if(isMem('fi',d.p))go('bereich',{b:'fi',tab:'cockpit'});else go('start')}
  else if(act==='sttab'){S.stTab=d.t;render()}
  else if(act==='zfauf'){S.zFenster=true;render();verlauf('push');const x=$('.zf-x');if(x)x.focus()}
  else if(act==='zfzu')zfSchliessen()
- else if(act==='logout'){S.me=null;S.q='';S.zMon=null;go('login')}
+ else if(act==='logout'){toastWeg();S.me=null;S.q='';S.zMon=null;go('login')}
  // Farbvarianten zum Vergleich fürs Team (nur Farben, keine Logik); gilt für die ganze App, bis neu geladen wird
  else if(act==='nav')go(d.v);
  else if(act==='areacancel'){S.areaEdit=null;render()}

@@ -181,6 +181,8 @@ const now=()=>{const d=new Date();return '19.11.2026, '+String(d.getHours()).pad
 // Ist ein Fenster (dialog.zfenster) offen, muss die Meldung darin liegen: Alles außerhalb ist dann verdeckt und nicht anklickbar
 function toastOben(el){const zf=document.querySelector('dialog.zfenster[open]'),ort=zf||document.body;if(el.parentNode!==ort)ort.appendChild(el);if(el.showPopover){try{el.hidePopover()}catch(e){}try{el.showPopover()}catch(e){}}document.documentElement.style.setProperty('--meldung',el.offsetHeight+24+'px')}
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('#toast');if(el&&!e.target.closest('button')){el.hidden=true;clearTimeout(toast.h)}});
+// Meldung wegnehmen, z. B. beim Abmelden: Der Nächste am Gerät soll keinen Betrag, Namen oder Rückgängig-Knopf vom Vorigen sehen (Befunde 37, 44, 59)
+function toastWeg(){const el=$('#toast');clearTimeout(toast.h);el.hidden=true;el.textContent=''}
 function toast(t){t+=azAnhang();const el=$('#toast');el.textContent=t;el.hidden=false;toastOben(el);clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,Math.max(2600,t.length*70));if(fzJetzt)fzJetzt.t=t}
 // Nr. 37 (R6-BED-01, F26 a): Fehler beim Absenden stehen als feste rote Zeile im Formular statt nur kurz unten.
 // Erkennung: Es kam eine Meldung, aber die Seite wurde nicht neu gezeichnet – dann ist nichts gespeichert worden.

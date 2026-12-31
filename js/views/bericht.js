@@ -2,7 +2,13 @@
 // Zeitleiste, Termin kopieren / Serie, Berichte je Empfänger
 const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 const tMin=u=>{if(!u)return 9999;const [h,m]=u.split(':').map(Number);return (h<6?h+24:h)*60+m};
-function evAufg(e){const tag=e.d.slice(8)+'.'+e.d.slice(5,7)+'.',k=e.t.replace(/^Saal: /,'').split(/[: ]/)[0];return A.filter(a=>a.datum===e.d||(a.t.indexOf(k)===0&&a.t.indexOf(tag)>=0))}
+// Zwei Termine am selben Tag (Befunde 55, 77; 31.12.2026): Eine Aufgabe zählt nur zu ihrem eigenen Termin. Ohne Verknüpfung zählt sie nur, wenn es an dem Tag die einzige Veranstaltung ist oder ihr Name im Titel steht
+const evAllein=e=>!E.some(x=>x!==e&&x.cal==='va'&&!x.weg&&x.st!=='abgesagt'&&x.d===e.d),evImText=(e,t)=>(t||'').includes(e.t.replace(/^Saal: /,''));
+function evAufg(e){const allein=evAllein(e);return evAufgTag(e).filter(a=>{const z=evTermin(a);return z?z===e||(z.cal!=='va'&&rbVon(e)===z):allein||evImText(e,a.t)})}
+// Geräte fürs Technikblatt (Befund 17): nur, was für diesen Termin reserviert ist, ohne Küche, Geschirr, Fahrzeuge und die Ausstattung des Foodtrucks
+function evTechnik(e){const v=vaId(e),rb=rbVon(e),k=FTK[v],ft=k?ftInv(k).map(o=>o.x):[],T=evAufg(e).map(a=>a.t),allein=evAllein(e);
+ return INV.filter(i=>!['Küche','Geschirr und Gläser','Fahrzeug'].includes(i.k)&&!(ft.includes(i)&&!/technik$/.test(i.k||''))&&(i.res||[]).some(r=>r.d===e.d&&(r.rb!=null?E[r.rb]===e||!!rb&&E[r.rb]===rb:VA_NR[r.z]?r.z===v:T.includes(r.z)||evImText(e,r.z)&&!/Foodtruck/.test(r.z)||allein&&!/Foodtruck|Verliehen/.test(r.z))))}
+function evAufgTag(e){const tag=e.d.slice(8)+'.'+e.d.slice(5,7)+'.',k=e.t.replace(/^Saal: /,'').split(/[: ]/)[0];return A.filter(a=>a.datum===e.d||(a.t.indexOf(k)===0&&a.t.indexOf(tag)>=0))}
 function zeitleiste(e,d,intern){const r=[{u:d.zl.aufbau,t:'Aufbau'},{u:d.zl.soundcheck,t:'Soundcheck'},{u:d.einlass,t:'Einlass'},{u:e.von,t:'Beginn'},{u:d.ende||e.bis,t:'Ende'},{u:d.zl.abbau,t:'Abbau bis'}].concat(d.zx.map((x,k)=>({u:x.u,t:x.t,k})));
  if(intern)evAufg(e).filter(a=>a.art==='Einsatz'&&a.von&&a.datum===e.d&&open(a)).forEach(a=>r.push({u:a.von,t:'Einsatz: '+a.t.replace(/^.*?: /,'')+' bis '+a.bis+' ('+(a.ext?exN(a.ext)+', extern':a.p?pn(a.p):'noch niemand')+')',ein:1}));
  return r.filter(x=>x.u).sort((p,q)=>tMin(p.u)-tMin(q.u))}
@@ -44,7 +50,7 @@ function vBericht(){const bt=S.bt;
   '<div class="row" style="margin-bottom:10px"><button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="bmail" data-ev="'+e.i+'">Per Mail senden</button></div>'+
   '<label class="grow" style="margin-bottom:10px">Hinweis für diesen Empfänger'+(bt==='nach'?' (Was lief gut, was nicht?)':'')+'<textarea data-bh="'+bt+'" data-ev="'+e.i+'" rows="2" placeholder="'+(bt==='technik'?'z. B. Bühne erst ab 16 Uhr frei':bt==='info'?'z. B. Die Kasse ist 30 Minuten vor Beginn besetzt':'z. B. Einlass war zu knapp, nächstes Mal früher')+'">'+esc(hin)+'</textarea></label></div>';
  h+='<h1>'+BT[bt]+': '+esc(e.t.replace(/^Saal: /,''))+'</h1><p class="k">'+fd(e.d)+e.d.slice(0,4)+' · '+esc(e.o||'')+' · '+esc(adr)+(d.abend?' · Ansprechperson am Abend: '+esc(d.abend):'')+'</p>';
- if(bt==='technik'){const rid=evAufg(e).filter(a=>a.rider),inv=INV.filter(i=>(i.res||[]).some(r=>r.d===e.d)),tech=evAufg(e).filter(a=>a.art==='Einsatz'&&a.datum===e.d&&(a.fach||/Ton|Licht|Technik/.test(a.t)));
+ if(bt==='technik'){const rid=evAufg(e).filter(a=>a.rider),inv=evTechnik(e),tech=evAufg(e).filter(a=>a.art==='Einsatz'&&a.datum===e.d&&(a.fach||/Ton|Licht|Technik/.test(a.t)));
   h+='<h2>Zeitleiste</h2>'+zlTab(zeitleiste(e,d,false))+
    '<h2>Auf der Bühne</h2><p>'+esc(d.partner||'–')+(d.vtyp?' · '+esc(d.vtyp):'')+(d.genre?' · '+esc(d.genre):'')+(d.ff.Zuschauererwartung?' · erwartet: '+esc(d.ff.Zuschauererwartung):d.erw?' · erwartet: '+esc(d.erw)+' Gäste':'')+'</p>'+
    '<h2>Technik und Tech-Rider</h2>'+(d.technik&&d.technik.trim()?'<p style="white-space:pre-line">'+esc(d.technik.trim())+'</p>':'')+(rid.length?'<ul>'+rid.map(a=>'<li>'+esc(a.rider.datei)+' – '+(a.rider.ok?'geprüft':'noch nicht geprüft')+'</li>').join('')+'</ul>':(d.technik&&d.technik.trim()?'':'<p>Noch nichts eingetragen und kein Tech-Rider in der App.</p>'))+
