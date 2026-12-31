@@ -19,7 +19,9 @@ const fdJ=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'',kskDat=v=>VD[v
 function kskListe(j){return VERANST.filter(v=>VD[v]&&VD[v].ksk&&kskDat(v).slice(0,4)===j).sort((p,q)=>kskDat(p).localeCompare(kskDat(q)))}
 // Nr. 48 (R4-FP-08, Özkan 20.12.2026, b): geprüfte Honorarrechnungen, deren Vertrag „künstlerisch“ angehakt hat. Jahr nach Zahlung, sonst vorläufig nach Rechnungsdatum
 function kskHon(j){return BEL.filter(b=>b.hon&&b.st==='geprüft').map(b=>({b,h:hvFind(b.hon.hv)})).filter(x=>x.h&&x.h.v.kuenst).map(({b,h})=>{const z=belZd(b),r=belRd(b);return {z,r,d:z||r,wer:pn(h.v.p),was:h.v.leist+' ('+fpKurz(h.k)+')',b:b.betrag}}).filter(x=>x.d.slice(0,4)===j).sort((p,q)=>p.d.localeCompare(q.d))}
-function gemaListe(m){return VERANST.filter(v=>VD[v]&&VD[v].gema&&vaDatum(v).slice(0,7)===m).sort((p,q)=>vaDatum(p).localeCompare(vaDatum(q)))}
+// Veranstaltung abgesagt? Dann keine Setlist, keine GEMA-Liste, keine offene Kasse (M14, 31.12.2026)
+function vaAbg(v){const L=E.filter(e=>(e.cal==='va'||e.b==='ft')&&vaId(e)===v);return L.length>0&&L.every(e=>e.st==='abgesagt')}
+function gemaListe(m){return VERANST.filter(v=>VD[v]&&VD[v].gema&&!vaAbg(v)&&vaDatum(v).slice(0,7)===m).sort((p,q)=>vaDatum(p).localeCompare(vaDatum(q)))}
 // Prüfbericht F16: Text, der mit = + - @ beginnt, bekommt ein ' davor, sonst rechnet Excel ihn als Formel aus. Zahlen bleiben Zahlen.
 function csvDl(name,rows){const s='﻿'+rows.map(r=>r.map(c=>{c=c==null?'':String(c);if(/^[=+\-@\t\r]/.test(c)&&!/^[+-]?[\d\s.,]+$/.test(c))c="'"+c;return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n');
  const u=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Excel-Datei (CSV) wird gespeichert.')}
@@ -42,7 +44,7 @@ function gemaHtml(){const fin=darfIn('fi');if(!(darfIn('va')||fin))return '<div 
  const vs=VERANST.filter(v=>VD[v]).sort((p,q)=>vaDatum(p).localeCompare(vaDatum(q)));
  let h='<p class="sub">Je Veranstaltung: Ist sie GEMA-pflichtig, wie viele zahlende Gäste, wo steht die Setlist? Gibt es eine Gage, die für die Künstlersozialkasse (KSK) zählt? Veranstaltungen kümmert sich um die GEMA, Finanzen um Gagen und Zahlung. Beträge sieht nur Finanzen.</p>';
  vs.forEach(v=>{const x=VD[v],i=VERANST.indexOf(v);
-  const auf=(S.gemaOffen=S.gemaOffen||{})[i],stand=(x.gema?'<span class="chip">GEMA</span> <span class="chip'+(x.setlist==='eingereicht'?'':' warn')+'">Setlist: '+SETL[x.setlist]+'</span>'+(x.gaeste?'':' <span class="chip warn">Gäste fehlt</span>'):'<span class="chip">ohne GEMA</span>')+(x.ksk?' <span class="chip">KSK</span>':'');
+  const auf=(S.gemaOffen=S.gemaOffen||{})[i],stand=vaAbg(v)?'<span class="chip crit">abgesagt</span>':(x.gema?'<span class="chip">GEMA</span> <span class="chip'+(x.setlist==='eingereicht'?'':' warn')+'">Setlist: '+SETL[x.setlist]+'</span>'+(x.gaeste?'':' <span class="chip warn">Gäste fehlt</span>'):'<span class="chip">ohne GEMA</span>')+(x.ksk?' <span class="chip">KSK</span>':'');
   h+='<details class="panel" style="margin-bottom:10px" data-gemaauf="'+i+'"'+(auf?' open':'')+'><summary style="cursor:pointer"><strong>'+esc(vaT(v))+'</strong><div style="margin-top:4px">'+stand+'</div></summary>'+gemaFelder(v)+'</details>'});
  const gm=gemaMon(),gl=gemaListe(gm);
  h+='<h2>GEMA-Liste '+gemaMonName(gm)+'</h2><div class="row" style="margin:-4px 0 8px"><button class="small" data-act="gemaM" data-n="-1" aria-label="Monat davor">‹ Monat davor</button><button class="small" data-act="gemaM" data-n="1" aria-label="Monat danach">Monat danach ›</button></div><section class="panel"><div class="scroll"><table><thead><tr><th>Datum</th><th>Veranstaltung</th><th>Ort</th><th>Eintritt</th><th>Zahlende Gäste</th><th>Setlist</th></tr></thead><tbody>'+

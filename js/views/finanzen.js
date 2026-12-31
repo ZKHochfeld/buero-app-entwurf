@@ -5,7 +5,7 @@
 function finKlapp(k,html,kurz){const m=html.match(/^<h2([^>]*)>([\s\S]*?)<\/h2>/);if(!m)return html;return '<details class="fin-klapp" data-finauf="'+k+'"'+((S.finAuf||{})[k]?' open':'')+'><summary><h2'+m[1]+'>'+m[2]+'</h2>'+(kurz?'<span class="fin-kurz">'+kurz+'</span>':'')+'</summary>'+html.slice(m[0].length)+'</details>'}
 function finHtml(){
  const sum=finIst,
-  kst=v=>/laufender/.test(v)?'':KKEINE[v]?'<span class="chip ok">keine Kasse</span>':KASSE[v]&&KASSE[v].fertig?'<span class="chip ok">Kasse abgerechnet</span>':vaDatum(v)&&vaDatum(v)<HEUTE?'<span class="chip warn">Kasse offen</span>':'<span class="chip">kommt noch</span>';
+  kst=v=>/laufender/.test(v)?'':KKEINE[v]?'<span class="chip ok">keine Kasse</span>':KASSE[v]&&KASSE[v].fertig?'<span class="chip ok">Kasse abgerechnet</span>':vaAbg(v)?'<span class="chip crit">abgesagt</span>':vaDatum(v)&&vaDatum(v)<HEUTE?'<span class="chip warn">Kasse offen</span>':'<span class="chip">kommt noch</span>';
  let h=hilfe('fin','<p class="sub">Je Veranstaltung, auch Foodtruck. Nur für Finanzen sichtbar. Ist eine Veranstaltung vorbei, legt die App ihre Übersicht und die Aufgabe „Kasse abrechnen“ von selbst an. Verbrauchsrechnungen und die Kassenabrechnung kommen von selbst dazu. <span class="nurentw">Nur im Entwurf</span> Beispiel dafür ist das Soli-Café am 15.11. Alle Zahlen sind erfunden.</p>');
  h+=finKlapp('belege',belPruefHtml());
  h+=finKlapp('ausl',auslHtml());h+=finKlapp('band',bandOffHtml());h+=finKlapp('rech',rechUebHtml());h+=finKlapp('eap',eapHtml());
