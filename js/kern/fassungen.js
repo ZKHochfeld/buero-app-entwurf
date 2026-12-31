@@ -13,6 +13,9 @@ const belZahlArt=b=>b.bez.startsWith('Auslage')?'erst':b.bez==='Überweisung (Re
 const belEigen=b=>['erst','bezahlt'].reduce((s,k)=>s+(b[k]?(b[k].c!=null?b[k].c:belC(b)):0),0);
 const belGezahlt=b=>belKette(b).reduce((s,x)=>s+belEigen(x)-(x.rueck?x.rueck.c:0),0);
 const belRest=b=>(belZahlArt(b)?belC(b):0)-belGezahlt(b);
+// Alle Geldbewegungen einer Kette mit Datum, in Cent; eine Rückzahlung an den Verein ist negativ. Summe = belGezahlt
+const belAm=s=>/^\d\d\.\d\d\.\d{4}/.test(s||'')?s.slice(6,10)+'-'+s.slice(3,5)+'-'+s.slice(0,2):'';
+const belFluss=b=>belKette(b).flatMap(x=>['erst','bezahlt'].filter(k=>x[k]).map(k=>({d:belAm(x[k].am),c:x[k].c!=null?x[k].c:belC(x),aus:k==='erst'})).concat(x.rueck?[{d:belAm(x.rueck.am),c:-x.rueck.c,rueck:true}]:[])).filter(z=>z.c);
 function belGezahltTxt(b){return belKette(b).filter(x=>belEigen(x)>0).map(x=>{const z=x.erst||x.bezahlt;return cent(belEigen(x))+' am '+z.am+' von '+pn(z.von)}).join(', ')}
 // Hinweis an stornierten oder korrigierten Belegen: App-Vermerk oder echtes Geld?
 function belGeldHtml(b){const g=belGezahlt(b);if(g>0)return '<p style="margin:6px 0"><span class="chip warn">Geld ist schon geflossen: '+esc(belGezahltTxt(b))+'</span> <span class="muted" style="font-size:.8125rem">Storno und Korrektur ändern daran nichts. Bitte klären, ob etwas zurückkommt.</span></p>';

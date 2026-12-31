@@ -90,5 +90,5 @@ function vZettel(){const v=S.zettel,e=VA_E[v]||{},x=VD[v]||{};if(!v)return zg()=
   '<h2>Besondere Vorkommnisse</h2><div class="l"></div><div class="l"></div>'+
   '<p class="k">Die Barkasse geht ins Büro.</p></div>'}
 function finCsv(){const rows=[['Veranstaltung','Datum','Art','Posten','MwSt','Betrag (EUR)','Sphäre','Sphäre: Stand','Herkunft','PayPal-Auszahlung']];
- VERANST.forEach(v=>FIN[v].forEach(x=>rows.push([vaT(v),fd(vaDatum(v)),x.art+(finPlan(x)?' (geplant)':''),x.p,x.mw||'',(x.art==='Ausgabe'?'-':'')+zahl(x.b),sphVon(x),sphStand(x),x.q,x.pp==='offen'?'offen':x.pp==='da'?'angekommen':''])));
+ VERANST.forEach(v=>FIN[v].forEach(x=>rows.push([vaT(v),fd(vaDatum(v)),x.art+(finPlan(x)?' (geplant)':''),x.p,x.mw||'',zahl(x.art==='Ausgabe'?-x.b:x.b),sphVon(x),sphStand(x),x.q,x.pp==='offen'?'offen':x.pp==='da'?'angekommen':''])));
  csvDl('Einnahmen_Ausgaben_je_Veranstaltung.csv',rows)}

@@ -104,6 +104,15 @@ function kasseHtml0(v){if(!kDarf(v))return '<div class="box"><p>Die Kassenabrech
  (k.modus!=='kein'?'<label style="max-width:320px;margin-top:8px">Zahlende Gäste laut Strichliste (für die GEMA)<input type="number" min="0" data-kg="1" data-va="'+i+'" value="'+(k.gaeste||'')+'"></label>':'')+kAktiv(k).map(s=>kTeil(k,s,i)).join('')+
  '<div class="row" style="align-items:flex-end;margin-top:12px"><label>Gezählt von<select data-act="kvon" data-va="'+i+'">'+opt(k.von)+'</select></label><label>Gezählt um<input type="time" data-act="kum" data-va="'+i+'" value="'+(k.um||'')+'"></label><button type="button" class="primary" data-act="kfertig" data-va="'+i+'">Abrechnung abschließen</button><button type="button" data-act="kkeine" data-vn="'+esc(v)+'">Es gab keine Kasse</button></div>'+
  '<p class="muted" style="font-size:.8125rem">Beim Abschließen bekommt die Abrechnung eine fortlaufende Nummer (Kassenbericht). Die Einnahmen kommen dann getrennt nach Eintritt und Getränke, bar und Karte, mit Mehrwertsteuersatz in die Übersicht, dazu jede Barausgabe. Eine geschätzte Einnahme wird ersetzt. Bekommt die Band den Eintritt, steht die Auszahlung an die Band als Ausgabe darin.</p></form></section>'}
+// Befund 66 (31.12.2026): Was die Band aus der Abrechnung bekommen hat, bleibt beim Wiederöffnen gebucht. Beim neuen Abrechnen wird es nur neu gebucht, wenn sich der Betrag ändert.
+const KBAND=['Gage laut Deal','Quittung der Band'];
+// c = Betrag, bar = davon aus der Einnahmenkasse (ohne schon gezahlten Vorschuss), beides in Cent
+function kBandSoll(v,k,r){const L=[],dd=dealVon(v);if(!r.abend)return L;if(dd&&dd.dtyp==='garantie'){const c=Math.round(bandAnteil(dd,r.abend.ges/100)*100);L.push({q:KBAND[0],c,bar:dd.zweg==='bar'?Math.max(0,c-(dd.vsdat?Math.round((+dd.vorsch||0)*100):0)):0})}
+ if(k.modus==='band_aus'&&r.abend.ges)L.push({q:KBAND[1],c:r.abend.ges,bar:Math.max(0,r.abend.ges)});return L}
+function kBandGleich(x0,soll){const x=finAkt(x0),z=ekbBand(x);return !x.sto&&soll.some(y=>y.q===x.q&&y.c===Math.round(x.b*100)&&y.bar===(z?-z.c:0))}
+function kBandHalt(v,k,r){const h=k.halt||{xs:[],weg:[],gg:[]},soll=kBandSoll(v,k,r),xs=[];let weg=h.weg;
+ h.xs.map(finAkt).forEach(x=>{if(kBandGleich(x,soll)){xs.push(x);return}const z=ekbBand(x);if(z)kbGegen(z,'ein',' (Betrag nach Korrektur der Kasse geändert)');if(!x.sto){finGegen(v,x,'ersetzt durch korrigierte Kassenabrechnung '+k.nr);x.sto.ers=true}});
+ if(weg.length&&!soll.some(y=>y.q===KBAND[0])){FIN[v].push(...weg);weg=[]}return {xs,weg,gg:h.gg.slice()}}
 function kFertig(i){const v=VERANST[i],k=KASSE[v];if(!k)return;if(k.fertig){toast('Diese Kasse ist schon abgerechnet. Es wurde nichts noch einmal gebucht.');render();return} // Prüfbericht B4: nie doppelt buchen
  const r=kAlle(k),akt=kAktiv(k);
  if(!akt.some(s=>r[s].e>0||r[s].karte>0)){toast('Bitte erst zählen: Nachher ist noch leer.');return}
@@ -115,12 +124,12 @@ function kFertig(i){const v=VERANST[i],k=KASSE[v];if(!k)return;if(k.fertig){toas
  const ohneErkl=akt.filter(s=>{const so=kSoll(v,s);return so&&r[s].ein!==so.c&&!(k[s].diffTxt||'').trim()});if(ohneErkl.length){toast('Bar-Soll und Zählung weichen ab ('+ohneErkl.map(s=>KS2[s]).join(', ')+'). Bitte die Differenz kurz erklären.');return}
  if(!k.um){toast('Bitte eintragen, um wie viel Uhr gezählt wurde.');return}
  // Weniger gezählt, als vorher ausgegeben war (z. B. nach dem Wiederöffnen): nachfragen, bevor das Kassenbuch der Einnahmenkasse unter 0 € geht
- {const dd=dealVon(v),d=kbTag(vaDatum(v)||HEUTE,'ein'),gage=dd&&dd.dtyp==='garantie'&&dd.zweg==='bar'&&r.abend?Math.max(0,Math.round(bandAnteil(dd,r.abend.ges/100)*100)-(dd.vsdat?Math.round((+dd.vorsch||0)*100):0)):0,band=k.modus==='band_aus'&&r.abend?Math.max(0,r.abend.ges):0,
-  c=akt.reduce((t,s)=>{const x=r[s];return t+x.e+x.raus-(k[s].ueb?0:x.a)-x.rein},0)-gage-band,tief=kbMin(d,'ein',[{d,c}]);
+ {const dd=dealVon(v),d=kbTag(vaDatum(v)||HEUTE,'ein'),soll=kBandSoll(v,k,r),hz=k.halt?k.halt.xs.map(finAkt).map(ekbBand).filter(Boolean):[],band=soll.reduce((t,y)=>t+y.bar,0),
+  c=akt.reduce((t,s)=>{const x=r[s];return t+x.e+x.raus-(k[s].ueb?0:x.a)-x.rein},0)-band,zus=hz.map(z=>({d:kBandGleich(z.band,soll)?d:kbGegenTag(z,'ein'),c:-z.c})),tief=kbMin(d,'ein',[{d,c},...zus]);
   if(c<0&&tief<0&&!frag('Nach dieser Abrechnung stünde die Einnahmenkasse laut Kassenbuch bei '+cent(tief)+', also weniger als 0 €. Bitte noch einmal zählen. Stimmt alles? Dann trotzdem abschließen.'))return}
  // Fortlaufende Nummer je Jahr; bleibt erhalten, wenn die Abrechnung wieder geoeffnet wird
  if(!k.nr){const j=HEUTE.slice(0,4),n=Object.values(KASSE).filter(x=>x&&x.nr&&x.nr.startsWith(j+'-')).length+1;k.nr=j+'-'+String(n).padStart(3,'0')}
- k.fertig={von:k.von,um:k.um,am:now()};const wer=pn(k.von),gg=[];const finVor=FIN[v].slice(),vdVor=VD[v]?{gage:VD[v].gage,gaeste:VD[v].gaeste,gtyp:VD[v].gtyp}:null,tVor=A.filter(t=>t.kasse&&t.kasse.va===v&&open(t)).map(t=>[t.id,t.fs]);
+ k.fertig={von:k.von,um:k.um,am:now()};const wer=pn(k.von),halt=kBandHalt(v,k,r),bleibt=q=>halt.xs.some(x=>x.q===q),gg=halt.gg;const finVor=FIN[v].slice(),vdVor=VD[v]?{gage:VD[v].gage,gaeste:VD[v].gaeste,gtyp:VD[v].gtyp}:null,tVor=A.filter(t=>t.kasse&&t.kasse.va===v&&open(t)).map(t=>[t.id,t.fs]);
  const vorher=FIN[v].length;FIN[v]=FIN[v].filter(x=>!(x.art==='Einnahme'&&/Schätzung/.test(x.p)));const ersetzt=vorher-FIN[v].length;
  akt.forEach(s=>{const x=r[s],mw=k.mw[s];
   const kt=s==='ft'?'Essen und Foodtruck':undefined;
@@ -131,25 +140,26 @@ function kFertig(i){const v=VERANST[i],k=KASSE[v];if(!k)return;if(k.fertig){toas
   if(x.karte)FIN[v].push({art:'Einnahme',p:POS2[s]+' Karte (PayPal POS)',b:x.karte/100,mw,kat:kt,q:'Tagesbericht PayPal POS',pp:'offen'})}
   if(s!=='abend'&&x.pf)FIN[v].push({art:'Einnahme',p:'Pfand '+KS2[s]+', nicht zurückgeholt (bar)',b:x.pf/100,mw:s==='ft'?'19 %':mw,kat:'Getränke',q:'Kassenbericht '+k.nr+', Angabe beim Zählen'});
   k[s].aus.forEach(a=>FIN[v].push({art:'Ausgabe',p:a.p+' (bar aus der '+KS2[s].split(' ')[0]+')',b:a.c/100,q:'Beleg '+(a.beleg||'fehlt')}))});
- if(k.modus==='band_aus'&&r.abend.ges)FIN[v].push({art:'Ausgabe',p:'Eintritt an die Band ausgezahlt',b:r.abend.ges/100,q:'Quittung der Band'});
- const dd=dealVon(v);if(dd&&dd.dtyp==='garantie'&&r.abend){FIN[v]=FIN[v].filter(f=>f.q!=='Gage laut GEMA und KSK'||f.sto||f.stoZu);finGageErsetzt(v,'ersetzt durch Kassenabrechnung '+k.nr).forEach(f=>{gg.push(f);finVor.push(FIN[v].find(y=>y.stoVon===f))});const g=Math.round(bandAnteil(dd,r.abend.ges/100)*100)/100;FIN[v].push({art:'Ausgabe',p:'Gage '+dd.partner+' laut Deal (Garantie + Beteiligung)',b:g,q:'Gage laut Deal',kat:'Gagen'});if(VD[v])VD[v].gage=String(g)}
+ if(k.modus==='band_aus'&&r.abend.ges&&!bleibt('Quittung der Band'))FIN[v].push({art:'Ausgabe',p:'Eintritt an die Band ausgezahlt',b:r.abend.ges/100,q:'Quittung der Band'});
+ const dd=dealVon(v);if(dd&&dd.dtyp==='garantie'&&r.abend){FIN[v]=FIN[v].filter(f=>f.q!=='Gage laut GEMA und KSK'||f.sto||f.stoZu);if(!bleibt('Gage laut Deal'))finGageErsetzt(v,'ersetzt durch Kassenabrechnung '+k.nr).forEach(f=>{gg.push(f);finVor.push(FIN[v].find(y=>y.stoVon===f))});const g=Math.round(bandAnteil(dd,r.abend.ges/100)*100)/100;if(!bleibt('Gage laut Deal'))FIN[v].push({art:'Ausgabe',p:'Gage '+dd.partner+' laut Deal (Garantie + Beteiligung)',b:g,q:'Gage laut Deal',kat:'Gagen'});if(VD[v])VD[v].gage=String(g)}
  if(VD[v]){if(k.gaeste)VD[v].gaeste=k.gaeste;if(k.modus==='band_aus'&&r.abend){VD[v].gtyp='eintritt';VD[v].gage=String(r.abend.ges/100)}}
  A.filter(t=>t.kasse&&t.kasse.va===v&&open(t)).forEach(t=>{t.fs='erledigt';logA(t,'Kasse abgerechnet: Einnahmen '+cent(r.ges))});
  // Nr. 62: Zahlungsdatum = Tag der Veranstaltung, Zahlweg und Nummer der Kassenabrechnung; die Gage laut Deal gilt erst als bezahlt, wenn sie bar am Abend floss
  FIN[v].filter(x=>!finVor.includes(x)).forEach(x=>{x.bnr='Kasse '+k.nr;if(x.q==='Gage laut Deal'&&!(dd&&dd.zweg==='bar'))return;x.zd=vaDatum(v);x.zw=/bar und Karte/.test(x.p)?(x.pp?'bar und Karte (PayPal)':'bar'):x.pp?'Karte (PayPal)':'bar'});
- ekbAbrechnung(v,k,r,akt,FIN[v].filter(x=>!finVor.includes(x)),dd);
- k.auf={weg:finVor.filter(x=>!FIN[v].includes(x)),neu:FIN[v].filter(x=>!finVor.includes(x)),vd:vdVor,t:tVor,gg};S.kasse=null;toast('Abgerechnet. Einnahmen '+cent(r.ges)+(ersetzt?' (Schätzung ersetzt)':'')+'.');render()}
+ ekbAbrechnung(v,k,r,akt,FIN[v].filter(x=>!finVor.includes(x)),dd);halt.xs.forEach(x=>{const z=ekbBand(x);if(z)k.ekb.push(z.nr)});delete k.halt;
+ k.auf={weg:finVor.filter(x=>!FIN[v].includes(x)).concat(halt.weg),neu:FIN[v].filter(x=>!finVor.includes(x)).concat(halt.xs),vd:vdVor,t:tVor,gg};S.kasse=null;toast('Abgerechnet. Einnahmen '+cent(r.ges)+(ersetzt?' (Schätzung ersetzt)':'')+'.');render()}
 // Nr. 15 (R1-GELD-04): abgeschlossene Kassenabrechnung wieder öffnen (nur Finanzen). Bucht alles daraus gegen (Punkt 10, 27.12.2026: mit Grund, nichts wird gelöscht) und stellt Ersetztes (Schätzung, geplante Gage) wieder her; Nummer bleibt.
 const kWiederTxt=k=>(k.wieder||[]).map(w=>'<p class="muted" style="font-size:.875rem;margin:4px 0">Wieder geöffnet am '+esc(w.am)+' von '+esc(pn(w.von))+(w.grund?', Grund: '+esc(w.grund):'')+'</p>').join('');
-const kWiederForm=v=>S.kwauf===v?'<div style="margin-top:8px"><p style="margin:0 0 6px">Alle Buchungen aus dieser Abrechnung werden gegengebucht und bleiben sichtbar. Die Zählung bleibt zum Korrigieren stehen, danach wieder „Abrechnen“.</p><div class="row" style="align-items:flex-end"><label class="grow">Grund<input id="kw-g" placeholder="z. B. 50-€-Schein vergessen"></label><button class="primary" data-act="kwaufok" data-va="'+VERANST.indexOf(v)+'">Wieder öffnen</button><button data-act="kwauf0">Abbrechen</button></div></div>':'<p class="row"><button data-act="kwauf" data-va="'+VERANST.indexOf(v)+'">Abrechnung wieder öffnen</button></p>';
+const kWiederForm=v=>S.kwauf===v?'<div style="margin-top:8px"><p style="margin:0 0 6px">Alle Buchungen aus dieser Abrechnung werden gegengebucht und bleiben sichtbar. Nur was die Band bekommen hat, bleibt gebucht, solange sich der Betrag nicht ändert. Die Zählung bleibt zum Korrigieren stehen, danach wieder „Abrechnen“.</p><div class="row" style="align-items:flex-end"><label class="grow">Grund<input id="kw-g" placeholder="z. B. 50-€-Schein vergessen"></label><button class="primary" data-act="kwaufok" data-va="'+VERANST.indexOf(v)+'">Wieder öffnen</button><button data-act="kwauf0">Abbrechen</button></div></div>':'<p class="row"><button data-act="kwauf" data-va="'+VERANST.indexOf(v)+'">Abrechnung wieder öffnen</button></p>';
 function kWiederAuf(i,g){const v=VERANST[i],k=KASSE[v];if(!k||!k.fertig)return;if(!darfIn('fi')){toast('Wieder öffnen darf nur Finanzen.');return}
  const au=k.auf||{weg:[],neu:FIN[v].filter(x=>!x.sto&&!x.stoZu).filter(x=>/^(Kassenbericht|Zählprotokoll|Tagesbericht PayPal POS)/.test(x.q||'')||/\(bar aus der /.test(x.p||'')),vd:null,t:[]},neu=au.neu.map(finAkt);
  if(neu.some(x=>x.pp==='da')){toast('Die PayPal-Auszahlung zu dieser Kasse ist schon abgehakt. Bitte dort zuerst „Rückgängig“ oder die Gebühr stornieren.');return}
  if(neu.some(x=>x.sto&&!x.sto.ers)){toast('Eine Buchung aus dieser Kasse ist schon storniert. Bitte die Korrektur über Storno weiterführen.');return}
  if(g===undefined){S.kwauf=v;render();const f=document.getElementById('kw-g');if(f)f.focus();return}
  if(!g){toast('Bitte den Grund eintragen, zum Beispiel „50-€-Schein vergessen“.');return}
- {const L=(k.ekb||[]).map(n=>EKB.find(x=>x.nr===n)).filter(z=>z&&!z.storniert),c=L.reduce((s,z)=>s+z.c,0),tief=L.length?kbMin(kbGegenTag(L[0],'ein'),'ein')-c:0;
+ const halt=neu.filter(x=>KBAND.includes(x.q)&&!x.sto),plan=x=>halt.length>0&&x.q==='Gage laut GEMA und KSK';
+ {const L=(k.ekb||[]).map(n=>EKB.find(x=>x.nr===n)).filter(z=>z&&!z.storniert&&!(z.band&&halt.includes(finAkt(z.band)))),c=L.reduce((s,z)=>s+z.c,0),tief=L.length?kbMin(kbGegenTag(L[0],'ein'),'ein')-c:0;
   if(tief<0&&!frag('Von dem Geld dieser Kasse ist schon etwas ausgegeben oder weggebracht. Bis du neu abrechnest, steht die Einnahmenkasse bei '+cent(tief)+', also weniger als 0 €. Trotzdem wieder öffnen?'))return}
- S.kwauf=null;neu.forEach(x=>finZurueck(x,'Kassenabrechnung wieder geöffnet: '+g));FIN[v].push(...au.weg.filter(x=>!FIN[v].includes(x)));(au.gg||[]).forEach(x=>{if(!gageIstDa(v))finWieder(x)});if(au.vd&&VD[v])Object.assign(VD[v],au.vd);ekbZurueck(k);
+ S.kwauf=null;if(halt.length)k.halt={xs:halt,weg:au.weg.filter(plan),gg:au.gg||[]};neu.filter(x=>!halt.includes(x)).forEach(x=>finZurueck(x,'Kassenabrechnung wieder geöffnet: '+g));FIN[v].push(...au.weg.filter(x=>!FIN[v].includes(x)&&!plan(x)));(au.gg||[]).forEach(x=>{if(!gageIstDa(v))finWieder(x)});if(au.vd&&VD[v])Object.assign(VD[v],au.vd);ekbZurueck(k,halt);
  au.t.forEach(([id,fs])=>{const t=A.find(x=>x.id===id);if(t){t.fs=fs;logA(t,'Kassenabrechnung wieder geöffnet von '+pn(S.me))}});
  (k.wieder=k.wieder||[]).push({von:S.me,am:now(),grund:g});delete k.fertig;delete k.auf;S.kasse=v;toast('Kassenabrechnung wieder geöffnet. Nach dem Korrigieren erneut abrechnen.');render()}
