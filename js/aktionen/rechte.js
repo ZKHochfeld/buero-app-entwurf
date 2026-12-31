@@ -1,7 +1,7 @@
 // Rechteprüfung an einer Stelle (Prüfbericht B2, 27.12.2026): Hier steht je Knopf (act) und Formular (form), wer ihn auslösen darf.
 // Die Regeln sind dieselben, nach denen die Seiten den Knopf zeigen. Läuft vor allen anderen Klick-Regeln.
 // Das ist noch kein echter Schutz: Den gibt es erst mit Anmeldung und Prüfung auf dem Server.
-const rAdm=()=>isAdm(S.me),rPr=()=>wz()&&!modAus('oe'),rTeam=()=>!!S.me&&zg()==='team',rBar=()=>barEdit(),rFt=()=>canFt(),rWz=()=>wz(),
+const rAdm=()=>isAdm(S.me),rPr=()=>spDarf(S.view==='aufgabe'?A.find(a=>a.id===S.a):null),rTeam=()=>!!S.me&&zg()==='team',rBar=()=>barEdit(),rFt=()=>canFt(),rWz=()=>wz(),
  // Kasse: nur wer sie abrechnen darf, und nur solange sie offen ist. Abgeschlossen heißt gesperrt, auch für Finanzen (erst „wieder öffnen“ mit Grund)
  rKasse=d=>{const v=VERANST[+d.va];return kDarf(v)&&!(KASSE[v]&&KASSE[v].fertig)},rVertrag=()=>{const e=E[S.ev];return !!e&&canDeal(e)},
  rEk=d=>{if(rTeam())return true;const e=EK.find(x=>x.id===+d.e);return zg()==='projekt'&&!!e&&(e.von===S.me||(pp().proj||[]).includes(e.zweck))},

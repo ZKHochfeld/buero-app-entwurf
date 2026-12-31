@@ -26,13 +26,19 @@ const pbVorlage=v=>{const l=pbVlEins(v);return l.length?'<h3 style="margin:0 0 2
 // Foodtruck-Seite: gehört zum Einsatz noch kein Vorgang (z. B. dazugebucht), legt ihn erst das Speichern an
 const pbFt=e=>vorgangEv(e)||{id:'',ev:e.i,b:'ft',p:''};
 function pbVonForm(d){if(d.id)return A.find(x=>x.id===+d.id)||null;const e=d.ev!==''&&d.ev!=null&&E[+d.ev];return e&&e.b==='ft'&&!e.weg?pbFt(e):null}
+// Aufbau vor der ersten oder Abbau nach der letzten Schicht: Plätze können voll sein und die Zeiten trotzdem nicht reichen (Befund 09, 31.12.2026)
+function pbZeitLuecke(par,e){const z=e&&e.von&&DEAL[e.i]&&DEAL[e.i].zl;if(!z)return '';const L=A.filter(k=>k.parent===par.id&&isEinsatz(k)&&k.fs!=='abgesagt'&&k.von&&k.bis&&k.datum===e.d);if(!L.length)return '';
+ const s=L.map(k=>evSpan({d:k.datum,von:k.von,bis:k.bis})),r=raumSpan(e),f=L[s.findIndex(x=>x[0]===Math.min(...s.map(y=>y[0])))],l=L[s.findIndex(x=>x[1]===Math.max(...s.map(y=>y[1])))],t=[];
+ if(z.aufbau&&evSpan({d:e.d,von:f.von,bis:f.bis})[0]>r[0])t.push('Aufbau ab '+z.aufbau+', die erste Schicht beginnt um '+f.von);
+ if(z.abbau&&evSpan({d:e.d,von:l.von,bis:l.bis})[1]<r[1])t.push('Abbau bis '+z.abbau+', die letzte Schicht endet um '+l.bis);
+ return t.length?'<br><strong>Zeiten prüfen:</strong> '+t.join('. ')+'.':''}
 function pbHtml(par){const g=pbGruppen(par),e=par.ev!=null&&E[par.ev],darf=pbDarf(par);
  if(!g.length&&!(e&&(e.cal==='va'||e.b==='ft')&&e.d>=HEUTE&&darf))return '';
  if(g.length&&g.every(x=>x.d<HEUTE))return ''; // vorbei: nichts mehr zu besetzen
  if(S.form==='pb'&&darf)return pbForm(par,g);
  const su=f=>g.reduce((s,x)=>s+x[f],0),soll=su('soll'),fe=su('fehlt'),an=su('angN'),zu=su('zuN'),tage=new Set(g.map(x=>x.d)).size>1;
  return '<section class="panel" id="pb" style="margin:14px 0"><h2 style="margin-top:0">Wer wird gebraucht?</h2>'+
-  (g.length?'<div class="box'+(fe||an?' warn':'')+'" style="margin-bottom:8px"><strong>'+(fe?'Noch '+fe+(fe===1?' Platz':' Plätze')+' frei':an?'Es fehlen nur noch Zusagen':'Alle Plätze sind besetzt')+'</strong><br>'+(soll===1?'1 Platz':soll+' Plätze')+': '+zu+' zugesagt'+(an?', '+an+' angefragt':'')+(fe?', '+fe+' frei':'')+'</div><ul class="list">'+g.map(x=>{
+  (g.length?'<div class="box'+(fe||an?' warn':'')+'" style="margin-bottom:8px"><strong>'+(fe?'Noch '+fe+(fe===1?' Platz':' Plätze')+' frei':an?'Es fehlen nur noch Zusagen':'Alle Plätze sind besetzt')+'</strong><br>'+(soll===1?'1 Platz':soll+' Plätze')+': '+zu+' zugesagt'+(an?', '+an+' angefragt':'')+(fe?', '+fe+' frei':'')+pbZeitLuecke(par,e)+'</div><ul class="list">'+g.map(x=>{
    const ich=x.da.some(k=>k.p===S.me),k=x.frei[0],namen=x.da.map(y=>(y.ext?esc(exN(y.ext)):esc(pn(y.p)))+(x.ang.includes(y)?' (angefragt)':'')).join(', '),
     chip=x.fehlt?'<span class="chip crit">'+(x.fehlt===1?'1 fehlt':x.fehlt+' fehlen')+'</span>':x.angN?'<span class="chip warn">Zusage offen</span>':x.mehr?'<span class="chip">'+x.mehr+' mehr als nötig</span>':'<span class="chip ok">besetzt</span>';
    return '<li class="pb-li"><div class="pb-kopf"><div><strong>'+esc(x.n)+'</strong> <span class="muted" style="font-size:.8125rem">'+(tage?fd(x.d)+' ':'')+x.zeit+'</span></div>'+chip+'</div><div>'+x.zu+' von '+x.soll+': '+(namen||'noch niemand')+'</div>'+

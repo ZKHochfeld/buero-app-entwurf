@@ -49,6 +49,8 @@ function spBlock(g,sp,st,F,tx,ty,tw,k,draw){g.textAlign='left';let y=ty,fs=(sp.f
 function spTexte(p,v){const kurz=p.text?p.text.split('. ')[0].replace(/\.$/,'')+'.':'';
  const anf=['Save the date!','Kommt vorbei!','Wir freuen uns auf euch!'][v%3];
  return anf+'\n\n'+(S.sp.titel||p.titel)+'\n'+(S.sp.zeile||[p.datum,p.zeit].filter(Boolean).join(', '))+'\n'+(S.sp.ort||p.ort)+(S.sp.hinweis?'\n'+S.sp.hinweis:'')+(kurz?'\n\n'+kurz:'')+(v%2?'\n\nAlle Infos auf zkhochfeld.de':'')+'\n\n#Hochfeld #Duisburg #ZKHochfeld'}
+// Generator bedienen: WZ-Liste, dazu wer die geöffnete Sharepic-Aufgabe übernommen hat (Befund 18, 31.12.2026)
+const spDarf=a=>!modAus('oe')&&(wz()||!!a&&/Sharepic/.test(a.t)&&a.p===S.me);
 // Reiter „Sharepics“ im Bereich Veranstaltungen, nur für die WZ-Liste (kein eigener Menüpunkt mehr)
 // e = Veranstaltung der Aufgabe: Sie steht oben und ist beim Öffnen schon ausgewählt. Ohne e (Reiter „Sharepics“) bleibt die letzte Auswahl
 function presseHtml(e){pmSync();const eig=pmFuer(e);if(eig>=0&&S.spA!==S.a){if(!S.sp||S.sp.i!==eig)spInit(eig)}S.spA=eig>=0?S.a:null;if(!S.sp)spInit(0);const sp=S.sp,p=PM[sp.i],ohne=p.auto&&!p.foto,

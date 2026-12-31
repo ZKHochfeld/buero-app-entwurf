@@ -78,7 +78,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
    toast('Unterschrieben: Fassung '+f.nr+' ist eingefroren. Spätere Änderungen werden Fassung '+(f.nr+1)+'.'+rt)}
   else if(d.dl!=='vstat'&&x.vstat==='unterschrieben'&&!fa&&vtAend(ev,x).length)toast('Der Vertrag ist schon unterschrieben (Fassung '+x.fass[x.fass.length-1].nr+'). Diese Änderung wird Fassung '+(x.fass[x.fass.length-1].nr+1)+': bitte neu unterschreiben lassen.');syncVD(ev);if(d.dl==='rdat'||d.dl==='zweg')gageAufg(ev);render()}
  else if(d.zl){dl(E[+d.ev]).zl[d.zl]=el.value;render()}
- else if(d.bh){dl(E[+d.ev]).hin[d.bh]=el.value;render()}
+ else if(d.berhin){dl(E[+d.ev]).hin[d.berhin]=el.value;render()}
  else if(d.bm){S.bm=el.value;render()}
  else if(d.kbsel){S[d.kbsel]=el.value;render()}
  else if(d.dlp){dl(E[+d.ev]).plan[d.dlp]=el.value;render()}

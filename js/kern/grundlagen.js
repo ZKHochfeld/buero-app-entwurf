@@ -172,6 +172,8 @@ const isEinsatz=a=>!!a.datum;
 // Lohn-Auszahlung: Standard je Person (ueb = Ueberweisung, bar = bar am Abend aus der Einnahmekasse), am Einsatztag aenderbar (a.ausw)
 // M04, CL-006, CL-007 (23.12.2026): Termin einer Aufgabe über die Verknüpfung (selbst oder übergeordnete Aufgabe), nie über Wörter im Titel.
 // Ohne Verknüpfung gilt beim Barlohn nur der Tag, und nur wenn es dort genau eine Veranstaltung gibt.
+// Veranstaltung und Tag hinter dem Aufgabentitel, wenn sie dort nicht schon stehen („Aufbau“ sagt allein zu wenig, Befund 08)
+const aufgZu=a=>{const e=aufgEv(a);return e&&e.d&&!a.t.includes(e.d.slice(8)+'.'+e.d.slice(5,7)+'.')?' („'+e.t+'“, '+fd(e.d)+(e.von?', '+e.von+' Uhr':'')+(e.o&&!e.t.startsWith(e.o)?', '+e.o:'')+')':''};
 function aufgEv(a){for(let x=a,n=0;x&&n<5;x=x.parent&&(A.find(y=>y.id===x.parent)||modFinde('A',x.parent)),n++)if(x.ev!=null)return E[x.ev]||null;return null}
 const auswA=a=>a.ausw||pp(a.p).ausw||'ueb',einsVa=a=>{const e=aufgEv(a);if(e)return e.cal==='va'?vaId(e):null;const L=E.filter(e=>e.cal==='va'&&e.d===a.datum&&!e.weg&&e.st!=='abgesagt');return L.length===1?vaId(L[0]):null},einsKasse=a=>a.b==='ft'?'ft':'theke';
 const now=()=>{const d=new Date();return '19.11.2026, '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -293,7 +295,7 @@ const eTxt=x=>'„'+x.t+'“, '+fd(x.datum)+', '+x.von+'–'+x.bis;
 // p soll bei a als weitere Person dazu: bei Überschneidung nachfragen
 function mitFrag(p,a){const x=einsatzKonflikt(p,a)||mitKonflikt(p,a);if(!x)return true;const ich=p===S.me;
  return frag((ich?'Du bist':pn(p)+' ist')+' zu der Zeit schon eingeteilt: '+eTxt(x)+'. '+(ich?'Trotzdem hier mithelfen?':'Trotzdem hier dazunehmen?'))}
-function mitDazu(a,p){if(!a||!p||a.p===p||a.mit.includes(p)||!mitFrag(p,a)||!azOk(p,a))return;a.mit.push(p);logA(a,pn(p)+' dazugenommen');render()}
+function mitDazu(a,p){if(!a||!p||a.p===p||a.mit.includes(p)||!mitFrag(p,a)||!azOk(p,a))return;a.mit.push(p);a.mitVon=(a.mitVon||[]).filter(x=>x.p!==p).concat({p,von:S.me,am:now()});logA(a,pn(p)+' dazugenommen');render()}
 function konfliktOk(t){const x=einsatzKonflikt(S.me,t);if(!x){const m=mitKonflikt(S.me,t);return !m||frag('Du hilfst zu der Zeit schon mit bei '+eTxt(m)+'. Trotzdem übernehmen?')}
  toast('Du hast zu der Zeit schon einen Einsatz: „'+x.t+'“, '+fd(x.datum)+', '+x.von+'–'+x.bis+'. Bitte erst dort absagen.');return false}
 function verfuegbar(p,a){
@@ -314,12 +316,12 @@ const ohneRaum=e=>e.o&&e.t.indexOf(e.o+': ')===0?e.t.slice(e.o.length+2):e.t;
 function ausnHtml(p){const a=p[0].ausn||p[1].ausn;return a?'<br><span class="muted" style="font-size:.8125rem">Bewusst so eingetragen von '+esc(pn(a.wer))+', '+esc(a.am)+': „'+esc(a.grund)+'“</span>':''}
 function konflikte(){const r=[],rb=E.filter(e=>e.von&&e.o&&rbAktiv(e)&&(e.cal==='rb'||(e.cal==='va'&&!rbVon(e))));
  for(let i=0;i<rb.length;i++)for(let j=i+1;j<rb.length;j++){const x=rb[i],y=rb[j];
-  if(x.o===y.o&&ueberlapp(x,y))r.push([x,y])}return r}
+  if(x.o===y.o&&x.d<=dPlus(y.d,2)&&y.d<=dPlus(x.d,2)&&raumTrifft(x,y))r.push([x,y])}return r}
 function hinweise(){const me=S.me,h=[];
  A.forEach(a=>{
   if(isEinsatz(a)&&!a.p&&!a.ext&&a.abg&&a.abg.abs&&a.abg.von!==me&&a.datum>=HEUTE){const v=a.parent&&A.find(x=>x.id===a.parent);if(v&&v.p===me)h.push({a,t:'Ersatz gesucht: '+pn(a.abg.von)+' hat abgesagt: '+a.t+' ('+fd(a.datum)+', '+a.von+'–'+a.bis+')'})}
   if(a.nein&&a.nein.von===me&&!a.p&&!a.ext&&open(a))h.push({a,t:a.nein.n+' hat abgesagt: '+a.t+'. Die Aufgabe ist wieder frei'});
-  if(a.p===me&&a.z==='angefragt')h.push({a,t:isEinsatz(a)?'Neue Einsatzanfrage: '+a.t+' ('+fd(a.datum)+', '+a.von+'–'+a.bis+')':'Neue Anfrage: '+a.t+' ('+ehrWann(a)+')'});
+  if(a.p===me&&a.z==='angefragt')h.push({a,t:isEinsatz(a)?'Neue Einsatzanfrage: '+a.t+' ('+fd(a.datum)+', '+a.von+'–'+a.bis+')':'Neue Anfrage: '+a.t+' ('+ehrWann(a)+')'+aufgZu(a)});
   else if(a.p===me&&open(a)&&a.frist&&a.frist>=HEUTE&&a.frist<=dPlus(HEUTE,2))h.push({a,t:'Frist naht: '+a.t+' ('+fd(a.frist)+')'});
   // K5: Raum kurz vor dem Termin noch nicht fest
   if(a.p===me&&open(a)&&!a.parent&&a.ev!=null&&E[a.ev]&&E[a.ev].cal==='va'&&E[a.ev].d>=HEUTE&&E[a.ev].d<=dPlus(HEUTE,14)){const rb=rbVon(E[a.ev]);if(rb&&['angefragt','optioniert'].includes(rb.st))h.push({a,t:'Raum ist nur vorgemerkt: '+rb.o+' am '+fd(rb.d)+' für „'+a.t+'“ – bitte fest buchen'})}
@@ -328,7 +330,9 @@ function hinweise(){const me=S.me,h=[];
   // ich: geht an die Person selbst, auch wenn sie die Aufgabe nicht mehr hat (Einsatzkräfte und Projektleute dürfen sie dann nicht mehr öffnen, darum führt der Hinweis auf ihre Startseite)
   (a.ueb||[]).forEach(u=>{if(u.von===me&&!u.gesehen&&(a.p===me)===!!u.zurueck)h.push(Object.assign({a,ich:true,z:u.nr,t:uebText(a,u)},zg()==='team'?{}:{ziel:{v:zg()==='projekt'?'projekt':'einsaetze'}}))});
   if(a.uebg&&a.uebg.an===me&&a.p!==me&&open(a)&&dPlus(a.uebg.ende,3)>=HEUTE)h.push({a,t:'Übergabe von '+pn(a.uebg.von)+' (Urlaub '+uebZr(a.uebg.d,a.uebg.ende)+'): '+a.t});
-  a.hilfe.forEach(x=>{if(x.an===me&&x.st==='offen'&&open(a))h.push({a,t:pn(x.von)+' braucht Hilfe: '+a.t,z:x.am});else if(x.von===me&&x.st!=='offen')h.push({a,t:pn(x.an)+(x.st==='hilft'?' hilft dir: ':' kann gerade nicht helfen: ')+a.t,z:x.am})});
+  a.hilfe.forEach(x=>{if(x.an===me&&x.st==='offen')h.push({a,t:open(a)?pn(x.von)+' braucht Hilfe: '+a.t+aufgZu(a):'Hat sich erledigt: '+pn(x.von)+' braucht keine Hilfe mehr bei: '+a.t+aufgZu(a),z:x.am});else if(x.von===me&&x.st!=='offen')h.push({a,t:pn(x.an)+(x.st==='hilft'?' hilft dir: ':' kann gerade nicht helfen: ')+a.t,z:x.am})});
+  // Weitere Person: erfährt, dass sie dazugenommen wurde (Befund 06, 31.12.2026)
+  (a.mitVon||[]).forEach(x=>{if(x.p===me&&x.von!==me&&open(a)&&a.mit.includes(me))h.push({a,t:pn(x.von)+' hat dich dazugenommen: '+a.t+aufgZu(a),z:x.am})});
   if(a.wv&&a.wv<=HEUTE&&open(a)&&a.p===me)h.push({a,t:'Wiedervorlage: '+a.wvText});
   if(a.rechnung&&open(a)&&isMem('fi',me))h.push({a,t:'Neue Verbrauchsrechnung: '+vaT(a.rechnung.va)});
   if(a.rem&&a.rem<=HEUTE&&open(a)&&(a.remAn==='alle'?(a.p===me||a.mit.includes(me)):a.remAn==='bereich'?isMem(a.b,me):a.p===me))h.push({a,t:'Erinnerung: '+a.t});

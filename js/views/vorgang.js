@@ -65,7 +65,7 @@ const AF=[[/^Absprache mit den Künstler/,['Band / Veranstalter','Deal','Betreuu
  [/GEMA|Setlist/,(a,e)=>{if(!(darfIn('va')||darfIn('fi')))return '';const v=afVa(a,e),t=document.createElement('div');t.innerHTML=gemaHtml();const d=[...t.querySelectorAll('details[data-gemaauf]')].filter(x=>!v||((x.querySelector('summary strong')||{}).textContent||'')===vaT(v));d.forEach(x=>x.open=true);return d.map(x=>x.outerHTML).join('')}],
  [/Künstlersozialabgabe|Künstlersozialkasse/,()=>{if(!darfIn('fi'))return '';const t=document.createElement('div');t.innerHTML=gemaHtml();const h=[...t.querySelectorAll('h2')].find(x=>/^KSK-Liste/.test(x.textContent)),r=h&&h.nextElementSibling,s=r&&r.nextElementSibling;return h&&s?'<section class="panel"><h3>'+esc(h.textContent)+'</h3>'+r.outerHTML+s.innerHTML+'</section>':''},'Diese Liste steht auch auf der Seite „GEMA & KSK“.'],
  [/Plakat (gestalten|fertigstellen)/,a=>wbFeld(a,'plakat')],[/(Plakat|Flyer).*drucken/,a=>wbFeld(a,'druck')],[/Instagram|Sharepic posten/,a=>wbFeld(a,'insta')],
- [/Sharepic/,a=>wz()&&!modAus('oe')?presseHtml(aufgEv(a)):''],
+ [/Sharepic/,a=>spDarf(a)?presseHtml(aufgEv(a)):''],
  [/Packliste/,(a,e,p)=>afPack(a,p)],
  [/Einkauf|einkaufen|bestellen/,()=>vEinkauf()],
  [/^Abendzettel drucken|kasse mit Wechselgeld/,(a,e,p)=>{if(!p||!e||e.cal!=='va')return '';const t=document.createElement('div');t.innerHTML=abendExtraHtml(p);const d=[...t.querySelectorAll('details')].find(x=>/Abendzettel und Kasse/.test((x.querySelector('summary')||{}).textContent||''));if(!d)return '';d.open=true;return '<section class="panel">'+d.outerHTML+'</section>'}],

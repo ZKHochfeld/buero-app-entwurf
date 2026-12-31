@@ -19,6 +19,8 @@ const fdJ=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'',kskDat=v=>VD[v
 function kskListe(j){return VERANST.filter(v=>VD[v]&&VD[v].ksk&&kskDat(v).slice(0,4)===j).sort((p,q)=>kskDat(p).localeCompare(kskDat(q)))}
 // Nr. 48 (R4-FP-08, Özkan 20.12.2026, b): geprüfte Honorarrechnungen, deren Vertrag „künstlerisch“ angehakt hat. Jahr nach Zahlung, sonst vorläufig nach Rechnungsdatum
 function kskHon(j){return BEL.filter(b=>b.hon&&b.st==='geprüft').map(b=>({b,h:hvFind(b.hon.hv)})).filter(x=>x.h&&x.h.v.kuenst).map(({b,h})=>{const z=belZd(b),r=belRd(b);return {z,r,d:z||r,wer:pn(h.v.p),was:h.v.leist+' ('+fpKurz(h.k)+')',b:b.betrag}}).filter(x=>x.d.slice(0,4)===j).sort((p,q)=>p.d.localeCompare(q.d))}
+// Aufgabe „Setlist einreichen“ erledigt: der Stand bei GEMA zieht mit (Befund 33, 31.12.2026). Gibt die Rücknahme zurück
+function setlFertig(a){const e=/Setlist.*einreichen/.test(a.t)&&a.fs==='erledigt'?aufgEv(a)||evTermin(a):null,x=e&&e.cal==='va'&&VD[vaId(e)];if(!x||!x.gema||x.setlist==='eingereicht')return ()=>{};const alt=x.setlist;x.setlist='eingereicht';return ()=>{if(x.setlist==='eingereicht')x.setlist=alt}}
 // Veranstaltung abgesagt? Dann keine Setlist, keine GEMA-Liste, keine offene Kasse (M14, 31.12.2026)
 function vaAbg(v){const L=E.filter(e=>(e.cal==='va'||e.b==='ft')&&vaId(e)===v);return L.length>0&&L.every(e=>e.st==='abgesagt')}
 function gemaListe(m){return VERANST.filter(v=>VD[v]&&VD[v].gema&&!vaAbg(v)&&vaDatum(v).slice(0,7)===m).sort((p,q)=>vaDatum(p).localeCompare(vaDatum(q)))}

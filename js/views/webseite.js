@@ -12,10 +12,10 @@ function webEinVorschlag(e){const d=VD[vaId(e)];if(!d||!d.preis)return '';
  if(!+d.preis)return 'Eintritt frei';return 'Eintritt '+d.preis+' €'+(d.erm?', ermäßigt '+d.erm+' €':'')+(d.vvk&&d.vvkPreis?', Vorverkauf '+d.vvkPreis+' €':'')}
 function webFehlt(e){const w=webWb(e),f=[];if(!w.txt)f.push('Infotext');if(!(w.ein||'').trim())f.push('Eintritt / Anmeldung');if(!(w.bf||'').trim())f.push('Barrierefreiheit');
  if(!e.o)f.push('Ort (im Termin)');if(w.foto&&!w.recht)f.push('Bildrechte für das Foto');return f}
-function webCheck(e){const w=webWb(e),f=webFehlt(e),ok=t=>'<li>✓ '+t+'</li>',no=t=>'<li><strong style="color:var(--crit)">fehlt:</strong> '+t+'</li>';
+function webCheck(e){const w=webWb(e),f=webFehlt(e),ok=t=>'<li>✓ '+t+'</li>',no=t=>'<li><strong style="color:var(--crit)">fehlt:</strong> '+t+'</li>',vs=t=>'<li>○ '+t+': Vorschlag steht unten, bitte prüfen und speichern</li>'; // Befund 19
  return '<div class="box" style="margin:0 0 10px"><p style="margin:0 0 4px"><strong>'+(f.length?'Was fehlt noch für die Webseite?':'Alles da für die Webseite')+'</strong></p><ul style="margin:0;padding-left:18px;font-size:.875rem;list-style:none">'+
   ok('Titel, Tag und Uhrzeit (aus dem Termin)')+(e.o?ok('Ort: '+esc(e.o)):no('Ort (im Termin eintragen)'))+
-  (w.txt?ok('Infotext'):no('Infotext'))+((w.ein||'').trim()?ok('Eintritt / Anmeldung'):no('Eintritt / Anmeldung'))+((w.bf||'').trim()?ok('Barrierefreiheit'):no('Barrierefreiheit'))+
+  (w.txt?ok('Infotext'):no('Infotext'))+((w.ein||'').trim()?ok('Eintritt / Anmeldung'):webEinVorschlag(e)?vs('Eintritt / Anmeldung'):no('Eintritt / Anmeldung'))+((w.bf||'').trim()?ok('Barrierefreiheit'):BF_ORT[e.o]?vs('Barrierefreiheit'):no('Barrierefreiheit'))+
   (w.foto?(w.recht?ok('Foto mit geklärten Bildrechten'):no('Bildrechte für das Foto')):'<li class="muted">○ Foto (freiwillig)</li>')+(w.kat?ok('Kategorie: '+esc(w.kat)):'<li class="muted">○ Kategorie (freiwillig)</li>')+
   '</ul></div>'}
 // Webseite: Veranstaltungen und Finanzen (Finanzen sieht alles, Entscheidung Oezkan 07.12.2026)

@@ -3,7 +3,7 @@ function render(){let v;render.n=(render.n||0)+1;if($('#toast').hidden)document.
  // Fokus merken, damit er nach dem Neuaufbau wieder auf demselben Bedienelement liegt (Tastatur, Vorlese-Programme)
  const ae=document.activeElement,merk=ae&&ae!==document.body&&$('#app').contains(ae)?elMerk(ae):null;
  if(!S.me)v='<main id="inhalt" tabindex="-1">'+vLogin()+'</main>';
- else{const z=zg();if(z!=='team'){const ok=z==='einsatz'?['einsaetze','zeiten','hilfe','rueck','zdruck','zettel','nachrichten','nachricht'].concat(barTheke()?['bar','bardruck','bereich','aufgabe','journal']:[]):['projekt','einkauf','hilfe','aufgabe','journal','rueck','suche','nachrichten','nachricht'].concat(['inventar']);const aa=A.find(x=>x.id===S.a);
+ else{const z=zg();if(z!=='team'){const ok=z==='einsatz'?['einsaetze','zeiten','hilfe','rueck','zdruck','zettel','nachrichten','nachricht'].concat(barTheke()?['bar','bardruck','bereich','aufgabe','journal']:[]):['projekt','einkauf','ekdruck','hilfe','aufgabe','journal','rueck','suche','nachrichten','nachricht'].concat(['inventar']);const aa=A.find(x=>x.id===S.a);
   // Thekenkräfte: nur der Bereich Bar und Gastronomie und dessen Aufgaben
   if(!ok.includes(S.view)||((S.view==='aufgabe'||S.view==='journal')&&!(z==='einsatz'?!!aa&&aa.b==='bg':ownTask(aa)))||(z==='einsatz'&&S.view==='bereich'&&S.b!=='bg'))S.view=ok[0]}
  // Kopf (mit Leiste, Mehr, Nachrichten) vor dem Inhalt; Inhalt in <main>, davor ein Sprunglink für die Tastatur

@@ -91,13 +91,18 @@ const RAEUME=['Saal','Gruppenraum','Hof','Küche','Büro'];
 // Nr. 21/24 (R2-VA-05/-08): Prüfung nimmt auch Veranstaltungen mit Raum ohne eigene Raumbelegung mit; Abgesagtes zählt nicht
 const rbAktiv=e=>!e.weg&&e.st!=='abgesagt';
 function rbVon(v){return v.cal==='va'&&v.o?E.find(r=>r.cal==='rb'&&rbAktiv(r)&&r.o===v.o&&r.d===v.d&&(r.va===v.i||(r.t===v.o+': '+v.t&&(ueberlapp(r,v)||!vaDoppelt(v.t,v.d,v)))||(r.t.indexOf(v.o+': '+v.t.split(':')[0].trim())===0&&ueberlapp(r,v)))):null} // auch „Saal: Lesung (Aufbau …)“ zu „Lesung: …“
+// Raumzeit mit Auf- und Abbau aus der Zeitleiste des Deals, auch für die Raumbuchung zu einer Veranstaltung (Befund 01, 31.12.2026)
+const raumZl=e=>{const v=e.cal==='va'?e:E.find(x=>x.cal==='va'&&rbVon(x)===e),d=v&&DEAL[v.i];return d&&d.zl||{}};
+function raumSpan(e){const z=raumZl(e),s=evSpan(e),t=s[0]-tMin(e.von),an=[z.aufbau,z.soundcheck].filter(Boolean).map(u=>t+tMin(u)),ab=z.abbau?t+tMin(z.abbau)+(tMin(z.abbau)<=tMin(e.von)?1440:0):0;return [Math.min(s[0],...an),Math.max(s[1],ab)]}
+const raumTrifft=(a,b)=>{if(!a.von||!b.von)return false;const p=raumSpan(a),q=raumSpan(b);return p[0]<q[1]&&q[0]<p[1]};
+const raumZeit=e=>{const z=raumZl(e);return zeitE(e)+(z.aufbau||z.soundcheck||z.abbau?' (mit Auf- und Abbau '+([z.aufbau,z.soundcheck,e.von].filter(Boolean).sort((a,b)=>tMin(a)-tMin(b))[0])+'–'+(z.abbau||e.bis||'')+')':'')};
 const rbVerkn=(a,b)=>(a.cal==='rb'&&b.cal==='va'&&rbVon(b)===a)||(b.cal==='rb'&&a.cal==='va'&&rbVon(a)===b);
-const rbKonflikt=x=>E.filter(e=>e!==x&&rbAktiv(e)&&e.o&&e.o===x.o&&(e.cal==='rb'||(e.cal==='va'&&!rbVon(e)))&&!rbVerkn(e,x)&&ueberlapp(e,x));
+const rbKonflikt=x=>E.filter(e=>e!==x&&rbAktiv(e)&&e.o&&e.o===x.o&&(e.cal==='rb'||(e.cal==='va'&&!rbVon(e)))&&!rbVerkn(e,x)&&raumTrifft(e,x));
 const rbProj=()=>S.view==='projekt'||(S.view==='bereich'&&S.b==='kj');
 function raumFormHtml(){const x=S.rbDraft||{o:rbProj()?'Gruppenraum':'Saal',d:S.calTag||HEUTE,von:'18:00',bis:'22:00',t:'',st:'angefragt'},vm=raumDarf(),
   sts=['angefragt'].concat(vm?['optioniert']:[],raumDarf()?['fest']:[],vm||darfIn('ht')?['gesperrt']:[]),k=S.rbWarn?rbKonflikt(x):[],gesp=k.some(e=>e.st==='gesperrt');
  let h='<section class="panel" style="margin-top:10px"><h3 style="margin-top:0">'+(rbProj()?'Raum anfragen':'Raum belegen')+'</h3><p class="muted" style="font-size:.8125rem;margin-top:0">Für '+(modAus('vm')?'':'Vermietung, ')+'Probe, interne Nutzung oder Sperrung. Der Eintrag kommt in den Kalender „Raumbelegung“, nie auf die Webseite. Öffentliche Veranstaltungen gehören in „Veranstaltungen“.</p>';
- if(k.length)h+='<div id="rb-warn" class="box crit" style="margin-bottom:10px"><p><strong>'+(gesp?'Der Raum ist zu der Zeit gesperrt.':'Der Raum ist zu der Zeit schon belegt:')+'</strong></p>'+k.map(e=>'<p>'+fd(e.d)+' '+zeitE(e)+' · '+esc(e.t)+' · '+(e.cal==='va'?'Veranstaltung':ST[e.st])+'</p>').join('')+
+ if(k.length)h+='<div id="rb-warn" class="box crit" style="margin-bottom:10px"><p><strong>'+(gesp?'Der Raum ist zu der Zeit gesperrt.':'Der Raum ist zu der Zeit schon belegt:')+'</strong></p>'+k.map(e=>'<p>'+fd(e.d)+' '+raumZeit(e)+' · '+esc(e.t)+' · '+(e.cal==='va'?'Veranstaltung':ST[e.st])+'</p>').join('')+
   (gesp?'':'<label style="display:block;margin:8px 0">Warum trotzdem? <span class="muted">(Pflicht. Steht danach im Kalender und in der Büro-Runde.)</span><input id="rb-grund" style="width:100%" placeholder="z. B. Mit dem Chor abgesprochen, sie brauchen nur die Bühne"></label>')+
   '<div class="row"><button class="primary" data-act="rbaendern">Zeit oder Raum ändern</button>'+(gesp?'':'<button data-act="rbok">Trotzdem eintragen</button>')+'</div></div>';
  h+='<form class="inline" data-form="raum"><label>Raum<select id="rb-o">'+RAEUME.map(r=>'<option'+(r===x.o?' selected':'')+'>'+r+'</option>').join('')+'</select></label>'+
