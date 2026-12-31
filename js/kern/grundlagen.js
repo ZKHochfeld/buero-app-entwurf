@@ -206,10 +206,22 @@ const ausListe=(L,...xs)=>xs.forEach(x=>{const i=L.indexOf(x);if(i>=0)L.splice(i
 // 10.12.2026: Entfernen überall mit Rückgängig (Vorschlag „Entfernen absichern“). Nimmt ein Element aus einer Liste und merkt es sich.
 function wegUndo(arr,j,was){const x=arr.splice(+j,1)[0];if(x===undefined){render();return}const nm=was||('Entfernt'+(x&&(x.n||x.t||x.p)?': '+(x.n||x.t||x.p):''));
  merke(nm,()=>{if(!arr.includes(x))arr.splice(Math.min(+j,arr.length),0,x)},()=>arr.includes(x)?'da':'weg');toastUndo(nm+'.');render();return x}
-function merke(txt,undo,zust){const z=zust||(()=>'');HIST.unshift({id:hid++,p:S.me,am:now().slice(-5),txt,undo,zust:z,z0:z()});
+// Wer hat die Aufgabe gerade: Person aus dem Team oder extern
+const halter=x=>x.p||(x.ext?'ext'+x.ext:'');
+// M10 (Befund 75): Hat seit der gemerkten Aktion jemand anderes die Aufgabe, nimmt „Rückgängig“ sie nicht wieder weg. Liefert den Text der Meldung oder ''
+function undoSperre(h){const w=h.wer.find(([x,p])=>{const j=halter(x);return j&&j!==p&&j!==S.me});if(!w)return '';const x=w[0],n=x.p?pn(x.p):(EX.find(e=>e.id===x.ext)||{n:'Jemand anderes'}).n;
+ return 'Geht nicht mehr: '+(x.z==='angefragt'?n+' ist für „'+x.t+'“ inzwischen angefragt.':n+' hat „'+x.t+'“ inzwischen übernommen.')+' Bitte sprecht euch direkt ab.'}
+function merke(txt,undo,zust){const z=zust||(()=>'');HIST.unshift({id:hid++,p:S.me,am:now().slice(-5),txt,undo,zust:z,z0:z(),wer:(z.xs||[]).map(x=>[x,halter(x)])});
  const m=HIST.filter(h=>h.p===S.me);if(m.length>10)HIST.splice(HIST.indexOf(m[10]),1)}
-const aZust=x=>()=>[x.fs,x.p||'',x.z||'',x.ext?1:0,JSON.stringify(x.done||{})].join('|');
+const aZust=x=>Object.assign(()=>[x.fs,x.p||'',x.z||'',x.ext?1:0,JSON.stringify(x.done||{})].join('|'),{xs:[x]});
+const aZustL=l=>Object.assign(()=>l.map(x=>aZust(x)()).join('#'),{xs:l});
 const aStand=x=>({anf:x.anf,nein:x.nein,fs:x.fs,p:x.p,z:x.z,ext:x.ext,ueb:x.ueb,abg:x.abg,done:x.done?Object.assign({},x.done):x.done});
+// Hinweise an abgelöste Personen (Befund 76): eine Liste, damit die nächste Übernahme den Hinweis der vorigen Person nicht überschreibt. Je Person zählt der neueste
+let uebNr=0;function uebNeu(a,u){a.ueb=(a.ueb||[]).filter(x=>x.von!==u.von).concat(Object.assign({nr:++uebNr,am:now()},u))}
+function uebText(a,u){const e=isEinsatz(a),w=a.t+(e?' ('+fd(a.datum)+', '+a.von+'–'+a.bis+')':'');
+ if(u.zurueck)return pn(u.durch)+' hat die Übernahme zurückgenommen. '+(e?'Du bist wieder eingeplant: ':'Die Aufgabe liegt wieder bei dir: ')+w+'.';
+ if(u.anfrage)return pn(u.durch)+' hat statt dir '+u.anN+' angefragt: '+a.t+' ('+fd(a.datum)+'). Du bist dort nicht mehr eingeplant.';
+ return e?pn(u.an)+' hat deinen Einsatz übernommen: '+w+'. Du bist dort nicht mehr eingeplant.':pn(u.an)+' hat deine Aufgabe übernommen: '+a.t}
 function aZurueck(x,s,was){Object.assign(x,s);logA(x,'Rückgängig gemacht: '+was)}
 // Meldung mit „Rückgängig“ für die zuletzt gemerkte Aktion; danach bleibt sie unter „Rückgängig“ erreichbar
 function toastUndo(t){t+=azAnhang();const el=$('#toast'),h=HIST.find(x=>x.p===S.me);el.innerHTML=esc(t)+(h?' <button type="button" data-act="hundo" data-h="'+h.id+'" class="small" style="margin-left:10px">Rückgängig</button>':'');el.hidden=false;toastOben(el);clearTimeout(toast.h);
@@ -307,7 +319,8 @@ function hinweise(){const me=S.me,h=[];
   if(a.p===me&&open(a)&&!a.parent&&a.ev!=null&&E[a.ev]&&E[a.ev].cal==='va'&&E[a.ev].d>=HEUTE&&E[a.ev].d<=dPlus(HEUTE,14)){const rb=rbVon(E[a.ev]);if(rb&&['angefragt','optioniert'].includes(rb.st))h.push({a,t:'Raum ist nur vorgemerkt: '+rb.o+' am '+fd(rb.d)+' für „'+a.t+'“ – bitte fest buchen'})}
   if(a.p===me&&open(a)&&isEinsatz(a)&&a.datum>=HEUTE&&abwesend(me,a.datum))h.push({a,t:'Einsatz in deinem Urlaub: '+a.t+' ('+fd(a.datum)+') – bitte abgeben'});
   else if(a.p===me&&open(a)&&!isEinsatz(a)&&a.frist&&a.frist>=HEUTE&&abwesend(me,a.frist)&&!(a.uebg&&a.uebg.von===me))h.push({a,t:'Frist fällt in deinen Urlaub: '+a.t+' ('+fd(a.frist)+') – abgeben?'});
-  if(a.ueb&&a.ueb.von===me&&!a.ueb.gesehen)h.push({a,t:a.ueb.anfrage?pn(a.ueb.durch)+' hat statt dir '+a.ueb.anN+' angefragt: '+a.t+' ('+fd(a.datum)+'). Du bist dort nicht mehr eingeplant.':pn(a.ueb.an)+' hat deine Aufgabe übernommen: '+a.t});
+  // ich: geht an die Person selbst, auch wenn sie die Aufgabe nicht mehr hat (Einsatzkräfte und Projektleute dürfen sie dann nicht mehr öffnen, darum führt der Hinweis auf ihre Startseite)
+  (a.ueb||[]).forEach(u=>{if(u.von===me&&!u.gesehen&&(a.p===me)===!!u.zurueck)h.push(Object.assign({a,ich:true,z:u.nr,t:uebText(a,u)},zg()==='team'?{}:{ziel:{v:zg()==='projekt'?'projekt':'einsaetze'}}))});
   if(a.uebg&&a.uebg.an===me&&a.p!==me&&open(a)&&dPlus(a.uebg.ende,3)>=HEUTE)h.push({a,t:'Übergabe von '+pn(a.uebg.von)+' (Urlaub '+uebZr(a.uebg.d,a.uebg.ende)+'): '+a.t});
   a.hilfe.forEach(x=>{if(x.an===me&&x.st==='offen'&&open(a))h.push({a,t:pn(x.von)+' braucht Hilfe: '+a.t,z:x.am});else if(x.von===me&&x.st!=='offen')h.push({a,t:pn(x.an)+(x.st==='hilft'?' hilft dir: ':' kann gerade nicht helfen: ')+a.t,z:x.am})});
   if(a.wv&&a.wv<=HEUTE&&open(a)&&a.p===me)h.push({a,t:'Wiedervorlage: '+a.wvText});

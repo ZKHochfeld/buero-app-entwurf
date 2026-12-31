@@ -153,7 +153,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   A.forEach(a=>{if(a.b===d.b&&a.p===S.me&&open(a)){a.p='';a.z='';logA(a,'Frei geworden, weil '+pn(S.me)+' den Bereich verlassen hat')}});S.form='';toast('Du hast den Bereich verlassen.');render()}
  else if(act==='bestaetigen'){const m=M.find(x=>x.b===d.b&&x.p===d.p&&x.status==='angefragt');if(m)m.status='aktiv';toast('Bestätigt. In echt bekommt die Person jetzt Zugang zu den geschützten Daten des Bereichs.');render()}
  else if(act==='exta'){const e=EX.find(x=>x.id===+d.x),st=aStand(a),er=ersatzOk(a,e.n+' (extern)');if(!er)return;
-  if(er.p)a.ueb={von:er.p,an:'',anN:e.n+' (extern)',durch:S.me,am:now(),anfrage:true};a.ext=e.id;a.p='';a.z='angefragt';logA(a,e.n+' (extern) per Termineinladung angefragt'+(er.vor?' (statt '+er.vor+', hatte zugesagt)':''));
+  if(er.p)uebNeu(a,{von:er.p,an:'',anN:e.n+' (extern)',durch:S.me,anfrage:true});a.ext=e.id;a.p='';a.z='angefragt';logA(a,e.n+' (extern) per Termineinladung angefragt'+(er.vor?' (statt '+er.vor+', hatte zugesagt)':''));
   merke(e.n+' (extern) angefragt: „'+a.t+'“'+(er.vor?' (vorher '+er.vor+')':''),()=>aZurueck(a,st,'Anfrage an '+e.n+' zurückgenommen'),aZust(a));toastUndo('Einladung an '+e.n+' vorbereitet.'+(er.p?' '+er.vor+' bekommt einen Hinweis.':''));render()}
  else if(act==='extz'){a.z=d.z;logA(a,(d.z==='zugesagt'?'Zusage':'Absage')+' von '+exN(a.ext)+' eingetragen');toast('Eingetragen.');render()}
  else if(act==='extweg'){logA(a,'Externe Person entfernt: '+exN(a.ext));a.ext=null;a.z='';render()}
@@ -264,7 +264,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
    if(par&&k.bst&&A.some(x=>x.parent===par.id&&x.bst===k.bst&&x.id>bisId)&&!frag('Der Baustein ist inzwischen neu hinzugefügt. „'+k.t+'“ gäbe es dann doppelt. Trotzdem zurückholen?'))return false;
    weg.forEach(w=>{if(!A.includes(w.x))A.splice(Math.min(w.i,A.length),0,w.x)});if(par){if(k.bst&&!(par.bst||[]).includes(k.bst))par.bst=(par.bst||[]).concat(k.bst);logA(par,'Rückgängig gemacht: Teilaufgabe entfernt')}if(wh&&WEGH.includes(wh))WEGH.splice(WEGH.indexOf(wh),1)},()=>A.includes(k)?'da':'weg');
   toastUndo('Entfernt: '+k.t);render()}
- else if(act==='hundo'){const i=HIST.findIndex(h=>h.id===+d.h&&h.p===S.me);if(i<0){toast('Das ist schon rückgängig gemacht.');render();return}const h=HIST[i];
+ else if(act==='hundo'){const i=HIST.findIndex(h=>h.id===+d.h&&h.p===S.me);if(i<0){toast('Das ist schon rückgängig gemacht.');render();return}const h=HIST[i],zu=undoSperre(h);if(zu){toast(zu);return}
   if(modMitAllem(h.zust)!==h.z0&&!frag('Inzwischen hat jemand daran etwas geändert. Trotzdem rückgängig machen?'))return;
   if(modMitAllem(h.undo)===false)return;HIST.splice(i,1);const tf=$('#toast').contains(document.activeElement);$('#toast').hidden=true;toast('Rückgängig gemacht: '+h.txt);render();if(tf){const m=$('#inhalt');if(m)m.focus({preventScroll:true})}}
  else if(act==='ekok'){const e=EK.find(x=>x.id===+d.e);S.bel={key:'ek'+e.id,ekId:e.id,n:e.n+(e.e?' ('+menge(e.m)+' '+(e.e==='Packung'&&e.m!==1?'Packungen':e.e)+')':e.m>1?' ('+e.m+' Stück)':''),betrag:'',bez:'',datei:'',aufgabe:e.aufgabe||null,teile:[{zweck:e.zweck||'',va:e.va||VERANST[VERANST.length-1],b:''}]};render()}
@@ -359,8 +359,8 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   DA.splice(i,1);merke('Daueraufgabe entfernt: „'+x.t+'“',()=>{if(!DA.includes(x))DA.splice(Math.min(i,DA.length),0,x)},()=>DA.includes(x)?'da':'weg');toastUndo('Daueraufgabe entfernt: '+x.t);render()}
  else if(act==='nehme'){const t=d.id?A.find(y=>y.id===+d.id):a,vor=t.p&&t.p!==S.me?t.p:'',st=aStand(t);if(!urlaubOk(t)||!konfliktOk(t))return;
   // Fremde Aufgabe: erst nachfragen, danach bekommt die bisherige Person einen Hinweis (Prüfung 03.12., Punkt 2)
-  if(vor){if(!frag(pn(vor)+' arbeitet an „'+t.t+'“. Wirklich übernehmen? '+pn(vor)+' bekommt dann einen Hinweis.'))return;t.ueb={von:vor,an:S.me,am:now()}}
-  if(!azOk(S.me,t))return;t.ext=null;t.p=S.me;t.z=isEinsatz(t)?'zugesagt':'';if(t.fs==='offen')t.fs='arbeit';logA(t,'Übernommen');merke('Übernommen: „'+t.t+'“'+(vor?' (vorher '+pn(vor)+')':''),()=>aZurueck(t,st,'nicht mehr übernommen'),aZust(t));toastUndo('Übernommen.');render()}
+  if(vor&&!frag(pn(vor)+' arbeitet an „'+t.t+'“. Wirklich übernehmen? '+pn(vor)+' bekommt dann einen Hinweis.'))return;
+  if(!azOk(S.me,t))return;if(vor)uebNeu(t,{von:vor,an:S.me});t.ext=null;t.p=S.me;t.z=isEinsatz(t)?'zugesagt':'';if(t.fs==='offen')t.fs='arbeit';logA(t,'Übernommen');merke('Übernommen: „'+t.t+'“'+(vor?' (vorher '+pn(vor)+')':''),()=>{aZurueck(t,st,'nicht mehr übernommen');if(vor)uebNeu(t,{von:vor,durch:S.me,zurueck:true})},aZust(t));toastUndo('Übernommen.');render()}
  else if(act==='vgneu'){S.tagFenster=null;S.vgFrage=+d.ev;render();const x=document.querySelector('[data-act="vganlegen"]');if(x){x.scrollIntoView({block:'center'});x.focus()}}
  else if(act==='vgabbruch')render(); // CL-017: S.vgFrage ist oben schon gelöscht, die Seite muss nur neu gezeichnet werden
  else if(act==='vganlegen'){const e=E[+d.ev];S.vgFrage=null;let vo=vorgangEv(e);if(!vo){vo=T({ersteller:S.me,t:vgName(e)+' '+e.d.slice(8,10)+'.'+e.d.slice(5,7)+'.',b:evZiel(e)||'va',ev:e.i,frist:e.d,sammel:true,notiz:'Vorgang zum Kalendereintrag. Er gehört niemandem. Teilaufgaben ohne Person erscheinen unter „Aufgaben“ › „Mitmachen“.'});logA(vo,'Vorgang zum Kalendereintrag angelegt')}toast('Vorgang angelegt. Jetzt Teilaufgaben hinzufügen.');go('aufgabe',{a:vo.id,form:vo.bst?'':'bst'})}
@@ -427,7 +427,7 @@ else if(act==='hkproj'){const q=P.find(x=>x.id===d.p),k=fpListe()[+d.k];if(!q||!
    const st=aStand(t);t.abg={von:t.p||S.me,abs:1};if(t.anf)t.nein={n:pn(S.me),von:t.anf.von,am:now()};t.p='';t.z='';logA(t,'Einsatz abgesagt, Platz wieder frei');merke('Abgesagt: „'+t.t+'“',()=>aZurueck(t,st,'Absage zurückgenommen'),aZust(t));toastUndo('Abgesagt. Der Platz ist wieder frei, die zuständige Person sieht das.');render();return}
   const vorher=t.abg&&t.abg.abs&&!t.p?'abgesagt':t.z;if(!t.p){t.p=S.me;t.abg=null}t.z=d.z;logA(t,vorher==='abgesagt'?'Doch zugesagt (nach Absage)':'Zugesagt');toast('Zugesagt. Danke!');render()}
  else if(act==='anfragen'){const k=einsatzKonflikt(d.p,a,true);if(k){toast(pn(d.p)+' hat zu der Zeit schon einen Einsatz: „'+k.t+'“, '+k.von+'–'+k.bis+'.');return}const mk=mitKonflikt(d.p,a);if(mk&&!frag(pn(d.p)+' hilft zu der Zeit schon mit bei '+eTxt(mk)+'. Trotzdem anfragen?'))return;const st=aStand(a),er=ersatzOk(a,pn(d.p));if(!er)return;
-  a.ext=null;a.abg=null;a.p=d.p;a.z='angefragt';if(er.p)a.ueb={von:er.p,an:d.p,anN:pn(d.p),durch:S.me,am:now(),anfrage:true};logA(a,pn(d.p)+' angefragt'+(er.vor?' (statt '+er.vor+', hatte zugesagt)':''));
+  a.ext=null;a.abg=null;a.p=d.p;a.z='angefragt';if(er.p)uebNeu(a,{von:er.p,an:d.p,anN:pn(d.p),durch:S.me,anfrage:true});logA(a,pn(d.p)+' angefragt'+(er.vor?' (statt '+er.vor+', hatte zugesagt)':''));
   merke(pn(d.p)+' angefragt: „'+a.t+'“'+(er.vor?' (vorher '+er.vor+')':''),()=>aZurueck(a,st,'Anfrage an '+pn(d.p)+' zurückgenommen'),aZust(a));toastUndo(pn(d.p)+' wurde angefragt und bekommt einen Hinweis.'+(er.p?' '+er.vor+' bekommt auch einen Hinweis.':''));render()}
  else if(act==='zdel'){const i=V.findIndex(x=>x.id===+d.id);if(i>-1){const v=V[i],txt=v.tag+' '+v.von+'–'+v.bis;V.splice(i,1);
   merke('Zeit entfernt: '+txt,()=>{if(!V.includes(v))V.splice(Math.min(i,V.length),0,v)},()=>V.includes(v)?'da':'weg');toastUndo('Entfernt: '+txt)}render()}
