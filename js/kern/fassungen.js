@@ -75,9 +75,9 @@ function finAendUndo(x,f,alt){const neu=x[f]||'';return ()=>{const y=finAkt(x);i
 function finAendHtml(x){if(!x.aend||!x.aend.length)return '';const w=(f,s)=>s?(f==='zd'?fdJ(s):f==='b'?eur(s):s):'leer';
  return '<details style="font-size:.8125rem;margin-top:4px;text-decoration:none"><summary>Geändert ('+x.aend.length+')</summary>'+x.aend.map(a=>'<div>'+esc(FIN_NAM[a.f]+': '+w(a.f,a.von)+' → '+w(a.f,a.auf)+', '+pn(a.p)+', '+a.am+(a.zur?' (Rückgängig)':''))+'</div>').join('')+'</details>'}
 function finZurueck(x,g){x=finAkt(x);const v=x&&finV(x);if(v&&!x.sto)return finGegen(v,x,g)}
-function finWieder(x){x=finAkt(x);const v=x&&finV(x);if(!v||!x.sto)return x;const y={...x,kat:katVon(x),wieder:{von:S.me,am:now()}};if(x.sto.pp)y.pp=x.sto.pp;if(x.aend)y.aend=x.aend.slice();delete y.sto;FIN[v].push(y);x.neuAls=y;return y}
+function finWieder(x){x=finAkt(x);const v=x&&finV(x);if(!v||!x.sto)return x;const y={...x,kat:katVon(x),wieder:{von:S.me,am:now()}};if(x.sto.pp)y.pp=x.sto.pp;if(x.aend)y.aend=x.aend.slice();delete y.sto;kzWieder(x,y);FIN[v].push(y);x.neuAls=y;return y}
 function finGegen(v,x,g){x.sto={von:S.me,am:now(),grund:g};if(x.pp==='offen'){x.sto.pp=x.pp;delete x.pp}const y={art:x.art,p:'Storno: '+x.p,b:-x.b,kat:katVon(x),q:'Gegenbuchung von '+pn(S.me)+', '+now()+', Grund: '+g,stoZu:true,stoVon:x};
- if(x.mw)y.mw=x.mw;if(x.sph)y.sph=x.sph;if(x.topf)y.topf=x.topf;if(finPlan(x))y.plan=true;FIN[v].push(y);return y}
+ if(x.mw)y.mw=x.mw;if(x.sph)y.sph=x.sph;if(x.topf)y.topf=x.topf;if(finPlan(x))y.plan=true;kzGegen(x);FIN[v].push(y);return y}
 // Gagen werden über die Aufgabe „Gage überweisen“ bezahlt: dort steht dann der Hinweis
 function gageNotiz(b,txt){if(!b.vertrag)return [];return A.filter(t=>open(t)&&/Gage.*überweisen/.test(t.t)&&t.ev!=null&&E[t.ev]&&b.teile.some(x=>x.va===vaId(E[t.ev]))).map(t=>{const n=[t,t.notiz];t.notiz=txt;return n})}
 // Storno einer Buchung aus einem Beleg: die ganze Freigabe fällt weg (alle Teile), der Beleg geht zurück in die Klärung. Vermerktes Geld bleibt stehen.
