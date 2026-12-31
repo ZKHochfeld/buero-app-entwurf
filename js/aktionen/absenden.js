@@ -118,6 +118,9 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
   const a=fpNichtArt(zw,'Ehrenamtspauschale');if(a){const hi=(FP[zw].st||{}).nichtH;toast('Der Geldgeber zahlt keine '+a+'. Diese Pauschale bitte nicht auf das Projekt buchen.'+(hi?' Hinweis vom Geldgeber: '+hi:''));return}
   const i=Object.keys(FP).indexOf(zw),fpos=i>=0?val('eap-pos-'+i):'',bar=w==='bar';
   if(!bar&&!x.iban){toast('Für die Überweisung fehlt die IBAN von '+nm+(/\.$/.test(nm)?'':'.')+' Bitte bei der Person eintragen: '+(pk[0]==='p'?'Personal › Zugänge':'Mehr › Externe und Ehrenamtliche')+'.');return}
+  // Heute schon genauso gebucht (Doppelklick, Quittung noch einmal gebraucht): nicht noch einmal buchen, die vorhandene Quittung zeigen (Befund 85, 31.12.2026)
+  {const da=BEL.find(y=>y.eap&&y.eap.q===pk[0]&&y.eap.id===x.id&&y.eap.w===w&&y.rdat===HEUTE&&Math.abs(y.betrag-b)<0.005&&y.teile[0].va===va&&y.teile[0].zweck===zw&&(y.teile[0].fpos||'')===fpos&&y.st==='geprüft');
+   if(da){toast('Diese Pauschale ist heute schon gebucht (Einreichung '+da.id+'), es wurde nichts doppelt gebucht.'+(bar?' Hier ist die Quittung noch einmal.':''));if(bar){S.eapQ=da.id;go('eapq')}return}}
   // Nr. 17 (Özkan 20.12.2026, a): über der Jahresgrenze nachfragen
   {const j=HEUTE.slice(0,4),bis=BEL.filter(y=>y.eap&&y.eap.q===pk[0]&&y.eap.id===x.id&&(y.rdat||'').slice(0,4)===j&&y.st!=='abgelehnt').reduce((s,y)=>s+y.betrag,0);
    if(bis+b>EAP_MAX&&!frag(nm+' hat '+j+' schon '+eur(bis)+' Ehrenamtspauschale bekommen. Mit '+eur(b)+' wären es '+eur(bis+b)+', mehr als die steuerfreien '+eur(EAP_MAX)+' im Jahr. Der Teil darüber ist für die Person steuerpflichtig. Trotzdem buchen?'))return}

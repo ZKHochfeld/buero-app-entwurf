@@ -20,6 +20,8 @@ const belFluss=b=>belKette(b).flatMap(x=>['erst','bezahlt'].filter(k=>x[k]).map(
 function belGezahltTxt(b){return belKette(b).filter(x=>belEigen(x)>0).map(x=>{const z=x.erst||x.bezahlt;return cent(belEigen(x))+' am '+z.am+' von '+pn(z.von)}).join(', ')}
 // Hinweis an stornierten oder korrigierten Belegen: App-Vermerk oder echtes Geld?
 function belGeldHtml(b){const g=belGezahlt(b);if(g>0)return '<p style="margin:6px 0"><span class="chip warn">Geld ist schon geflossen: '+esc(belGezahltTxt(b))+'</span> <span class="muted" style="font-size:.8125rem">Storno und Korrektur ändern daran nichts. Bitte klären, ob etwas zurückkommt.</span></p>';
+ // Bar aus der Kasse: die Zeile im Kassenbuch bleibt beim Storno stehen (Befund 86, 31.12.2026)
+ const kz=belStorniert(b)&&b.st==='zur Klärung'&&KB.find(k=>k.bel===b.id&&!k.storniert&&k.c<0);if(kz)return '<p style="margin:6px 0"><span class="chip warn">Im Kassenbuch steht noch: '+cent(-kz.c)+' ausgezahlt (Nr. '+kz.nr+')</span> <span class="muted" style="font-size:.8125rem">Ist das Geld noch in der Kasse, den Beleg ablehnen. Dann stimmt auch das Kassenbuch wieder. Ist es ausgezahlt, vorher zurückholen.</span></p>';
  return belStorniert(b)?'<p class="muted" style="margin:6px 0;font-size:.8125rem">Buchung storniert, bisher ist keine Zahlung vermerkt. Bitte nicht überweisen, bis der Beleg geklärt und neu übernommen ist.</p>':''}
 // Vertrag zur Rechnung: ist er storniert, gilt sein Ersatzvertrag (falls einer angelegt ist)
 const hvNach=v=>{let r=null;fpListe().forEach(k=>(FP[k].hv||[]).forEach(x=>{if(x.ersetzt===v.id&&!r)r=x}));return r};
