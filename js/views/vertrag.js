@@ -48,7 +48,11 @@ function vtFassHtml(e,d){const F=vtFass(e,d);if(!F.length)return '';const a=d.vs
  return (a.length?'<div class="box crit" style="margin:0 0 10px"><p style="margin:0"><strong>Seit der Unterschrift geändert:</strong> '+esc(a.join(', '))+'.</p><p style="margin:4px 0 0">Das wird <strong>Fassung '+(L.nr+1)+'</strong>. Bitte den Vertrag neu erzeugen, verschicken und neu unterschreiben lassen (Stand auf „verschickt“, dann wieder „unterschrieben“). Fassung '+L.nr+' bleibt gespeichert.</p></div>':'')+
   '<p class="muted" style="font-size:.8125rem;margin:0 0 8px">Eingefroren: '+F.map(f=>'Fassung '+f.nr+' unterschrieben am '+fd(f.am)+(f.von?' (eingetragen von '+esc(pn(f.von))+')':'')+' <button class="small" data-act="vfass" data-ev="'+e.i+'" data-n="'+f.nr+'">Ansehen</button>').join(' · ')+'</p>'}
 function vtStd(d){return d.art==='miete'?(d.mart==='ohne'?'nutzung':d.mart==='proz'?'miete_proz':'miete_fest'):d.art==='koop'?'koop':d.dtyp==='tuer'?'eintritt':'band'}
-function vtFehlt(e,d){const w=phWerte(e,d),f=[];VORL[vtStd(d)].t.replace(/\{\{([^}]+)\}\}/g,(m,p)=>w[p]&&/\{\{/.test(w[p])?w[p]:m).replace(/\{\{([^}]+)\}\}/g,(m,p)=>{const x=w[p];if((x===undefined||x==='')&&!VT_FREI.includes(p)&&!f.includes(p))f.push(p);return m});return f}
+// Leere Angaben als ganze Sätze (Özkan 31.12.2026). Gilt für alle Vorlagen, unterschriebene Fassungen bleiben, wie sie sind.
+function vtSatz(t,w){const e=w['Eintritt ermäßigt'];if(!e)t=t.replace(/, ermäßigt \{\{Eintritt ermäßigt\}\} €| \(ermäßigt \{\{Eintritt ermäßigt\}\} €\)/g,'');else if(/^0([.,]0+)?$/.test(e))t=t.replace(/ermäßigt \{\{Eintritt ermäßigt\}\} €/g,'ermäßigt frei');
+ if(w['Vorverkauf']==='nein')t=t.replace(/Vorverkauf: \{\{Vorverkauf\}\}( \([^)]*\))?\./g,'Einen Vorverkauf gibt es nicht.');
+ return w['Unterkunft Bemerkung']==='–'?t.replace(/Übernachtung: \{\{Unterkunft\}\}( \([^)]*\))?\./g,'Eine Übernachtung ist nicht vereinbart.'):t}
+function vtFehlt(e,d){const w=phWerte(e,d),f=[];vtSatz(VORL[vtStd(d)].t,w).replace(/\{\{([^}]+)\}\}/g,(m,p)=>w[p]&&/\{\{/.test(w[p])?w[p]:m).replace(/\{\{([^}]+)\}\}/g,(m,p)=>{const x=w[p];if((x===undefined||x==='')&&!VT_FREI.includes(p)&&!f.includes(p))f.push(p);return m});return f}
 // Deal-Seite gegliedert: Abschnitte zum Aufklappen mit Kurzinfo. Offen bleibt, wo für den Vertrag noch etwas fehlt; für Finanzen ist alles offen (Rechenschaft); Zahlung und Steuer (Finanzen) und Vertrag sind nie zugeklappt.
 const D_OFFEN=['Zahlung und Steuer','Vertrag','Webseite'];
 const DSEK={'Termin':['Einlass','Ende','Veranstaltungs-Typ','Eintreffen','Spieldauer'],'Technik':['Tech-Rider bis'],'Band / Veranstalter':['Band','Straße','PLZ / Ort','Vertreten durch'],'Mieter*in':['Name','Straße','PLZ / Ort'],
@@ -80,7 +84,7 @@ function dGliedern(h,e,d){const f=vtFehlt(e,d),st=S.dealAuf||{},fi=darfIn('fi');
    (info?'<div class="muted" style="font-size:.8125rem;margin-top:2px">'+info+'</div>':'')+(n?'<div class="vt-z">Es fehlt: '+esc(L.join(', '))+'</div>':'')+'</summary><div style="margin-top:10px">'+vtMark(body,L)+'</div></details>'})}
 function vVertrag(){const e=E[S.ev];if(!e||!canDeal(e))return vStart();const d=dl(e),fz=S.vfass&&S.vfass.ev===e.i&&vtFass(e,d).find(f=>f.nr===S.vfass.n),w=fz?fz.w:phWerte(e,d),k=fz?fz.k:S.vo||vtStd(d),vo=fz?{n:fz.n,t:fz.t}:VORL[k];
  let fehlt=0;const FN=[],FREI=VT_FREI,L='\u0001';
- const txt=esc(vo.t.replace(/\{\{([^}]+)\}\}/g,(m,p)=>w[p]&&/\{\{/.test(w[p])?w[p]:m)).replace(/\{\{([^}]+)\}\}/g,(m,p)=>{const x=w[p];if(x===undefined||x===''){if(FREI.includes(p))return L;if(!FN.includes(p)){FN.push(p);fehlt++}return '<mark class="fehlt">['+esc(p)+' fehlt]</mark>'}return '<b>'+esc(x)+'</b>'})
+ const txt=esc((fz?vo.t:vtSatz(vo.t,w)).replace(/\{\{([^}]+)\}\}/g,(m,p)=>w[p]&&/\{\{/.test(w[p])?w[p]:m)).replace(/\{\{([^}]+)\}\}/g,(m,p)=>{const x=w[p];if(x===undefined||x===''){if(FREI.includes(p))return L;if(!FN.includes(p)){FN.push(p);fehlt++}return '<mark class="fehlt">['+esc(p)+' fehlt]</mark>'}return '<b>'+esc(x)+'</b>'})
   .replace(new RegExp(', '+L,'g'),'').replace(new RegExp(L+', ','g'),'').replace(new RegExp(' ?'+L,'g'),'');
  // Schluss zusammenhalten: letzter Paragraf + Ort/Datum + Unterschriften nie getrennt (sonst rutschen die Unterschriften allein auf Seite 2)
  const iU=txt.indexOf('___'),iP=iU<0?-1:txt.lastIndexOf('\n§ ',iU),iA=iU<0?-1:txt.lastIndexOf('\n\n',iU-3),iS=iP>=0?iP+1:iA>=0?iA+2:-1;
