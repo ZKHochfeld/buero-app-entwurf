@@ -25,7 +25,7 @@ const BAUST=[
   ['H','„Tech-Rider prüfen“ entsteht von selbst, sobald die Mail eingeht.',1]]},
  {k:'M',n:'GEMA',h:'bei Livemusik oder Musik vom Band',i:[
   ['S','Bei der GEMA anmelden (je früher desto besser)','va',-14],['S','Setlist von der Künstler*in anfordern','va',-7],
-  ['S','Setlist bei der GEMA einreichen (spätestens 6 Wochen danach, geht auch durch die Künstler*in)','va',42],['S','GEMA-Rechnung an Finanzen weitergeben','va',14],
+  ['S','Setlist und Einnahmen bei der GEMA melden (spätestens 3 Wochen danach, die Setlist kann auch die Künstler*in einreichen)','va',21],['S','GEMA-Rechnung an Finanzen weitergeben','va',14],
   ['A','Auch GEMA-freie Musik anmelden und die Setlist einreichen („als GEMA-frei melden“)','va',-14],
   ['H','Ohne Livemusik und ohne Musik vom Band ist keine GEMA nötig. Spielen Musiker*innen ohne Gage, gibt es eventuell 10 % Benefiznachlass (prüfen).',0]]},
  {k:'Ü',n:'KSK',h:'bei Gage an selbstständige Künstler*innen',i:[

@@ -35,7 +35,7 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
  k1({t:'Mit der Band klären: Gage, Eintritt, Setlist',p:'mira',frist:'2026-10-20'});
  k1({t:'Bei der GEMA anmelden',p:'mira',frist:'2026-11-07',notiz:'Am 21.10. im GEMA Onlineportal angemeldet.'});
  k1({t:'Setlist von der Band anfordern',p:'mira',frist:'2026-11-14'});
- k1({t:'Setlist bei der GEMA einreichen',p:'mira',fs:'offen',frist:'2026-12-26',notiz:'Die Setlist liegt vor. Spätestens 6 Wochen nach dem Abend im GEMA Onlineportal unter „Meine Setlists“ einreichen.'});
+ k1({t:'Setlist und Einnahmen bei der GEMA melden',p:'mira',fs:'offen',frist:'2026-12-05',notiz:'Die Setlist liegt vor. Spätestens 3 Wochen nach dem Abend im GEMA Onlineportal unter „Meine Setlists“ einreichen, dazu die Einnahmen aus dem Kartenverkauf melden.'});
  k1({t:'GEMA-Rechnung an Finanzen weitergeben',p:'mira',fs:'offen',frist:'2026-12-31',notiz:'Die Rechnung der GEMA kommt nach der Anmeldung. Dann unter „Beleg einreichen“ hochladen.'});
  k1({t:'Tech-Rider prüfen',p:'mira',frist:'2026-11-07',rider:{datei:'TechRider_LosEjemplos.pdf',von:'band@beispiel.invalid',ki:false,ok:true}}).log=[{p:'mira',t:'Tech-Rider geprüft, alles im Haus',am:'03.11., 11:20'},{p:'auto',t:'Aus E-Mail angelegt, Anhang abgelegt',am:'02.11., 20:47'}];
  k1({t:'Plakat und Flyer drucken lassen',b:'oe',p:'jona',frist:'2026-10-30'});
@@ -63,7 +63,7 @@ function musterabend(){const e1=E.find(e=>e.cal==='va'&&e.d==='2026-11-14'),e2=E
  k2({t:'Mit der Band klären: Gage, Eintritt, Setlist',p:'mira',fs:'arbeit',frist:'2026-11-24'});
  k2({t:'Bei der GEMA anmelden',frist:'2026-12-01'});
  k2({t:'Setlist von der Band anfordern',frist:'2026-12-05'});
- k2({t:'Setlist bei der GEMA einreichen',frist:'2027-01-23'});
+ k2({t:'Setlist und Einnahmen bei der GEMA melden',frist:'2027-01-02'});
  k2({t:'GEMA-Rechnung an Finanzen weitergeben',frist:'2027-01-31'});
  k2({t:'Tech-Rider prüfen',frist:'2026-11-28',rider:{datei:'TechRider_LosEjemplos_Dezember.pdf',von:'band@beispiel.invalid',ki:false,ok:false},notiz:'Von selbst angelegt: Mail an kontakt@ mit Anhang am 18.11. um 19:05.'}).log=[{p:'auto',t:'Aus E-Mail angelegt, Anhang abgelegt',am:'18.11., 19:05'}];
  k2({t:'Plakat gestalten',b:'oe',p:'jona',fs:'arbeit',frist:'2026-11-27',hilfe:[{von:'jona',an:'deniz',t:'Kannst du den Plakattext Korrektur lesen?',am:'19.11.2026, 10:15',st:'hilft'}]});

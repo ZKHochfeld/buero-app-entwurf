@@ -11,7 +11,7 @@ const rid=T({t:'Lesung am 27.11.: Tech-Rider prüfen',b:'va',frist:'2026-11-23',
 rid.log=[{p:'auto',t:'Aus E-Mail angelegt, Anhang abgelegt',am:'18.11., 21:14'}];
 T({t:'Kiezabend 22.11. (mit Band): bei der GEMA anmelden',b:'va',p:'mira',frist:'2026-11-21',ks:'Eigenveranstaltung',notiz:'Vor der Veranstaltung im GEMA Onlineportal anmelden. Die Rechnung der GEMA geht danach an Finanzen.'});
 T({t:'Kiezabend 22.11.: Setlist von der Band anfordern',b:'va',p:'mira',frist:'2026-11-22',fs:'arbeit',notiz:'Vorlage „E-Mail an die Band“ nutzen. Die Band gibt uns immer eine Setlist, auch bei GEMA-freier Musik. Mit der Band ist vereinbart: Wir kassieren, die Band bekommt den Eintritt gegen Quittung.'});
-T({t:'Kiezabend 22.11.: Setlist bei der GEMA einreichen',b:'va',frist:'2027-01-03',notiz:'Spätestens 6 Wochen nach der Veranstaltung im GEMA Onlineportal unter „Meine Setlists“. Oder dort den Link per E-Mail an die Band weiterleiten, dann reicht die Band selbst ein.'});
+T({t:'Kiezabend 22.11.: Setlist und Einnahmen bei der GEMA melden',b:'va',frist:'2026-12-13',notiz:'Spätestens 3 Wochen nach der Veranstaltung: Setlist im GEMA Onlineportal unter „Meine Setlists“, dazu die Einnahmen aus dem Kartenverkauf. Oder dort den Link per E-Mail an die Band weiterleiten, dann reicht die Band selbst ein.'});
 T({t:'Getränke für Dezember bestellen',b:'bg',art:'Einkauf',p:'sam',frist:'2026-11-24',rem:'2026-11-19',remAn:'zust'});
 T({t:'Kiezabend 22.11.: Abendkasse',b:'va',art:'Einsatz',p:'mira',z:'zugesagt',datum:'2026-11-22',von:'17:30',bis:'22:00',frist:'2026-11-22'});
 T({t:'Theke beim Café-Nachmittag',b:'bg',art:'Theke',p:'nele',z:'zugesagt',datum:'2026-11-07',von:'14:00',bis:'18:00',frist:'2026-11-07',fs:'erledigt'});
