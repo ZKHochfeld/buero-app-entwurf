@@ -62,12 +62,23 @@ function breakEven(d,preis){preis=+preis||0;if(d.art==='miete')return null;
  for(let n=0;n<=3000;n++){const ein=n*preis,gage=d.dtyp==='ohne'?planW(d,'Gagen'):bandAnteil(d,ein),ksa=KSA.satz?gage*(+KSA.satz)/100:0;
   if(einOhne+ein-ausOhne-gage-ksa>=0)return n;if(!preis)break}return -1}
 // Steht die echte Gage schon in Einnahmen und Ausgaben? (aus der Kassenabrechnung „Gage laut Deal“ oder ein übernommener Beleg mit Kategorie Gagen)
-function gageIstDa(v){return (FIN[v]||[]).some(f=>!f.sto&&!f.stoZu&&(f.q==='Gage laut Deal'||f.bel!=null&&((typeof BEL!=='undefined'?BEL:[]).find(b=>b.id===f.bel)||{teile:[]}).teile.some(t=>t.va===v&&t.kat==='Gagen')))}
+function gageIstDa(v,ausser=[]){return (FIN[v]||[]).some(f=>!f.sto&&!f.stoZu&&!ausser.includes(f)&&(f.q==='Gage laut Deal'||f.bel!=null&&((typeof BEL!=='undefined'?BEL:[]).find(b=>b.id===f.bel)||{teile:[]}).teile.some(t=>t.va===v&&t.kat==='Gagen')))}
 // Geplante Gage („Gage laut GEMA und KSK“) neu setzen – aber nur, solange die echte Gage noch fehlt. Sonst würde sie doppelt zählen.
 // Gebuchte „Gage laut Deal“ wird durch Rechnung oder Kassenabrechnung ersetzt: gegenbuchen statt löschen. ers = kein echtes Storno, die Kasse lässt sich weiter öffnen
 // Ersetzte Gage oder Fahrtpauschale zurückholen, wenn inzwischen nichts anderes dafür eingetragen ist. Einmal vorher prüfen: Die Gage kann aus zwei Teilen bestehen (bar und Rest per Überweisung)
-function bandWieder(v,xs){const g=gageIstDa(v),r=(FIN[v]||[]).some(f=>f.q==='Fahrt laut Deal'&&!f.sto&&!f.stoZu)||!!kKatBeleg(v,'Reisekosten');xs.forEach(x=>{if(!(x.q==='Fahrt laut Deal'?r:g))finWieder(x)})}
+function bandWieder(v,xs,ausser=[]){const g=gageIstDa(v,ausser),r=(FIN[v]||[]).some(f=>f.q==='Fahrt laut Deal'&&!f.sto&&!f.stoZu)||!!kKatBeleg(v,'Reisekosten');xs.forEach(x=>{if(!(x.q==='Fahrt laut Deal'?r:g))finWieder(x)})}
 function finGageErsetzt(v,g,ausser=[],q='Gage laut Deal'){return FIN[v].filter(f=>f.q===q&&!f.sto&&!ausser.includes(f)).map(f=>{finGegen(v,f,g);f.sto.ers=true;return f})}
+// Befund 90 (Özkan 31.12.2026, ohne neue Klicks): Was die Band laut Kasse schon bekommen hat, wird auf ihre Rechnung angerechnet und nie noch einmal fällig.
+// Die Zahlung aus der Kasse bleibt gebucht. Die Zeile der Rechnung (x.ang = angerechnet, x.tc = ganzer Betrag, in Cent) zeigt nur noch den Rest, auch 0 €.
+const bandGez=v=>(FIN[v]||[]).filter(f=>f.band&&!f.sto&&!f.stoZu),finC=L=>L.reduce((s,f)=>s+Math.round(f.b*100),0),
+ bandDa=v=>bandGez(v).filter(f=>f.zd);
+// Kommt die Rechnung von dieser Band? Am Namen erkannt oder am genau gleichen Betrag. Private Auslagen nie
+function belZurBand(b,v){const L=bandDa(v),d=dealVon(v),c=belC(b);return L.length>0&&!b.bez.startsWith('Auslage')&&!!(d&&belVonBand(b,d)||c===finC(L)||c===finC(L.filter(f=>f.band!=='fahrt')))}
+function gageAng(v){const Z=bandGez(v);let topf=finC(Z);const R=(FIN[v]||[]).filter(f=>f.ang!=null&&!f.sto&&!f.stoZu);
+ R.forEach(x=>{const a=Math.min(topf,x.tc),b=(x.tc-a)/100;topf-=a;if(x.b!==b&&x.angZ)(x.aend=x.aend||[]).push({f:'b',von:x.b,auf:b,p:S.me,am:now(),zur:false});x.angZ=1;x.ang=a;x.b=b;x.q=x.q.replace(/, schon bezahlt: .*$/,'')+(a?', schon bezahlt: '+cent(a):'')});
+ new Set(R.map(x=>x.bel)).forEach(id=>{const b=belVon(id);if(!b)return;const zu=belAng(b)>0&&belRest(b)<=0&&Z.every(f=>f.zd);
+  if(b.bezahlt&&b.bezahlt.gage&&!zu)delete b.bezahlt;else if(!b.bezahlt&&zu&&belZahlArt(b)==='bezahlt'){const z=Object.values((KASSE[v]||{}).bez||{})[0];b.bezahlt={von:z?z.von:S.me,am:fdJ(Z.map(f=>f.zd).sort().pop()),c:0,gage:true}}
+  belKbSoll(b)})}
 // PT-07: Von Hand geplante Gage zählt mit, aus dem Deal kommt nur der Rest dazu. extra = ausdrücklich zusätzlich geplant
 const finHandGage=v=>(FIN[v]||[]).filter(f=>f.art==='Ausgabe'&&f.q!=='Gage laut GEMA und KSK'&&!f.extra&&!f.sto&&!f.stoZu&&finPlan(f)&&katVon(f)==='Gagen').reduce((s,f)=>s+(+f.b||0),0);
 function gagePlan(v,text,betrag){if(!FIN[v])return;FIN[v]=FIN[v].filter(f=>f.q!=='Gage laut GEMA und KSK'||f.sto||f.stoZu);betrag=Math.max(0,Math.round((+betrag||0)*100-finHandGage(v)*100)/100);if(gageIstDa(v)||!betrag)return;FIN[v].push({art:'Ausgabe',p:text,b:+betrag,q:'Gage laut GEMA und KSK',kat:'Gagen'})}

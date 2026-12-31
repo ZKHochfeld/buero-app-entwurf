@@ -12,7 +12,7 @@ const kModusWahl=v=>{const d=kBand(v);return Object.keys(MODUS).filter(m=>!(kBet
 // Bargeld in einer Kasse ohne das Wechselgeld
 const kBarDa=r=>r?Math.max(0,r.e-r.a-r.rein):0;
 // Steht für den Abend schon ein übernommener Beleg mit dieser Kategorie in den Finanzen?
-const kKatBeleg=(v,kat)=>(FIN[v]||[]).some(f=>f.bel!=null&&!f.sto&&!f.stoZu&&katVon(f)===kat);
+const kKatBeleg=(v,kat)=>(FIN[v]||[]).some(f=>f.bel!=null&&!f.ang&&!f.sto&&!f.stoZu&&katVon(f)===kat);
 // Was die Band bekommt und woher. L: Zahlungen {id,n,c = Ausgabe, bar = jetzt zu zahlen (ohne Vorschuss), aus, vor, nach, grund, q, p, kat}; rw: Rechenweg; hin: Hinweise
 function kBandPlan(v,k,r){const P={name:'Band',L:[],rw:[],hin:[],weg:'bar',wahl:false,summe:0,kosten:0,vs:0};if(k.ft)return P;
  const d=kBand(v),bet=kBet(d),fest=!!d&&d.dtyp==='fest'&&kC(d.gage)>0,ohne=!bet&&!fest&&k.modus==='band_aus',ein=(r.abend?Math.max(0,r.abend.ges):0)+(d&&d.vvk&&r.abend?k.vvk||0:0);
@@ -37,7 +37,9 @@ function kBandPlan(v,k,r){const P={name:'Band',L:[],rw:[],hin:[],weg:'bar',wahl:
   else if(fest){if(due)theke({...g,c},due);else P.L.push({...g,c,bar:0,aus:'theke'})}
   else{const da=kBarDa(r.abend),jetzt=Math.min(due,da),rest=due-jetzt;
    if(c-rest>0)P.L.push({...g,c:c-rest,bar:jetzt,aus:'abend',vor:da,nach:da-jetzt});
-   if(rest)P.L.push({...g,id:'rest',n:c-rest>0?'Rest der Gage':'Gage',p:p.replace(/\)$/,', Rest per Überweisung)'),c:rest,bar:rest,aus:'konto',grund:'In der Eintrittskasse ist nicht genug Bargeld. Dieser Teil wird überwiesen.'})}}
+   if(rest)P.L.push({...g,id:'rest',n:c-rest>0?'Rest der Gage':'Gage',p:p.replace(/\)$/,', Rest per Überweisung)'),c:rest,bar:rest,aus:'konto',grund:'In der Eintrittskasse ist nicht genug Bargeld. Dieser Teil wird überwiesen.'})}
+  // Der Rest steht schon auf der übernommenen Rechnung der Band (Befund 90)
+  if((FIN[v]||[]).some(f=>f.ang&&!f.sto&&!f.stoZu)){const n=P.L.length;P.L=P.L.filter(x=>x.aus!=='konto'||kBezahlt(k,x));if(P.L.length<n){P.re=true;P.hin.push('Der Rest der Gage steht auf der übernommenen Rechnung der Band und wird darüber überwiesen.')}}}
  // Fahrt
  let fahrt=0;if(d&&d.dtyp){const f=kC(d.reise);
   if(d.rkart==='beleg'&&f)P.hin.push('Reisekosten nach Beleg, höchstens '+cent(f)+': Bitte den Beleg einreichen oder bei den Ausgaben der Thekenkasse eintragen.');
@@ -89,12 +91,12 @@ function kBandZahl(v,id){const i=VERANST.indexOf(v),k=KASSE[v];if(!k)return;cons
  let am=zu?HEUTE:vaDatum(v)||HEUTE;if(ko){am=(document.getElementById('kbz-'+i+'-'+id)||{}).value||'';if(!am){toast('Bitte das Datum der Überweisung eintragen.');return}if(am>HEUTE){toast('Das Datum '+fdJ(am)+' liegt in der Zukunft. Bitte den Tag vom Kontoauszug eintragen.');return}}
  if(zu&&!ko&&!kBandGenug([x],am))return;
  (k.bez=k.bez||{})[id]={c:x.bar,aus:x.aus,von:S.me,am,um:ko?'':new Date().toTimeString().slice(0,5)};
- if(zu){const w=ko?'Überweisung':'bar';if(f.aend){finAend(f,'zd',am);finAend(f,'zw',w)}else{f.zd=am;f.zw=w}kBandBuch(v,k,x,f,am);kGbez(v);if(ko&&id!=='fahrt'&&FIN[v].every(y=>!(y.band==='gage'||y.band==='rest')||y.sto||y.stoZu||y.zd)){const e=VA_E[v],ts=e?A.filter(t=>t.gageUeb===e.i&&open(t)):[];k.bez[id].ts=ts.map(t=>[t.id,t.fs]);ts.forEach(t=>{t.fs='erledigt';logA(t,'Erledigt: Überweisung bei der Kasse vermerkt')})}}
+ if(zu){const w=ko?'Überweisung':'bar';if(f.aend){finAend(f,'zd',am);finAend(f,'zw',w)}else{f.zd=am;f.zw=w}kBandBuch(v,k,x,f,am);kGbez(v);if(ko&&id!=='fahrt'&&FIN[v].every(y=>!(y.band==='gage'||y.band==='rest')||y.sto||y.stoZu||y.zd)){const e=VA_E[v],ts=e?A.filter(t=>t.gageUeb===e.i&&open(t)):[];k.bez[id].ts=ts.map(t=>[t.id,t.fs]);ts.forEach(t=>{t.fs='erledigt';logA(t,'Erledigt: Überweisung bei der Kasse vermerkt')})}gageAng(v)}
  toast(x.n+' '+cent(x.bar)+(ko?' als überwiesen vermerkt.':' als ausgezahlt vermerkt.'));render()}
 function kBandZahlWeg(v,id){const k=KASSE[v],b=k&&k.bez&&k.bez[id];if(!b)return;
  if(k.fertig){if(!frag('Zahlung an die Band ('+cent(b.c)+') zurücknehmen? '+(b.aus==='konto'?'Sie steht dann wieder als offen da.':'Im Kassenbuch wird sie gegengebucht, danach steht sie wieder als offen da.')))return;
   const f=FIN[v].find(y=>y.band===id&&!y.sto&&!y.stoZu);if(f){const e=ekbBand(f);if(e)kbGegen(e.z,e.w,' (Auszahlung zurückgenommen)');finAend(f,'zd','');finAend(f,'zw','')}(b.ts||[]).forEach(([t,fs])=>{const a=A.find(y=>y.id===t);if(a){a.fs=fs;logA(a,'Überweisung zurückgenommen')}})}
- delete k.bez[id];if(k.fertig)kGbez(v);toast('Zahlung zurückgenommen.');render()}
+ delete k.bez[id];if(k.fertig){kGbez(v);gageAng(v)}toast('Zahlung zurückgenommen.');render()}
 // Reicht das Geld laut Kassenbuch? zus = Zeilen, die gleich dazukommen
 function kBandGenug(L,tag,zus){for(const w of ['ein','buero']){const c=L.filter(x=>x.aus!=='konto'&&kBandW(x)===w).reduce((s,x)=>s+x.bar,0);if(!c)continue;const d=kbTag(tag,w);if(w==='buero')kbSync();const tief=kbMin(d,w,[{d,c:-c},...((zus||{})[w]||[])]);
   if(tief<0&&!frag('Mit '+cent(c)+' für die Band stünde die '+kbW(w).n+' laut Kassenbuch bei '+cent(tief)+', also weniger als 0 €. Stimmt alles? Dann trotzdem buchen und die Kasse prüfen.'))return false}return true}

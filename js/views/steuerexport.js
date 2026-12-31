@@ -14,7 +14,7 @@ function stbText(x){const k=katVon(x)+': ';return x.p.indexOf(k)===0?x.p.slice(k
 function stbWo(v,x){const l=/laufender/.test(v),p=x.topf&&(FP[x.topf]||x.re)?fpKurz(x.topf):'';return [l?(p?'':'laufender Betrieb'):vaT(v),p].filter(Boolean).join(' / ')}
 // Alle echten Buchungen mit Zahlungsdatum, Zahlweg und Jahr; ohne Datum zählt das Jahr der Veranstaltung, sonst das laufende
 // b = Betrag der Zeile, zus = Zusatz im Text (nur bei Teilzahlungen)
-function stbAlle(){const L=[],teil=[],ketten=new Map();VERANST.forEach((v,i)=>(FIN[v]||[]).forEach((x,j)=>{if(finPlan(x)||stbIntern(x))return;const z=zahlInfo(x),jahr=d=>(d||vaDatum(v)||HEUTE).slice(0,4),r={v,i,j,x,b:x.b,d:z.d,w:z.w,offen:z.offen,jahr:jahr(z.d)};
+function stbAlle(){const L=[],teil=[],ketten=new Map();VERANST.forEach((v,i)=>(FIN[v]||[]).forEach((x,j)=>{if(finPlan(x)||stbIntern(x)||!x.b)return;const z=zahlInfo(x),jahr=d=>(d||vaDatum(v)||HEUTE).slice(0,4),r={v,i,j,x,b:x.b,d:z.d,w:z.w,offen:z.offen,jahr:jahr(z.d)};
   const b=x.bel!=null&&!x.stoZu&&BEL.find(y=>y.id===x.bel);if(b){const k=belKt(b);if(!ketten.has(k))ketten.set(k,stbTeile(b));const T=ketten.get(k);
    if(T&&T.R.includes(x)){T.L.filter(t=>t.x===x).forEach(t=>teil.push({...r,...t,teil:true,jahr:jahr(t.d)}));if(T.statt)return}}
   L.push(r)}));return L.concat(teil)}
