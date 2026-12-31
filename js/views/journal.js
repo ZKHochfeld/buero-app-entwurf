@@ -42,7 +42,7 @@ function jFinInhalt(a){const e=a.ev!=null?E[a.ev]:null,v=e&&e.cal==='va'?vaId(e)
  if(f.length){const sm=k=>f.filter(x=>x.art===k&&!finPlan(x)).reduce((s2,x)=>s2+(+x.b||0),0),si=sm('Einnahme'),sa=sm('Ausgabe');
   h+='<h2>Einnahmen und Ausgaben</h2>'+tab(['Art','Posten','Betrag','MwSt','Kategorie','Nachweis'],f.map(x=>'<tr>'+td(esc(x.art)+(finPlan(x)?' (geplant)':''))+td(esc(x.p))+td(eur(+x.b||0))+td(esc(x.mw||''))+td(esc(x.kat||''))+td(esc(x.q||''))+'</tr>'))+
   '<p><strong>Einnahmen '+eur(si)+' · Ausgaben '+eur(sa)+' · Ergebnis '+eur(si-sa)+'</strong>'+(f.some(finPlan)?' <span class="muted">(ohne Geplantes: '+f.filter(finPlan).map(x=>esc(x.p)+' '+eur(+x.b||0)).join(', ')+')</span>':'')+'</p>'}
- if(v){const k=KASSE[v];if(k&&k.fertig){const rr=kAlle(k);h+='<h2>Kasse</h2><p style="margin:4px 0">Kassenbericht Nr. '+esc(k.nr||'–')+' · gezählt von '+esc(pn(k.fertig.von))+(k.fertig.um?' um '+esc(k.fertig.um):'')+' · abgeschlossen '+esc(k.fertig.am)+'</p>'+
+ if(v){const k=KASSE[v];if(k&&k.fertig){const rr=kAlle(k);h+='<h2>Kasse</h2><p style="margin:4px 0">Kassenbericht Nr. '+esc(k.nr||'–')+' · gezählt von '+esc(kZaehler(k.fertig))+(k.fertig.um?' um '+esc(k.fertig.um):'')+' · abgeschlossen '+esc(k.fertig.am)+'</p>'+
    tab(['Kasse','bar','Karte','Barausgaben','gesamt'],kAktiv(k).map(s2=>'<tr>'+td(POS2[s2])+td(cent(rr[s2].ein))+td(cent(rr[s2].karte))+td(cent(rr[s2].aus))+td(cent(rr[s2].ges))+'</tr>'))}
   else h+='<h2>Kasse</h2><p class="muted">'+(KKEINE[v]?'Keine Kasse (vermerkt von '+esc(pn(KKEINE[v].von))+', '+esc(KKEINE[v].am)+').':'Noch nicht abgerechnet.')+'</p>'}
  const bel=v?BEL.filter(b=>b.st!=='ersetzt'&&b.teile.some(t=>t.va===v)):[];

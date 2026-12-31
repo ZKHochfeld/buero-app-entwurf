@@ -1,6 +1,6 @@
 // Module (23.12.2026): Teile der App, die Admins ein- und ausschalten (Liste in MODULE).
 // Ausschalten löscht nichts: Alles aus dem Bereich wird beiseitegelegt (MODBEI) und kommt beim Einschalten an die alte Stelle zurück.
-// Nicht verwechseln mit „Bereiche verwalten“ › Archivieren (b.archiviert). Im Entwurf gilt der Schalter bis zum Neuladen.
+// Nicht verwechseln mit Einstellungen › Bereiche › Archivieren (b.archiviert). Im Entwurf gilt der Schalter bis zum Neuladen.
 const MODULE=[{id:'ft',n:'Foodtruck',an:true,views:['foodtruck','gerichte'],
  was:'Einsätze, Speisekarte und Gerichte, Einkaufsliste und Anfragen aus Veranstaltungen.',weg:'Der Bereich, seine Seiten und die offenen Aufgaben sind',bleibt:'gestempelte Zeiten und öffentliche Veranstaltungen'},
  // Kein eigener Bereich: Gegenstände, Reservierungen und Verleihe bleiben in INV und VLG stehen, nur die Wege dorthin verschwinden (invAn)
@@ -48,7 +48,7 @@ function modMitAllem(f){modHolen();try{return f()}finally{modRaeumen()}}
 function evModAus(e){if(modAlleAn()||!e)return false;if(e.cal==='rb'&&(modAus(e.b)||(e.miete&&modAus('vm'))))return true;const t=x=>!!x&&modBei('A').some(a=>!a.parent&&a.ev===x.i);
  return t(e)||(e.cal==='rb'&&t((e.va!=null&&E[e.va])||E.find(x=>x.cal==='va'&&x.d===e.d)))}
 // Kein Weg zu ausgeschalteten Seiten, auch nicht über die Zurück-Taste
-function modWaechter(){if(S.view==='module'&&!modDarf())S.view='bereiche';
+function modWaechter(){
  if(S.view==='bereich'&&S.b==='va'&&((S.tab==='presse'&&modAus('oe'))||(S.tab==='belegung'&&!modAus('vm'))))S.tab='termine';
  if(S.view==='bereich'&&S.b==='fi'&&S.tab==='fp'&&modAus('fm'))S.tab='cockpit';
  if(modAlleAn())return;
@@ -108,8 +108,8 @@ function modSchalten(id){let zus={},ber=null;const m=MODULE.find(x=>x.id===id);i
  if(m.an){const l=A.find(a=>a.b===m.id&&a.stz&&a.stz.an&&!a.stz.ab);if(l){toast('Das geht gerade nicht: '+pn(l.p)+' ist bei „'+l.t+'“ noch eingestempelt.');return}if(!frag(modFrage(m)))return;zus=modZusagen(m);if(m.bericht)ber=m.bericht()}
  KIPL();modHolen();m.an=!m.an;if(!m.an){modMelden(m,zus);if(ber)modInvMelden(m,ber);modRund(m)}S.form='';S.bel=null;S.ekSel=[];S.vsDraft=null;S.areaEdit=null;if(S.b===m.id)S.b=null;['cock','mf','kpf'].forEach(k=>{const f=S[k];if(f){if(f.b===m.id)f.b='';if(f.bereich===m.id)f.bereich='';if(k==='cock')f.event=''}});
  toast('Modul „'+m.n+'“ ist jetzt '+(m.an?'eingeschaltet. Alles ist wieder da.':'ausgeschaltet. Alle haben eine Rundnachricht bekommen.'));render()}
-function vModule(){return '<div class="wrap"><div class="crumb"><button class="link" data-act="nav" data-v="bereiche">Bereiche</button> › Module</div><h1>Module</h1><p class="sub">Module sind Teile der App, die ihr an- und ausschalten könnt. Der Schalter gilt für alle. Beim Ausschalten wird nichts gelöscht.</p>'+
- MODULE.map(m=>'<section class="panel modul"><div class="main"><h2 id="mod-'+m.id+'">'+esc(m.n)+'</h2><p id="modw-'+m.id+'">'+esc(m.was)+'</p></div><button type="button" class="schalter" role="switch" aria-checked="'+m.an+'" aria-labelledby="mod-'+m.id+'" aria-describedby="modw-'+m.id+'" data-act="modul" data-id="'+m.id+'"><span class="sch-b" aria-hidden="true"></span><span aria-hidden="true">'+(m.an?'An':'Aus')+'</span></button></section>').join('')+
- '<section class="panel"><h2 style="margin-top:0">Gut zu wissen</h2><ul><li><strong>Ausgeschaltet</strong> verschwinden Seiten, Knöpfe und Aufgaben des Moduls bei allen.</li><li><strong>Immer sichtbar</strong> bleiben gebuchte Beträge, Kassen, gestempelte Zeiten, öffentliche Veranstaltungen, Raumbelegungen, Mietverträge, offene Rechnungen, Führungszeugnisse, Prüftermine und Aufgaben für Reparaturen.</li><li><strong>Beim Ausschalten</strong> bekommen alle eine Rundnachricht.</li><li><strong>Immer an</strong> sind Aufgaben, Kalender, Veranstaltungen, Personal, Finanzen und Nachrichten.</li></ul><p class="muted" style="font-size:.8125rem;margin-bottom:0">Im Entwurf ist nach dem Neuladen wieder alles eingeschaltet.</p></section></div>'}
+function modHtml(){return '<h2>Module</h2><p class="sub">Module sind Teile der App, die ihr an- und ausschalten könnt. Der Schalter gilt für alle. Beim Ausschalten wird nichts gelöscht.</p>'+
+ MODULE.map(m=>'<section class="panel modul"><div class="main"><h3 id="mod-'+m.id+'">'+esc(m.n)+'</h3><p id="modw-'+m.id+'">'+esc(m.was)+'</p></div><button type="button" class="schalter" role="switch" aria-checked="'+m.an+'" aria-labelledby="mod-'+m.id+'" aria-describedby="modw-'+m.id+'" data-act="modul" data-id="'+m.id+'"><span class="sch-b" aria-hidden="true"></span><span aria-hidden="true">'+(m.an?'An':'Aus')+'</span></button></section>').join('')+
+ '<section class="panel"><h3 style="margin-top:0">Gut zu wissen</h3><ul><li><strong>Ausgeschaltet</strong> verschwinden Seiten, Knöpfe und Aufgaben des Moduls bei allen.</li><li><strong>Immer sichtbar</strong> bleiben gebuchte Beträge, Kassen, gestempelte Zeiten, öffentliche Veranstaltungen, Raumbelegungen, Mietverträge, offene Rechnungen, Führungszeugnisse, Prüftermine und Aufgaben für Reparaturen.</li><li><strong>Beim Ausschalten</strong> bekommen alle eine Rundnachricht.</li><li><strong>Immer an</strong> sind Aufgaben, Kalender, Veranstaltungen, Personal, Finanzen und Nachrichten.</li></ul><p class="muted" style="font-size:.8125rem;margin-bottom:0">Im Entwurf ist nach dem Neuladen wieder alles eingeschaltet.</p></section>'}
 // Gearbeiteter Einsatz aus einem ausgeschalteten Modul: kurze Auskunft statt „Kein Zugriff“
 function vModAufgabe(a){const b=bb(a.b);return '<div class="wrap"><div class="crumb">'+vonCrumb(S.aufVon)+'</div><h1>'+esc(a.t)+'</h1><div class="box"><p>Das Modul „'+esc(b.name)+'“ ist ausgeschaltet. Gearbeitete Zeiten und Abrechnungen bleiben erhalten.</p></div></div>'}

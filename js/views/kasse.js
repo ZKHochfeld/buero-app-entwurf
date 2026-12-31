@@ -7,8 +7,8 @@ function rechUebHtml(){const L=BEL.filter(b=>b.st==='geprüft'&&b.bez==='Überwe
 // Ehrenamtspauschale auszahlen (Oezkan 13.12.2026): keine Rechnung. Wird als gepruefter Beleg mit Kategorie „Ehrenamtspauschale“ gebucht,
 // damit Einnahmen/Ausgaben und das Foerderprojekt-Budget sie wie jeden Beleg sehen. Ueberweisung landet so unter „Rechnungen ueberweisen“.
 function eapHtml(){const L=eapLeute(),fps=Object.keys(FP);
- let h='<h2>Ehrenamtspauschale auszahlen</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:.8125rem">Ehrenamtliche schreiben keine Rechnung. Bar: Die Person unterschreibt eine Quittung. Überweisung: Der Betrag steht danach unter „Rechnungen überweisen“. Gebucht wird als Ausgabe „Ehrenamtspauschale“. Wer die Pauschale bekommt, legst du unter Mehr › Externe und Ehrenamtliche fest, bei Leuten mit Zugang unter Personal › Zugänge.</p>';
- if(!L.length)return h+'<p class="muted">Noch niemand. Unter Mehr › Externe und Ehrenamtliche oder Personal › Zugänge bei der Person das Kästchen „Ehrenamtspauschale“ ankreuzen.</p></section>';
+ let h='<h2>Ehrenamtspauschale auszahlen</h2><section class="panel"><p class="muted" style="margin-top:0;font-size:.8125rem">Ehrenamtliche schreiben keine Rechnung. Bar: Die Person unterschreibt eine Quittung. Überweisung: Der Betrag steht danach unter „Rechnungen überweisen“. Gebucht wird als Ausgabe „Ehrenamtspauschale“. Wer die Pauschale bekommt, legst du unter Mehr › Externe und Ehrenamtliche fest, bei Leuten mit Zugang unter Einstellungen › Zugänge.</p>';
+ if(!L.length)return h+'<p class="muted">Noch niemand. Unter Mehr › Externe und Ehrenamtliche oder Einstellungen › Zugänge bei der Person das Kästchen „Ehrenamtspauschale“ ankreuzen.</p></section>';
  return h+'<form data-form="eap"><div class="row" style="flex-wrap:wrap;align-items:flex-end">'+
   '<label>Person<select id="eap-p">'+L.map(({k,x})=>'<option value="'+esc(k)+'">'+esc(eapName(x))+(x.eapErk===eapJahr()?'':' (Erklärung '+eapJahr()+' fehlt)')+'</option>').join('')+'</select></label>'+
   '<label>Betrag in €<input id="eap-b" type="number" step="0.01" min="0.01" required style="width:110px"></label>'+
@@ -85,6 +85,8 @@ function ftVa(v){return /Foodtruck/.test(vaT(v))||(VA_E[v]&&VA_E[v].b==='ft')}
 function kAnlegen(v){const neu=()=>({a:{},e:{},aus:[],karte:0});return KASSE[v]||(KASSE[v]=kModusRicht(v,{abend:neu(),theke:neu(),ft:ftVa(v)?neu():null,modus:ftVa(v)?'kein':'verein',mw:{abend:'',theke:'19 %',ft:''},von:S.me,fertig:null}))}
 // 20.12.2026 (Özkan): Wechselgeld VOR dem Abend zählen und in die App eintragen, dann den Abendzettel drucken –
 // auf dem Papier ist die Spalte „vorher“ schon ausgefüllt, beim „Kasse abrechnen“ steht „vorher“ schon drin.
+// Wer gezählt hat; mit der Regel „Zwei Personen zählen die Kasse“ beide
+const kZaehler=f=>pn(f.von)+(f.von2?' und '+pn(f.von2):'');
 function kVorWer(k){return k&&k.vorher?'Gezählt von '+esc(pn(k.vorher.von))+', '+esc(k.vorher.am)+'.':'Noch nicht gezählt.'}
 function kVorherHtml(v){if(KKEINE[v])return '';const k=KASSE[v];if(k&&k.fertig)return '';
  const kk=k||{abend:{a:{}},theke:{a:{}},ft:ftVa(v)?{a:{}}:null,modus:ftVa(v)?'kein':'verein'},ks=kAktiv(kk),vn=esc(v),kn={abend:'Eintrittskasse',theke:'Theke',ft:'Barkasse'};
@@ -120,7 +122,7 @@ function kasseHtml0(v){if(!kDarf(v))return '<div class="box"><p>Die Kassenabrech
  if(!k.fertig)A.forEach(a=>{const b=a.barAus;if(b&&!b.drin&&b.va===v){if(!kAktiv(k).includes(lohnWo)){lohnOff.push(pn(a.p)+' '+cent(b.c));return}k[lohnWo].aus.push({p:'Lohn bar: '+pn(a.p)+' ('+a.t+')',c:b.c,beleg:'Quittung '+pn(a.p),fest:true,lohn:a.id});b.drin=true}});
  if(k.fertig){const r=kAlle(k);return '<section class="panel"><h3>Kasse abgerechnet: '+esc(vaT(v))+(k.nr?' · Kassenbericht Nr. '+esc(k.nr):'')+'</h3><p>'+(k.ft?'':esc(k.fertig.mt||MODUS[k.modus])+'.'+(k.ohneTheke?' Keine Theke an diesem Abend.':''))+'</p>'+kAktiv(k).map(s=>'<div class="'+kErgKl(r[s],kSoll(v,s))+'" style="margin-top:8px"><p><strong>'+KS2[s]+'</strong> (Mehrwertsteuer '+esc(s==='ft'?'Essen 7 %, Getränke 19 %':k.mw[s]||'nicht gewählt')+')</p>'+(k[s].ueb?'<p>Wechselgeld '+cent(k[s].ueb.c)+' übergeben an '+esc(pn(k[s].ueb.an))+', von '+esc(pn(k[s].ueb.von))+', '+fdJ(k[s].ueb.am)+' um '+esc(k[s].ueb.um)+' Uhr.</p>':'')+ergHtml(r[s],s,kSoll(v,s))+'</div>').join('')+
   (k.bandP&&(k.bandP.L.length||k.bandP.hin.length)?'<div class="panel" style="margin-top:12px"><h4 style="margin:0 0 4px">Zahlung an die Band: '+esc(k.bandP.name)+'</h4>'+kRw(k.bandP)+k.bandP.L.map(x=>kZahlHtml(v,k,x,true)).join('')+(k.bandP.L.length?'<p style="margin:12px 0 0"><button type="button" data-act="kbq" data-va="'+i+'">Quittung für die Band</button></p>':'')+'</div>':'')+
-  '<p class="muted" style="font-size:.8125rem">Gezählt von '+esc(pn(k.fertig.von))+(k.fertig.um?' um '+esc(k.fertig.um)+' Uhr':'')+', abgeschlossen am '+esc(k.fertig.am)+'. Papierzettel und Belege 10 Jahre aufbewahren.</p>'+(darfIn('fi')?kWiederForm(v):'')+kWiederTxt(k)+
+  '<p class="muted" style="font-size:.8125rem">Gezählt von '+esc(kZaehler(k.fertig))+(k.fertig.um?' um '+esc(k.fertig.um)+' Uhr':'')+', abgeschlossen am '+esc(k.fertig.am)+'. Papierzettel und Belege 10 Jahre aufbewahren.</p>'+(darfIn('fi')?kWiederForm(v):'')+kWiederTxt(k)+
   kAktiv(k).map(s=>'<details open><summary>Zählprotokoll '+KS2[s]+'</summary>'+kProtokoll(k[s],false,i,s)+(k[s].aus.length?'<ul>'+k[s].aus.map(x=>'<li>'+esc(x.p)+': '+cent(x.c)+' (Beleg '+esc(x.beleg||'fehlt')+')</li>').join('')+'</ul>':'')+'</details>').join('')+'</section>'}
  const opt=(sel,leer)=>(leer?'<option value="">niemand</option>':'')+P.filter(p=>planbar(p.id)).map(p=>'<option value="'+p.id+'"'+(p.id===sel?' selected':'')+'>'+esc(p.name)+'</option>').join('');
  const r=kAlle(k),akt=kAktiv(k),n0=k.ft?2:3;
@@ -129,7 +131,7 @@ function kasseHtml0(v){if(!kDarf(v))return '<div class="box"><p>Die Kassenabrech
  (lohnOff.length?'<div class="box"><p>Bar versprochener Lohn: '+esc(lohnOff.join(', '))+'. Ohne Theke bitte aus der Bürokasse zahlen und dort eintragen, nicht aus dem Eintritt.</p></div>':'')+
  '<section class="panel kschritt"><h4>1. Vor dem Abend: Wechselgeld</h4>'+(k.vorher?'<p class="muted" style="font-size:.8125rem;margin:0 0 6px">'+kVorWer(k)+' Nur ändern, wenn sich etwas geändert hat.</p>':'')+akt.map(s=>k[s].ueb?kUebZeile(v,s,k[s]):kZaehl(k[s],i,s,'a')).join('')+'</section>'+
  '<section class="panel kschritt"><h4>2. Nach dem Abend: zählen</h4>'+akt.map(s=>kTeil(k,s,i)).join('')+
- '<div class="kfelder" style="margin-top:16px"><label>Gezählt von<select data-act="kvon" data-va="'+i+'">'+opt(k.von)+'</select></label><label>Gezählt um<input type="time" data-act="kum" data-va="'+i+'" value="'+(k.um||'')+'"></label></div></section>'+
+ '<div class="kfelder" style="margin-top:16px"><label>Gezählt von<select data-act="kvon" data-va="'+i+'">'+opt(k.von)+'</select></label>'+(regel('zwei')?'<label>Zweite Person<select data-act="kvon2" data-va="'+i+'"><option value="">bitte wählen</option>'+opt(k.von2)+'</select></label>':'')+'<label>Gezählt um<input type="time" data-act="kum" data-va="'+i+'" value="'+(k.um||'')+'"></label></div></section>'+
  (k.ft?'':'<section class="panel kschritt"><h4>3. Band bezahlen</h4><div id="kb-'+i+'">'+kBandInnen(v,k,r)+'</div></section>')+
  '<section class="panel kschritt"><h4>'+(n0+1)+'. Abschließen</h4><div id="ke-'+i+'">'+kEndeInnen(v,k,r)+'</div><div class="row" style="margin-top:12px"><button type="button" class="primary" data-act="kfertig" data-va="'+i+'">Abrechnung abschließen</button><button type="button" data-act="kkeine" data-vn="'+esc(v)+'">Es gab keine Kasse</button></div>'+
  '<p class="muted" style="font-size:.8125rem">Beim Abschließen bekommt die Abrechnung eine fortlaufende Nummer (Kassenbericht). Einnahmen, Ausgaben und die Zahlung an die Band stehen danach in der Übersicht. Eine geschätzte Einnahme wird ersetzt.</p></section></form></section>'}
@@ -145,6 +147,7 @@ function kFertig(i){const v=VERANST[i],k=KASSE[v];if(!k)return;if(k.fertig){toas
  const minus=akt.filter(s=>r[s].ein<0&&!r[s].dt);if(minus.length){kFehlt(i,'Kasse im Minus: '+minus.map(s=>KS2[s]+' '+cent(r[s].ein)).join(', ')+'. Bitte noch einmal zählen oder bei „Woran liegt das?“ kurz schreiben, warum Geld fehlt.','[data-kk="diffTxt"][data-ks="'+minus[0]+'"]');return}
  const ohneErkl=akt.filter(s=>{const so=kSoll(v,s);return so&&r[s].ein!==so.c&&!(k[s].diffTxt||'').trim()});if(ohneErkl.length){kFehlt(i,'Erwartet und gezählt weichen ab: '+ohneErkl.map(s=>KS2[s].split(' (')[0]).join(', ')+'. Bitte kurz schreiben, woran das liegt.','[data-kk="diffTxt"][data-ks="'+ohneErkl[0]+'"]');return}
  if(!k.um){kFehlt(i,'Bitte eintragen, um wie viel Uhr gezählt wurde.','[data-act="kum"]');return}
+ if(regel('zwei')&&(!k.von2||k.von2===k.von)){kFehlt(i,k.von2?'Zum Zählen gehören zwei verschiedene Personen.':'Bitte die zweite Person eintragen, die mitgezählt hat.','[data-act="kvon2"]');return}
  if(vaDatum(v)>HEUTE&&!frag('Dieser Abend ist erst am '+fdJ(vaDatum(v))+', heute ist der '+fdJ(HEUTE)+'. Trotzdem schon abschließen?'))return;
  const B=kBandPlan(v,k,r);
  // Weniger gezählt, als vorher ausgegeben war (z. B. nach dem Wiederöffnen): nachfragen, bevor das Kassenbuch der Einnahmenkasse unter 0 € geht
@@ -155,7 +158,7 @@ function kFertig(i){const v=VERANST[i],k=KASSE[v];if(!k)return;if(k.fertig){toas
   if(!kBandGenug(zahlt.filter(x=>x.aus==='buero'),tag,zus))return}
  // Fortlaufende Nummer je Jahr; bleibt erhalten, wenn die Abrechnung wieder geoeffnet wird
  if(!k.nr){const j=HEUTE.slice(0,4),n=Object.values(KASSE).filter(x=>x&&x.nr&&x.nr.startsWith(j+'-')).length+1;k.nr=j+'-'+String(n).padStart(3,'0')}
- k.fertig={von:k.von,um:k.um,am:now(),mt:k.ft?'':kModusTxt(v,k.modus)};k.bandP=B;const wer=pn(k.von),halt=kBandHalt(v,k,B.L),gg=halt.gg;const finVor=FIN[v].slice(),vdVor=VD[v]?{gage:VD[v].gage,gaeste:VD[v].gaeste,gtyp:VD[v].gtyp,gbez:VD[v].gbez,gbezAuto:VD[v].gbezAuto}:null,tVor=A.filter(t=>t.kasse&&t.kasse.va===v&&open(t)).map(t=>[t.id,t.fs]);
+ k.fertig={von:k.von,von2:regel('zwei')?k.von2:null,um:k.um,am:now(),mt:k.ft?'':kModusTxt(v,k.modus)};k.bandP=B;const wer=kZaehler(k.fertig),halt=kBandHalt(v,k,B.L),gg=halt.gg;const finVor=FIN[v].slice(),vdVor=VD[v]?{gage:VD[v].gage,gaeste:VD[v].gaeste,gtyp:VD[v].gtyp,gbez:VD[v].gbez,gbezAuto:VD[v].gbezAuto}:null,tVor=A.filter(t=>t.kasse&&t.kasse.va===v&&open(t)).map(t=>[t.id,t.fs]);
  const vorher=FIN[v].length;FIN[v]=FIN[v].filter(x=>!(x.art==='Einnahme'&&/Schätzung/.test(x.p)));const ersetzt=vorher-FIN[v].length;
  akt.forEach(s=>{const x=r[s],mw=k.mw[s];
   const kt=s==='ft'?'Essen und Foodtruck':undefined;

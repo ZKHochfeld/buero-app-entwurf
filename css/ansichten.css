@@ -289,7 +289,7 @@ label.na-knopf:has(input:checked){background:var(--sel,var(--accent-fill));color
 label.na-knopf:has(input:focus-visible){outline:2px solid var(--klick);outline-offset:2px}
 .na-geht{margin:2px 0 0;font-size:.875rem}
 /* Seite „Module“ (23.12.2026): Schalter je Modul */
-.modul{display:flex;align-items:center;gap:16px;margin-bottom:12px}.modul .main{flex:1;min-width:0}.modul h2{margin:0 0 4px}.modul p{margin:0}
+.modul{display:flex;align-items:center;gap:16px;margin-bottom:12px}.modul .main{flex:1;min-width:0}.modul h3{margin:0 0 4px}.modul p{margin:0}
 .schalter{display:flex;align-items:center;gap:8px;min-height:44px;min-width:92px;flex:none;font-weight:700}
 .sch-b{position:relative;width:44px;height:24px;border-radius:12px;border:2px solid var(--feld);background:var(--surface-2);flex:none}
 .sch-b::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--feld);transition:left .15s}
@@ -345,3 +345,13 @@ li.pb-li{display:block;padding:10px 0}.pb-kopf{display:flex;justify-content:spac
 .kzahl{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-top:10px}.kzahl.da{background:var(--ok-bg);border-color:transparent}.kzahl>h5{display:flex;justify-content:space-between;gap:12px}.kzahl p{margin:4px 0}
 .kunt{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:56px;break-inside:avoid}.kunt span{border-top:1px solid currentColor;padding-top:4px;font-size:.8125rem}
 @media (max-width:640px){#kasse form>.kfelder{grid-template-columns:1fr}.kfelder{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}.kaus{grid-template-columns:1fr 1fr;padding-bottom:8px;border-bottom:1px solid var(--line)}.kaus input:first-child{grid-column:1/-1}}
+/* Einstellungen (31.12.2026): links die Punkte, rechts der Inhalt; am Handy erst die Liste */
+.es{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start;margin-top:16px}.es-i>.panel:first-child{margin-top:0}.es-i>.panel+.panel{margin-top:16px}.es-i h2:first-child{margin-top:0}
+.es-n{border:1px solid var(--line);border-radius:var(--r);background:var(--line);display:grid;gap:1px;overflow:hidden}
+.es-n button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:0;border-radius:0;background:var(--surface);color:var(--fg);padding:11px 14px;min-height:60px;font-weight:400;white-space:normal}
+.es-n button:focus-visible{outline-offset:-3px}.es-n strong{display:block;font-size:1rem}.es-n small{font-size:.8125rem;color:var(--muted)}.es-n .w{color:var(--ora);font-weight:600}
+.es-f{display:grid;gap:12px;max-width:560px}.es-f input{width:100%}
+.es-z{display:flex;flex-wrap:nowrap!important;justify-content:space-between;align-items:center;gap:12px;padding:12px 0}.es-z .schalter{width:108px;justify-content:center}
+.es-j{flex-direction:row;align-items:center;gap:8px;white-space:nowrap}.es-j input{width:72px}.es-p,.es-hd{display:none}
+@media (min-width:701px){.es-n [aria-current]{background:var(--tab-bg,var(--fg));color:var(--tab-fg,var(--bg))}.es-n [aria-current] small{color:inherit}}
+@media (max-width:700px){.es{grid-template-columns:minmax(0,1fr)}.es-p{display:inline}.es-hd{display:block}.wrap:not(.es-auf)>.es>.es-i,.es-auf>.es>.es-n,.es-auf>.sub{display:none}.es-auf>h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}

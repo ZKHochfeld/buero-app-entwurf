@@ -45,7 +45,7 @@ function salden(e){const d=dl(e),v=vaId(e),isVa=e.cal==='va'&&FIN[v],s=(art,f)=>
  return {pE:s('Einnahme',p=>planW(d,p)),pA:s('Ausgabe',p=>planW(d,p)),iE:isVa?s('Einnahme',p=>istW(v,p)):0,iA:isVa?s('Ausgabe',p=>istW(v,p)):0}}
 function vBericht(){const bt=S.bt;
  if(bt==='monat')return vMonat();
- const e=E[S.ev];if(!e||!canDeal(e))return vStart();const d=dl(e),v=e.cal==='va'?vaId(e):e.t,x=VD[v]||{},adr=VEREIN.haus+(VEREIN.anschrift?', '+VEREIN.anschrift:' (Anschrift in der Platzhalter-Liste eintragen)'),hin=d.hin[bt]||'';
+ const e=E[S.ev];if(!e||!canDeal(e))return vStart();const d=dl(e),v=e.cal==='va'?vaId(e):e.t,x=VD[v]||{},adr=VEREIN.haus+(VEREIN.anschrift?', '+VEREIN.anschrift:' (Anschrift fehlt noch: Einstellungen › Verein)'),hin=d.hin[bt]||'';
  let h='<div class="wrap zettel"><div class="noprint"><div class="crumb">'+vtVonCrumb(e)+' › '+BT[bt]+'</div>'+
   '<div class="row" style="margin-bottom:10px"><button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="bmail" data-ev="'+e.i+'">Per Mail senden</button></div>'+
   '<label class="grow" style="margin-bottom:10px">Hinweis für diesen Empfänger'+(bt==='nach'?' (Was lief gut, was nicht?)':'')+'<textarea data-berhin="'+bt+'" data-ev="'+e.i+'" rows="2" placeholder="'+(bt==='technik'?'z. B. Bühne erst ab 16 Uhr frei':bt==='info'?'z. B. Die Kasse ist 30 Minuten vor Beginn besetzt':'z. B. Einlass war zu knapp, nächstes Mal früher')+'">'+esc(hin)+'</textarea></label></div>';

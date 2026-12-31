@@ -1,6 +1,7 @@
 // Ansicht: inventar
 // Reservierungen anderer zeigen Projekt-Honorarkräften nur „vergeben“, ohne Titel und Namen (Befund 22, 31.12.2026)
-const resFremd=r=>zg()==='projekt'&&r.p!==S.me&&!(r.rb!=null&&E[r.rb]&&E[r.rb].wer===S.me)&&!(VA_NR[r.z]&&projVaOk(r.z))&&!A.some(a=>ownTask(a)&&a.t===r.z),
+const resFremd=r=>!regel('leih')&&zg()==='projekt'&&r.p!==S.me&&!(r.rb!=null&&E[r.rb]&&E[r.rb].wer===S.me)&&!(VA_NR[r.z]&&projVaOk(r.z))&&!A.some(a=>ownTask(a)&&a.t===r.z),
+ leihFremd=v=>!regel('leih')&&zg()==='projekt'&&v.von!==S.me,
  resName=r=>resFremd(r)?'vergeben':vaT(r.z);
 function vInventar(){const fin=darfIn('fi'),PR=zg()==='projekt',D=invAusDarf();let h='<div class="wrap"><h1>Inventar und Verleih</h1>'+(PR?'<p class="sub">Wie alle Honorarkräfte: ansehen, reservieren, ausleihen, Kaputtes melden.</p>':'')+'<p class="sub">Was wir haben, wo es steht und wann es gebraucht wird. Wer etwas reserviert, sieht sofort, ob es an dem Tag schon weg ist.</p>';
  // Inventar Phase 1 (11.12.2026): Scannen, Etiketten, Foto und Speicherstand; der Teil steht in js/views/inventar-verleih.js
@@ -46,7 +47,7 @@ function vInventar(){const fin=darfIn('fi'),PR=zg()==='projekt',D=invAusDarf();l
 // Nr. 14 (R5-INV-01, Özkan 20.12.2026, a): austragen nur Haus und Technik und Finanzen; alle anderen melden (Aufgabe für Haus und Technik).
 // Nie ganz löschen: Ausgetragenes kommt in AUSG und lässt sich zurückholen. Vorher Warnung bei Verleih und Reservierungen.
 const invAusDarf=()=>darfIn('ht')||darfIn('fi'),AUSG=[];
-function invBetr(x){const v=typeof vlOffen==='function'?vlOffen().filter(w=>w.posten.some(p=>p.aid===x.assetId&&!p.zurueck)).map(w=>'verliehen an '+w.an+' bis '+fd(w.bis)+' ('+w.nr+')'):[];
+function invBetr(x){const v=typeof vlOffen==='function'?vlOffen().filter(w=>w.posten.some(p=>p.aid===x.assetId&&!p.zurueck)).map(w=>'verliehen'+(leihFremd(w)?'':' an '+w.an)+' bis '+fd(w.bis)+' ('+w.nr+')'):[];
  return v.concat((x.res||[]).filter(y=>y.d>=HEUTE).map(y=>'reserviert '+fd(y.d)+(resFremd(y)?'':' ('+vaT(y.z)+')')))}
 const invBetrHtml=x=>{const b=invBetr(x);return b.length?'<div class="box" style="flex-basis:100%;margin:0"><strong>Achtung, noch eingeplant:</strong> '+esc(b.join('; '))+'</div>':''};
 const prfDarf=()=>darfIn('ht'),PRF_ERG={ok:'in Ordnung',mangel:'Mangel gefunden'};

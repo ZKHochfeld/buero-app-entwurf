@@ -52,7 +52,7 @@ function belFreiSperre(b){if(!darfIn('fi'))return 'Belege übernehmen darf nur F
  if(b.st==='ersetzt')return 'Diese Fassung ist durch eine Korrektur ersetzt. Bitte die neue Fassung prüfen.';
  if(b.st==='geprüft'||belAktiv(b).length)return 'Dieser Beleg ist schon übernommen.';
  if(belKette(b).some(x=>x!==b&&x.st==='geprüft'))return 'Eine andere Fassung dieses Belegs ist schon übernommen. Zwei Fassungen gehen nicht.';
- if(b.st!=='zu prüfen')return b.st==='zur Klärung'?'Der Beleg ist noch in Klärung. Bitte zuerst auf „Geklärt“ setzen.':'Dieser Beleg ist abgelehnt.';return hvSperre(b)}
+ if(b.st!=='zu prüfen')return b.st==='zur Klärung'?'Der Beleg ist noch in Klärung. Bitte zuerst auf „Geklärt“ setzen.':'Dieser Beleg ist abgelehnt.';if(b.von===S.me&&belZahlArt(b)==='erst'&&!regel('eigen'))return 'Deine eigene Auslage muss eine andere Person aus Finanzen freigeben.';return hvSperre(b)}
 // Aufteilen, Topf, Kategorie und Teilbeträge ändern: nur Finanzen und nur, solange der Beleg zu prüfen ist
 const belTeilZu=b=>!b||b.st!=='zu prüfen'||!darfIn('fi');
 function belZahlSperre(b,art){if(!darfIn('fi'))return 'Zahlungen vermerken darf nur Finanzen.';if(belZahlArt(b)!==art)return 'Dieser Beleg wird nicht auf diesem Weg bezahlt.';

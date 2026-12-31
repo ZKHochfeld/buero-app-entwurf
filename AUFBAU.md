@@ -92,8 +92,13 @@ Sie klickt als Alex, Mira und Nele alle Wege durch. Bei Modulen einmal mit Modul
 - „Meine Zeiten“ (`S.zFenster`) und der Tag im Kalender (`S.tagFenster` = Datum) sind `dialog.zfenster`. Klick auf ein Tagesfeld im Monatsblatt öffnet den Tag (`tagFensterHtml`), am PC und am Handy.
 - Schließen läuft immer über `zfSchliessen` (Knopf, Klick daneben, Escape, Zurück-Taste). Meldungen liegen bei offenem Fenster im Fenster (`toastOben`), sonst wäre „Rückgängig“ nicht anklickbar.
 
+## Einstellungen und Regeln (31.12.2026)
+Eine Seite nur für Admins: Verein, Bereiche, Module, Zugänge, Regeln, Aufbewahrung. Code: `js/views/einstellungen.js`; welcher Punkt offen ist, steht in `S.es`. `go('module')`, `go('bereichverwaltung')` und `go('zugang')` führen dorthin.
+- **Regeln:** Entscheidungen des Vereins als Schalter in `REGEL`, abgefragt mit `regel('eigen')` (eigene Auslagen freigeben, `belFreiSperre`), `regel('zwei')` (zweite Person beim Kassenabschluss, `kFertig`), `regel('leih')` (Namen beim Verleih für Honorarkräfte, `resFremd` und `leihFremd`).
+- **Aufbewahrung** (`AUFBEW`) hält die Fristen nur fest. Es wird nichts gelöscht oder zum Löschen vorgeschlagen.
+
 ## Module (23.12.2026)
-Admins schalten unter Bereiche › „Module“ Teile der App für alle an und aus. Bisher: Foodtruck, Inventar und Verleih, Kinder und Jugend, Vermietung, Öffentlichkeitsarbeit, Mitglieder, Förderprojekte. Code: `js/kern/module.js`.
+Admins schalten unter Einstellungen › Module Teile der App für alle an und aus. Bisher: Foodtruck, Inventar und Verleih, Kinder und Jugend, Vermietung, Öffentlichkeitsarbeit, Mitglieder, Förderprojekte. Code: `js/kern/module.js`.
 - **Aus heißt beiseitegelegt, nicht gelöscht:** Aufgaben, Einkaufsposten, Daueraufgaben, Bereich und Mitgliedschaften wandern nach `MODBEI` (`modRaeumen`, läuft bei jedem `render()`). Beim Einschalten legt `modHolen` alles an die alte Stelle zurück.
 - **Termine (`E`) bleiben stehen,** weil sie über ihre Position angesprochen werden. Anfragen und private Einsätze (`cal:'te'`) werden nur ausgeblendet (`e.weg` und `e.modAus`). Echte Veranstaltungen und Raumbelegungen bleiben im Kalender.
 - **Immer sichtbar** (`modBleibt`): gestempelte und gearbeitete Zeiten, Kasse, Rechnungen. Gebuchte Beträge in `FIN` werden nie angefasst.
