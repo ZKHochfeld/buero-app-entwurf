@@ -87,7 +87,7 @@ function kAnlegen(v){const neu=()=>({a:{},e:{},aus:[],karte:0});return KASSE[v]|
 // auf dem Papier ist die Spalte „vorher“ schon ausgefüllt, beim „Kasse abrechnen“ steht „vorher“ schon drin.
 function kVorWer(k){return k&&k.vorher?'Gezählt von '+esc(pn(k.vorher.von))+', '+esc(k.vorher.am)+'.':'Noch nicht gezählt.'}
 function kVorherHtml(v){if(KKEINE[v])return '';const k=KASSE[v];if(k&&k.fertig)return '';
- const kk=k||{abend:{a:{}},theke:{a:{}},ft:ftVa(v)?{a:{}}:null,modus:ftVa(v)?'kein':'verein'},ks=kAktiv(kk),vn=esc(v),kn={abend:'Abendkasse',theke:'Theke',ft:'Barkasse'};
+ const kk=k||{abend:{a:{}},theke:{a:{}},ft:ftVa(v)?{a:{}}:null,modus:ftVa(v)?'kein':'verein'},ks=kAktiv(kk),vn=esc(v),kn={abend:'Eintrittskasse',theke:'Theke',ft:'Barkasse'};
  return '<div class="kvor" style="margin:4px 0 10px"><p style="margin:0 0 4px"><strong>Wechselgeld vorher zählen</strong> <span class="muted" style="font-size:.8125rem">· vor dem Abend eintragen, dann den Abendzettel drucken: Auf dem Papier ist die Spalte „vorher“ schon ausgefüllt.</span></p>'+
  '<div class="scroll"><table class="kprot"><thead><tr><th>Schein / Münze</th>'+ks.map(s=>'<th>'+KS2[s]+' vorher (Stück)</th><th>'+KS2[s]+' vorher (€)</th>').join('')+'</tr></thead><tbody>'+
  STUECK.map(c=>'<tr><td>'+stLbl(c)+'</td>'+ks.map(s=>'<td data-l="'+kn[s]+', Stück">'+(kk[s].ueb?(kk[s].a[c]||0):'<input type="number" min="0" step="1" inputmode="numeric" style="width:70px;text-align:right" data-kvor="'+s+'" data-vn="'+vn+'" data-c="'+c+'" value="'+(kk[s].a[c]||'')+'" aria-label="'+KS2[s]+', '+stLbl(c)+' vorher, Stückzahl">')+'</td><td data-l="=" data-kvs="'+s+'-'+c+'">'+cent(c*(+kk[s].a[c]||0))+'</td>').join('')+'</tr>').join('')+

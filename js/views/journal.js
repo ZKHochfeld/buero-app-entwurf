@@ -66,29 +66,6 @@ function vJournal(){const a=A.find(x=>x.id===S.a);if(!a||!canSee(a.b))return vSt
  else h+=fin?jFinInhalt(a):jTeamInhalt(a);
  return h+'</div>'}
 function tab2(n){return '<div class="scroll"><table><thead><tr><th>Wann</th><th>Wer</th><th>Nachtrag</th></tr></thead><tbody>'+n.map(x=>'<tr><td>'+esc(x.am)+'</td><td>'+esc(pn(x.von))+'</td><td>'+esc(x.t)+'</td></tr>').join('')+'</tbody></table></div>'}
-function abendzettel(v){S.zettel=v;S.zurueck=S.view;go('zettel')}
-function vZettel(){const v=S.zettel,e=VA_E[v]||{},x=VD[v]||{};if(!v)return zg()==='einsatz'?vEinsaetze():vStart();
- const leer='<td class="zl"></td>',kz=KASSE[v],hat=s=>kz&&kz[s]&&kSum(kz[s].a)>0&&kAktiv(kz).includes(s),vor=(s,c)=>hat(s)?'<td class="zl"><strong>'+(kz[s].a[c]||0)+'</strong></td>':leer,vsum=s=>hat(s)?'<td class="zl"><strong>'+cent(kSum(kz[s].a))+'</strong></td>':leer,
-  rows=STUECK.map(c=>'<tr><td>'+stLbl(c)+'</td>'+vor('abend',c)+leer+vor('theke',c)+leer+'</tr>').join('');
- const strich=Array.from({length:12},()=>'<span class="sb"></span>').join('');
- return '<div class="wrap zettel"><div class="row noprint" style="margin-bottom:12px"><button class="primary" onclick="window.print()">Drucken</button><button data-act="nav" data-v="'+(S.zurueck||'start')+'">Zurück</button><span class="muted" style="font-size:.8125rem">'+(zg()==='einsatz'?'Auf Papier für den Abend. Am Ende ausgefüllt fotografieren und das Foto unter „Meine Einsätze“ hochladen.':'Auf Papier für den Abend. Danach in der App unter Finanzen › Kasse abrechnen eintragen.')+'</span></div>'+
-  '<h1>Abendzettel: '+esc(vaT(v))+'</h1><p class="k">ZK Hochfeld · SGDV e.V. · Ort: '+esc(e.o||'')+' · Eintritt: '+(x.preis&&+x.preis?esc(x.preis)+' €':'frei / ohne')+' · GEMA: '+(x.gema?'ja':'nein')+'</p>'+
-  '<h2>Ablauf</h2><table><tr><th>Aufbau</th><th>Soundcheck</th><th>Einlass</th><th>Beginn</th><th>Ende</th><th>Abbau bis</th></tr><tr>'+(()=>{const dz=dealVon(v)||{zl:{}},zc=u=>u?'<td>'+esc(u)+'</td>':leer;return zc(dz.zl.aufbau)+zc(dz.zl.soundcheck)+zc(dz.einlass)+zc(e.von)+zc(dz.ende||e.bis)+zc(dz.zl.abbau)})()+'</tr></table>'+
-  // 08.12.2026: was im Deal schon steht, auch auf den Abendzettel – ohne Geldbeträge
-  (()=>{const dz=dealVon(v)||{},z=[];if((dz.zx||[]).length)z.push('<strong>Weitere Zeiten:</strong> '+dz.zx.slice().sort((p,q)=>(p.u||'').localeCompare(q.u||'')).map(x=>esc(x.u)+' '+esc(x.t)).join(' · '));
-   if((dz.technik||'').trim())z.push('<strong>Technik:</strong> '+esc(dz.technik.trim()));if(dz.cat&&dz.cat!=='nein'&&CATB[dz.cat])z.push('<strong>Catering:</strong> '+esc(CATB[dz.cat]));
-   return z.length?'<p style="margin:6px 0 0;font-size:.8125rem">'+z.join('<br>')+'</p>':''})()+
-  '<h2>Zahlende Gäste (Strichliste, je Kästchen 5 Striche)</h2><div>'+strich+'</div><p>Summe zahlende Gäste: ________ (für die GEMA)</p>'+
-  '<div class="zpk"><h2>Zählprotokoll</h2><div class="scroll"><p class="k">In die Kästchen die <strong>Anzahl</strong> (Stück) eintragen. Die Beträge rechnet die App aus.</p><table><tr><th>Schein / Münze</th><th>Abendkasse vorher (Anzahl)</th><th>Abendkasse nachher (Anzahl)</th><th>Thekenkasse vorher (Anzahl)</th><th>Thekenkasse nachher (Anzahl)</th></tr>'+rows+'<tr><th>Summe (€)</th>'+vsum('abend')+leer+vsum('theke')+leer+'</tr></table></div>'+(hat('abend')||hat('theke')?'<p class="k">„Vorher“ wurde vor dem Abend in der App gezählt: '+kVorWer(kz)+'</p>':'')+
-  '<h2>Wechselgeld übergeben (vor dem Abend)</h2><table><tr><th>Kasse</th><th>Betrag (€)</th><th>Datum, Uhrzeit</th><th>Übergeben von (Unterschrift)</th><th>Erhalten von (Unterschrift)</th></tr>'+(kz?kAktiv(kz):ftVa(v)?['ft']:['abend','theke']).map(s=>{const u=kz&&kz[s].ueb;return '<tr style="height:40px"><td>'+KS2[s]+'</td>'+(u?'<td><strong>'+cent(u.c)+'</strong></td><td>'+fdJ(u.am)+', '+esc(u.um)+'</td><td class="zl">'+esc(pn(u.von))+':</td><td class="zl">'+esc(pn(u.an))+':</td>':leer+leer+leer+leer)+'</tr>'}).join('')+'</table>'+
-  '<p>Karte laut PayPal POS: Abendkasse ________ €   Thekenkasse ________ €</p>'+
-  '<h2>Geld rein oder raus während des Abends</h2><table><tr><th>Uhrzeit</th><th>Kasse</th><th>Nachgelegt (€)</th><th>Herausgenommen (€)</th><th>Wofür (z. B. Wechselgeld, Tresor)</th></tr><tr>'+leer+leer+leer+leer+leer+'</tr><tr>'+leer+leer+leer+leer+leer+'</tr></table>'+
-  '<h2>Gezählt</h2><table><tr><th>Name</th><th>Uhrzeit</th><th>Unterschrift</th></tr><tr>'+leer+leer+leer+'</tr></table></div>'+
-  '<h2>Pfand und Schwund</h2><table><tr><th>Pfand übrig, nicht zurückgeholt (€)</th><th>Schwund: Was ist kaputt oder verdorben?</th></tr><tr>'+leer+leer+'</tr></table>'+
-  '<h2>Barausgaben aus der Kasse (Beleg in die Kasse)</h2><table><tr><th>Wofür</th><th>Betrag</th><th>Beleg-Nr.</th></tr><tr>'+leer+leer+leer+'</tr><tr>'+leer+leer+leer+'</tr></table>'+
-  (x.gtyp==='eintritt'?'<p><strong>Eintritt geht an die Band:</strong> erst zählen, dann gegen Quittung auszahlen.</p>':'')+
-  '<h2>Besondere Vorkommnisse</h2><div class="l"></div><div class="l"></div>'+
-  '<p class="k">Die Barkasse geht ins Büro.</p></div>'}
 function finCsv(){const rows=[['Veranstaltung','Datum','Art','Posten','MwSt','Betrag (EUR)','Sphäre','Sphäre: Stand','Herkunft','PayPal-Auszahlung']];
  VERANST.forEach(v=>FIN[v].forEach(x=>rows.push([vaT(v),fd(vaDatum(v)),x.art+(finPlan(x)?' (geplant)':''),x.p,x.mw||'',zahl(x.art==='Ausgabe'?-x.b:x.b),sphVon(x),sphStand(x),x.q,x.pp==='offen'?'offen':x.pp==='da'?'angekommen':''])));
  csvDl('Einnahmen_Ausgaben_je_Veranstaltung.csv',rows)}

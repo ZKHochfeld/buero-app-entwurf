@@ -58,7 +58,7 @@
   .kf2 select{width:100%}
   .hidem{display:none}
 }
-@media print{.tabbar,.pop-mehr{display:none!important}}
+@media print{.tabbar,.pop-mehr{display:none!important}#app{padding-bottom:0}}
 @media (max-width:640px){.stapel thead{display:none}.stapel,.stapel tbody,.stapel tr,.stapel td{display:block;width:100%}.stapel tr{padding:8px 0;border-bottom:1px solid var(--line)}.stapel td{border:0;padding:3px 0}.stapel td[data-l]::before{content:attr(data-l);display:block;font-size:.8125rem;color:var(--muted)}.stapel select{width:100%}}
 /* Meine Einsätze: Kalender der Schichten (Rückmeldung Thekenkraft 08.12.2026) */
 .einkal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
