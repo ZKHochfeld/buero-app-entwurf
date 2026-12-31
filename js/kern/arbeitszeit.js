@@ -45,6 +45,7 @@ function azPauseOk(p,L){const F=L.filter(r=>!(r.a.azp&&r.a.azp.pause===(+r.pause
  if(!azAng(p)){azHinweis('Denk an dich: '+was+'.');return true}
  const g=fragGrund('Die Pause ist zu kurz. '+was+'. Stimmt die Zeit? Wenn ja, schreib bitte kurz, warum die Pause nicht ging.');if(!g)return false;
  F.forEach(x=>{x.r.a.azp={an:x.r.an,ab:x.r.ab,pause:+x.r.pause||0,g,am:now()};logA(x.r.a,'Pause zu kurz ('+(+x.r.pause||0)+' statt '+x.s+' Minuten). Begründung: '+g)});return true}
-const azPauseChip=r=>r.a&&r.a.azp?'<span class="chip warn">Pause zu kurz: '+esc(r.a.azp.g)+'</span> ':'';
+// Nur zur Zeit, für die die Erklärung geschrieben wurde. Nach einer Korrektur steht sie nur noch im Verlauf (Befund 84, 31.12.2026)
+const azPauseChip=r=>r.a&&r.a.azp&&r.a.azp.an===r.an&&r.a.azp.ab===r.ab&&r.a.azp.pause===(+r.pause||0)?'<span class="chip warn">Pause zu kurz: '+esc(r.a.azp.g)+'</span> ':'';
 // Auswahl auf der Seite „Zugänge“
 function azWahl(q){return '<label style="flex:1 0 100%;flex-direction:row;align-items:center;gap:6px;color:var(--fg);font-size:.8125rem">Mitarbeit<select data-act="zanst" data-p="'+q.id+'" aria-label="Mitarbeit von '+esc(q.name)+'"><option value="">bitte eintragen</option>'+Object.keys(ANST).map(k=>'<option value="'+k+'"'+(q.anst===k?' selected':'')+'>'+ANST[k]+'</option>').join('')+'</select></label>'}

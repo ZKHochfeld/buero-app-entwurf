@@ -186,9 +186,14 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='kbz'||act==='kbzweg'){const v=VERANST[+d.va];if(!v||!kDarf(v)){toast('Das vermerken nur Personen, die diese Kasse abrechnen.');return}(act==='kbz'?kBandZahl:kBandZahlWeg)(v,d.id)}
  else if(act==='kbq'){const v=VERANST[+d.va];if(!v||!kDarf(v))return;S.bandQ=v;S.bandQvon=S.view==='bandq'?S.bandQvon:{view:S.view,b:S.b,tab:S.tab,a:S.a};go('bandq')}
  else if(act==='kbqzu'){const z=S.bandQvon||{view:'bereich',b:'fi',tab:'geld'};S.kasse=KASSE[S.bandQ]&&!KASSE[S.bandQ].fertig?S.bandQ:null;(S.finAuf=S.finAuf||{})['va'+d.va]=true;go(z.view,z);const f=document.getElementById('kb-'+d.va)||document.getElementById('fin-va-'+d.va);if(f)f.scrollIntoView({block:'start'})}
- else if(act==='kausdel'){const k=KASSE[VERANST[+d.va]],L=k[d.ks].aus,j=+d.j,x=L[j];if(!x)return;const nm='Ausgabe aus der Kasse entfernt: '+(x.p||'ohne Text');L.splice(j,1);
+ else if(act==='kausdel'){const k=KASSE[VERANST[+d.va]],L=k[d.ks].aus,j=+d.j,x=L[j];if(!x)return;
+  // Barlohn (Befund 48, 31.12.2026): Mit der Zeile entfällt auch der Abzug auf dem Stundenzettel. Ist der schon ausgezahlt, bleibt die Zeile stehen
+  const la=x.lohn!=null&&A.find(y=>y.id===x.lohn),lz=la?Object.values(ZETTEL).flatMap(z=>z.zeilen.filter(r=>r.a===la).map(r=>({z,r}))):[],lb=la&&la.barAus;
+  if(lz.some(o=>o.z.aus)){toast('Dieser Barlohn ist im Stundenzettel von '+pn(la.p)+' schon abgerechnet und bleibt deshalb stehen.');return}
+  if(la){delete la.barAus;lz.forEach(o=>{o.bar=o.r.bar;o.r.bar=0})}
+  const nm='Ausgabe aus der Kasse entfernt: '+(x.p||'ohne Text');L.splice(j,1);
   // Rückgängig nur, solange die Kasse offen ist: Eine abgeschlossene Abrechnung ändert sich nicht mehr (Stresstest B03, 28.12.2026)
-  merke(nm,()=>{if(k.fertig){toast('Diese Kasse ist inzwischen abgeschlossen. Bitte zuerst wieder öffnen.');return false}if(!L.includes(x))L.splice(Math.min(j,L.length),0,x);return true},()=>L.includes(x)?'da':'weg');toastUndo(nm+'.');render()}
+  merke(nm,()=>{if(k.fertig){toast('Diese Kasse ist inzwischen abgeschlossen. Bitte zuerst wieder öffnen.');return false}if(lz.some(o=>o.z.aus)){toast('Der Stundenzettel ist inzwischen ausgezahlt. Rückgängig geht nicht mehr.');return false}if(la&&lb){la.barAus=lb;lz.forEach(o=>{o.r.bar=o.bar})}if(!L.includes(x))L.splice(Math.min(j,L.length),0,x);return true},()=>L.includes(x)?'da':'weg');toastUndo(nm+'.');render()}
  else if(act==='ppok'){if(!darfIn('fi')){toast('PayPal-Auszahlungen vermerkt nur Finanzen.');return}const v=VERANST[+d.va],w=id=>(document.getElementById(id+d.va)||{}).value||'',geb=Math.round((+w('pp-')||0)*100),istS=w('pp-ist-'),am=w('pp-am-');
   if(istS===''||!am){toast('Bitte eintragen, wie viel auf dem Konto angekommen ist und wann (Kontoauszug).');return}
   // Prüfbericht F7: keine negative Gebühr, keine Auszahlung in der Zukunft
@@ -409,8 +414,8 @@ else if(act==='hkproj'){const q=P.find(x=>x.id===d.p),k=fpListe()[+d.k];if(!q||!
   if(alt&&alt.st!=='zurueck')return;
   const ko=zKommt(me,mon);if(ko.length&&!frag('Im '+zMonN(mon)+' '+(ko.length===1?'hast du noch einen Einsatz':'hast du noch '+ko.length+' Einsätze')+': '+ko.map(a=>fd(a.datum)+' '+a.t).join(', ')+'. Trotzdem jetzt schicken? '+(ko.length===1?'Den':'Die')+' kannst du danach als Nachtrag schicken.'))return;const zl=zDaten(me,mon).zl;if(!zAuffOk(zl)||!azPauseOk(me,zl))return;
   ZETTEL[key]={p:me,mon,zeilen:zl,am:now().slice(0,6),st:'eingereicht'};merke('Stundenzettel '+zMonN(mon)+' an Personal geschickt',()=>{if(zSchon(key))return false;if(alt)ZETTEL[key]=alt;else delete ZETTEL[key];return true});toast('Stundenzettel '+zMonN(mon)+' an Personal geschickt.');render()}
- else if(act==='lohnaus'){const z=ZETTEL[d.k];if(!z||z.st!=='bestaetigt'||z.aus||!darfIn('fi')||zBetrag(z)==null)return;z.aus={von:S.me,am:now().slice(0,6),d:HEUTE,b:zRest(z)};
-  merke('Ausgezahlt: '+pn(z.p)+', '+zMonN(z.mon),()=>{delete z.aus;return true});toast('Als ausgezahlt vermerkt. '+pn(z.p)+' bekommt einen Hinweis.'+(zDoppel(z)?' Vermerk: '+DOPPEL_Z+'.':''));render()}
+ else if(act==='lohnaus'){const z=ZETTEL[d.k];if(!z||z.st!=='bestaetigt'||z.aus||!darfIn('fi')||zBetrag(z)==null)return;const l0=z.lohn;z.lohn=zLohn(z);z.aus={von:S.me,am:now().slice(0,6),d:HEUTE,b:zRest(z)}; // Satz festhalten, damit ein späterer den bezahlten Betrag nicht ändert (Befund 49)
+  merke('Ausgezahlt: '+pn(z.p)+', '+zMonN(z.mon),()=>{delete z.aus;z.lohn=l0;return true});toast('Als ausgezahlt vermerkt. '+pn(z.p)+' bekommt einen Hinweis.'+(zDoppel(z)?' Vermerk: '+DOPPEL_Z+'.':''));render()}
  else if(act==='stzok'){const z=ZETTEL[d.k];if(!z||z.st!=='eingereicht'||!darfIn('pe'))return;z.st='bestaetigt';z.okVon=S.me;z.okAm=now().slice(0,6);z.lohn=zLohn(z);
   merke('Stundenzettel '+(z.p===S.me?'selbst ':'')+'bestätigt: '+pn(z.p)+', '+zMonN(z.mon),()=>{if(z.aus){toast('Der Stundenzettel ist schon ausgezahlt. Bitte zuerst die Auszahlung zurücknehmen.');return false}z.st='eingereicht';delete z.okVon;delete z.okAm;delete z.lohn;return true});toast(z.p===S.me?'Selbst bestätigt. Der Vermerk steht auf dem Zettel und bei der Auszahlung.':'Bestätigt. '+pn(z.p)+' bekommt einen Hinweis.');render()}
  else if(act==='blkweg'&&a){const g=a.blk?a.blk.grund:'';a.blk=null;a.fs='arbeit';logA(a,'Geht wieder weiter (war blockiert: '+g+')');toast('Weiter geht’s. „Blockiert“ ist weg.');render()}
