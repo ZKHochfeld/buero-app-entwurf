@@ -173,7 +173,7 @@ const isEinsatz=a=>!!a.datum;
 // M04, CL-006, CL-007 (23.12.2026): Termin einer Aufgabe über die Verknüpfung (selbst oder übergeordnete Aufgabe), nie über Wörter im Titel.
 // Ohne Verknüpfung gilt beim Barlohn nur der Tag, und nur wenn es dort genau eine Veranstaltung gibt.
 function aufgEv(a){for(let x=a,n=0;x&&n<5;x=x.parent&&(A.find(y=>y.id===x.parent)||modFinde('A',x.parent)),n++)if(x.ev!=null)return E[x.ev]||null;return null}
-const auswA=a=>a.ausw||pp(a.p).ausw||'ueb',einsVa=a=>{const e=aufgEv(a);if(e)return e.cal==='va'?vaId(e):null;const L=E.filter(e=>e.cal==='va'&&e.d===a.datum&&!e.weg&&e.st!=='abgesagt');return L.length===1?vaId(L[0]):null},einsKasse=a=>a.b==='ft'?'ft':a.art==='Theke'?'theke':'abend';
+const auswA=a=>a.ausw||pp(a.p).ausw||'ueb',einsVa=a=>{const e=aufgEv(a);if(e)return e.cal==='va'?vaId(e):null;const L=E.filter(e=>e.cal==='va'&&e.d===a.datum&&!e.weg&&e.st!=='abgesagt');return L.length===1?vaId(L[0]):null},einsKasse=a=>a.b==='ft'?'ft':'theke';
 const now=()=>{const d=new Date();return '19.11.2026, '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 // Meldungen als Popover: so liegen sie auch über dem Fenster „Meine Zeiten“ (10.12.2026)
 // M08, CL-003 (23.12.2026): Die Meldung darf keinen Knopf dauerhaft verdecken. Die Seite bekommt unten so viel Platz, wie die Meldung hoch ist (bis zum nächsten Neuzeichnen),

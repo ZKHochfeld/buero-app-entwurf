@@ -8,7 +8,7 @@ function finHtml(){
   kst=v=>/laufender/.test(v)?'':KKEINE[v]?'<span class="chip ok">keine Kasse</span>':KASSE[v]&&KASSE[v].fertig?'<span class="chip ok">Kasse abgerechnet</span>':vaDatum(v)&&vaDatum(v)<HEUTE?'<span class="chip warn">Kasse offen</span>':'<span class="chip">kommt noch</span>';
  let h=hilfe('fin','<p class="sub">Je Veranstaltung, auch Foodtruck. Nur für Finanzen sichtbar. Ist eine Veranstaltung vorbei, legt die App ihre Übersicht und die Aufgabe „Kasse abrechnen“ von selbst an. Verbrauchsrechnungen und die Kassenabrechnung kommen von selbst dazu. <span class="nurentw">Nur im Entwurf</span> Beispiel dafür ist das Soli-Café am 15.11. Alle Zahlen sind erfunden.</p>');
  h+=finKlapp('belege',belPruefHtml());
- h+=finKlapp('ausl',auslHtml());h+=finKlapp('rech',rechUebHtml());h+=finKlapp('eap',eapHtml());
+ h+=finKlapp('ausl',auslHtml());h+=finKlapp('band',bandOffHtml());h+=finKlapp('rech',rechUebHtml());h+=finKlapp('eap',eapHtml());
  h+=finKlapp('lohn',lohnHtml());
  h+=finKlapp('tag',tagesberichtHtml());h+=finKlapp('stb',stbHtml());
  h+='<h2 id="fi-z-va">Alle Veranstaltungen</h2><section class="panel scroll"><table><thead><tr><th>Veranstaltung</th><th>Einnahmen</th><th>Ausgaben</th><th>Ergebnis</th><th>Kasse</th></tr></thead><tbody>'+VERANST.map((v,i)=>{const e=sum(v,'Einnahme'),a=sum(v,'Ausgabe'),r=e-a;return '<tr><td><button class="go" data-act="finsprung" data-va="'+i+'">'+esc(vaT(v))+'</button></td><td>'+eur(e)+'</td><td>'+eur(a)+'</td><td><span class="chip'+(r>=0?' ok':' crit')+'">'+eur(r)+'</span></td><td>'+kst(v)+'</td></tr>'}).join('')+'</tbody></table></section><p class="muted" style="font-size:.8125rem;margin:4px 0 0">Namen antippen öffnet unten die Einzelheiten. Alle Abschnitte sind eingeklappt: Überschrift antippen klappt auf.</p>';
@@ -119,11 +119,11 @@ function rechnungHtml(a){const r=a.rechnung,ohneP=r.pos.filter(p=>PREIS[p.inv]==
  const rows=r.pos.map(p=>{const ep=PREIS[p.inv],s=ep!=null?ep*p.m:null;if(s!=null)sum+=s;return '<tr><td>'+esc(p.n)+'</td><td>'+p.m+'</td><td>'+(ep!=null?eur(ep):'<span class="chip warn">Preis fehlt</span>')+'</td><td>'+(s!=null?eur(s):'–')+'</td></tr>'}).join('');
  return '<section class="panel"><h3>Verbrauchsrechnung: '+esc(vaT(r.va))+'</h3><div class="scroll"><table><thead><tr><th>Posten</th><th>Menge</th><th>Preis je Stück</th><th>Summe</th></tr></thead><tbody>'+rows+
  '<tr><td colspan="3"><strong>Gesamt</strong>'+(ohneP?' <span class="chip warn">ohne '+ohneP+' Posten, bei '+(ohneP===1?'dem':'denen')+' der Preis fehlt</span>':'')+'</td><td><strong>'+eur(sum)+'</strong></td></tr></tbody></table></div><p class="muted" style="font-size:.8125rem">Nur für Finanzen sichtbar. Die Preise kommen aus der geschützten Liste „Inventarwerte“.</p></section>'}
-const KS2={abend:'Abendkasse (Eintritt)',theke:'Thekenkasse (Getränke)',ft:'Barkasse Foodtruck'};
+const KS2={abend:'Eintrittskasse',theke:'Thekenkasse (Getränke)',ft:'Barkasse Foodtruck'};
 const POS2={abend:'Eintritt',theke:'Getränke',ft:'Verkauf Foodtruck'};
 const MWST=['','19 %','7 %','steuerfrei'];
-const MODUS={kein:'Kein Eintritt (keine Abendkasse)',verein:'Eintritt bleibt beim Verein',band_aus:'Wir kassieren, die Band bekommt den Eintritt (Quittung)',band_selbst:'Die Band kassiert selbst (keine Abendkasse)'};
-function kAktiv(k){if(k.ft)return ['ft'];return k.modus==='band_selbst'||k.modus==='kein'?['theke']:['abend','theke']}
+const MODUS={kein:'Kein Eintritt',verein:'Eintritt bleibt beim Verein',band_aus:'Wir kassieren, die Band bekommt den Eintritt (Quittung)',band_selbst:'Die Band kassiert selbst (wir haben keine Eintrittskasse)'};
+function kAktiv(k){if(k.ft)return ['ft'];const L=k.modus==='band_selbst'||k.modus==='kein'?[]:['abend'];return k.ohneTheke?L:L.concat('theke')}
 function kAlle(k){const r={};let ges=0;kAktiv(k).forEach(s=>{r[s]=kCalc(k[s]);ges+=r[s].ges});r.ges=ges;return r}
 // Geplant gegen echt, je Kategorie (Nr. 02, Özkan 20.12.2026): geplante Posten zählen nicht im Ergebnis, hier nur zum Vergleich
 function finPlanHtml(v){const L=(FIN[v]||[]).filter(finPlan);if(!L.length)return '';const g={};

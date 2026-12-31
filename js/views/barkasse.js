@@ -22,15 +22,12 @@ const kbNr=w=>Math.max(0,...kbW(w).kb.map(k=>k.nr))+1,kbZu=(m,w)=>{const bk=kbW(
 function kbMin(ab,w,zus=[]){const L=kbW(w).kb.concat(zus),st=d=>L.reduce((s,k)=>s+(k.d<=d?k.c:0),0);return Math.min(st(ab),...L.filter(k=>k.d>ab).map(k=>st(k.d)))}
 function kbTag(rdat,w){if(!kbZu(rdat.slice(0,7),w))return rdat;let d=HEUTE>rdat?HEUTE:rdat;while(kbZu(d.slice(0,7),w)){const y=+d.slice(0,4),n=+d.slice(5,7);d=(n===12?(y+1)+'-01':y+'-'+String(n+1).padStart(2,'0'))+'-01'}return d}
 function kbSync(){BEL.filter(b=>b.bez==='Barkasse'&&b.st!=='ersetzt'&&b.st!=='abgelehnt'&&!belTauschOffen(b)&&b.rdat&&!KB.some(k=>k.bel===b.id)).forEach(b=>{const d=kbTag(b.rdat);KB.push({nr:kbNr(),d,art:'beleg',t:b.n+(b.empf&&!b.n.includes(b.empf)?' ('+b.empf+')':'')+(d!==b.rdat?' – nachträglich, Bon vom '+fd(b.rdat)+b.rdat.slice(0,4):''),c:-Math.round(b.betrag*100),bel:b.id,beleg:'Einreichung '+b.id,von:b.von||''})})}
-// Kasse nach einer Veranstaltung abgerechnet: je Kasse Wechselgeld hinaus, gezähltes Bargeld hinein; dazu, was bar an die Band ging. Barausgaben sind beim Zählen schon weg.
-function ekbAbrechnung(v,k,r,akt,neu,dd){const d=kbTag(vaDatum(v)||HEUTE,'ein'),nrs=[],b=(t,c,band)=>{if(!c)return;const nr=kbNr('ein');EKB.push({nr,d,art:'kasse',t:t+' · '+vaT(v),c,beleg:'Kassenbericht '+k.nr,von:S.me,va:v,vn:' · '+vaT(v),...(band?{band}:{})});nrs.push(nr)};
+// Kasse nach einer Veranstaltung abgerechnet: je Kasse Wechselgeld hinaus, gezähltes Bargeld hinein. Was die Band bar bekommt, bucht kBandBuch (kasse-band.js). Barausgaben sind beim Zählen schon weg.
+function ekbAbrechnung(v,k,r,akt){const d=kbTag(vaDatum(v)||HEUTE,'ein'),nrs=[],b=(t,c)=>{if(!c)return;const nr=kbNr('ein');EKB.push({nr,d,art:'kasse',t:t+' · '+vaT(v),c,beleg:'Kassenbericht '+k.nr,von:S.me,va:v,vn:' · '+vaT(v)});nrs.push(nr)};
  akt.forEach(s=>{const x=r[s],n=KS2[s];b((k[s].ueb?'Nachgelegt in ':'Wechselgeld an ')+n,-((k[s].ueb?0:x.a)+x.rein));b('Zurück aus '+n+': Wechselgeld und Einnahmen',x.e+x.raus)});
- neu.filter(x=>x.art==='Ausgabe'&&x.zw==='bar'&&!/\(bar aus der /.test(x.p)).forEach(x=>{const vs=x.q==='Gage laut Deal'&&dd&&dd.vsdat?+dd.vorsch||0:0;b(x.p+(vs?', abzüglich Vorschuss':''),-Math.max(0,Math.round((x.b-vs)*100)),x)});
  k.ekb=nrs}
-// Zeile im Kassenbuch zu einer bar bezahlten Gage aus der Kassenabrechnung
-const ekbBand=x=>EKB.find(z=>z.band&&!z.storniert&&finAkt(z.band)===x);
 // Abrechnung wieder geöffnet: Gegenbuchungen, nichts wird gelöscht
-function ekbZurueck(k,halt){(k.ekb||[]).forEach(n=>{const z=EKB.find(x=>x.nr===n);if(z&&!z.storniert&&!(z.band&&halt.includes(finAkt(z.band))))kbGegen(z,'ein',' (Kassenabrechnung wieder geöffnet)')});delete k.ekb}
+function ekbZurueck(k){(k.ekb||[]).forEach(n=>{const z=EKB.find(x=>x.nr===n);if(z&&!z.storniert)kbGegen(z,'ein',' (Kassenabrechnung wieder geöffnet)')});delete k.ekb}
 // Von Hand eingetragene Einnahmen und Ausgaben (Prüfbericht F2, Özkan 27.12.2026: automatisch) stehen auch unter Finanzen › laufender Betrieb und damit im Steuerexport.
 // Umbuchungen zwischen Kassen oder zur Bank nicht. KB_SCHON: ist dort schon gebucht, dann nur ins Kassenbuch. Storniert wird im Kassenbuch, die Gegenbuchung folgt von selbst.
 const KB_SCHON='schon',kbFinArt=a=>a==='ein'?'Einnahme':a==='aus'?'Ausgabe':'';

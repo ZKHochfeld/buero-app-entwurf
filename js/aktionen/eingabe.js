@@ -4,8 +4,10 @@ document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  if(d.prs){S.prQ=el.value;const r=document.getElementById('pr-erg');if(r)r.innerHTML=prErgHtml();return}
  if(d.such){S.q=el.value;const r=document.getElementById('such-erg');if(r)r.innerHTML=suchErgHtml();return}
  // Zählfelder der Kasse haben keinen Knopf-Namen, deshalb hier dieselbe Regel wie in rechte.js: nur Berechtigte, nur solange die Kasse offen ist
- if((d.kg||d.kz||d.kk)&&!rKasse(d))return;
- if(d.kg){const v=VERANST[+d.va],k=KASSE[v];k.gaeste=el.value;const x=document.getElementById('kz-'+d.va+'-abend-erg');if(x&&k.abend)x.innerHTML=ergHtml(kCalc(k.abend),'abend',kSoll(v,'abend'));return}
+ if((d.kg||d.kz||d.kk||d.ka||d.kvvk)&&!rKasse(d))return;
+ if(d.kg){const v=VERANST[+d.va],k=KASSE[v];k.gaeste=el.value;kNeu(+d.va);return}
+ if(d.kvvk){KASSE[VERANST[+d.va]].vvk=Math.max(0,Math.round((+el.value||0)*100));kNeu(+d.va);return}
+ if(d.ka){const L=KASSE[VERANST[+d.va]][d.ks].aus,j=+d.ka,x=L[j]||(L[j]={p:'',c:0,beleg:''});if(x.fest)return;x[d.kf]=d.kf==='c'?Math.max(0,Math.round((+el.value||0)*100)):el.value;const h=document.getElementById('kaus-'+d.va+'-'+d.ks);if(h&&h.children.length===L.length)h.insertAdjacentHTML('beforeend',kAusZeile(+d.va,d.ks,L.length));kNeu(+d.va);return}
  if(d.sp&&S.sp){S.sp[d.sp]=el.value;spDraw();return}
  if(d.sptext&&S.sp){S.sp.text=el.value;if(S.sp.ok){S.sp.ok=null;PM[S.sp.i].status='';const st=document.getElementById('sp-st');if(st)st.innerHTML='<span class="chip warn">Geändert, bitte neu freigeben</span>';const b=document.querySelector('[data-act="spok"]');if(b)b.disabled=false}return}
  if(d.act==='belbetr'){const b=belVon(+d.id);if(belTeilZu(b))return;b.teile[+d.j].b=el.value===''?'':+el.value;const su=document.getElementById('bsum-'+b.id);if(su)su.outerHTML=belSumHtml(b);return}
@@ -23,4 +25,4 @@ document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  else if(d.kk==='diffTxt')kk.diffTxt=el.value;
  else if(d.kk)kk.karte=Math.max(0,Math.round((+el.value||0)*100));
  else{kk[d.kz][d.c]=Math.max(0,Math.floor(+el.value||0));set('kz-'+d.va+'-'+s+'-'+d.kz+'-'+d.c,cent(d.c*kk[d.kz][d.c]))}
- const r=kCalc(kk);set('kz-'+d.va+'-'+s+'-sa',cent(r.a));set('kz-'+d.va+'-'+s+'-se',cent(r.e));set('kz-'+d.va+'-'+s+'-erg',ergHtml(r,s,kSoll(VERANST[+d.va],s)))});
+ const r=kCalc(kk);set('kz-'+d.va+'-'+s+'-sa',cent(r.a));set('kz-'+d.va+'-'+s+'-se',cent(r.e));kNeu(+d.va)});

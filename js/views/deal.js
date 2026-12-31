@@ -65,7 +65,9 @@ function breakEven(d,preis){preis=+preis||0;if(d.art==='miete')return null;
 function gageIstDa(v){return (FIN[v]||[]).some(f=>!f.sto&&!f.stoZu&&(f.q==='Gage laut Deal'||f.bel!=null&&((typeof BEL!=='undefined'?BEL:[]).find(b=>b.id===f.bel)||{teile:[]}).teile.some(t=>t.va===v&&t.kat==='Gagen')))}
 // Geplante Gage („Gage laut GEMA und KSK“) neu setzen – aber nur, solange die echte Gage noch fehlt. Sonst würde sie doppelt zählen.
 // Gebuchte „Gage laut Deal“ wird durch Rechnung oder Kassenabrechnung ersetzt: gegenbuchen statt löschen. ers = kein echtes Storno, die Kasse lässt sich weiter öffnen
-function finGageErsetzt(v,g){return FIN[v].filter(f=>f.q==='Gage laut Deal'&&!f.sto).map(f=>{finGegen(v,f,g);f.sto.ers=true;return f})}
+// Ersetzte Gage oder Fahrtpauschale zurückholen, wenn inzwischen nichts anderes dafür eingetragen ist. Einmal vorher prüfen: Die Gage kann aus zwei Teilen bestehen (bar und Rest per Überweisung)
+function bandWieder(v,xs){const g=gageIstDa(v),r=(FIN[v]||[]).some(f=>f.q==='Fahrt laut Deal'&&!f.sto&&!f.stoZu)||!!kKatBeleg(v,'Reisekosten');xs.forEach(x=>{if(!(x.q==='Fahrt laut Deal'?r:g))finWieder(x)})}
+function finGageErsetzt(v,g,ausser=[],q='Gage laut Deal'){return FIN[v].filter(f=>f.q===q&&!f.sto&&!ausser.includes(f)).map(f=>{finGegen(v,f,g);f.sto.ers=true;return f})}
 // PT-07: Von Hand geplante Gage zählt mit, aus dem Deal kommt nur der Rest dazu. extra = ausdrücklich zusätzlich geplant
 const finHandGage=v=>(FIN[v]||[]).filter(f=>f.art==='Ausgabe'&&f.q!=='Gage laut GEMA und KSK'&&!f.extra&&!f.sto&&!f.stoZu&&finPlan(f)&&katVon(f)==='Gagen').reduce((s,f)=>s+(+f.b||0),0);
 function gagePlan(v,text,betrag){if(!FIN[v])return;FIN[v]=FIN[v].filter(f=>f.q!=='Gage laut GEMA und KSK'||f.sto||f.stoZu);betrag=Math.max(0,Math.round((+betrag||0)*100-finHandGage(v)*100)/100);if(gageIstDa(v)||!betrag)return;FIN[v].push({art:'Ausgabe',p:text,b:+betrag,q:'Gage laut GEMA und KSK',kat:'Gagen'})}

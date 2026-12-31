@@ -322,3 +322,13 @@ li.pb-li{display:block;padding:10px 0}.pb-kopf{display:flex;justify-content:spac
 .ls [aria-current]{background:var(--tab-bg,var(--fg));color:var(--tab-fg,var(--bg))}.ls [aria-current] span{color:inherit}
 @media (max-width:700px){.ls{grid-template-columns:repeat(6,minmax(0,1fr))}.ls button{grid-column:span 2;padding:8px 10px;min-height:56px}.ls span{font-size:.75rem}.ls strong{font-size:.9375rem}
  .ls button:nth-last-child(2):nth-child(3n+1),.ls button:nth-last-child(1):nth-child(3n+2){grid-column:span 3}.ls button:last-child:nth-child(3n+1){grid-column:1/-1}}
+/* Kasse abrechnen in Schritten (Entwurf_Kasse, Özkan 31.12.2026) */
+.kschritt{margin-top:12px}.kschritt>h4{margin:0 0 8px;font-size:1.0625rem}.kkasse>h5,.kzahl>h5{margin:0;font-size:1rem}.kkasse+.kkasse{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.kfelder{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:8px 0;align-items:end}.kfelder input,.kfelder select{width:100%;min-width:0}.kfelder .kja{flex-direction:row;align-items:center;gap:8px;min-height:44px;color:var(--fg)}.kfelder .kja input{width:auto}
+.kerkl[hidden]{display:none}.kerkl input{width:100%}
+.kzl{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid var(--line)}.kzl .kw{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.kzl small{display:block;color:var(--muted);font-size:.8125rem}.kzl.sum{border-top:2px solid var(--fg);border-bottom:0;font-weight:700}.kzl.sum small{font-weight:400}
+.kfelder .fzeile{grid-column:1/-1;margin:0}#kasse .kprot td{padding-block:3px;vertical-align:middle}
+.kaus{display:grid;grid-template-columns:minmax(0,1fr) 110px 110px auto;gap:8px;margin:6px 0;align-items:center}.kaus input{width:100%;min-width:0}
+.kzahl{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-top:10px}.kzahl.da{background:var(--ok-bg);border-color:transparent}.kzahl>h5{display:flex;justify-content:space-between;gap:12px}.kzahl p{margin:4px 0}
+.kunt{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:56px;break-inside:avoid}.kunt span{border-top:1px solid currentColor;padding-top:4px;font-size:.8125rem}
+@media (max-width:640px){#kasse form>.kfelder{grid-template-columns:1fr}.kfelder{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}.kaus{grid-template-columns:1fr 1fr;padding-bottom:8px;border-bottom:1px solid var(--line)}.kaus input:first-child{grid-column:1/-1}}
