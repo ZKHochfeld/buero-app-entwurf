@@ -5,6 +5,10 @@ const RE_NAME=()=>VEREIN.name.replace(/ \(SGDV\)$/,''),reDat=s=>s?s.slice(8,10)+
 const reHol=()=>REN.find(r=>r.id===S.reId),reMuster=r=>{const v=r?reVer(r):RE_VEREIN;return /^[0\/ ]+$/.test(v.stnr)||/^VR 0+$/.test(v.reg)};
 // B08 (Stresstest 28.12.2026): Beim Fertigstellen hält die Rechnung die Angaben des Vereins fest. Spätere Änderungen gelten nur für neue Rechnungen
 const reVerJetzt=()=>({...RE_VEREIN,name:VEREIN.name,haus:VEREIN.haus,anschrift:VEREIN.anschrift,konto:VEREIN.konto}),reVer=r=>r&&r.ver||reVerJetzt();
+// Fußzeile im Druck (Vertrag, Rechnung, Verleih) aus denselben Vereinsangaben wie Text und E-Rechnung; eine fertige Rechnung behält ihre
+function fussStil(){const v=reVer(S.view==='redruck'?reHol():null),t='Kontoinhaber: '+v.name.replace(/ \(.*\)$/,'')+' · '+v.konto.replace(/, /g,' · ')+(v.stnr?' · Steuernummer: '+v.stnr:'')+(v.reg?' · Amtsgericht Duisburg: '+v.reg:'');
+ let s=document.getElementById('fuss-stil');if(!s){s=document.createElement('style');s.id='fuss-stil';document.head.append(s)}
+ s.textContent='@page vertrag{@bottom-center{content:"'+t.replace(/[\\"\n]/g,' ')+'"}}'}
 const reTitel=r=>r.nr?(r.storno?'Stornorechnung ':'Rechnung ')+r.nr:'Rechnungsentwurf';
 // Rechnen in Cent, damit nichts durch Rundung abweicht. Steuer je Steuersatz, nicht je Zeile (so verlangt es die E-Rechnung).
 const reRund=x=>Math.sign(x)*Math.round(Math.abs(x))+0; // auch bei Storno (Minus) auf denselben Cent

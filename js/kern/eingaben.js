@@ -57,3 +57,6 @@ function eingWeiter(){const z=eingZiel;if(!z||!eingAendert||z.el.isConnected)ret
  setTimeout(()=>{if(z.tab){eingZiel=null;const da=elFinde(z.m);if(!da)return;
    const l=[...document.querySelectorAll('#app button,#app a[href],#app input,#app select,#app textarea,#app summary,#app [tabindex]')].filter(x=>!x.disabled&&x.tabIndex>=0&&x.getClientRects().length),n=l[l.indexOf(da)+z.tab];if(n&&l.includes(da)){n.focus();if(n.select&&n.tagName==='INPUT')n.select()}}
   else{const el=elFinde(z.m);if(el&&/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)&&!eingFest(el))el.focus({preventScroll:true})}})}
+// Komma in Zahlenfeldern (31.12.2026): Ein englisch eingestellter Browser lässt das Komma weg, aus 12,80 wurde 1280. Der Punkt gilt in jedem Browser.
+document.addEventListener('beforeinput',e=>{if(e.target.type!=='number'||!e.data||!e.data.includes(','))return;
+ e.preventDefault();document.execCommand('insertText',false,e.data.replace(/\.(?=.*,)/g,'').replace(',','.'))});
