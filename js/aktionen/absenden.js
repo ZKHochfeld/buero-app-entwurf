@@ -45,10 +45,10 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
   // Umlegen: Gegenstück in der anderen Kasse, sonst stimmt eines der beiden Bücher nicht
   if(art==='um'){const G=kbW(K.geg);z.geg=kbNr(G.w);G.kb.push({nr:z.geg,d:dt,art:'umein',t:'Aus der '+K.n+': '+t,c,beleg:bl||'Kassenbuch '+K.n+' Nr. '+nr,von:S.me});if(!bl)z.beleg='Kassenbuch '+G.n+' Nr. '+z.geg}
   toast('Gebucht als Nr. '+nr+'.'+(z.fin?' Steht auch unter Einnahmen/Ausgaben.':''));render()}
- else if(d.form==='bk'){if(!wz())return;const m=d.m,g=n=>(f.querySelector('[name="'+n+'"]')||{}).value||'',K=kbW(d.w),x=K.bk[m]||(K.bk[m]={});if(x.ist!=null)return;
+ else if(d.form==='bk'){if(!wz())return;const m=d.m,g=n=>(f.querySelector('[name="'+n+'"]')||{}).value||'',K=kbW(d.w),x=K.bk[m]||(K.bk[m]={});if(x.ist!=null)return;if(HEUTE<kbEnde(m)){toast('Der '+monN(m)+' lässt sich ab dem '+fdJ(kbEnde(m))+' abschließen.');return}
   const ist=eurC(g('bk-ist'));if(isNaN(ist)||ist<0){toast('Bitte eintragen, wie viel gezählt wurde.');return}const D=bkDaten(m,K.w),diff=ist-D.soll,gr=g('bk-grund').trim();
   if(diff&&!gr){toast('Gezählt und Soll sind nicht gleich ('+cent(diff)+'). Bitte einen Grund angeben.');return}
-  if(diff)K.kb.push({nr:kbNr(K.w),d:m+'-'+String(new Date(+m.slice(0,4),+m.slice(5,7),0).getDate()).padStart(2,'0'),art:'diff',t:'Kassendifferenz beim Kassensturz: '+gr,c:diff,beleg:'Kassensturz',von:S.me});
+  if(diff)K.kb.push({nr:kbNr(K.w),d:kbEnde(m),art:'diff',t:'Kassendifferenz beim Kassensturz: '+gr,c:diff,beleg:'Kassensturz',von:S.me});
   Object.assign(x,{ist,grund:gr,von:S.me,am:fdJ(HEUTE)});const txt='Kassensturz '+K.n+' '+monN(m)+': gezählt '+cent(ist)+(diff?', Differenz '+cent(diff)+' ('+gr+') als eigene Zeile gebucht':', stimmt mit dem Kassenbuch überein');
   if(K.w==='buero')A.filter(t=>t.bk===m&&open(t)).forEach(t=>{t.fs='erledigt';logA(t,txt)});toast(txt+'.');render()}
  else if(d.form==='prfh'){if(!prfDarf())return;const g=n=>((f.querySelector('[name="'+n+'"]')||{}).value||'').trim(),n=g('prfh-n'),pr=g('prfh-d');if(!n||!pr)return;
