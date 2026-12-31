@@ -34,7 +34,7 @@ const PPA={};
 function ppaHtml(p){const d=p.ist-p.erw;return '<div class="box'+(d===0?' ok':' crit')+'" style="margin-top:10px"><p style="margin:0"><strong>PayPal-Auszahlung:</strong> Karte '+cent(p.ka)+' − Gebühr '+cent(p.geb)+' = erwartet '+cent(p.erw)+' · angekommen '+cent(p.ist)+' am '+fd(p.am)+' · <strong>'+(d===0?'stimmt':'Abweichung '+(d<0?'−':'+')+cent(Math.abs(d)))+'</strong>'+(d!==0&&p.grund?' · Grund: '+esc(p.grund):'')+'</p></div>'}
 // Bar-Soll je Kasse: eingetragen (kk.soll) oder bei der Abendkasse vorgeschlagen aus zahlende Gaeste x Eintritt - Karte
 function kSoll(v,s){const k=KASSE[v],kk=k&&k[s];if(!kk)return null;if(kk.soll!=null)return {c:kk.soll,vor:false,t:kk.diffTxt};
- if(s==='abend'&&k.modus!=='kein'){const p=Math.round((+(VD[v]&&VD[v].preis)||0)*100),g=+k.gaeste||0;if(p>0&&g>0)return {c:g*p-(kk.karte||0),vor:true,txt:g+' zahlende Gäste × '+cent(p)+' − Karte '+cent(kk.karte||0),t:kk.diffTxt}}return null}
+ if(s==='abend'&&k.modus!=='kein'){const p=Math.round((+vaPreis(v)||0)*100),g=+k.gaeste||0;if(p>0&&g>0)return {c:g*p-(kk.karte||0),vor:true,txt:g+' zahlende Gäste × '+cent(p)+' − Karte '+cent(kk.karte||0),t:kk.diffTxt}}return null}
 function sollHtml(r,so){if(!so)return '';const d=r.ein-so.c;return kZl('Erwartet',cent(so.c),so.vor?esc(so.txt):'eingetragen')+'<p style="margin:8px 0 0">'+(d===0?'<span class="chip ok">stimmt</span>':'<strong>'+(d<0?'Fehlbetrag '+cent(-d)+': weniger':'Überschuss '+cent(d)+': mehr')+' Geld als erwartet.</strong>')+'</p>'+(d!==0&&so.t?'<p>Erklärung: '+esc(so.t)+'</p>':'')}
 // Farbe des Kastens: rot = Geld fehlt, gelb = zu viel oder noch nicht gezählt, grün = in Ordnung
 const kErgKl=(r,so)=>'box'+(r.ein<0||(so&&r.ein<so.c)?' crit':(so&&r.ein>so.c)||!(r.e||r.karte)?'':' ok');

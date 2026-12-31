@@ -30,6 +30,8 @@ function dealNeu(e){return {art:e.cal==='rb'?'miete':'band',partner:'',firma:'',
  miete:'',pa:'',techniker:'',ordner:'',mcat:'',licht:'',msonst:'',mw:'',mStart:e.von||'',mEnde:e.bis||'',pVer:'',mart:'fest',vereinb:'',vstat:'keiner',vnr:'',vdat:'',ff:{},plan:{},erw:'',zl:{aufbau:'',soundcheck:'',abbau:''},zx:[],hin:{},abend:'',technik:''}}
 const isDealEv=e=>e.cal==='va'||(e.cal==='rb'&&e.miete);
 function canDeal(e){return darfIn('va')||darfIn('fi')||(e.cal==='rb'&&darfIn('vm'))}
+// Eintrittspreis immer aus dem Deal: VD fehlt bei manchen Terminen, dann stand auf dem Abendzettel „frei / ohne“ (31.12.2026)
+function vaPreis(v){const d=dealVon(v);return d?d.preis:(VD[v]||{}).preis}
 function dealVon(v){const e=E.find(x=>x.cal==='va'&&vaId(x)===v);return e?dl(e):null}
 function dl(e){if(!DEAL[e.i])DEAL[e.i]=dealNeu(e);return DEAL[e.i]}
 // Was die Band bei einer bestimmten Eintrittssumme bekommt
