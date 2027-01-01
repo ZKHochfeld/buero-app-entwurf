@@ -30,7 +30,7 @@ function vNachrichten(){const an=NA.filter(naFuer),von=NA.filter(n=>n.von===S.me
 function vNachricht(){const n=NA.find(x=>x.id===S.na),cr='<div class="crumb">'+vonCrumb(S.naVon||{v:'nachrichten'})+(n?' › '+esc(n.t):'')+'</div>';
  if(!n||!(naFuer(n)||n.von===S.me))return '<div class="wrap">'+cr+'<h1>Kein Zugriff</h1><p>Diese Nachricht ist nicht an dich.</p></div>';
  const e=naEmpf(n),ja=e.filter(x=>n.gel[x]),nein=e.filter(x=>!n.gel[x]);
- let h='<div class="wrap">'+cr+'<h1>'+esc(n.t)+'</h1><p class="sub">Von '+esc(pn(n.von))+' an '+esc(naAnTxt(n))+', '+fd(n.am)+'2026'+(n.best?' · <span class="chip warn">lesen und bestätigen'+(n.frist?' bis '+fd(n.frist):'')+'</span>':'')+'</p>';
+ let h='<div class="wrap">'+cr+'<h1>'+esc(n.t)+'</h1><p class="sub">Von '+esc(pn(n.von))+' an '+esc(naAnTxt(n))+', '+fd(n.am)+n.am.slice(0,4)+(n.best?' · <span class="chip warn">lesen und bestätigen'+(n.frist?' bis '+fd(n.frist):'')+'</span>':'')+'</p>';
  h+='<section class="panel" style="white-space:pre-line">'+esc(n.text)+'</section>';
  if(n.datei)h+='<p><button data-act="nadatei">📎 '+esc(n.datei)+'</button></p>';
  if(n.best&&naFuer(n))h+=n.gel[S.me]?'<p class="ok">✓ Du hast am '+fd(n.gel[S.me])+' bestätigt, dass du es gelesen hast.</p>':'<p><button class="primary" data-act="nagel" data-id="'+n.id+'">Gelesen</button></p>';

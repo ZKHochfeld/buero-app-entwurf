@@ -62,16 +62,16 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='mehr'){S.mehr=!S.mehr;S.bell=false;S.ichMenu=false;render();if(S.mehr)fokusIn(innerWidth>960?'.pop-mehr-pc':'.pop-mehr')}
  else if(act==='zu'){S.mehr=false;S.bell=false;S.ichMenu=false;render()}
  // CL-010: „erledigt“ aus dem Auswahlfeld fragt bei offenen Teilaufgaben nach und lässt sich zurücknehmen, wie der Knopf
- else if(act==='fserledigt'){const x=A.find(y=>y.id===+d.id);if(!x||prfStatt(x))return;const n=A.filter(k=>k.parent===x.id&&open(k)).length,st=aStand(x);if(n&&!frag(n+(n===1?' Teilaufgabe ist':' Teilaufgaben sind')+' noch offen. Trotzdem abschließen?'))return;
+ else if(act==='fserledigt'){const x=A.find(y=>y.id===+d.id);if(!x||prfStatt(x))return;const n=A.filter(k=>k.parent===x.id&&open(k)&&!(einsVorbei(k)&&k.z==='zugesagt')).length,st=aStand(x);if(n&&!frag(n+(n===1?' Teilaufgabe ist':' Teilaufgaben sind')+' noch offen. Trotzdem abschließen?'))return;
   x.fs='erledigt';logA(x,'Fortschritt: '+FS.erledigt);const setlZ=setlFertig(x);let na=null;if(!x.parent&&(x.ev!=null||A.some(k=>k.parent===x.id))){jAbschluss(x);na=x.abs[x.abs.length-1]}
-  merke('Erledigt: „'+x.t+'“',()=>{if(na)x.abs=x.abs.filter(y=>y!==na);setlZ();return aZurueck(x,st,'wieder offen')},aZust(x));toastUndo('Erledigt: '+x.t+'.'+(na?' Abschluss-Journal '+na.nr+' ist angelegt'+(na.fin?' (Team und Finanzen)':'')+'.':''));render()}
- else if(act==='erledigt'){const x=A.find(y=>y.id===+d.id);if(!x||!erlKnopf(x)||prfStatt(x))return;const offen=A.filter(k=>k.parent===x.id&&open(k)).length,liste=el.closest('ul'),nr=liste?[...liste.querySelectorAll('.erl-knopf')].indexOf(el):-1,lsel=liste&&liste.closest('[data-st]')?'[data-st="'+liste.closest('[data-st]').dataset.st+'"] ul':null;
+  merke('Erledigt: „'+x.t+'“',()=>{if(na)x.abs=x.abs.filter(y=>y!==na);setlZ();return aZurueck(x,st,'wieder offen')},aZust(x));toastUndo('Erledigt: '+x.t+'.'+(na?' Abschluss-Journal '+na.nr+' ist angelegt'+(na.fin?' (Team und Finanzen)':'')+'.':'')+(setlZ.msg||''));render()}
+ else if(act==='erledigt'){const x=A.find(y=>y.id===+d.id);if(!x||!erlKnopf(x)||prfStatt(x))return;const offen=A.filter(k=>k.parent===x.id&&open(k)&&!(einsVorbei(k)&&k.z==='zugesagt')).length,liste=el.closest('ul'),nr=liste?[...liste.querySelectorAll('.erl-knopf')].indexOf(el):-1,lsel=liste&&liste.closest('[data-st]')?'[data-st="'+liste.closest('[data-st]').dataset.st+'"] ul':null;
   const st=aStand(x);let msg='';
   if(x.erl==='jeder'){x.done[S.me]=true;logA(x,pn(S.me)+' hat abgehakt');const alle=[x.p].concat(x.mit).filter(Boolean);if(alle.every(p=>x.done[p])){x.fs='erledigt';logA(x,'Alle haben abgehakt');msg='Abgehakt. Alle sind fertig, die Aufgabe ist erledigt.'}else msg='Dein Teil ist abgehakt. Die anderen haken selbst ab.'}
   else{const ids=new Set([x.id].concat(A.filter(k=>k.parent===x.id).map(k=>k.id))),va=!x.parent&&x.ev!=null&&E[x.ev]&&E[x.ev].cal==='va'?vaId(E[x.ev]):null,ekO=x.parent?0:EK.filter(i=>ids.has(i.aufgabe)||(va&&i.va===va)).length, // F2: offene Einkäufe mitzählen
     was=[offen?offen+(offen===1?' Teilaufgabe':' Teilaufgaben'):'',ekO?ekO+(ekO===1?' Einkauf':' Einkäufe'):''].filter(Boolean).join(' und ');
    if(was&&!frag(was+(offen+ekO===1?' ist':' sind')+' noch offen. Trotzdem abschließen?'))return;x.fs='erledigt';logA(x,'Erledigt');msg='Erledigt: '+x.t+'.'+(x.dauer?' Die Daueraufgabe kommt beim nächsten Mal von selbst wieder.':'')}
-  const setlZ=setlFertig(x);let neuAbs=null;if(x.fs==='erledigt'&&!x.parent&&(x.ev!=null||A.some(k=>k.parent===x.id))){jAbschluss(x);neuAbs=x.abs[x.abs.length-1];msg+=' Abschluss-Journal '+neuAbs.nr+' ist angelegt'+(neuAbs.fin?' (Team und Finanzen)':'')+'.'}
+  const setlZ=setlFertig(x);msg+=setlZ.msg||'';let neuAbs=null;if(x.fs==='erledigt'&&!x.parent&&(x.ev!=null||A.some(k=>k.parent===x.id))){jAbschluss(x);neuAbs=x.abs[x.abs.length-1];msg+=' Abschluss-Journal '+neuAbs.nr+' ist angelegt'+(neuAbs.fin?' (Team und Finanzen)':'')+'.'}
   merke((x.erl==='jeder'?'Abgehakt: ':'Erledigt: ')+'„'+x.t+'“',()=>{if(neuAbs)x.abs=x.abs.filter(y=>y!==neuAbs);setlZ();return aZurueck(x,st,'wieder offen')},aZust(x));toastUndo(msg);
   if(!liste)S._fokus='h1';render();
   // In der Liste: Fokus auf den nächsten Erledigt-Knopf (oder die Überschrift, wenn die Liste leer ist)
@@ -259,7 +259,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   ts.forEach(a=>{a.fs='erledigt';logA(a,'Sharepic gepostet')});toast('Als gepostet markiert.'+(ts.length?' Erledigt: '+ts.map(a=>'„'+a.t+'“').join(', ')+'.':' Eine offene Sharepic-Aufgabe zu dieser Veranstaltung gibt es nicht.'));render()}
  else if(act==='ekdel'){const i=EK.findIndex(x=>x.id===+d.e);const e=EK[i];if(e.von!==S.me&&!frag('„'+e.n+'" wurde von '+pn(e.von)+' eingetragen. Wirklich löschen?'))return;EK.splice(i,1);merke('Einkauf gelöscht: „'+e.n+'“',()=>{if(!EK.includes(e))EK.splice(Math.min(i,EK.length),0,e)},()=>EK.includes(e)?'da':'weg');toastUndo('Gelöscht: '+e.n);render()}
  else if(act==='teilweg'){const k=A.find(x=>x.id===+d.id);if(!k)return;if(!teilWegDarf(k)){toast('Entfernen darf, wer im Bereich '+bb((A.find(x=>x.id===k.parent)||k).b).name+' mitmacht oder den Vorgang verantwortet.');return}const par=A.find(x=>x.id===k.parent),
-  grund=k.p?pn(k.p)+' hat sie schon übernommen.':k.ext?'Sie ist schon extern angefragt.':k.fs!=='offen'?'Sie steht schon auf „'+FS[k.fs]+'“.':'';
+  grund=k.p?pn(k.p)+(k.z==='angefragt'?' ist dafür angefragt.':' hat sie schon übernommen.'):k.ext?'Sie ist schon extern angefragt.':k.fs!=='offen'?'Sie steht schon auf „'+FS[k.fs]+'“.':'';
   if(grund&&!frag('„'+k.t+'“ entfernen? '+grund+' Trotzdem entfernen?'))return;
   const weg=[k].concat(A.filter(x=>x.parent===k.id)).map(x=>({x,i:A.indexOf(x)})).sort((p,q)=>p.i-q.i),bisId=nid;
   weg.slice().reverse().forEach(w=>A.splice(w.i,1));

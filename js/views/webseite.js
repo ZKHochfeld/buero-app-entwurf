@@ -26,7 +26,7 @@ function webChip(e){const kann=canWeb()&&(e.web||evKommt(e)),offen=S.webEd===e.i
   (kann?'<button class="small'+(offen?' primary':'')+'" data-act="webed" data-i="'+e.i+'" aria-expanded="'+offen+'">Für die Webseite</button>':'')}
 function webForm(e){if(S.webEd!==e.i||!canWeb())return '';const w=webWb(e),k='wb-'+e.i;
  return '<form class="panel" data-form="webed" data-i="'+e.i+'" style="margin:4px 0 12px">'+
-  '<p style="margin-top:0"><strong>Für die Webseite: '+esc(e.t)+'</strong><br><span class="muted" style="font-size:.8125rem">Bild und Text schicken die Künstler*innen per Mail, ihr ladet sie hier hoch. Titel, Tag, Uhrzeit ('+zeitE(e)+') und Ort kommen aus dem Termin.</span></p>'+webCheck(e)+
+  '<p style="margin-top:0"><strong>Für die Webseite: '+esc(e.t)+'</strong><br><span class="muted" style="font-size:.8125rem">Bild und Text schicken die Künstler*innen per Mail, ihr ladet sie hier hoch. Titel, Tag, Uhrzeit ('+zeitOeff(e)+') und Ort kommen aus dem Termin.</span></p>'+webCheck(e)+
   '<div class="row" style="align-items:flex-start;gap:14px;flex-wrap:wrap">'+
    (w.foto?'<div><img src="'+w.foto+'" alt="Foto für die Webseite" style="max-width:220px;max-height:160px;border-radius:6px;display:block"><button type="button" class="small" data-act="webfotoweg" data-i="'+e.i+'" style="margin-top:6px">Foto entfernen</button></div>':'')+
    '<div style="flex:1;min-width:240px">'+

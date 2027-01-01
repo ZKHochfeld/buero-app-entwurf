@@ -109,9 +109,10 @@ function vaNummern(){const um=new Map();E.filter(e=>e.cal==='va').forEach(e=>{co
  VA_SPEICHER.forEach(n=>{let st;try{st=(0,eval)(n)}catch(_){return}geh(st)});E.forEach(e=>{if(e.cal==='va')VA_E[vaId(e)]=e})}
 // Verschieben: Die Daten hängen fest an der Nummer, nur der Grund auf der Einkaufsliste nennt den Tag im Text
 function vaEkText(alt,neu,id){if(alt===neu)return;EK.forEach(x=>{if(x.va===id&&typeof x.grund==='string')x.grund=x.grund.split(alt).join(neu)})}
-function nachVeranstaltung(){E.filter(e=>e.cal==='va'&&evVorbei(e)).forEach(e=>{const v=vaId(e),da=VERANST.includes(v);if(e.st==='abgesagt'&&(da||!(FIN[v]||[]).length))return;
+// Foodtruck-Einsätze aus einer Anfrage (cal 'te') haben eine eigene Kasse und zählen mit, sobald sie zugesagt sind (Testabend 01.01.2027)
+function nachVeranstaltung(){E.filter(e=>(e.cal==='va'||e.b==='ft'&&e.st==='fest'&&!e.weg)&&evVorbei(e)).forEach(e=>{const v=vaId(e),da=VERANST.includes(v);if(e.st==='abgesagt'&&(da||!(FIN[v]||[]).length))return;
  // K2: In der App angelegte Veranstaltungen stehen schon in der Übersicht, brauchen die Aufgabe aber auch
- if(da&&(!A.some(a=>a.ev===e.i&&a.vl!=null)||A.some(a=>a.kasse&&a.kasse.va===v)||KKEINE[v]||(KASSE[v]&&KASSE[v].fertig)))return;
+ if(da&&(e.cal==='va'&&!A.some(a=>a.ev===e.i&&a.vl!=null)||A.some(a=>a.kasse&&a.kasse.va===v)||KKEINE[v]||(KASSE[v]&&KASSE[v].fertig)))return;
  if(!da){VERANST.unshift(v);FIN[v]=[]}
  const t=T({t:'Kasse abrechnen: '+vaT(v),b:'fi',frist:new Date(Date.parse(e.d)+7*864e5).toISOString().slice(0,10),ks:/Foodtruck/.test(vaT(v))?'Foodtruck':'Eigenveranstaltung',kasse:{va:v},
   notiz:'Von selbst angelegt, weil die Veranstaltung vorbei ist. Die Übersicht „Einnahmen und Ausgaben“ ist auch schon angelegt. Bitte das Zählprotokoll ausfüllen.'});
@@ -304,7 +305,7 @@ function verfuegbar(p,a){
  // Nr. 28: in Minuten rechnen, Ende vor Beginn = über Mitternacht (+24 Std.)
  const sp=(v,b)=>{const m=u=>+u.slice(0,2)*60+ +u.slice(3,5),x=m(v),y=m(b||'24:00');return [x,y<=x?y+1440:y]},az=sp(a.von,a.bis);
  const vs=V.filter(x=>{if(x.p!==p||x.tag!==wt(a.datum))return false;const z=sp(x.von,x.bis);return z[0]<=az[0]&&z[1]>=az[1]});
- if(!vs.length)return {ok:false,txt:'keine Zeit eingetragen'};
+ if(!vs.length)return {ok:false,txt:'keine Zeit eingetragen',frag:true};
  const v=vs.find(x=>!(x.b||[]).length||x.b.includes(a.b));
  if(!v)return {ok:false,txt:'möchte lieber: '+[...new Set(vs.flatMap(x=>x.b))].filter(k=>!modAus(k)).map(k=>bb(k).name).join(', ')};
  const mk=mitKonflikt(p,a);
@@ -317,11 +318,13 @@ function ausnHtml(p){const a=p[0].ausn||p[1].ausn;return a?'<br><span class="mut
 function konflikte(){const r=[],rb=E.filter(e=>e.von&&e.o&&rbAktiv(e)&&(e.cal==='rb'||(e.cal==='va'&&!rbVon(e))));
  for(let i=0;i<rb.length;i++)for(let j=i+1;j<rb.length;j++){const x=rb[i],y=rb[j];
   if(x.o===y.o&&x.d<=dPlus(y.d,2)&&y.d<=dPlus(x.d,2)&&raumTrifft(x,y))r.push([x,y])}return r}
+const einsVorbei=a=>isEinsatz(a)&&!!a.datum&&a.datum<HEUTE;
 function hinweise(){const me=S.me,h=[];
  A.forEach(a=>{
   if(isEinsatz(a)&&!a.p&&!a.ext&&a.abg&&a.abg.abs&&a.abg.von!==me&&a.datum>=HEUTE){const v=a.parent&&A.find(x=>x.id===a.parent);if(v&&v.p===me)h.push({a,t:'Ersatz gesucht: '+pn(a.abg.von)+' hat abgesagt: '+a.t+' ('+fd(a.datum)+', '+a.von+'–'+a.bis+')'})}
+  if(a.htAn===me&&a.ersteller!==me&&!a.p&&open(a))h.push({a,t:pn(a.ersteller)+' meldet: '+a.htm});
   if(a.nein&&a.nein.von===me&&!a.p&&!a.ext&&open(a))h.push({a,t:a.nein.n+' hat abgesagt: '+a.t+'. Die Aufgabe ist wieder frei'});
-  if(a.p===me&&a.z==='angefragt')h.push({a,t:isEinsatz(a)?'Neue Einsatzanfrage: '+a.t+' ('+fd(a.datum)+', '+a.von+'–'+a.bis+')':'Neue Anfrage: '+a.t+' ('+ehrWann(a)+')'+aufgZu(a)});
+  if(a.p===me&&a.z==='angefragt'&&!einsVorbei(a))h.push({a,t:isEinsatz(a)?'Neue Einsatzanfrage: '+a.t+' ('+fd(a.datum)+', '+a.von+'–'+a.bis+')':'Neue Anfrage: '+a.t+' ('+ehrWann(a)+')'+aufgZu(a)});
   else if(a.p===me&&open(a)&&a.frist&&a.frist>=HEUTE&&a.frist<=dPlus(HEUTE,2))h.push({a,t:'Frist naht: '+a.t+' ('+fd(a.frist)+')'});
   // K5: Raum kurz vor dem Termin noch nicht fest
   if(a.p===me&&open(a)&&!a.parent&&a.ev!=null&&E[a.ev]&&E[a.ev].cal==='va'&&E[a.ev].d>=HEUTE&&E[a.ev].d<=dPlus(HEUTE,14)){const rb=rbVon(E[a.ev]);if(rb&&['angefragt','optioniert'].includes(rb.st))h.push({a,t:'Raum ist nur vorgemerkt: '+rb.o+' am '+fd(rb.d)+' für „'+a.t+'“ – bitte fest buchen'})}

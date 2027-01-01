@@ -18,8 +18,10 @@ function phImg(i){if(PHI[i])return PHI[i];const c=document.createElement('canvas
 // PM wird nur hinten ergänzt, weil S.sp und das KI-Protokoll sich die Stelle in der Liste merken
 const SP_FOTO={};
 function spFoto(src){if(!SP_FOTO[src]){const im=new Image();im.onload=()=>spDraw();im.src=src;SP_FOTO[src]=im}return SP_FOTO[src]}
+// Öffentliche Zeitangabe mit Einlass, wenn er im Deal steht
+const zeitOeff=e=>zeitE(e)+' Uhr'+((DEAL[e.i]||{}).einlass?', Einlass '+DEAL[e.i].einlass:'');
 function pmSync(){E.forEach(e=>{if(e.cal!=='va'||e.weg)return;const v=vaId(e);let p=PM.find(x=>x.va===v);if(p&&!p.auto||!p&&!evKommt(e))return;if(!p)PM.push(p={va:v,auto:true,status:''});
-  const w=webWb(e);Object.assign(p,{titel:e.t,datum:TAGE[(new Date(e.d+'T12:00:00').getDay()+6)%7]+' '+fdJ(e.d),zeit:e.von?zeitE(e)+' Uhr':'',ort:e.o?'ZK Hochfeld, '+e.o:'',hinweis:w.ein||'',text:w.txt||'',bildnw:w.foto?w.bn||'':'',foto:w.foto||'',rechte:!!w.foto&&w.recht,img:3,quelle:'aus dem Kalender'})})}
+  const w=webWb(e);Object.assign(p,{titel:e.t,datum:TAGE[(new Date(e.d+'T12:00:00').getDay()+6)%7]+' '+fdJ(e.d),zeit:e.von?zeitOeff(e):'',ort:e.o?'ZK Hochfeld, '+e.o:'',hinweis:w.ein||'',text:w.txt||'',bildnw:w.foto?w.bn||'':'',foto:w.foto||'',rechte:!!w.foto&&w.recht,img:3,quelle:'aus dem Kalender'})})}
 const pmTag=x=>VA_NR[x.va]?VA_NR[x.va].d:'';
 const pmFuer=e=>{if(!e||e.cal!=='va')return -1;pmSync();const v=vaId(e);return PM.findIndex(x=>x.va===v)};
 function spInit(i){const p=PM[i];S.sp={i,fmt:S.sp?S.sp.fmt:'post',stil:S.sp?S.sp.stil:'rot',logo:S.sp?S.sp.logo:'rot',titel:p.titel,zeile:[p.datum,p.zeit].filter(Boolean).join(' · '),ort:p.ort,hinweis:p.hinweis,upl:null,text:'',var:0,ki:false,ok:null}}

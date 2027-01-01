@@ -25,7 +25,7 @@ function phWerte(e,d){const n=x=>x===''||x==null?'':zahl(x),dd=x=>x?x.slice(8)+'
   'Kontoinhaber*in':d.kinh,'IBAN':d.iban,'Vorschuss':+d.vorsch?'Ein Vorschuss von '+n(d.vorsch)+' € '+(d.vsdat?'wurde am '+dd(d.vsdat)+' gezahlt':'wird vor dem Auftritt gezahlt')+' und mit der Gage verrechnet.':'',
   'Ausländersteuer':d.ausl?'Hat die Künstler*in ihren Sitz im Ausland, behält der Veranstalter die vorgeschriebene Steuer nach § 50a EStG von der Gage ein und zahlt sie an das Finanzamt.':'',
   'Eintreffen':d.eintr,'Soundcheck':d.zl&&d.zl.soundcheck?'Soundcheck um '+d.zl.soundcheck+' Uhr.':'','Spieldauer':d.dauer,'Sets und Pausen':d.sets,'Tech-Rider bis':dd(d.riderBis),
-  'Besetzung':d.besetz,'Technik':(d.technik||'').trim()||'nach Absprache','Fotos und Aufzeichnung':FOTO_V[d.fotos==='ja'?'fotos':d.fotos]||FOTO_V.nein,'Abrechnung':abrRegel(d),'Auslagen bei Ausfall':n(d.ausfall),'Ansprechperson am Abend':d.abendAp,
+  'Besetzung':d.besetz,'Technik':(d.technik||'').trim()||'nach Absprache','Fotos und Aufzeichnung':FOTO_V[d.fotos==='ja'?'fotos':d.fotos]||FOTO_V.nein,'Abrechnung':abrRegel(d),'Auslagen bei Ausfall':n(d.ausfall),'Ansprechperson am Abend':d.abend,
   'Unterkunft':UNTERK[d.unterk],'Unterkunft Bemerkung':d.unterk==='keine'?'–':d.unterkBem,'Catering':CATB[d.cat]+(d.cat==='pauschale'?' '+n(d.catPreis)+' €':''),
   'Mietzeit von':d.mStart,'Mietzeit bis':d.mEnde,'Raummiete':n(d.miete),'PA':n(d.pa||'0'),'Technik-Personal':n(d.techniker||'0'),'Ordner':n(d.ordner||'0'),'Catering-Kosten':n(d.mcat||'0'),'Licht':n(d.licht||'0'),'Sonstiges':n(d.msonst||'0'),
   'Mietposten':[['Raummiete','miete'],['PA','pa'],['Technik-Personal','techniker'],['Ordner*innen','ordner'],['Catering','mcat'],['Licht','licht'],['Sonstiges','msonst']].filter(([,k])=>+d[k]>0).map(([l,k])=>l+' '+zahl(d[k])+' €').join(', '),'Summe netto':n(ms),'MwSt-Satz':d.mw,'MwSt-Betrag':d.mw?n(ms*mwp/100):'','Summe brutto':d.mw?n(ms*(1+mwp/100)):'','Prozente Verein':d.pVer,
@@ -81,7 +81,7 @@ function dSekInfo(t,b){if(/^Kalkulation/.test(t)){const sp=(b.match(/Saldo Plan:
 // Vereinsangaben stehen unter Einstellungen › Verein
 const VT_VER={'Verein vertreten durch':'ve-v','Verein Anschrift':'ve-a','Verein Bankverbindung':'ve-k'};
 const VT_FELD={'Einlass':'einlass','Ende':'ende','Veranstaltungs-Typ':'vtyp','Eintreffen':'eintr','Spieldauer':'dauer','Tech-Rider bis':'riderBis','Band':'partner','Name':'partner','Straße':'str','PLZ / Ort':'ort','Vertreten durch':'vertr',
- 'Eintritt AK':'preis','Eintritt ermäßigt':'erm','Eintritt VVK':'vvkPreis','VVK-Kontingent':'vvkKont','Gage':'gage','Garantie':'sockel','Prozente Band':'pBand','Abzugskosten':'kosten','Ansprechperson am Abend':'abendAp','Unterkunft Bemerkung':'unterkBem',
+ 'Eintritt AK':'preis','Eintritt ermäßigt':'erm','Eintritt VVK':'vvkPreis','VVK-Kontingent':'vvkKont','Gage':'gage','Garantie':'sockel','Prozente Band':'pBand','Abzugskosten':'kosten','Ansprechperson am Abend':'abend','Unterkunft Bemerkung':'unterkBem',
  'Besetzung':'besetz','Mietzeit von':'mStart','Mietzeit bis':'mEnde','Raummiete':'miete','Prozente Verein':'pVer','MwSt-Satz':'mw','Kontoinhaber*in':'kinh','IBAN':'iban','Umsatzsteuer':'ust','Auslagen bei Ausfall':'ausfall'};
 const vtName=p=>p==='Verein vertreten durch'?'Wer unterschreibt für den SGDV?':p;
 function vtFehltKn(e,L){return L.map(p=>'<button type="button" class="small vt-f" data-act="vtfeld" data-ev="'+e.i+'" data-p="'+esc(p)+'" aria-label="'+esc(vtName(p))+' fehlt im Vertrag, zum Feld">'+esc(vtName(p))+'</button>').join(' ')}

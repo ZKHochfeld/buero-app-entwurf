@@ -1,6 +1,10 @@
 // Ansicht: vorgang-neu
-function bstZeit(key,e){const v=e&&e.von||'18:00',b=e&&e.bis||'22:00',z=(e&&DEAL[e.i])||{},zl=z.zl||{};
- return {theke:[v,b],kasse:[z.einlass||tPlus(v,-30),tPlus(v,60)],aufbau:[zl.aufbau||tPlus(v,-120),tPlus(v,-30)],abbau:[zl.abbau?tPlus(zl.abbau,-60):b,zl.abbau||tPlus(b,60)],technik:[zl.soundcheck||tPlus(v,-60),b],betreuung:[tPlus(v,-60),b]}[key]||[v,b]}
+function bstZeit(key,e){const v=e&&e.von||'18:00',b=e&&e.bis||'22:00',z=(e&&DEAL[e.i])||{},zl=z.zl||{},ende=z.ende||b,abVon=a=>{const m=(zMin(a)-zMin(ende)+1440)%1440;return m>0&&m<=720?ende:tPlus(a,-60)};
+ return {theke:[v,b],kasse:[z.einlass||tPlus(v,-30),tPlus(v,60)],aufbau:[zl.aufbau||tPlus(v,-120),tPlus(v,-30)],abbau:[zl.abbau?abVon(zl.abbau):b,zl.abbau||tPlus(b,60)],technik:[zl.soundcheck||tPlus(v,-60),b],betreuung:[tPlus(v,-60),b]}[key]||[v,b]}
+// Zeitleiste geändert: freie Einsätze rücken mit, vergebene nur als Hinweis, weil die Person zu dieser Zeit zugesagt hat (Testabend 01.01.2027)
+function zeitNach(e,key){if(!key)return;const z=bstZeit(key,e),L=A.filter(a=>a.bz===key&&isEinsatz(a)&&open(a)&&a.datum===e.d&&aufgEv(a)===e),neu=a=>key==='abbau'?[z[0],z[1]]:[z[0],a.bis];let n=0;const fest=[];
+ L.forEach(a=>{const w=neu(a);if(a.von===w[0]&&a.bis===w[1])return;if(a.p||a.ext){fest.push(a.t+' ('+(a.ext?exN(a.ext):pn(a.p))+', '+a.von+'–'+a.bis+')');return}a.von=w[0];a.bis=w[1];n++});
+ if(n||fest.length)toast((n?n+(n===1?' freier Einsatz ist':' freie Einsätze sind')+' an die neue Zeit angepasst.':'')+(fest.length?' Schon vergeben, bitte absprechen: '+fest.join(', ')+'.':''))}
 // Baustein GEMA oder KSK bei einem Termin, den es schon gab: Haken nachtragen (01.01.2027)
 function bstHaken(par,keys){const e=par.ev!=null&&E[par.ev],v=e&&e.cal==='va'?vaId(e):'',x=v&&VD[v];if(!x)return;
  if(keys.includes('M')&&!x.gema){const dd=dealVon(v);if(dd)vtFass(e,dd);x.gema=true;if(x.setlist==='nicht')x.setlist='offen'}if(keys.includes('Ü'))x.ksk=true}
@@ -19,7 +23,7 @@ function bstAdd(par,keys,weg,anz){bstHaken(par,keys);weg=weg||(()=>false);const 
   // Entdoppeln: {ohne:'K'} entfällt, wenn Baustein K mit angehakt ist; {mit:'E',t:…} wird dann zur gemeinsamen Aufgabe
   const rg=i[0]==='S'&&i[4];if(rg&&rg.ohne&&alle.includes(rg.ohne))return;const txt=rg&&rg.mit&&alle.includes(rg.mit)?rg.t:i[1];
   if(i[0]==='S'||i[0]==='A'){neu[ix]=T({ersteller:S.me,t:(i[0]==='A'?'Klären: ':'')+txt,b:i[2],parent:par.id,frist:fr(i[3]),bst:k});n++}
-  else if(i[0]==='E'){if(anz&&anz(k,ix)<1)return;const z=bstZeit(i[3],e);neu[ix]=T({ersteller:S.me,t:i[1],b:i[2],parent:par.id,art:i[4]||'Einsatz',fach:i[5]||'',datum:dd,von:z[0],bis:z[1],frist:dd,bst:k,notiz:'Uhrzeit ist ein Vorschlag. Bitte nach der Zeitleiste anpassen.'});n++}
+  else if(i[0]==='E'){if(anz&&anz(k,ix)<1)return;const z=bstZeit(i[3],e);neu[ix]=T({ersteller:S.me,t:i[1],b:i[2],parent:par.id,art:i[4]||'Einsatz',fach:i[5]||'',datum:dd,von:z[0],bis:z[1],frist:dd,bst:k,bz:i[3],notiz:'Uhrzeit ist ein Vorschlag. Bitte nach der Zeitleiste anpassen.'});n++}
   else if(i[0]==='P'){par.pack=par.pack||[];if(!par.pack.some(x=>x.t===i[1]))par.pack.push({t:i[1],ok:false})}});
   B0.i.forEach(i=>{const z=i[0]==='H'&&neu[i[2]];if(z)z.notiz=(z.notiz?z.notiz+' ':'')+'Tipp: '+i[1]});
   // Personalbedarf: mehrere Leute = mehrere gleiche Einsätze
@@ -27,7 +31,7 @@ function bstAdd(par,keys,weg,anz){bstHaken(par,keys);weg=weg||(()=>false);const 
  if(keys.includes('FT')&&par.b!=='ft')ftAnfrage(par,e,dd);par.bst=(par.bst||[]).concat(keys);logA(par,'Bausteine hinzugefügt: '+keys.map(k=>BAUST.find(x=>x.k===k).n).join(', '));return n}
 // Baustein „Foodtruck“: Anfrage an das Foodtruck-Team – Einsatz „angefragt“ + Aufgabe ohne Person im Bereich Foodtruck
 function ftAnfrage(par,e,dd){const ev={cal:'te',d:dd,von:(e&&e.von)||'18:00',bis:(e&&e.bis)||'22:00',t:'Foodtruck: '+par.t,o:(e&&e.o)||'',b:'ft',st:'angefragt',i:E.length,wer:S.me,anf:par.id,pub:!!(e&&e.cal==='va')};E.push(ev);
- const fr=dPlus(dd,-14),a=T({ersteller:S.me,t:'Foodtruck-Anfrage: '+par.t+' ('+fd(dd)+')',b:'ft',frist:fr<HEUTE?HEUTE:fr,notiz:'Angefragt von '+pn(S.me)+'. Bitte im Reiter „Foodtruck“ zusagen oder absagen.'});ev.anfA=a.id;logA(par,'Foodtruck angefragt')}
+ const fr=dPlus(dd,-14),a=T({ersteller:S.me,t:'Foodtruck-Anfrage: '+par.t+' ('+fd(dd)+')',b:'ft',frist:fr<HEUTE?HEUTE:fr,notiz:'Angefragt von '+pn(S.me)+'. Bitte zusagen oder absagen.'});ev.anfA=a.id;logA(par,'Foodtruck angefragt')}
 // Foodtruck-Anfrage: Kundschaft, Stellplatz, Strom und Wasser (Felder mit Oezkan abgestimmt 13.12.2026). Gespeichert einmal je Einsatz in FTK[v].anf,
 // gezeigt auf der Foodtruck-Seite und in den Teilaufgaben. Alle sehen das Feld (eintragen erst nach „Ich mach das“), den Kontakt der Kundschaft nur Foodtruck und Finanzen (canFt).
 const FTA_ZAHL={'':'– bitte wählen –',vor:'wir verkaufen vor Ort',pausch:'Pauschale vom Veranstalter',beides:'beides'},FTA_GRUND={'':'– bitte wählen –',fest:'fest (Asphalt, Pflaster)',wiese:'Wiese',schotter:'Schotter'},

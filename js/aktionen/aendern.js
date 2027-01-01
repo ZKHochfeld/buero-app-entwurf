@@ -73,12 +73,13 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
   if(d.dl==='vstat'&&el.value==='unterschrieben'&&vor!=='unterschrieben'&&vtLeer((VORL[(S.view==='vertrag'&&S.ev===ev.i&&S.vo)||vtStd(x)]||{}).t)){x.vstat=vor;toast('Der Vertragstext ist leer. Bitte zuerst die Vorlage ausfüllen, dann als unterschrieben eintragen.');render();return}
   // K4: Kein verschickter oder unterschriebener Vertrag ohne Nummer und Datum
   if(d.dl==='vstat'&&['verschickt','unterschrieben'].includes(x.vstat)&&!x.vnr){x.vnr=String(++vnr).padStart(5,'0');x.vdat=x.vdat||HEUTE}
+  const lu=d.dl==='vstat'&&['verschickt','unterschrieben'].includes(x.vstat)&&x.vstat!==vor?vtFehlt(ev,x):[],luT=lu.length?' Im Vertrag fehlt noch: '+lu.map(vtName).join(', ')+'.':'';if(luT&&x.vstat==='verschickt')toast('Als verschickt eingetragen.'+luT);
   if(d.dl==='vstat'&&x.vstat==='unterschrieben'&&vor!=='unterschrieben'){const f=vtSnap(ev,x),rb=rbVon(ev);let rt='';
    // K5: An den Raum erinnern. Der Knopf „fest buchen“ steht im Deal unter „Vertrag“
    if(rb&&['angefragt','optioniert'].includes(rb.st))rt=' '+rb.o+' ist noch nur vorgemerkt, bitte fest buchen.'
-   toast('Unterschrieben: Fassung '+f.nr+' ist eingefroren. Spätere Änderungen werden Fassung '+(f.nr+1)+'.'+rt)}
-  else if(d.dl!=='vstat'&&x.vstat==='unterschrieben'&&!fa&&vtAend(ev,x).length)toast('Der Vertrag ist schon unterschrieben (Fassung '+x.fass[x.fass.length-1].nr+'). Diese Änderung wird Fassung '+(x.fass[x.fass.length-1].nr+1)+': bitte neu unterschreiben lassen.');syncVD(ev);if(d.dl==='rdat'||d.dl==='zweg')gageAufg(ev);render()}
- else if(d.zl){dl(E[+d.ev]).zl[d.zl]=el.value;render()}
+   toast('Unterschrieben: Fassung '+f.nr+' ist eingefroren. Spätere Änderungen werden Fassung '+(f.nr+1)+'.'+rt+luT)}
+  else if(d.dl!=='vstat'&&x.vstat==='unterschrieben'&&!fa&&vtAend(ev,x).length)toast('Der Vertrag ist schon unterschrieben (Fassung '+x.fass[x.fass.length-1].nr+'). Diese Änderung wird Fassung '+(x.fass[x.fass.length-1].nr+1)+': bitte neu unterschreiben lassen.');syncVD(ev);if(d.dl==='rdat'||d.dl==='zweg')gageAufg(ev);if(d.dl==='einlass')zeitNach(ev,'kasse');if(d.dl==='ende')zeitNach(ev,'abbau');render()}
+ else if(d.zl){dl(E[+d.ev]).zl[d.zl]=el.value;zeitNach(E[+d.ev],{aufbau:'aufbau',soundcheck:'technik',abbau:'abbau'}[d.zl]);render()}
  else if(d.berhin){dl(E[+d.ev]).hin[d.berhin]=el.value;render()}
  else if(d.bm){S.bm=el.value;render()}
  else if(d.kbsel){S[d.kbsel]=el.value;render()}

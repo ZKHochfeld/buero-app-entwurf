@@ -19,7 +19,7 @@ function pbKlick(el){const w=el.parentElement,i=w.querySelector('input'),n=Math.
 const pbBaustein=x=>{const l=x.i.map((i,ix)=>({i,ix})).filter(y=>y.i[0]==='E');return l.length?'<div class="pb-anz">'+l.map(({i,ix})=>'<div class="pb-zeile"><span>'+esc(i[1])+': wie viele Leute?</span>'+pbStep('pb-'+x.k+'-'+ix,1,0,i[1])+'</div>').join('')+'</div>':''};
 // 0 = niemand nötig: Der Einsatz wird nicht angelegt, die übrigen Aufgaben des Bausteins schon (Özkan 28.12.2026)
 const pbAnzahl=f=>(k,ix)=>{const i=f.querySelector('input[name="pb-'+k+'-'+ix+'"]');return i?Math.max(0,Math.min(PB_MAX,+i.value||0)):1};
-function pbKlon(k){return T({ersteller:S.me,t:k.t,b:k.b,parent:k.parent,art:k.art,fach:k.fach,datum:k.datum,von:k.von,bis:k.bis,frist:k.frist,ks:k.ks,bst:k.bst,notiz:k.notiz})}
+function pbKlon(k){return T({ersteller:S.me,t:k.t,b:k.b,parent:k.parent,art:k.art,fach:k.fach,datum:k.datum,von:k.von,bis:k.bis,frist:k.frist,ks:k.ks,bst:k.bst,bz:k.bz,notiz:k.notiz})}
 // Einsätze, die schon im Ablauf stehen (z. B. Foodtruck: „Theke am Foodtruck“): Anzahl beim Anlegen
 const pbVlEins=v=>v?v.items.filter(i=>i.typ==='Einsatz'):[];
 const pbVorlage=v=>{const l=pbVlEins(v);return l.length?'<h3 style="margin:0 0 2px;font-size:.9375rem">Wie viele Leute braucht ihr?</h3>'+l.map((i,j)=>'<div class="pb-zeile"><span>'+esc(i.t)+'</span>'+pbStep('pb-vl-'+j,1,0,i.t)+'</div>').join(''):''};

@@ -11,7 +11,7 @@ function vdInit(){E.filter(e=>e.cal==='va').forEach(e=>VA_E[vaId(e)]=e);
   'Konzert: Latin Night':{gema:true,setlist:'offen',preis:'13',ksk:true,gtyp:'anteil',gage:'900',kuenstler:'Banda Ejemplo'},
   'Soli-Café':{gema:false,setlist:'nicht',preis:'0',ksk:false,gtyp:'ohne',kuenstler:''}};
  VERANST.filter(v=>!/laufender/.test(v)).forEach(v=>{if(VD[v])return;const k=Object.keys(seed).find(s=>vaT(v).indexOf(s)===0);VD[v]=Object.assign({gema:false,setlist:'offen',gaeste:'',preis:'',ksk:false,gtyp:'ohne',gage:'',kuenstler:''},k?seed[k]:{})})}
-function vaDatum(v){const e=VA_E[v];return e?e.d:''}
+function vaDatum(v){const e=VA_E[v]||E.find(x=>x.b==='ft'&&!x.weg&&vaId(x)===v);return e?e.d:''}
 // GEMA-Monatsliste: gewaehlter Monat (JJJJ-MM) und die Veranstaltungen genau dieses Monats, fuer Anzeige und CSV
 const gemaMon=()=>S.gm||HEUTE.slice(0,7),gemaMonName=m=>MONATE[+m.slice(5,7)-1]+' '+m.slice(0,4);
 // KSK-Jahresliste: massgeblich ist das Zahlungsdatum der Gage (gbez); fehlt es, zaehlt vorlaeufig das Veranstaltungsdatum (Entscheidung Oezkan 11.12.2026)
@@ -21,7 +21,7 @@ function kskListe(j){return VERANST.filter(v=>VD[v]&&VD[v].ksk&&kskDat(v).slice(
 function kskHon(j){return BEL.filter(b=>b.hon&&b.st==='geprüft').map(b=>({b,h:hvFind(b.hon.hv)})).filter(x=>x.h&&x.h.v.kuenst).map(({b,h})=>{const z=belZd(b),r=belRd(b);return {z,r,d:z||r,wer:pn(h.v.p),was:h.v.leist+' ('+fpKurz(h.k)+')',b:b.betrag}}).filter(x=>x.d.slice(0,4)===j).sort((p,q)=>p.d.localeCompare(q.d))}
 // Aufgabe „Setlist einreichen“ erledigt: der Stand bei GEMA zieht mit (Befund 33, 31.12.2026). Gibt die Rücknahme zurück
 // Frist 3 Wochen (31.12.2026): Tarif U-K verlangt 21 Arbeitstage ab dem Vortag; 3 Wochen sind immer rechtzeitig, auch für andere Abende (dort 6 Wochen)
-function setlFertig(a){const e=/Setlist.*(einreichen|bei der GEMA melden)/.test(a.t)&&a.fs==='erledigt'?aufgEv(a)||evTermin(a):null,x=e&&e.cal==='va'&&VD[vaId(e)];if(!x||!x.gema||x.setlist==='eingereicht')return ()=>{};const alt=x.setlist;x.setlist='eingereicht';slEin(x);return ()=>{if(x.setlist==='eingereicht'){x.setlist=alt;delete x.setlE}}}
+function setlFertig(a){const e=/Setlist.*(einreichen|bei der GEMA melden)/.test(a.t)&&a.fs==='erledigt'?aufgEv(a)||evTermin(a):null,x=e&&e.cal==='va'&&VD[vaId(e)];if(!x||!x.gema||x.setlist==='eingereicht')return ()=>{};if(x.setlist!=='da'&&!x.setl)return Object.assign(()=>{},{msg:' Die Setlist fehlt noch, bei der GEMA bleibt der Termin offen.'});const alt=x.setlist;x.setlist='eingereicht';slEin(x);return ()=>{if(x.setlist==='eingereicht'){x.setlist=alt;delete x.setlE}}}
 // Veranstaltung abgesagt? Dann keine Setlist, keine GEMA-Liste, keine offene Kasse (M14, 31.12.2026)
 function vaAbg(v){const L=E.filter(e=>(e.cal==='va'||e.b==='ft')&&vaId(e)===v);return L.length>0&&L.every(e=>e.st==='abgesagt')}
 function gemaListe(m){return VERANST.filter(v=>VD[v]&&VD[v].gema&&!vaAbg(v)&&vaDatum(v).slice(0,7)===m).sort((p,q)=>vaDatum(p).localeCompare(vaDatum(q)))}

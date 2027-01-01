@@ -69,4 +69,4 @@ function belLesen(){const x=S.bel,g=id=>document.getElementById(id);if(!x||!g('b
  x.n=g('bl-n').value;if(g('bl-gr'))x.kgr=g('bl-gr').value;x.betrag=g('bl-betrag').value;x.bez=g('bl-bez').value;if(g('bl-rd'))x.rdat=g('bl-rd').value;if(g('bl-em'))x.empf=g('bl-em').value;const f=g('bl-datei');if(f&&f.files&&f.files[0]){const fl=f.files[0];x.datei=fl.name;x.typ=fl.type;x.url=URL.createObjectURL(fl)}
  x.teile.forEach((t,j)=>{const w=g('bl-v-'+j).value;if(w.slice(0,3)==='va:'){t.va=w.slice(3);if(BEL_TOPF().includes(t.zweck)||!projTopfOk(t.zweck))t.zweck=''}else if(w.slice(0,3)==='zw:'){t.va=VA_OHNE();t.zweck=w.slice(3)}if(g('bl-b-'+j))t.b=g('bl-b-'+j).value});return x}
 function ekZurueck(e){if(e.quelle==='Inventar'){const x=INV.find(y=>y.n===e.n);if(x)x.m+=e.m;else INV.push({id:invId++,n:e.n,m:e.m,o:e.o||'noch festlegen',res:[]});return ' '+e.n+' ist wieder im Inventar.'}return ''}
-function vaVon(a){return a&&a.ev!=null?VERANST.find(v=>VA_E[v]&&VA_E[v].i===a.ev)||'':''}
+function vaVon(a){const e=a&&evTermin(a),v=e?vaId(e):'';return v&&VERANST.includes(v)?v:''}
