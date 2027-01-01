@@ -51,6 +51,9 @@
   .cols{gap:10px}
   .list li{padding:8px 0}
   .hbs{display:inline-flex;flex-direction:row;white-space:nowrap;align-items:center;gap:6px;margin-top:10px;padding:7px 12px;font-size:.8125rem;color:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:999px;cursor:pointer;min-height:44px;box-sizing:border-box}
+  /* „Infos“: Kästchen nur unsichtbar, damit es mit Tab erreichbar bleibt; der Rahmen zeigt, wo man ist */
+  .hbox{position:relative}.hbt{display:block;position:absolute;width:1px;height:1px;margin:14px 0 0 12px;opacity:0}
+  .hbt:focus-visible ~ .hbs{outline:3px solid var(--hi);outline-offset:2px;box-shadow:0 0 0 2px var(--fg)}
   .hbs::after{content:'▸';font-size:.6875rem;opacity:.7}
   .hbt:checked ~ .hbs::after{content:'▾'}
   .hbc{display:none}
