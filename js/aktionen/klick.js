@@ -142,8 +142,9 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='naschreib')go('nachrichten',{form:'naschreiben'});
  else if(act==='na'){const n=NA.find(x=>x.id===+d.id);if(!n)return;if(naFuer(n)){(n.ges=n.ges||{})[S.me]=1;if(!n.best&&!n.gel[S.me])n.gel[S.me]=HEUTE}
   S.naVon=el.closest('.pop-h')?{v:'nachrichten'}:{v:S.view,b:S.b,a:S.a,ev:S.ev};go('nachricht',{na:n.id})}
- else if(act==='nagel'){const n=NA.find(x=>x.id===+d.id);n.gel[S.me]=HEUTE;(n.ges=n.ges||{})[S.me]=1;toast('Danke! Du hast bestätigt, dass du „'+n.t+'“ gelesen hast.');render()}
- else if(act==='nadatei')toast('Im Klick-Entwurf gibt es die Datei nicht. In der echten App öffnet sie sich hier.');
+ else if(act==='nagel'){const n=NA.find(x=>x.id===+d.id);if(n.datei&&!(n.dat||{})[S.me]){toast('Bitte erst die Datei öffnen.');return}
+  n.gel[S.me]=HEUTE;(n.ges=n.ges||{})[S.me]=1;toast('Danke! Du hast bestätigt, dass du „'+n.t+'“ gelesen hast.');render()}
+ else if(act==='nadatei'){const n=NA.find(x=>x.id===+d.id);if(n)(n.dat=n.dat||{})[S.me]=1;toast('Im Klick-Entwurf gibt es die Datei nicht. In der echten App öffnet sie sich hier.')}
  else if(act==='neu')go('neu',{b:d.b||null,vorlage:d.v?+d.v:null});
  else if(act==='join'){const b=bb(d.b);if(b.id==='fi'&&!frag('Finanzen ist sensibel: Aktive Mitglieder '+(regel('adm')?'erhalten automatisch Adminrechte und ':'')+'sehen Finanzdaten. Beitritt wirklich anfragen?'))return;
   const r=d.r||'zuständig';for(let i=M.length-1;i>=0;i--){if(M[i].b===b.id&&M[i].p===S.me&&M[i].status==='gefragt')M.splice(i,1)}

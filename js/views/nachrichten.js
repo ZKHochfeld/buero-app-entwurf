@@ -32,7 +32,7 @@ function vNachricht(){const n=NA.find(x=>x.id===S.na),cr='<div class="crumb">'+v
  const e=naEmpf(n),ja=e.filter(x=>n.gel[x]),nein=e.filter(x=>!n.gel[x]);
  let h='<div class="wrap">'+cr+'<h1>'+esc(n.t)+'</h1><p class="sub">Von '+esc(pn(n.von))+' an '+esc(naAnTxt(n))+', '+fd(n.am)+n.am.slice(0,4)+(n.best?' · <span class="chip warn">lesen und bestätigen'+(n.frist?' bis '+fd(n.frist):'')+'</span>':'')+'</p>';
  h+='<section class="panel" style="white-space:pre-line">'+esc(n.text)+'</section>';
- if(n.datei)h+='<p><button data-act="nadatei">📎 '+esc(n.datei)+'</button></p>';
+ if(n.datei)h+='<p><button data-act="nadatei" data-id="'+n.id+'">📎 '+esc(n.datei)+'</button></p>';
  if(n.best&&naFuer(n))h+=n.gel[S.me]?'<p class="ok">✓ Du hast am '+fd(n.gel[S.me])+' bestätigt, dass du es gelesen hast.</p>':'<p><button class="primary" data-act="nagel" data-id="'+n.id+'">Gelesen</button></p>';
  if(n.von===S.me)h+='<section class="panel"><h2 style="margin-top:0">'+(n.best?'Wer hat bestätigt?':'Wer hat es geöffnet?')+'</h2>'+
   '<p><strong>'+(n.best?'Gelesen':'Geöffnet')+' ('+ja.length+'):</strong> '+(ja.length?ja.map(x=>esc(pn(x))+' <span class="muted">'+fd(n.gel[x])+'</span>').join(', '):'noch niemand')+'</p>'+
