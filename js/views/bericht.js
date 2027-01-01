@@ -58,7 +58,7 @@ function vBericht(){const bt=S.bt;
    (tech.length?'<h2>Technik-Einsätze</h2><ul>'+tech.map(a=>'<li>'+esc(a.von)+'–'+esc(a.bis)+': '+esc(a.t.replace(/^.*?: /,''))+' ('+(a.ext?esc(exN(a.ext)):a.p?esc(pn(a.p)):'noch offen')+')</li>').join('')+'</ul>':'')}
  else if(bt==='info'){h+='<h2>Ablauf</h2>'+zlTab(zeitleiste(e,d,false))+
    '<h2>Eintritt</h2><p>Abendkasse '+(+d.preis?eur(+d.preis):'frei')+(+d.erm?', ermäßigt '+eur(+d.erm):'')+(d.vvk?', Vorverkauf '+eur(+d.vvkPreis||0):'')+'</p>'+
-   '<h2>Für euch</h2><p>Übernachtung: '+esc(UNTERK[d.unterk])+(d.unterk!=='keine'&&d.unterkBem?' ('+esc(d.unterkBem)+')':'')+'<br>Catering: '+esc(CATB[d.cat])+'</p>'+
+   '<h2>Für euch</h2><p>Übernachtung: '+esc(UNTERK[d.unterk])+(d.unterk!=='keine'&&d.unterkBem?' ('+esc(d.unterkBem)+')':'')+'<br>Catering: '+esc(CATB[d.cat])+(d.cat==='wir'&&d.essen?', '+esc(d.essen):'')+'</p>'+
    (x.gema?'<h2>GEMA</h2><p>Wir melden die Veranstaltung bei der GEMA an. Bitte schickt uns spätestens 7 Tage nach dem Auftritt eure vollständige Setlist (Vorlage bekommt ihr von uns).</p>':'')+
    (d.vereinb?'<h2>Vereinbarungen</h2><p>'+esc(d.vereinb)+'</p>':'')+(d.vnr?'<p class="k">Vertrag Nr. '+esc(d.vnr)+' ('+VSTAT[d.vstat]+')</p>':'')}
  else{const s=salden(e),k=KASSE[v],off=evAufg(e).filter(open);
