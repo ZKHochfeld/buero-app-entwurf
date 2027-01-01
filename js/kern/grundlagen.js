@@ -143,6 +143,8 @@ const bb=id=>B.find(x=>x.id===id)||modFinde('B',id);
 const open=a=>a.fs!=='erledigt'&&a.fs!=='abgesagt';
 const over=a=>open(a)&&a.frist&&a.frist<HEUTE;
 const isMem=(b,p)=>M.some(m=>m.b===b&&m.p===p&&m.status==='aktiv');
+// Bereiche für Kacheln und Auswahllisten, ohne archivierte (01.01.2027)
+const bDa=()=>B.filter(b=>!b.archiviert);
 // Sensible Bereiche: Mitglieder und eingetragene Admins (Özkan 23.12.2026). Bewusst ADMINS statt isAdm, sonst sähe jedes Finanzen-Mitglied auch Personal.
 const canSee=b=>!modAus(b)&&(!bb(b).s||darfIn(b));
 // Rechte in einem Bereich: Mitglieder und eingetragene Admins, damit Admins überall helfen können (Özkan 23.12.2026).
@@ -211,7 +213,8 @@ function fzZeige(host,btn,t){const el=$('#toast');el.hidden=true;clearTimeout(to
 document.addEventListener('submit',fzStart,true);document.addEventListener('click',fzStart,true);
 // „Meine letzten Aktionen“: Rückgängig ohne Zeitlimit (Özkan 05.12.2026), je Person die letzten 10.
 // merke(Text, wie rückgängig, Zustand): Zustand zeigt beim Rückgängigmachen, ob inzwischen jemand etwas geändert hat.
-const HIST=[],WEGH=[];let hid=1;
+const HIST=[],WEGH=[],VNEIN=[]; // VNEIN: abgelehnte Vertretungen, Hinweis an die Person, die gefragt hat (01.01.2027)
+let hid=1;
 // M02, CL-002 (23.12.2026): Rückgängig nimmt nur die eigenen Einträge zurück, nie ganze Listen. Sonst verschwindet, was andere danach eingetragen haben.
 const ausListe=(L,...xs)=>xs.forEach(x=>{const i=L.indexOf(x);if(i>=0)L.splice(i,1)});
 // Buchungen in FIN und Kassenbuch nimmt „Rückgängig“ nie heraus, sondern bucht sie gegen: finZurueck/finWieder in fassungen.js (Punkt 10, 27.12.2026)
@@ -352,6 +355,7 @@ function hinweise(){const me=S.me,h=[];
   if(a.rider&&!a.rider.ok&&isMem(a.b,me))h.push({a,t:'Neuer Tech-Rider eingegangen: '+a.t});
  });
  WEGH.forEach(x=>{const a=x.p===me&&A.find(y=>y.id===x.par);if(a)h.push({a,t:pn(x.von)+' hat deine Teilaufgabe entfernt: '+x.t})});
+ VNEIN.forEach(x=>{if(x.an===me)h.push({a:{id:'vn'+x.b+x.p},t:pn(x.p)+' kann die Vertretung für '+bb(x.b).name+' nicht übernehmen. Bitte jemand anderen fragen',z:x.am,ziel:{v:'bereich',b:x.b,tab:'leute'}})});
  // Stundenzettel: Personal bekommt neue Zettel, die Person die Antwort von Personal
  Object.keys(ZETTEL).forEach(key=>{const z=ZETTEL[key],a=z.zeilen[0]&&z.zeilen[0].a,mn=zTitel(z);if(!a)return;
   if(z.st==='eingereicht'&&isMem('pe',me))h.push({a,t:(z.p===me?'Dein Stundenzettel wartet auf Bestätigung: ':'Neuer Stundenzettel: '+pn(z.p)+', ')+mn,ziel:{v:'bereich',b:'pe',tab:'stz'}});

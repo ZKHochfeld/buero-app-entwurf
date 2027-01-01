@@ -3,6 +3,8 @@
 const resFremd=r=>!regel('leih')&&zg()==='projekt'&&r.p!==S.me&&!(r.rb!=null&&E[r.rb]&&E[r.rb].wer===S.me)&&!(VA_NR[r.z]&&projVaOk(r.z))&&!A.some(a=>ownTask(a)&&a.t===r.z),
  leihFremd=v=>!regel('leih')&&zg()==='projekt'&&v.von!==S.me,
  resName=r=>resFremd(r)?'vergeben':vaT(r.z);
+// Frei ist nur, was weder reserviert noch verliehen ist (01.01.2027). „verliehen bis“ steht schon beim Namen
+function invFreiTxt(x){const r=vlRaus(x),f=vlFrei(x);return x.res.length||!f?'':'<span class="muted">'+(r?f+' ':'')+'frei</span>'}
 function vInventar(){const fin=darfIn('fi'),PR=zg()==='projekt',D=invAusDarf();let h='<div class="wrap"><h1>Inventar und Verleih</h1>'+(PR?'<p class="sub">Wie alle Honorarkräfte: ansehen, reservieren, ausleihen, Kaputtes melden.</p>':'')+'<p class="sub">Was wir haben, wo es steht und wann es gebraucht wird. Wer etwas reserviert, sieht sofort, ob es an dem Tag schon weg ist.</p>';
  // Inventar Phase 1 (11.12.2026): Scannen, Etiketten, Foto und Speicherstand; der Teil steht in js/views/inventar-verleih.js
  if(typeof invKopfHtml==='function')h+=invKopfHtml(PR);
@@ -18,11 +20,11 @@ function vInventar(){const fin=darfIn('fi'),PR=zg()==='projekt',D=invAusDarf();l
   mitZ=liste.some(x=>zust(x));
  h+='<section class="panel">';
  const lst=L=>'<ul class="inv-list">'+L.map(x=>'<li class="inv-item" data-sk="inv'+x.id+'"><div class="inv-name">'+nm(x)+' <span class="chip mini">'+esc(x.k||'–')+'</span></div>'+meld(x)+
-   '<div class="inv-zeile">'+menge(x)+(fin&&PREIS[x.id]!=null?' · <span class="muted">'+eur(PREIS[x.id])+' je Stück</span>':'')+(zust(x)?' '+zust(x):'')+(x.res.length||x.st==='reparatur'?'':' · <span class="muted">frei</span>')+'</div>'+
+   '<div class="inv-zeile">'+menge(x)+(fin&&PREIS[x.id]!=null?' · <span class="muted">'+eur(PREIS[x.id])+' je Stück</span>':'')+(zust(x)?' '+zust(x):'')+(invFreiTxt(x)?' · '+invFreiTxt(x):'')+'</div>'+
    (x.res.length?'<div class="inv-res">'+resL(x)+'</div>':'')+wahl(x)+form(x)+'</li>').join('')+'</ul>';
  const sp=4+(fin?1:0)+(mitZ?1:0);
  const tab=L=>'<div class="scroll"><table class="inv-tab"><thead><tr><th style="width:27%">Gegenstand</th><th style="width:22%">Anzahl · Standort</th>'+(fin?'<th>Preis je Stück<br><span style="text-transform:none;letter-spacing:0">nur Finanzen</span></th>':'')+(mitZ?'<th>Prüfung / Zustand</th>':'')+'<th>Reserviert oder verliehen</th><th><span class="sr-only">Melden</span></th></tr></thead><tbody>'+
-  L.map(x=>'<tr data-sk="inv'+x.id+'"><td>'+nm(x)+'<br><span class="chip mini">'+esc(x.k||'–')+'</span></td><td>'+menge(x)+'</td>'+(fin?'<td>'+(PREIS[x.id]!=null?eur(PREIS[x.id]):'–')+'</td>':'')+(mitZ?'<td>'+zust(x)+'</td>':'')+'<td>'+(x.res.length?resL(x):'<span class="muted">frei</span>')+'</td><td class="inv-akt">'+meld(x)+'</td></tr>'+
+  L.map(x=>'<tr data-sk="inv'+x.id+'"><td>'+nm(x)+'<br><span class="chip mini">'+esc(x.k||'–')+'</span></td><td>'+menge(x)+'</td>'+(fin?'<td>'+(PREIS[x.id]!=null?eur(PREIS[x.id]):'–')+'</td>':'')+(mitZ?'<td>'+zust(x)+'</td>':'')+'<td>'+(x.res.length?resL(x):invFreiTxt(x)||'–')+'</td><td class="inv-akt">'+meld(x)+'</td></tr>'+
    (wahl(x)||form(x)?'<tr class="inv-extra"><td colspan="'+sp+'">'+wahl(x)+form(x)+'</td></tr>':'')).join('')+'</tbody></table></div>';
  // Inventar in Gruppen zum Aufklappen (Wunsch Team 07.12.2026). Kopfzeile nennt Anzahl und Warnungen; Finanzen: alles offen
  const ohneGr=x=>!IGR.some(([,ks])=>ks.includes(x.k)),auf=S.invAuf||{};

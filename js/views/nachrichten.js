@@ -9,7 +9,7 @@ function naFormHtml(){const pers=P.filter(x=>x.id!==S.me);
    '<label class="na-knopf"><input type="radio" name="na-art" value="alle" id="na-alle" class="sr-only">Alle</label>'+
    '<label class="na-knopf"><input type="radio" name="na-art" value="b" class="sr-only">Bereiche</label>'+
    '<label class="na-knopf"><input type="radio" name="na-art" value="p" class="sr-only">Personen</label></div>'+
-  '<div class="na-liste na-liste-b" role="group" aria-label="Bereiche"><p class="muted na-tipp">Geht an alle, die dort mitmachen. Bei Bar und Gastronomie auch an die Thekenkräfte.</p>'+B.map(b=>'<label class="na-knopf"><input type="checkbox" name="na-b" value="'+b.id+'" class="sr-only">'+esc(b.name)+'</label>').join('')+'</div>'+
+  '<div class="na-liste na-liste-b" role="group" aria-label="Bereiche"><p class="muted na-tipp">Geht an alle, die dort mitmachen. Bei Bar und Gastronomie auch an die Thekenkräfte.</p>'+bDa().map(b=>'<label class="na-knopf"><input type="checkbox" name="na-b" value="'+b.id+'" class="sr-only">'+esc(b.name)+'</label>').join('')+'</div>'+
   '<div class="na-liste na-liste-p" role="group" aria-label="Personen">'+pers.map(x=>'<label class="na-knopf"><input type="checkbox" name="na-p" value="'+x.id+'" class="sr-only">'+esc(x.name)+'</label>').join('')+'</div>'+
   '<p class="na-geht muted" aria-live="polite">Noch niemand ausgewählt.</p></fieldset>'+
   '<label>Betreff<input id="na-t" required placeholder="z. B. Neue Hygieneregeln an der Theke"></label>'+

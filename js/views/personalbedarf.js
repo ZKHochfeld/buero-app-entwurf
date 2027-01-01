@@ -19,6 +19,8 @@ function pbKlick(el){const w=el.parentElement,i=w.querySelector('input'),n=Math.
 const pbBaustein=x=>{const l=x.i.map((i,ix)=>({i,ix})).filter(y=>y.i[0]==='E');return l.length?'<div class="pb-anz">'+l.map(({i,ix})=>'<div class="pb-zeile"><span>'+esc(i[1])+': wie viele Leute?</span>'+pbStep('pb-'+x.k+'-'+ix,1,0,i[1])+'</div>').join('')+'</div>':''};
 // 0 = niemand nötig: Der Einsatz wird nicht angelegt, die übrigen Aufgaben des Bausteins schon (Özkan 28.12.2026)
 const pbAnzahl=f=>(k,ix)=>{const i=f.querySelector('input[name="pb-'+k+'-'+ix+'"]');return i?Math.max(0,Math.min(PB_MAX,+i.value||0)):1};
+// Zusätzliche Plätze verteilen sich auf die Schichten: immer die mit den wenigsten Plätzen zuerst (01.01.2027)
+function pbSchicht(l){const z=k=>l.filter(y=>y.von===k.von&&y.bis===k.bis).length;return l.reduce((a,b)=>z(b)<z(a)?b:a)}
 function pbKlon(k){return T({ersteller:S.me,t:k.t,b:k.b,parent:k.parent,art:k.art,fach:k.fach,datum:k.datum,von:k.von,bis:k.bis,frist:k.frist,ks:k.ks,bst:k.bst,bz:k.bz,notiz:k.notiz})}
 // Einsätze, die schon im Ablauf stehen (z. B. Foodtruck: „Theke am Foodtruck“): Anzahl beim Anlegen
 const pbVlEins=v=>v?v.items.filter(i=>i.typ==='Einsatz'):[];
@@ -61,7 +63,7 @@ function pbSubmit(f){let par=pbVonForm(f.dataset);if(!par||!pbDarf(par))return;c
  vorg.forEach(([t,n])=>{const k=T({ersteller:S.me,t,b:par.b,parent:par.id,art:'Einsatz',datum:dat,von:e.von||'18:00',bis:e.bis||'22:00',frist:dat,notiz:'Uhrzeit ist die Zeit der Veranstaltung. Bitte nach der Zeitleiste anpassen.'});dazu.push(k);for(let j=1;j<n;j++)dazu.push(pbKlon(k));text.push(t+': '+n)});
  for(let i=0,inp;(inp=f.querySelector('[name="pbk-'+i+'"]'));i++){const x=g.find(y=>y.key===inp.value),n=Math.max(0,Math.min(PB_MAX,+w('pbn-'+i)||0));if(!x||n===x.soll)continue;
   text.push(x.n+' '+x.soll+' → '+n);
-  for(let j=x.l.length;j<n;j++)dazu.push(pbKlon(x.l[0]));
+  {const da=x.l.slice();while(da.length<n){const k=pbKlon(pbSchicht(da));da.push(k);dazu.push(k)}}
   // zu viel: nur freie Plätze streichen, die zuletzt angelegten zuerst
   const los=x.frei.slice().reverse().slice(0,Math.max(0,x.l.length-n));weg.push(...los);
   if(x.l.length-los.length>n)bed[x.key]=n;else delete bed[x.key]}

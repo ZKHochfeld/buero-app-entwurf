@@ -35,7 +35,8 @@ function bhFeld(a){const e=afEv(a),vs=/Versammlung/.test(a.t),o=a.bh||{},w=(f,d)
 const afPar=a=>a.parent?A.find(x=>x.id===a.parent):null;
 const afVa=(a,e)=>e&&e.cal==='va'?vaId(e):(VERANST.find(v=>a.t.indexOf(vaT(v).replace(/ \(.*\)$/,''))===0)||'');
 // Aufgabe „Einsätze im <Monat> abstimmen“ (Özkan 20.12.2026, war eine Sackgasse): alle Einsätze des Monats in der Aufgabe, offene zuerst
-function einsMonHtml(a){const mi=MONATE.findIndex(m=>a.t.includes(' '+m));if(mi<0)return '';const y=+HEUTE.slice(0,4)+(mi<+HEUTE.slice(5,7)-1?1:0),ym=y+'-'+String(mi+1).padStart(2,'0'),mn=MONATE[mi]+' '+y;
+function einsMonHtml(a){const mi=MONATE.findIndex(m=>a.t.includes(' '+m));if(mi<0)return '';const f=a.frist||HEUTE,ab=mi-(+f.slice(5,7)-1),y=+f.slice(0,4)+(ab<-5?1:ab>6?-1:0), // der Monat, der am nächsten an der Frist liegt (01.01.2027)
+  ym=y+'-'+String(mi+1).padStart(2,'0'),mn=MONATE[mi]+' '+y;
  const es=A.filter(x=>isEinsatz(x)&&x.fs!=='abgesagt'&&x.datum.startsWith(ym)).sort((p,q)=>(p.datum+p.von).localeCompare(q.datum+q.von));
  if(!es.length)return '<section class="panel"><h3>Einsätze im '+mn+'</h3><p class="muted" style="margin:0">Im '+mn+' sind noch keine Einsätze eingetragen.</p></section>';
  const frei=es.filter(x=>open(x)&&((!x.p&&!x.ext)||x.z==='abgesagt')),anf=es.filter(x=>open(x)&&x.p&&x.z==='angefragt'),bes=es.filter(x=>!frei.includes(x)&&!anf.includes(x));

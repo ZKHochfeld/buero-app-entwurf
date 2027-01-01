@@ -59,7 +59,7 @@ function invKopfHtml(PR){
   '<p style="margin:0 0 4px"><strong>'+x.m+'</strong> Stück · '+esc(x.o||'Standort offen')+'</p><p style="margin:0 0 4px">Zustand: '+esc(x.zustand||'offen')+(x.st==='reparatur'?' · <span class="chip crit">in Reparatur</span>':'')+'</p>'+
   (x.code?'<p class="muted" style="margin:0 0 4px">Code: '+esc(x.code)+'</p>':'')+
   (vlRaus(x)?'<p style="margin:0 0 4px">Verliehen: '+vlOffen().filter(v=>v.posten.some(p=>p.aid===x.assetId&&!p.zurueck)).map(v=>(leihFremd(v)?'vergeben':esc(v.an))+' bis '+fd(v.bis)).join(', ')+'</p>':'')+
-  (x.res&&x.res.length?'<p style="margin:0 0 4px">Reserviert: '+x.res.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(r=>fd(r.d)+' '+esc(resName(r))).join(', ')+'</p>':'<p class="muted" style="margin:0 0 4px">Zurzeit frei.</p>')+
+  (x.res&&x.res.length?'<p style="margin:0 0 4px">Reserviert: '+x.res.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(r=>fd(r.d)+' '+esc(resName(r))).join(', ')+'</p>':vlRaus(x)||x.st==='reparatur'?'':'<p class="muted" style="margin:0 0 4px">Zurzeit frei.</p>')+
   '<div class="row" style="margin-top:10px"><label class="btn iv-datei">'+(x.fotoKlein?'Neues Foto':'Foto aufnehmen')+'<input type="file" accept="image/*" capture="environment" data-iinput="foto" data-x="'+x.id+'" class="sr-only"></label>'+
   (PR?'':(x.st!=='reparatur'?'<button type="button" class="primary" data-iact="vlgeben" data-x="'+x.id+'">Verleihen</button>':'')+'<button type="button" data-iact="etikett1" data-x="'+x.id+'">Etikett drucken</button>')+'<button type="button" data-iact="zu">Schließen</button></div></div>'+
   '<div class="iv-qr" title="QR-Code dieses Gegenstands">'+ivQr(ivCodeText(x),x.assetId)+'<span class="muted">'+esc(x.assetId)+'</span></div></div></section>';
@@ -337,7 +337,7 @@ function vlErgText(v){const zur=v.posten.filter(p=>p.zurueck),offen=v.posten.fil
   tag=zur.map(p=>p.rueckAm).sort().pop()||HEUTE;
  let t='Hallo '+v.an+',\n\nwir bestätigen, dass du am '+vlDatum(tag)+' Folgendes zurückgegeben hast (Verleih '+v.nr+'):\n'+zur.filter(p=>p.zZur!=='fehlt').map(p=>'- '+(p.m>1?p.m+' × ':'')+p.n+(p.zZur&&p.zZur!=='in Ordnung'?' ('+p.zZur+')':'')).join('\n');
  if(probl.length)t+='\n\nDabei ist uns aufgefallen:\n'+probl.map(p=>'- '+(p.m>1?p.m+' × ':'')+p.n+': '+p.zZur).join('\n')+'\nWir melden uns dazu bei dir.';
- if(offen.length)t+='\n\nNoch nicht zurück:\n'+offen.map(p=>'- '+(p.m>1?p.m+' × ':'')+p.n).join('\n')+'\nBitte bring das bis '+vlDatum(v.bis)+' vorbei.';
+ if(offen.length)t+='\n\nNoch nicht zurück:\n'+offen.map(p=>'- '+(p.m>1?p.m+' × ':'')+p.n).join('\n')+(v.bis<HEUTE?'\nDie Leihfrist ist seit dem '+vlDatum(v.bis)+' vorbei. Bitte bring das möglichst bald vorbei.':'\nBitte bring das bis '+vlDatum(v.bis)+' vorbei.');
  if(+v.gebuehr>0)t+='\n\nDie Gebühr von '+eur(+v.gebuehr)+(v.rechnung&&v.rechnung.bezahlt?' ist bezahlt.':' ist noch offen'+(v.rechnung?' (Rechnung '+v.rechnung.nr+')':'')+'.');
  return t+'\n\nDanke, dass du die Sachen zurückgebracht hast!\n\nViele Grüße\n'+pn(S.me)+'\n'+VEREIN.name.replace(/ \(SGDV\)$/,'')}
 
