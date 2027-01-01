@@ -19,7 +19,7 @@ document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.datase
 document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.dealauf;if(g!==undefined)(S.dealAuf=S.dealAuf||{})[g]=e.target.open},true);
 document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.finauf;if(g!==undefined)(S.finAuf=S.finAuf||{})[g]=e.target.open},true);
 document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.invauf;if(g!==undefined)(S.invAuf=S.invAuf||{})[g]=e.target.open},true);
-document.getElementById('frag').addEventListener('cancel',e=>{e.preventDefault();fragZu(false)});
+document.getElementById('frag').addEventListener('cancel',e=>{e.preventDefault();fragZu(null)});
 // Aufgeklapptes Menü (Mehr, Nachrichten, Namens-Menü): Klick daneben schließt es. Der Klick selbst wirkt weiter (z. B. ein Knopf auf der Seite).
 document.addEventListener('click',e=>{if(!(S.mehr||S.bell||S.ichMenu))return;if(e.target.closest('.pop-mehr,.pop-mehr-pc,.pop-h,.pop-ich,[data-act="mehr"],[data-act="bell"],[data-act="ichmenu"]'))return;
  S.mehr=false;S.bell=false;S.ichMenu=false;document.querySelectorAll('.pop-mehr,.pop-mehr-pc,.pop-h,.pop-ich').forEach(x=>x.remove());

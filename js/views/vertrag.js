@@ -100,6 +100,12 @@ function vtFeld(d){const e=E[+d.ev];if(!e||!canDeal(e))return;
  const k=VT_FELD[d.p],q=()=>k&&document.querySelector('[data-dl="'+k+'"][data-ev="'+e.i+'"]');if(!q())go('deal',{ev:e.i});
  setTimeout(()=>{const f=q();if(!f){toast('„'+d.p+'“ hat hier kein eigenes Feld. Bitte beim Termin oder in der Vertragsvorlage nachsehen.');return}
   for(let x=f.closest('details');x;x=x.parentElement.closest('details'))x.open=true;f.scrollIntoView({block:'center'});f.focus({preventScroll:true})},60)}
+// Vor „unterschrieben“: Was fehlt noch im Vertrag? Nummer und Datum vergibt die App beim Eintragen selbst (01.01.2027)
+const vtOffen=(e,d)=>vtFehlt(e,Object.assign({},d,{vnr:d.vnr||'neu',vdat:d.vdat||HEUTE}));
+let vtTrotz=false;
+function vtFrage(e,L){const adm=isAdm(S.me),feld=p=>VT_VER[p]?adm:!!VT_FELD[p]&&!!document.querySelector('[data-dl="'+VT_FELD[p]+'"][data-ev="'+e.i+'"]'),V=L.filter(p=>VT_VER[p]);
+ fragWahl(('Im Vertrag fehlt noch: '+L.map(vtName).join(', ')+'.').replace('?.','?')+(V.length&&!adm?' Ein Admin trägt unter „Einstellungen“ ein: '+V.map(p=>'„'+vtName(p)+'“').join(', ')+'.':'')+' Mit „unterschrieben“ wird diese Fassung eingefroren. Was du danach ergänzt, wird eine neue Fassung.','Angaben ergänzen','Trotzdem eintragen',
+  ()=>vtFeld({ev:e.i,p:L.find(feld)||L[0]}),()=>{const s=document.querySelector('[data-dl="vstat"][data-ev="'+e.i+'"]');if(!s)return;s.value='unterschrieben';vtTrotz=true;try{s.dispatchEvent(new Event('change',{bubbles:true}))}finally{vtTrotz=false}})}
 function dGliedern(h,e,d){const f=vtFehlt(e,d),st=S.dealAuf||{},fi=darfIn('fi');
  return h.replace(/<section class="panel"><h3>([^<]*)(.*?)<\/h3>([\s\S]*?)<\/section>/g,(all,t,rest,body)=>{t=t.trim();const L=f.filter(p=>(DSEK[t]||[]).includes(p)||(VT_FELD[p]&&body.includes('data-dl="'+VT_FELD[p]+'"')));if(D_OFFEN.includes(t))return L.length?'<section class="panel"><h3>'+t+' '+rest+vtFehltHtml(L)+'</h3>'+vtMark(body,L)+'</section>':all;
   const key=e.i+'|'+t,n=L.length,auf=st[key]!==undefined?st[key]:fi||n>0,info=dSekInfo(t,body);

@@ -41,7 +41,10 @@ const GRUND=new Map();function fragGrund(msg){return frag(msg,true)?GRUND.get(ms
 function frag(msg,grund){if(JA.has(msg))return true;if(fragOffen)return false;
  fragOffen={msg,grund:!!grund,ds:fragQuelle,form:fragQuelle?null:fragForm};document.getElementById('frag-g').hidden=!grund;document.getElementById('frag-gt').value='';document.getElementById('frag-gf').textContent='';const dlg=document.getElementById('frag');document.getElementById('frag-t').textContent=msg;
  dlg.showModal();(grund?document.getElementById('frag-gt'):dlg.querySelector('[data-act="fragnein"]')).focus();return false}
-function fragZu(ok){const f=fragOffen,dlg=document.getElementById('frag');if(ok&&f&&f.grund){const g=document.getElementById('frag-gt'),t=g.value.trim();if(t.length<5){document.getElementById('frag-gf').textContent='Bitte kurz schreiben, warum.';g.focus();return}GRUND.set(f.msg,t)}fragOffen=null;if(dlg.open)dlg.close();if(!ok||!f)return;JA.add(f.msg);
+// Zwei Wege statt „Ja“ und „Abbrechen“ (z. B. Vertrag mit fehlenden Angaben, 01.01.2027). Escape ändert nichts.
+function fragWahl(msg,ja,nein,f,g){if(fragOffen)return;frag(msg);if(!fragOffen)return;Object.assign(fragOffen,{wahl:[f,g]});fragKnopf(ja,nein);document.querySelector('#frag [data-act="fragja"]').focus()}
+function fragKnopf(ja,nein){document.querySelector('#frag [data-act="fragja"]').textContent=ja;document.querySelector('#frag [data-act="fragnein"]').textContent=nein}
+function fragZu(ok){const f=fragOffen,dlg=document.getElementById('frag');if(f&&f.wahl){fragOffen=null;fragKnopf('Ja','Abbrechen');if(dlg.open)dlg.close();if(ok!=null)f.wahl[ok?0:1]();return}if(ok&&f&&f.grund){const g=document.getElementById('frag-gt'),t=g.value.trim();if(t.length<5){document.getElementById('frag-gf').textContent='Bitte kurz schreiben, warum.';g.focus();return}GRUND.set(f.msg,t)}fragOffen=null;if(dlg.open)dlg.close();if(!ok||!f)return;JA.add(f.msg);
  if(f.form){if(f.form.isConnected)f.form.requestSubmit();return}if(!f.ds){toast('Bitte noch einmal klicken.');return}
  const b=document.createElement('button');b.type='button';b.hidden=true;Object.assign(b.dataset,f.ds);document.body.appendChild(b);
  fragNochmal=true;try{b.click()}finally{fragNochmal=false;b.remove()}}

@@ -209,7 +209,10 @@ function fzZeige(host,btn,t){const el=$('#toast');el.hidden=true;clearTimeout(to
  // Feld markieren, dessen Beschriftung in der Meldung vorkommt; leere Felder zuerst
  const tl=t.toLowerCase(),F=[...host.querySelectorAll('label')].map(l=>{const f=l.querySelector('input:not([type=checkbox]):not([type=radio]),select,textarea'),n=(l.firstChild&&l.firstChild.nodeType===3?l.firstChild.textContent:'').replace(/\(.*?\)|[?:]/g,'').trim().toLowerCase();return f&&n.length>3&&tl.includes(n)?f:null}).filter(Boolean),leer=F.filter(f=>!f.value.trim()),Z=leer.length?leer:F;
  Z.forEach(f=>{f.setAttribute('aria-invalid','true');f.addEventListener('input',()=>f.removeAttribute('aria-invalid'),{once:true})});
- if(Z[0])Z[0].focus({preventScroll:true});p.scrollIntoView({block:'nearest'})}
+ // Kein Textfeld gemeint, sondern ein Häkchen: zum ersten in diesem Formular. Liegt das Feld außerhalb des Bildes, holt die Seite es herein und die Meldung bleibt zusätzlich unten stehen (01.01.2027)
+ const z=Z[0]||(host.tagName==='FORM'&&/anhaken|ankreuzen/i.test(t)?[...host.querySelectorAll('input[type=checkbox]:not(:disabled)')].find(x=>x.offsetParent):null);
+ if(z)z.focus({preventScroll:true});p.scrollIntoView({block:'nearest'});if(!z)return;const r=z.getBoundingClientRect();if(r.top>=80&&r.bottom<=innerHeight-80)return;
+ z.scrollIntoView({block:'center'});const q=p.getBoundingClientRect();if(q.top<80||q.bottom>innerHeight-80){el.hidden=false;toastOben(el);toast.h=setTimeout(()=>el.hidden=true,Math.max(2600,t.length*70))}}
 document.addEventListener('submit',fzStart,true);document.addEventListener('click',fzStart,true);
 // „Meine letzten Aktionen“: Rückgängig ohne Zeitlimit (Özkan 05.12.2026), je Person die letzten 10.
 // merke(Text, wie rückgängig, Zustand): Zustand zeigt beim Rückgängigmachen, ob inzwischen jemand etwas geändert hat.

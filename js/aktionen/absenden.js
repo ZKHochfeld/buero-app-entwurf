@@ -60,7 +60,7 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
  else if(d.form==='prfh'){if(!prfDarf())return;const g=n=>((f.querySelector('[name="'+n+'"]')||{}).value||'').trim(),n=g('prfh-n'),pr=g('prfh-d');if(!n||!pr)return;
   PRFH.push({id:'h'+prfhNr++,n,o:g('prfh-o'),pr,prLog:[]});pruefAufgaben(true);toast(n+' steht jetzt bei den Prüfungen.');render()}
  else if(d.form==='prf'){if(!prfDarf())return;const fest=/^h/.test(d.x),x=fest?PRFH.find(i=>i.id===d.x):INV.find(i=>i.id===+d.x);if(!x)return;const g=n=>(f.querySelector('[name="'+n+'"]')||{}).value||'',am=g('prf-d'),wer=g('prf-w').trim(),erg=g('prf-e'),nx=g('prf-n');
-  if(!am||!wer||!nx){toast('Bitte Datum, Prüfer*in und nächsten Prüftermin eintragen.');return}if(nx<=am){toast('Der nächste Prüftermin muss nach dem Prüfdatum liegen.');return}
+  if(!am||!wer||!nx){toast('Bitte Datum, Prüfer*in und nächsten Prüftermin eintragen.');return}if(nx<=am){toast('„Nächster Prüftermin“ muss nach dem Prüfdatum liegen.');return}
   x.prLog=[{am,wer,erg,nx,p:S.me}].concat(x.prLog||[]);x.pr=nx;if(erg==='mangel'&&!fest)x.st='reparatur';S.invPrf=null;
   // Mangel an festen Dingen: eigene Aufgabe bei der Haustechnik (es gibt keinen Status „in Reparatur“ ohne Inventar)
   if(erg==='mangel'&&fest)T({t:'Mangel beheben: '+x.n,b:'ht',art:'Sonstiges',notiz:'Bei der Prüfung am '+fdJ(am)+' gefunden (geprüft von '+wer+').',log:[{p:S.me,t:'Aus der Prüfung angelegt',am:now()}]});
@@ -348,7 +348,9 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   const n={id:++naNr,von:S.me,an,t,text,am:HEUTE,best,frist:best?fr:'',datei:fi&&fi.files&&fi.files[0]?fi.files[0].name:'',ges:{},gel:{}};NA.unshift(n);const z=naEmpf(n).length;
   toast('Nachricht an '+naAnTxt(n)+' geschickt ('+z+(z===1?' Person':' Personen')+').');S.naVon={v:'nachrichten'};go('nachricht',{na:n.id})}
  else if(d.form==='uebsend'){const me=S.me,u=uebU();if(!u)return;const auf=uebAufg(u,me),ohneV=auf.filter(a=>!uebVok(a,u,me)),ohneT=auf.filter(a=>!uebTxt(a,me).trim());
-  if(ohneV.length||ohneT.length){S.uebPr=true;toast('Noch offen: '+[ohneT.length?'bei '+ohneT.length+(ohneT.length===1?' Aufgabe':' Aufgaben')+' fehlt der nächste Schritt':'',ohneV.length?'bei '+ohneV.length+' die Vertretung':''].filter(Boolean).join(', ')+'.');render();return}
+  if(ohneV.length||ohneT.length){S.uebPr=true;toast('Noch offen: '+[ohneT.length?'bei '+ohneT.length+(ohneT.length===1?' Aufgabe':' Aufgaben')+' fehlt der nächste Schritt':'',ohneV.length?'bei '+ohneV.length+' die Vertretung':''].filter(Boolean).join(', ')+'.');render();
+   // Zur ersten markierten Aufgabe, dort zum leeren Feld (01.01.2027)
+   const a=auf.find(a=>ohneV.includes(a)||ohneT.includes(a)),z=document.querySelector(ohneV.includes(a)?'[data-act="uebvert"][data-id="'+a.id+'"]':'[data-uebt="'+a.id+'"]');if(z){z.scrollIntoView({block:'center'});z.focus({preventScroll:true})}return}
   const alt=auf.map(a=>({a,g:a.uebg}));auf.forEach(a=>{const txt=uebTxt(a,me).trim();a.uebg={von:me,an:a.vert,txt,am:HEUTE,d:u.d,ende:u.ende||u.d};logA(a,'Übergabe an '+pn(a.vert)+': '+txt);alt.find(x=>x.a===a).l=a.log[0]});
   const an=[...new Set(auf.map(a=>pn(a.vert)))];merke('Übergabe geschickt ('+auf.length+' Aufgaben)',()=>alt.forEach(x=>{x.a.uebg=x.g;ausListe(x.a.log,x.l)}));S.uebT={};S.uebPr=false;
   toast('Übergabe geschickt an '+an.join(', ')+' ('+auf.length+(auf.length===1?' Aufgabe':' Aufgaben')+'). Die Aufgaben bleiben bei dir.');render()}

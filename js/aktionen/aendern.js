@@ -71,6 +71,8 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
   if(d.dl==='iban'){const v=el.value.toUpperCase().replace(/\s+/g,'');if(v&&!ibanOk(v)){toast('Die IBAN stimmt nicht und wurde nicht gespeichert, wahrscheinlich ein Tippfehler. Bitte mit der Rechnung der Band vergleichen.');return}el.value=v.replace(/(.{4})/g,'$1 ').trim()}
   const ev=E[+d.ev],x=dl(ev);vtFass(ev,x);const vor=x.vstat,fa=vor==='unterschrieben'?vtAend(ev,x).length:0;x[d.dl]=el.type==='checkbox'?el.checked:el.value;
   if(d.dl==='vstat'&&el.value==='unterschrieben'&&vor!=='unterschrieben'&&vtLeer((VORL[(S.view==='vertrag'&&S.ev===ev.i&&S.vo)||vtStd(x)]||{}).t)){x.vstat=vor;toast('Der Vertragstext ist leer. Bitte zuerst die Vorlage ausfüllen, dann als unterschrieben eintragen.');render();return}
+  // Fehlen Angaben, erst fragen, dann einfrieren (01.01.2027)
+  if(d.dl==='vstat'&&el.value==='unterschrieben'&&vor!=='unterschrieben'&&!vtTrotz){const L=vtOffen(ev,x);if(L.length){x.vstat=vor;render();vtFrage(ev,L);return}}
   // K4: Kein verschickter oder unterschriebener Vertrag ohne Nummer und Datum
   if(d.dl==='vstat'&&['verschickt','unterschrieben'].includes(x.vstat)&&!x.vnr){x.vnr=String(++vnr).padStart(5,'0');x.vdat=x.vdat||HEUTE}
   const lu=d.dl==='vstat'&&['verschickt','unterschrieben'].includes(x.vstat)&&x.vstat!==vor?vtFehlt(ev,x):[],luT=lu.length?' Im Vertrag fehlt noch: '+lu.map(vtName).join(', ')+'.':'';if(luT&&x.vstat==='verschickt')toast('Als verschickt eingetragen.'+luT);
