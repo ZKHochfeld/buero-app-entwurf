@@ -2,9 +2,9 @@
 function bstZeit(key,e){const v=e&&e.von||'18:00',b=e&&e.bis||'22:00',z=(e&&DEAL[e.i])||{},zl=z.zl||{},ende=z.ende||b,abVon=a=>{const m=(zMin(a)-zMin(ende)+1440)%1440;return m>0&&m<=720?ende:tPlus(a,-60)};
  return {theke:[v,b],kasse:[z.einlass||tPlus(v,-30),tPlus(v,60)],aufbau:[zl.aufbau||tPlus(v,-120),tPlus(v,-30)],abbau:[zl.abbau?abVon(zl.abbau):b,zl.abbau||tPlus(b,60)],technik:[zl.soundcheck||tPlus(v,-60),b],betreuung:[tPlus(v,-60),b]}[key]||[v,b]}
 // Zeitleiste geändert: freie Einsätze rücken mit, vergebene nur als Hinweis, weil die Person zu dieser Zeit zugesagt hat (Testabend 01.01.2027)
-function zeitNach(e,key){if(!key)return;const z=bstZeit(key,e),L=A.filter(a=>a.bz===key&&isEinsatz(a)&&open(a)&&a.datum===e.d&&aufgEv(a)===e),neu=a=>key==='abbau'?[z[0],z[1]]:[z[0],a.bis];let n=0;const fest=[];
+function zeitNach(e,key,raum=''){if(!key)return;const z=bstZeit(key,e),L=A.filter(a=>a.bz===key&&isEinsatz(a)&&open(a)&&a.datum===e.d&&aufgEv(a)===e),neu=a=>key==='abbau'?[z[0],z[1]]:[z[0],a.bis];let n=0;const fest=[];
  L.forEach(a=>{const w=neu(a);if(a.von===w[0]&&a.bis===w[1])return;if(a.p||a.ext){fest.push(a.t+' ('+(a.ext?exN(a.ext):pn(a.p))+', '+a.von+'–'+a.bis+')');return}a.von=w[0];a.bis=w[1];n++});
- if(n||fest.length)toast((n?n+(n===1?' freier Einsatz ist':' freie Einsätze sind')+' an die neue Zeit angepasst.':'')+(fest.length?' Schon vergeben, bitte absprechen: '+fest.join(', ')+'.':''))}
+ if(n||fest.length||raum)toast(raum+(n?n+(n===1?' freier Einsatz ist':' freie Einsätze sind')+' an die neue Zeit angepasst.':'')+(fest.length?' Schon vergeben, bitte absprechen: '+fest.join(', ')+'.':''))}
 // Baustein GEMA oder KSK bei einem Termin, den es schon gab: Haken nachtragen (01.01.2027)
 function bstHaken(par,keys){const e=par.ev!=null&&E[par.ev],v=e&&e.cal==='va'?vaId(e):'',x=v&&VD[v];if(!x)return;
  if(keys.includes('M')&&!x.gema){const dd=dealVon(v);if(dd)vtFass(e,dd);x.gema=true;if(x.setlist==='nicht')x.setlist='offen'}if(keys.includes('Ü'))x.ksk=true}

@@ -79,7 +79,12 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
    if(rb&&['angefragt','optioniert'].includes(rb.st))rt=' '+rb.o+' ist noch nur vorgemerkt, bitte fest buchen.'
    toast('Unterschrieben: Fassung '+f.nr+' ist eingefroren. Spätere Änderungen werden Fassung '+(f.nr+1)+'.'+rt+luT)}
   else if(d.dl!=='vstat'&&x.vstat==='unterschrieben'&&!fa&&vtAend(ev,x).length)toast('Der Vertrag ist schon unterschrieben (Fassung '+x.fass[x.fass.length-1].nr+'). Diese Änderung wird Fassung '+(x.fass[x.fass.length-1].nr+1)+': bitte neu unterschreiben lassen.');syncVD(ev);if(d.dl==='rdat'||d.dl==='zweg')gageAufg(ev);if(d.dl==='einlass')zeitNach(ev,'kasse');if(d.dl==='ende')zeitNach(ev,'abbau');render()}
- else if(d.zl){dl(E[+d.ev]).zl[d.zl]=el.value;zeitNach(E[+d.ev],{aufbau:'aufbau',soundcheck:'technik',abbau:'abbau'}[d.zl]);render()}
+ else if(d.zl){const ev=E[+d.ev],z=dl(ev).zl,alt=z[d.zl],rb=rbVon(ev)||ev,pr=()=>ev.o&&rbAktiv(ev)?rbKonflikt(rb):[],vor=pr();z[d.zl]=el.value;
+  // Auf- und Abbau belegen den Raum mit: nur neue Überschneidungen zählen, kürzer machen geht immer (01.01.2027)
+  const neu=pr().filter(x=>!vor.includes(x)),txt=neu.map(x=>fd(x.d)+' '+raumZeit(x)+' '+x.t).join('; ');
+  if(neu.some(x=>x.st==='gesperrt')){z[d.zl]=alt;toast(ev.o+' ist zu dieser Zeit gesperrt: '+txt+'. Die Uhrzeit wurde nicht geändert.');render();return}
+  if(raumStopp(neu,ev.o)){z[d.zl]=alt;render();return}
+  zeitNach(ev,{aufbau:'aufbau',soundcheck:'technik',abbau:'abbau'}[d.zl],neu.length?ev.o+' ist dann doppelt belegt, bitte absprechen: '+txt+'. ':'');render()}
  else if(d.berhin){dl(E[+d.ev]).hin[d.berhin]=el.value;render()}
  else if(d.bm){S.bm=el.value;render()}
  else if(d.kbsel){S[d.kbsel]=el.value;render()}
