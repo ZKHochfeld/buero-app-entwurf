@@ -119,7 +119,8 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
  else if(d.form==='nwneu')nwSubmit(val);
  else if(d.form==='pb')pbSubmit(f);
  else if(d.form==='ehrp'||d.form==='ehrauf')ehrSubmit(d,val);
- else if(d.form==='ext'){EX.push({id:Math.max(0,...EX.map(x=>x.id))+1,n:val('ex-n'),f:val('ex-f'),k:val('ex-k'),kond:val('ex-c')||'nach Absprache',notiz:val('ex-o')});toast('Hinzugefügt.');render()}
+ else if(d.form==='ext'){if(!(document.getElementById('ex-ok')||{}).checked){toast('Bitte erst fragen, ob die Person einverstanden ist, und dann das Häkchen setzen.');return}
+  EX.push({id:Math.max(0,...EX.map(x=>x.id))+1,n:val('ex-n'),f:val('ex-f'),k:val('ex-k'),kond:val('ex-c')||'nach Absprache',notiz:val('ex-o'),ok:{von:S.me,am:now()}});toast('Hinzugefügt.');render()}
  else if(d.form==='eap'){if(!darfIn('fi'))return;const pk=(val('eap-p')||'').split(':'),x=eapObj(pk[0],pk[1]),nm=x?eapName(x):'',b=Math.round(+val('eap-b')*100)/100,va=val('eap-va'),zw=val('eap-zw'),w=val('eap-w');
   if(!x||!(b>0)||!FIN[va]){toast('Bitte Person und Betrag eintragen.');return}
   const a=fpNichtArt(zw,'Ehrenamtspauschale');if(a){const hi=(FP[zw].st||{}).nichtH;toast('Der Geldgeber zahlt keine '+a+'. Diese Pauschale bitte nicht auf das Projekt buchen.'+(hi?' Hinweis vom Geldgeber: '+hi:''));return}
