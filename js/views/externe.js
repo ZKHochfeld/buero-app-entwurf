@@ -23,7 +23,8 @@ function exEins(id){const l=A.filter(a=>a.ext===id&&a.datum),k=l.filter(a=>a.dat
  const z=(a,alt)=>'<div style="margin:2px 0'+(alt?';opacity:.7':'')+'"><button class="evlink" data-act="aufgabe" data-id="'+a.id+'">'+esc(fd(a.datum))+' · '+esc(a.t)+' ›</button> <span class="chip'+(a.z==='zugesagt'?' ok':a.z==='abgesagt'?' crit':' warn')+'">'+(a.z==='angefragt'||!a.z?'angefragt':a.z)+'</span></div>';
  return k.map(a=>z(a)).join('')+(v.length?'<div class="muted" style="font-size:.75rem;margin-top:4px">zuletzt:</div>'+v.map(a=>z(a,1)).join(''):'')}
 // Ehrenamtspauschale (Oezkan 13.12.2026): nur Finanzen sieht und setzt das Haekchen und die jaehrliche Erklaerung
-const EAP_MAX=960,eapJahr=()=>HEUTE.slice(0,4),eapKb='flex-direction:row;align-items:center;gap:6px;color:var(--fg);font-size:.875rem;white-space:nowrap';
+let EAP_MAX=960; // steuerfrei im Jahr, änderbar unter Einstellungen › Regeln
+const eapJahr=()=>HEUTE.slice(0,4),eapKb='flex-direction:row;align-items:center;gap:6px;color:var(--fg);font-size:.875rem;white-space:nowrap';
 // q = 'ex' (Externe und Ehrenamtliche, ohne Zugang) oder 'p' (Person mit Zugang, Personal › Zugaenge)
 const eapBoxen=(q,id,x)=>'<label style="'+eapKb+'"><input type="checkbox" data-act="exeap" data-q="'+q+'" data-id="'+id+'"'+(x.eap?' checked':'')+' aria-label="Ehrenamtspauschale für '+esc(eapName(x))+'"></label>'+(x.eap?'<label style="'+eapKb+'"><input type="checkbox" data-act="exerk" data-q="'+q+'" data-id="'+id+'"'+(x.eapErk===eapJahr()?' checked':'')+'> Erklärung '+eapJahr()+' liegt vor</label>'+
   '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">'+[['kinh','Kontoinhaber*in','',160],['iban','IBAN (für Überweisung)','DE..',220]].map(([f,l,ph,wd])=>'<label style="font-size:.8125rem">'+l+'<input data-act="eapkto" data-f="'+f+'" data-q="'+q+'" data-id="'+id+'" value="'+esc(x[f]||'')+'" placeholder="'+ph+'" style="width:'+wd+'px"></label>').join('')+'</div>':''),

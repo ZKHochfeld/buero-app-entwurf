@@ -18,6 +18,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='modul')modSchalten(d.id);
  else if(act==='einst')go('einstellungen',{es:d.s});
  else if(act==='regel')regelSchalten(d.id);
+ else if(act==='raumschalt')raumSchalten(d.n);
  else if(act==='docnew'){DOKUMENTE.push({id:++dokId,titel:'Neues Dokument',typ:'Dokument',status:'Entwurf',version:1,erstellt:pn(S.me),geprueft:'',am:now(),bereich:'va',event:'',pflichtOk:false});toast('Dokumententwurf angelegt. Pflichtangaben ergänzen, dann prüfen.');render()}
  else if(act==='docreview'){const x=DOKUMENTE.find(x=>x.id===+d.id);if(!x)return;x.status='freigegeben';x.geprueft=pn(S.me);x.am=now();toast('Dokument freigegeben.');render()}
  else if(act==='docsign'){const x=DOKUMENTE.find(x=>x.id===+d.id);if(!x)return;if(!x.pflichtOk){toast('Unterschreiben nicht möglich: Pflichtangaben fehlen.');return}if(!frag('„'+x.titel+'“ unterschreiben? Es wird eine unveränderliche Momentaufnahme der Version '+x.version+' angelegt.'))return;x.status='unterschrieben';x.geprueft=pn(S.me);x.am=now();x.snapshot='Unveränderliche Momentaufnahme v'+x.version+' · '+x.titel+' · freigegeben von '+pn(S.me)+' · '+x.am+'.';toast('Unterschrieben und Momentaufnahme angelegt.');render()}

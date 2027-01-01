@@ -42,7 +42,7 @@ function vtFass(e,d){if(!d.fass){d.fass=[];if(d.vstat==='unterschrieben')vtSnap(
 // V-01 (23.12.2026): eine leere oder fast leere Vorlage nicht speichern und nicht als unterschrieben einfrieren
 const VT_MIN=200,vtLeer=t=>String(t||'').trim().length<VT_MIN;
 function vtSnap(e,d,am,von){const k=(S.view==='vertrag'&&S.ev===e.i&&S.vo)||vtStd(d),vo=VORL[k],w=JSON.parse(JSON.stringify(phWerte(e,d))),L=(d.fass=d.fass||[])[d.fass.length-1];
- if(L&&L.k===k&&L.t===vo.t&&JSON.stringify(L.w)===JSON.stringify(w))return L;const f={nr:d.fass.length+1,am:am||HEUTE,von:von===undefined?S.me:von,k,n:vo.n,t:vo.t,tt:vtSatz(vo.t,w),w};d.fass.push(f);return f}
+ if(L&&L.k===k&&L.t===vo.t&&JSON.stringify(L.w)===JSON.stringify(w)&&JSON.stringify(L.kopf)===JSON.stringify(reVerJetzt()))return L;const f={nr:d.fass.length+1,am:am||HEUTE,von:von===undefined?S.me:von,k,n:vo.n,t:vo.t,tt:vtSatz(vo.t,w),w,kopf:reVerJetzt()};d.fass.push(f);return f}
 function vtAend(e,d){const F=vtFass(e,d),f=F[F.length-1];if(!f)return [];const w=phWerte(e,d),k=(S.view==='vertrag'&&S.ev===e.i&&S.vo)||vtStd(d);
  const a=[...new Set(Object.keys(w).concat(Object.keys(f.w)))].filter(p=>String(w[p]==null?'':w[p])!==String(f.w[p]==null?'':f.w[p]));
  if(k!==f.k)a.push('Vorlage');else if(VORL[k]&&VORL[k].t!==f.t)a.push('Vertragstext');return a}
@@ -117,5 +117,5 @@ function vVertrag(){const e=E[S.ev];if(!e||!canDeal(e))return vStart();const d=d
   (fz?'':vtPruefHtml(e,d))+
   (S.form==='vorl'?'<form class="inline panel" data-form="vorl" data-k="'+k+'" style="flex-direction:column;align-items:stretch"><label class="grow">Vorlage „'+esc(vo.n)+'“ (Platzhalter in {{…}})<textarea id="vo-t" rows="14">'+esc(vo.t)+'</textarea></label><button class="primary">Vorlage speichern</button><p class="muted" style="font-size:.8125rem">In echt liegt die Vorlage als Dokument im gemeinsamen Ordner des Vereins. Welcher Weg, klärt die Runde.</p></form>':'')+
   (S.form==='phl'?'<section class="panel"><h3>Alle Platzhalter</h3>'+(isAdm(S.me)?'<p><button class="small" data-act="einst" data-s="verein">Vereinsangaben ändern</button></p>':'<p class="muted">Die Vereinsangaben ändern Admins unter „Einstellungen“.</p>')+'<div class="scroll"><table><thead><tr><th>Platzhalter</th><th>Wert bei diesem Termin</th></tr></thead><tbody>'+Object.keys(w).map(p=>'<tr><td><code>{{'+esc(p)+'}}</code></td><td>'+(w[p]===''?'<span class="chip warn">leer</span>':esc(w[p]))+'</td></tr>').join('')+'</tbody></table></div></section>':'')+'</div>';
- h+='<div class="briefkopf" aria-hidden="true"><img src="'+SGDV_LOGO+'" alt="SGDV"><div class="babs"><b>Verein für die solidarische Gesellschaft der Vielen e.V.</b><br>Musfeldstraße 110<br>47053 Duisburg<br>kontakt@sgdv.org<br>0000 0000000</div></div><div class="vtext">'+txtD+'</div>';
+ h+='<div class="briefkopf" aria-hidden="true"><img src="'+SGDV_LOGO+'" alt="SGDV"><div class="babs">'+(v=>'<b>'+esc(v.name.replace(/ \(SGDV\)$/,''))+'</b><br>'+esc(v.anschrift).replace(', ','<br>')+'<br>'+esc(v.mail)+'<br>'+esc(v.tel))(fz&&fz.kopf||VEREIN)+'</div></div><div class="vtext">'+txtD+'</div>';
  return h+'</div>'}

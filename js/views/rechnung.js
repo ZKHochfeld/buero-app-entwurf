@@ -4,9 +4,9 @@ const RE_SATZ=[['','– wählen –'],['19','19 %'],['7','7 %'],['0','0 % (steue
 const RE_NAME=()=>VEREIN.name.replace(/ \(SGDV\)$/,''),reDat=s=>s?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'';
 const reHol=()=>REN.find(r=>r.id===S.reId),reMuster=r=>{const v=r?reVer(r):RE_VEREIN;return /^[0\/ ]+$/.test(v.stnr)||/^VR 0+$/.test(v.reg)};
 // B08 (Stresstest 28.12.2026): Beim Fertigstellen hält die Rechnung die Angaben des Vereins fest. Spätere Änderungen gelten nur für neue Rechnungen
-const reVerJetzt=()=>({...RE_VEREIN,name:VEREIN.name,haus:VEREIN.haus,anschrift:VEREIN.anschrift,konto:VEREIN.konto}),reVer=r=>r&&r.ver||reVerJetzt();
-// Fußzeile im Druck (Vertrag, Rechnung, Verleih) aus denselben Vereinsangaben wie Text und E-Rechnung; eine fertige Rechnung behält ihre
-function fussStil(){const v=reVer(S.view==='redruck'?reHol():null),t='Kontoinhaber: '+v.name.replace(/ \(.*\)$/,'')+' · '+v.konto.replace(/, /g,' · ')+(v.stnr?' · Steuernummer: '+v.stnr:'')+(v.reg?' · Amtsgericht Duisburg: '+v.reg:'');
+const reVerJetzt=()=>({...RE_VEREIN,name:VEREIN.name,haus:VEREIN.haus,anschrift:VEREIN.anschrift,mail:VEREIN.mail,tel:VEREIN.tel,konto:VEREIN.konto}),reVer=r=>r&&r.ver||reVerJetzt();
+// Fußzeile im Druck (Vertrag, Rechnung, Verleih) aus denselben Vereinsangaben wie Text und E-Rechnung; eine fertige Rechnung und ein unterschriebener Vertrag behalten ihre
+function fussStil(){const e=E[S.ev],fz=S.view==='vertrag'&&S.vfass&&e&&S.vfass.ev===e.i&&vtFass(e,dl(e)).find(f=>f.nr===S.vfass.n),v=fz&&fz.kopf||reVer(S.view==='redruck'?reHol():null),t='Kontoinhaber: '+v.name.replace(/ \(.*\)$/,'')+' · '+v.konto.replace(/, /g,' · ')+(v.stnr?' · Steuernummer: '+v.stnr:'')+(v.reg?' · Amtsgericht Duisburg: '+v.reg:'');
  let s=document.getElementById('fuss-stil');if(!s){s=document.createElement('style');s.id='fuss-stil';document.head.append(s)}
  s.textContent='@page vertrag{@bottom-center{content:"'+t.replace(/[\\"\n]/g,' ')+'"}}'}
 const reTitel=r=>r.nr?(r.storno?'Stornorechnung ':'Rechnung ')+r.nr:'Rechnungsentwurf';
@@ -34,8 +34,8 @@ function rechnungenHtml(){if(!darfIn('fi'))return '<p>Rechnungen sind nur für F
  let h=hilfe('rechn','<p class="sub">Hier schreibst du Rechnungen an andere: für Vermietung, Technik, Essen und alles Weitere. Jeder Posten hat seinen eigenen MwSt-Satz. Aus einer fertigen Rechnung macht die App eine E-Rechnung, also eine Datei, die das Buchhaltungsprogramm des Kunden direkt einlesen kann. <span class="nurentw">Nur im Entwurf</span> Die Beispielrechnung ist erfunden.</p>');
  h+='<div class="row" style="margin:12px 0"><button class="primary" data-ract="neu">Rechnung schreiben</button></div>';
  h+='<h2>Rechnungen</h2>'+(REN.length?'<section class="panel scroll"><table><thead><tr><th>Rechnung</th><th>Kunde</th><th>Datum</th><th>Betrag</th><th>Stand</th></tr></thead><tbody>'+REN.map(x=>'<tr><td><button class="go" data-ract="auf" data-id="'+x.id+'">'+esc(x.nr||'Entwurf')+'</button></td><td>'+esc(x.name||'–')+'</td><td>'+reDat(x.am)+'</td><td>'+eur(reSumme(x).brutto/100)+'</td><td>'+reStand(x)+'</td></tr>').join('')+'</tbody></table></section>':'<p class="muted">Noch keine Rechnung geschrieben.</p>');
- const v=RE_VEREIN,vf=(k,l)=>'<label>'+l+'<input data-rv="'+k+'" value="'+esc(v[k])+'"></label>';
- h+='<h2>Angaben des Vereins</h2><section class="panel"><div id="re-musterbox" class="box warn"'+(reMuster()?'':' hidden')+'><strong>Hier stehen noch Musterwerte.</strong> Bis die echten Nummern eingetragen sind, steht auf jeder Rechnung „MUSTER“.</div><div class="vl-grid">'+vf('stnr','Steuernummer')+vf('ustid','Umsatzsteuer-ID (falls vorhanden)')+vf('reg','Vereinsregister-Nummer')+'</div><p class="muted" style="font-size:.8125rem">Eine E-Rechnung braucht die Steuernummer und die Registernummer, oder die Umsatzsteuer-ID.</p></section>';return h}
+ const v=RE_VEREIN;h+='<h2>Angaben des Vereins</h2><section class="panel">'+(reMuster()?'<div class="box warn"><strong>Hier stehen noch Musterwerte.</strong> Bis die echten Nummern eingetragen sind, steht auf jeder Rechnung „MUSTER“.</div>':'')+
+  '<p>'+[['Steuernummer',v.stnr],['Umsatzsteuer-ID',v.ustid],['Vereinsregister-Nummer',v.reg]].map(x=>x[0]+': '+(x[1]?esc(x[1]):'–')).join('<br>')+'</p>'+(isAdm(S.me)?'<p class="row"><button class="small" data-act="einst" data-s="verein">Vereinsangaben ändern</button></p>':'<p class="muted">Die Vereinsangaben ändern Admins unter „Einstellungen“.</p>')+'</section>';return h}
 
 // Topf (Kostenstelle) je Rechnung, Sphäre je Posten (Özkan 23.12.2026). Nur für den Verein: steht weder auf der Rechnung noch in der E-Rechnung.
 const reTopf=r=>r.topf&&!ksZu(r.topf)?r.topf:ksVorschlag({va:r.va});
@@ -148,8 +148,8 @@ function reDaten(r){const s=reSumme(r),v=reVer(r),vn=v.name.replace(/ \(SGDV\)$/
  const st=[];if(v.ustid)st.push({'cbc:CompanyID':v.ustid,...T});if(v.stnr)st.push({'cbc:CompanyID':v.stnr,'cac:TaxScheme':{'cbc:ID':'FC'}});
  return {'ubl:Invoice':{'cbc:CustomizationID':'urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0','cbc:ProfileID':'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0',
  'cbc:ID':r.nr,'cbc:IssueDate':r.am,'cbc:DueDate':r.bis,'cbc:InvoiceTypeCode':r.storno?'384':'380',...(reMuster(r)?{'cbc:Note':['MUSTER, keine gültige Rechnung']}:{}),'cbc:DocumentCurrencyCode':'EUR','cbc:BuyerReference':r.ref.trim()||'-',...(r.storno?{'cac:BillingReference':[{'cac:InvoiceDocumentReference':{'cbc:ID':r.stoNr,'cbc:IssueDate':r.stoAm}}]}:{}),
- 'cac:AccountingSupplierParty':{'cac:Party':{'cbc:EndpointID':'kontakt@sgdv.org','cbc:EndpointID@schemeID':'EM','cac:PartyName':{'cbc:Name':vn},'cac:PostalAddress':adr(vs,vo.slice(0,5),vo.slice(6)),'cac:PartyTaxScheme':st,
-  'cac:PartyLegalEntity':{'cbc:RegistrationName':vn,...(v.reg?{'cbc:CompanyID':v.reg}:{})},'cac:Contact':{'cbc:Name':'Finanzen','cbc:Telephone':'0000 0000000','cbc:ElectronicMail':'kontakt@sgdv.org'}}},
+ 'cac:AccountingSupplierParty':{'cac:Party':{'cbc:EndpointID':v.mail,'cbc:EndpointID@schemeID':'EM','cac:PartyName':{'cbc:Name':vn},'cac:PostalAddress':adr(vs,vo.slice(0,5),vo.slice(6)),'cac:PartyTaxScheme':st,
+  'cac:PartyLegalEntity':{'cbc:RegistrationName':vn,...(v.reg?{'cbc:CompanyID':v.reg}:{})},'cac:Contact':{'cbc:Name':'Finanzen','cbc:Telephone':v.tel,'cbc:ElectronicMail':v.mail}}},
  'cac:AccountingCustomerParty':{'cac:Party':{'cbc:EndpointID':r.mail.trim(),'cbc:EndpointID@schemeID':'EM','cac:PostalAddress':adr(r.str,r.plz,r.ort),'cac:PartyLegalEntity':{'cbc:RegistrationName':r.name}}},
  'cac:Delivery':{'cbc:ActualDeliveryDate':r.leist},
  'cac:PaymentMeans':[{'cbc:PaymentMeansCode':'58','cbc:PaymentID':r.nr,'cac:PayeeFinancialAccount':{'cbc:ID':iban,'cbc:Name':vn}}],'cac:PaymentTerms':{'cbc:Note':r.storno?'Storno zu '+r.stoNr+' vom '+reDat(r.stoAm)+'. Grund: '+r.stoGrund:'Zahlbar bis '+reDat(r.bis)},
@@ -184,10 +184,10 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
  else if(a==='weg'&&ent){const i=REN.indexOf(r);REN.splice(i,1);merke('Rechnungsentwurf gelöscht',()=>{if(!REN.includes(r))REN.splice(i,0,r);return true});toastUndo('Rechnungsentwurf gelöscht.');zeig('bereich',null)}});
 // Jede Taste wird sofort gespeichert. Die Seite wird beim Tippen nicht neu aufgebaut, sonst gehen bei schnellem Tippen Eingaben verloren;
 // nur Summen, Hinweise und der Fertig-Knopf werden aufgefrischt. Auswahlfelder bauen die Seite neu auf (z. B. Grund bei 0 %).
-function reFrisch(){const r=reHol(),mb=document.getElementById('re-musterbox');if(mb)mb.hidden=!reMuster();if(!r||r.st!=='entwurf'||!document.getElementById('re-fehlt'))return;
+function reFrisch(){const r=reHol();if(!r||r.st!=='entwurf'||!document.getElementById('re-fehlt'))return;
  const t=document.createElement('template');t.innerHTML=reFormHtml(r);['re-summe','re-zuord','re-fehlt'].concat(r.pos.map((_,i)=>'re-netto-'+i)).forEach(id=>{const a=document.getElementById(id),n=t.content.getElementById(id);if(a&&n&&a.innerHTML!==n.innerHTML)a.innerHTML=n.innerHTML});
  document.getElementById('re-fertig').disabled=!!reFehlt(r).length}
-function reEingabe(e){const el=e.target,d=el.dataset||{};if(!(d.re||d.rv||d.rp)||!darfIn('fi')||(el.tagName==='SELECT'&&e.type==='input'))return;
- if(d.rv)RE_VEREIN[d.rv]=el.value.trim();else{const r=reHol();if(!r||(r.st!=='entwurf'&&d.re!=='mail'))return;if(d.re)r[d.re]=el.value;else if(r.pos[+d.i])r.pos[+d.i][d.rp]=el.value}
+function reEingabe(e){const el=e.target,d=el.dataset||{};if(!(d.re||d.rp)||!darfIn('fi')||(el.tagName==='SELECT'&&e.type==='input'))return;
+ {const r=reHol();if(!r||(r.st!=='entwurf'&&d.re!=='mail'))return;if(d.re)r[d.re]=el.value;else if(r.pos[+d.i])r.pos[+d.i][d.rp]=el.value}
  if(el.tagName==='SELECT')render();else reFrisch()}
 document.addEventListener('input',reEingabe);document.addEventListener('change',reEingabe);

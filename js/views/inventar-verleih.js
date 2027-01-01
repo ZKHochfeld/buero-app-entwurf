@@ -43,7 +43,7 @@ document.addEventListener('visibilitychange',()=>{if(IVP.live&&IVP.geladen&&!IVP
  const offen=INV.some(x=>IVP.stand[x.assetId]!==JSON.stringify(x))||VLG.some(v=>VLP.stand[v.nr]!==JSON.stringify(v))||VLP.laeuft,tippt=document.activeElement&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);if(!offen&&!tippt)ivLaden()}});
 
 // ---------- Text im QR-Code (Özkan, 23.12.2026: kein Link, nur Angaben, die sich nie ändern). Alte Etiketten mit Link gehen weiter ----------
-function ivCodeText(x){const n=x.n.replace(/\s+/g,' ').trim();return [x.assetId,n.length>60?n.slice(0,59)+'…':n,'Eigentum: SGDV e.V., Duisburg','Gefunden? Bitte melden: kontakt@sgdv.org'].join('\n')}
+function ivCodeText(x){const n=x.n.replace(/\s+/g,' ').trim();return [x.assetId,n.length>60?n.slice(0,59)+'…':n,'Eigentum: SGDV e.V., Duisburg','Gefunden? Bitte melden: '+VEREIN.mail].join('\n')}
 qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8']; // sonst werden Umlaute auf manchen Handys falsch gelesen
 function ivQr(text,titel){const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:4,scalable:true,title:titel||''})}
 
@@ -331,7 +331,7 @@ function vlFinanzMeldung(v){if(v.finGemeldet||v.status!=='zurück')return;
  const t=T({t:'Verleih zurück: '+v.nr+' · '+v.an,b:'fi',frist:HEUTE,ks:'Verein allgemein',notiz:'Alles zurück am '+vlDatum(HEUTE)+', angenommen von '+pn(S.me)+'. '+geb+(schad.length?'Schaden oder Verlust: '+schad.map(p=>(p.m>1?p.m+' × ':'')+p.n+' ('+p.zZur+')').join(', ')+'. Bitte klären, ob etwas ersetzt oder berechnet wird.':'Nichts beschädigt.')});
  logA(t,'Aus dem Verleih angelegt von '+pn(S.me))}
 
-function vlKopf(v){v=v||VEREIN;return '<div class="vl-bk"><img src="'+SGDV_LOGO+'" alt="SGDV"><div><b>'+esc(v.name.replace(/ \(SGDV\)$/,''))+'</b><br>'+esc(v.haus)+' · '+esc(v.anschrift)+'<br>kontakt@sgdv.org · 0000 0000000</div></div>'}
+function vlKopf(v){v=v||VEREIN;return '<div class="vl-bk"><img src="'+SGDV_LOGO+'" alt="SGDV"><div><b>'+esc(v.name.replace(/ \(SGDV\)$/,''))+'</b><br>'+esc(v.haus)+' · '+esc(v.anschrift)+'<br>'+esc(v.mail)+' · '+esc(v.tel)+'</div></div>'}
 function vlAn(v){return '<div class="vl-an">'+esc(v.an)+(v.org?'<br>'+esc(v.org):'')+(v.adresse?'<br>'+esc(v.adresse).replace(/\n/g,'<br>'):'')+'</div>'}
 function vlErgText(v){const zur=v.posten.filter(p=>p.zurueck),offen=v.posten.filter(p=>!p.zurueck),probl=zur.filter(p=>p.zZur==='beschädigt'||p.zZur==='fehlt'),
   tag=zur.map(p=>p.rueckAm).sort().pop()||HEUTE;
