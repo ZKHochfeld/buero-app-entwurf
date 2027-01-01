@@ -97,7 +97,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.vd){const v=VERANST[+d.va],x=VD[v];{const dd=dealVon(v);if(dd)vtFass(VA_E[v]||E.find(z=>z.cal==='va'&&vaId(z)===v),dd)}x[d.vd]=el.type==='checkbox'?el.checked:el.value;{const dd=dealVon(v);if(dd){if(d.vd==='preis')dd.preis=el.value;if(d.vd==='kuenstler')dd.partner=el.value}}if(d.vd==='gema'&&x.gema&&x.setlist==='nicht')x.setlist='offen';if(d.vd==='setlist'){if(x.setlist==='eingereicht')slEin(x);else delete x.setlE}
   if((d.vd==='gage'||d.vd==='gtyp')&&(x.gtyp==='fest'||x.gtyp==='anteil'))gagePlan(v,'Gage '+(x.kuenstler||''),x.gage);render()}
  else if(d.act==='erl'&&a){a.erl=el.value;logA(a,'Abhaken: '+ERL[a.erl]);render()}
- else if(d.act==='mitadd'&&a&&el.value){const p=el.value;el.value='';fragQuelle={act:'mitja',id:a.id,p};mitDazu(a,p);fragQuelle=null}
+ else if(d.act==='mitadd'&&a&&el.value){const p=el.value;el.value='';if(!sichtP(a.b,p))return;fragQuelle={act:'mitja',id:a.id,p};mitDazu(a,p);fragQuelle=null}
  else if(d.act==='extrow'&&el.value){const t=A.find(y=>y.id===+d.id),e2=EX.find(x=>x.id===+el.value);if(t&&e2){el.value='';fragQuelle={act:'extja',id:t.id,x:e2.id};extAnfragen(t,e2);fragQuelle=null}}
  else if(d.act==='done'&&a){a.done[d.p]=el.checked;const alle=[a.p].concat(a.mit).filter(Boolean);if(alle.every(x=>a.done[x])){a.fs='erledigt';logA(a,'Alle haben abgehakt')}else if(a.fs==='erledigt')a.fs='arbeit';logA(a,pn(d.p)+(el.checked?' hat abgehakt':' hat Haken entfernt'));render()}
  else if(d.setl&&el.files&&el.files[0])slDatei(VERANST[+d.setl],el.files[0]);

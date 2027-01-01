@@ -149,7 +149,11 @@ const bDa=()=>B.filter(b=>!b.archiviert);
 const canSee=b=>!modAus(b)&&(!bb(b).s||darfIn(b));
 // Rechte in einem Bereich: Mitglieder und eingetragene Admins, damit Admins überall helfen können (Özkan 23.12.2026).
 // isMem dagegen heißt „macht dort mit“ und steuert nur Anzeige und Hinweise.
-const darfIn=b=>!!S.me&&(isMem(b,S.me)||ADMINS.includes(S.me));
+const darfP=(b,p)=>!!p&&(isMem(b,p)||ADMINS.includes(p)),darfIn=b=>darfP(b,S.me);
+// KI-Prüfung 01.01.2027: Darf diese Person Aufgaben aus dem Bereich sehen? Für Hilfe und weitere Personen bei geschützten Bereichen
+const sichtP=(b,p)=>!bb(b).s||darfP(b,p);
+// Fest eingetragene Admins. Nur sie geben Zugang zu geschützten Bereichen und schalten Module, nicht alle aus Finanzen (isAdm)
+const festAdm=()=>!!S.me&&ADMINS.includes(S.me),festWer=()=>ADMINS.map(pn).join(', ');
 // Zugangsarten: team (wie bisher), einsatz (nur eigene Einsätze), projekt (nur eigenes Projekt + Einkauf)
 const pp=id=>P.find(p=>p.id===(id||S.me))||{};
 // Abgeschlossenes Förderprojekt (Verwendungsnachweis eingereicht): kein Topf mehr für neue Belege, Rechnungen, Kostenstellen (R4-FP-01, 20.12.2026)
@@ -346,9 +350,9 @@ function hinweise(){const me=S.me,h=[];
   // ich: geht an die Person selbst, auch wenn sie die Aufgabe nicht mehr hat (Einsatzkräfte und Projektleute dürfen sie dann nicht mehr öffnen, darum führt der Hinweis auf ihre Startseite)
   (a.ueb||[]).forEach(u=>{if(u.von===me&&!u.gesehen&&(a.p===me)===!!u.zurueck)h.push(Object.assign({a,ich:true,z:u.nr,t:uebText(a,u)},zg()==='team'?{}:{ziel:{v:zg()==='projekt'?'projekt':'einsaetze'}}))});
   if(a.uebg&&a.uebg.an===me&&a.p!==me&&open(a)&&dPlus(a.uebg.ende,3)>=HEUTE)h.push({a,t:'Übergabe von '+pn(a.uebg.von)+' (Urlaub '+uebZr(a.uebg.d,a.uebg.ende)+'): '+a.t});
-  a.hilfe.forEach(x=>{if(x.an===me&&x.st==='offen')h.push({a,t:open(a)?pn(x.von)+' braucht Hilfe: '+a.t+aufgZu(a):'Hat sich erledigt: '+pn(x.von)+' braucht keine Hilfe mehr bei: '+a.t+aufgZu(a),z:x.am});else if(x.von===me&&x.st!=='offen')h.push({a,t:pn(x.an)+(x.st==='hilft'?' hilft dir: ':' kann gerade nicht helfen: ')+a.t,z:x.am})});
+  a.hilfe.forEach(x=>{if(x.an===me&&x.st==='offen'){if(sichtP(a.b,me))h.push({a,t:open(a)?pn(x.von)+' braucht Hilfe: '+a.t+aufgZu(a):'Hat sich erledigt: '+pn(x.von)+' braucht keine Hilfe mehr bei: '+a.t+aufgZu(a),z:x.am})}else if(x.von===me&&x.st!=='offen')h.push({a,t:pn(x.an)+(x.st==='hilft'?' hilft dir: ':' kann gerade nicht helfen: ')+a.t,z:x.am})});
   // Weitere Person: erfährt, dass sie dazugenommen wurde (Befund 06, 31.12.2026)
-  (a.mitVon||[]).forEach(x=>{if(x.p===me&&x.von!==me&&open(a)&&a.mit.includes(me))h.push({a,t:pn(x.von)+' hat dich dazugenommen: '+a.t+aufgZu(a),z:x.am})});
+  (a.mitVon||[]).forEach(x=>{if(x.p===me&&x.von!==me&&open(a)&&a.mit.includes(me)&&sichtP(a.b,me))h.push({a,t:pn(x.von)+' hat dich dazugenommen: '+a.t+aufgZu(a),z:x.am})});
   if(a.wv&&a.wv<=HEUTE&&open(a)&&a.p===me)h.push({a,t:'Wiedervorlage: '+a.wvText});
   if(a.rechnung&&open(a)&&isMem('fi',me))h.push({a,t:'Neue Verbrauchsrechnung: '+vaT(a.rechnung.va)});
   if(a.rem&&a.rem<=HEUTE&&open(a)&&(a.remAn==='alle'?(a.p===me||a.mit.includes(me)):a.remAn==='bereich'?isMem(a.b,me):a.p===me))h.push({a,t:'Erinnerung: '+a.t});

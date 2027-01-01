@@ -98,7 +98,7 @@ function vBereich(){const b=bb(S.b),me=S.me,mem=M.filter(m=>m.b===b.id);
  }else{
   if(az)h+=k.replace('<div class="row">','<div class="row" style="margin-bottom:12px">');
   h+='<div class="panel scroll"><table><thead><tr><th>Person</th><th>Rolle</th><th>Seit</th><th>Stand</th></tr></thead><tbody>'+
-  mem.map(m=>'<tr><td>'+esc(pn(m.p))+'</td><td>'+m.r+'</td><td>'+fd(m.seit)+'</td><td>'+(m.status==='aktiv'?'aktiv':'<span class="chip warn">'+(m.status==='gefragt'?'gefragt, wartet auf Zusage':'wartet auf Bestätigung')+'</span>'+(m.status==='angefragt'?(isAdm(S.me)?' <button class="small primary" data-act="bestaetigen" data-b="'+m.b+'" data-p="'+m.p+'">Bestätigen</button>':' <span class="muted" style="font-size:.8125rem">Admin bestätigt</span>'):''))+'</td></tr>').join('')+'</tbody></table>'+
+  mem.map(m=>'<tr><td>'+esc(pn(m.p))+'</td><td>'+m.r+'</td><td>'+fd(m.seit)+'</td><td>'+(m.status==='aktiv'?'aktiv':'<span class="chip warn">'+(m.status==='gefragt'?'gefragt, wartet auf Zusage':'wartet auf Bestätigung')+'</span>'+(m.status==='angefragt'?(festAdm()?' <button class="small primary" data-act="bestaetigen" data-b="'+m.b+'" data-p="'+m.p+'">Bestätigen</button>':' <span class="muted" style="font-size:.8125rem">'+esc(festWer())+' bestätigt</span>'):''))+'</td></tr>').join('')+'</tbody></table>'+
   '<p class="muted" style="font-size:.8125rem">Bereiche behält man dauerhaft, bis man selbst wechseln will. Wer beitritt, ist zuständig. Bei Finanzen, Personal und Mitglieder bestätigt ein Admin den Beitritt.</p></div>';
  }
  return h+'</div>'}

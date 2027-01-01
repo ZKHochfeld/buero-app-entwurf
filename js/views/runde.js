@@ -13,7 +13,7 @@ function vRunde(){const op=A.filter(open);const sec=(t,arr,f)=>'<section class="
  h+=sec('KI-Entwürfe noch zu prüfen',KIPL().filter(k=>k.stand==='zu prüfen'&&canSee(k.b)),k=>'<li><div class="main"><button class="link" data-act="nav" data-v="kiprot">'+esc(k.t)+'</button><div class="muted" style="font-size:.8125rem">'+esc(bb(k.b).name)+' · '+esc(k.am)+' Uhr</div></div></li>');
  h+=sec('Bereiche ohne Zuständige',bDa().filter(b=>!M.some(m=>m.b===b.id&&m.status==='aktiv'&&m.r==='zuständig')),b=>'<li><button class="link" data-act="bereich" data-b="'+b.id+'">'+esc(b.name)+'</button></li>');
  const req=M.filter(m=>m.status==='angefragt');
- h+=sec('Beitrittsanfragen (sensible Bereiche)',req,m=>'<li><div class="main">'+esc(pn(m.p))+' möchte zu <strong>'+esc(bb(m.b).name)+'</strong>'+(m.r==='Vertretung'?' (als Vertretung)':'')+'</div>'+(isAdm(S.me)?'<button class="small primary" data-act="bestaetigen" data-b="'+m.b+'" data-p="'+m.p+'">Bestätigen</button>':'<span class="muted" style="font-size:.8125rem">Admin bestätigt</span>')+'</li>');
+ h+=sec('Beitrittsanfragen (sensible Bereiche)',req,m=>'<li><div class="main">'+esc(pn(m.p))+' möchte zu <strong>'+esc(bb(m.b).name)+'</strong>'+(m.r==='Vertretung'?' (als Vertretung)':'')+'</div>'+(festAdm()?'<button class="small primary" data-act="bestaetigen" data-b="'+m.b+'" data-p="'+m.p+'">Bestätigen</button>':'<span class="muted" style="font-size:.8125rem">'+esc(festWer())+' bestätigt</span>')+'</li>');
  const k=konflikte();
  h+=sec('Mögliche Doppelbelegungen',k,p=>'<li>'+fd(p[0].d)+', '+esc(p[0].o)+': '+esc(ohneRaum(p[0]))+' / '+esc(ohneRaum(p[1]))+ausnHtml(p)+'</li>');
  return h+'</div></div>'}

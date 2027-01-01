@@ -52,7 +52,7 @@ function stListe(my,ms){if(ms!=='frist')return my.map(stZeile).join('');const g=
  return ['Überfällig','Nächste 14 Tage','Später'].map((n,i)=>{const L=my.filter(a=>t(a)===i);return L.length?'<li class="st-gr nur-hd"><h3>'+n+'</h3></li>'+L.map(stZeile).join(''):''}).join('')}
 function vStart(){const me=S.me;
  const my=A.filter(a=>a.p===me&&open(a)&&a.z!=='angefragt').sort((x,y)=>(x.frist||'9').localeCompare(y.frist||'9'));
- const req=A.filter(a=>a.p===me&&a.z==='angefragt'&&!einsVorbei(a)),vreq=M.filter(m=>m.p===me&&m.status==='gefragt'),hreq=[];A.forEach(a=>a.hilfe.forEach((x,i)=>{if(x.an===me&&x.st==='offen'&&open(a))hreq.push({a,x,i})}));
+ const req=A.filter(a=>a.p===me&&a.z==='angefragt'&&!einsVorbei(a)),vreq=M.filter(m=>m.p===me&&m.status==='gefragt'),hreq=[];A.forEach(a=>a.hilfe.forEach((x,i)=>{if(x.an===me&&x.st==='offen'&&open(a)&&sichtP(a.b,me))hreq.push({a,x,i})}));
  const wvs=A.filter(a=>a.wv&&a.wv<=HEUTE&&open(a)&&(a.p===me||isMem(a.b,me)));
  const nReq=req.length+vreq.length+hreq.length,nFuer=nReq+my.length+wvs.length,nTopf=A.filter(a=>open(a)&&ohneP(a)&&canSee(a.b)).length;
  // Handy: Reiter. Ohne eigene Arbeit öffnet „Mitmachen“, damit niemand nach Arbeit fragen muss.
