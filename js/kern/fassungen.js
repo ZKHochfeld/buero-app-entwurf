@@ -32,9 +32,15 @@ const hvIds=v=>{const r=[v.id];let a=v.ersetzt&&hvFind(v.ersetzt);while(a&&!r.in
 // schon freigegeben oder bezahlt auf diesen Vertrag, je Rechnung nur einmal, ohne die Kette „ohne“
 function hvVerbraucht(v,ohne){const ids=hvIds(v),kt=[...new Set(BEL.filter(b=>b.hon&&b.hon.hv&&ids.includes(b.hon.hv)).map(belKt))].filter(k=>!ohne||k!==belKt(ohne));
  return kt.reduce((s,k)=>{const L=BEL.filter(b=>belKt(b)===k),f=L.find(b=>b.st==='geprüft');return s+Math.max(f?belC(f):0,belGezahlt(L[0]))},0)}
+// Honorarverträge einer Position zusammen über ihrem Budget? '' = nein. „ohne“ ist die alte Fassung beim Ändern
+function hvUeber(f,w,ohne){const q=w.pos?f.pos.find(z=>z.n===w.pos):f.pos.find(z=>posArt(z)==='Honorare');if(!q||!(+q.b>0))return '';
+ const su=(f.hv||[]).filter(o=>o!==ohne&&!o.storno&&(o.pos||'')===(w.pos||'')).reduce((s,o)=>s+hvSum(o),0)+hvSum(w);return su>Math.round(q.b*100)?'Die Honorarverträge auf „'+q.n+'“ ergeben damit '+cent(su)+', das Budget der Position ist '+cent(Math.round(q.b*100))+'.':''}
+// Regel „Nie mehr ausgeben als Budget oder Honorarvertrag“
+const hvBudgetStopp=u=>{if(!u||!regel('budget'))return false;toast(u+' Mehr als das Budget ist in den Regeln des Vereins ausgeschaltet.');return true},
+ hvMehr=(f,v,n)=>hvSum(n)>hvSum(v)||(n.pos||'')!==(v.pos||'')?hvUeber(f,n,v):'';
 function hvSperre(b){const h=b.hon&&b.hon.hv?hvFind(b.hon.hv):null;if(!h)return '';const v=hvGilt(h.v);
  if(!v)return 'Der Vertrag „'+h.v.leist+'“ ist storniert. Bitte zuerst einen Ersatzvertrag anlegen oder die Rechnung ablehnen.';
- if(v.ersetzt||(v.fass||[]).length){const g=hvVerbraucht(v,b);if(g+belC(b)>hvSum(v))return 'Auf den Vertrag „'+v.leist+'“ ('+cent(hvSum(v))+') sind schon '+cent(g)+' freigegeben oder bezahlt, auch aus früheren Fassungen. Mit dieser Rechnung wären es '+cent(g+belC(b))+'. Bitte klären oder einen Nachtrag anlegen.'}return ''}
+ if(v.ersetzt||(v.fass||[]).length||regel('budget')){const g=hvVerbraucht(v,b);if(g+belC(b)>hvSum(v))return 'Auf den Vertrag „'+v.leist+'“ ('+cent(hvSum(v))+') sind schon '+cent(g)+' freigegeben oder bezahlt, auch aus früheren Fassungen. Mit dieser Rechnung wären es '+cent(g+belC(b))+'. Bitte klären oder einen Nachtrag anlegen.'}return ''}
 
 // B06 (Stresstest 28.12.2026): gleicher Betrag, gleicher Tag, gleiches Geschäft in einer anderen Einreichung, egal von wem
 function belGleich(b,ohne){const em=x=>(x.empf||'').trim().toLowerCase(),kt=ohne&&belKt(ohne),L=BEL.filter(x=>x!==b&&(!kt||belKt(x)!==kt)&&!['ersetzt','abgelehnt'].includes(x.st)&&Math.abs(x.betrag-b.betrag)<0.005&&(x.rdat||'')===(b.rdat||'')&&!!em(b)&&em(x)===em(b));return L.find(x=>x.von===b.von)||L[0]||null}
@@ -145,12 +151,13 @@ function hvKorrSpeichern(k,j,neu,grund){const f=FP[k],v=f&&(f.hv||[])[j];if(!v||
  const n=Object.assign(hvBild(v),neu);if(!n.p||!String(n.leist).trim()||!n.von||!n.bis)return false;if(n.bis<n.von){toast('Das Vertragsende liegt vor dem Beginn.');return false}
  if(n.art==='satz'?!(+n.satz>0&&+n.einh>0):!(+n.betrag>0)){toast('Bitte die Vergütung vollständig eintragen.');return false}
  if(n.p!==v.p&&(hvRe(v)||v.ersetzt)){toast('Der Vertrag hat schon eine Rechnung von '+pn(v.p)+'. Die Person lässt sich nicht mehr ändern.');return false}
- const df=hvDiff(hvBild(v),n);if(!df.length){toast('Es wurde nichts geändert.');return false}
+ const df=hvDiff(hvBild(v),n);if(!df.length){toast('Es wurde nichts geändert.');return false}if(hvBudgetStopp(hvMehr(f,v,n)))return false;
  if(hvFest(v)){v.nachtrag={nr:hvFasNr(v)+1,w:n,am:now(),p:S.me,grund};hvLog(f,'Nachtrag angelegt zu '+pn(v.p)+', '+v.leist+': '+df.join('; '),grund);toast('Als Nachtrag gespeichert. Er gilt erst, wenn er geprüft und übernommen ist.')}
  else{const alt=v.leist;hvAnwenden(f,v,n,grund,S.me);hvLog(f,'Honorarvertrag korrigiert (Fassung '+hvFasNr(v)+'): '+pn(v.p)+', '+alt+': '+df.join('; '),grund);hvNachricht(v.p,'Dein Honorarvertrag wurde korrigiert','„'+v.leist+'“: '+df.join('; ')+'. Grund: '+grund);toast('Vertrag korrigiert. Die alte Fassung bleibt im Verlauf.')}
  S.hvKorr=null;return true}
 function hvNachtragOk(k,j){const f=FP[k],v=f&&(f.hv||[])[j],n=v&&v.nachtrag;if(!n||!fpAnlDarf()||v.storno||f.ab)return;const g=hvVerbraucht(v),neuSum=hvSum(n.w);
  if(neuSum<g){toast('Auf diesen Vertrag sind schon '+cent(g)+' freigegeben oder bezahlt. Der Nachtrag ('+cent(neuSum)+') liegt darunter. Bitte erst die Rechnungen klären.');return}
+ if(hvBudgetStopp(hvMehr(f,v,n.w)))return;
  if(!frag('Nachtrag übernehmen? '+hvDiff(hvBild(v),n.w).join('; ')+'. Die Rechnungen bleiben zugeordnet.'+(v.unt?' Die neue Fassung muss neu unterschrieben werden.':'')))return;
  const df=hvDiff(hvBild(v),n.w),d=n.p===S.me?', angelegt und geprüft von derselben Person':'';hvAnwenden(f,v,n.w,n.grund,n.p,S.me);hvLog(f,'Nachtrag übernommen (Fassung '+hvFasNr(v)+'): '+pn(v.p)+', '+v.leist+': '+df.join('; ')+d,n.grund);hvNachricht(v.p,'Nachtrag zu deinem Honorarvertrag','„'+v.leist+'“: '+df.join('; ')+'. Grund: '+n.grund);toast('Nachtrag übernommen'+d+'.');render()}
 function hvNachtragWeg(k,j){const f=FP[k],v=f&&(f.hv||[])[j];if(!v||!v.nachtrag||!fpAnlDarf()||f.ab)return;if(!frag('Nachtrag verwerfen? Der Vertrag bleibt, wie er ist.'))return;hvLog(f,'Nachtrag verworfen: '+pn(v.p)+', '+v.leist+': '+hvDiff(hvBild(v),v.nachtrag.w).join('; '),v.nachtrag.grund);delete v.nachtrag;toast('Nachtrag verworfen.');render()}

@@ -15,8 +15,8 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
  else if(d.form==='kopie'){const e=E[+d.ev],n=Math.min(12,Math.max(1,+val('ko-n')||1)),art=val('ko-a'),st=val('ko-d');if(!st)return;const ds=art==='einmal'?[st]:serie(st,art,n),vl=VL.find(x=>x.id===+val('ko-v')),r=document.getElementById('ko-r');
   // CL-008: vergangene Tage ablehnen, belegte Räume vorher zeigen
   if(ds.some(x=>x<HEUTE)){toast('Der neue Termin liegt in der Vergangenheit. Bitte ein Datum ab heute wählen.');return}
-  if(e.o&&e.von&&(e.cal==='rb'||(r&&r.checked))){const K=ds.flatMap(x=>nvKonflikt({o:e.o,d:x,von:e.von,bis:e.bis}).filter(y=>y.st!=='abgesagt'&&!y.weg)),kt=K.map(y=>fd(y.d)+' '+y.von+'–'+(y.bis||'')+' '+y.t).join('; '),zu=K.some(y=>y.st==='gesperrt');
-   if(zu){toast(e.o+' ist gesperrt, bitte einen anderen Tag wählen: '+kt+'.');return}if(K.length&&!frag(e.o+' ist schon belegt: '+kt+'. Trotzdem kopieren?'))return}
+  if(e.o&&e.von&&(e.cal==='rb'||(r&&r.checked)||e.cal==='va'&&regel('raum'))){const K=ds.flatMap(x=>nvKonflikt({o:e.o,d:x,von:e.von,bis:e.bis}).filter(y=>y.st!=='abgesagt'&&!y.weg)),kt=K.map(y=>fd(y.d)+' '+y.von+'–'+(y.bis||'')+' '+y.t).join('; '),zu=K.some(y=>y.st==='gesperrt');
+   if(zu){toast(e.o+' ist gesperrt, bitte einen anderen Tag wählen: '+kt+'.');return}if(raumStopp(K,e.o))return;if(K.length&&!frag(e.o+' ist schon belegt: '+kt+'. Trotzdem kopieren?'))return}
   if(e.cal==='va'){const x=ds.map(y=>vaDoppelt(e.t,y)).find(Boolean);if(x&&!frag(vaDoppeltFrage(x)))return}
   const da=E.length,k=kopiere(e,ds,r?r.checked:false,vl),neu=E.slice(da).filter(x=>x.cal===e.cal&&x.t===e.t).map(x=>x.d),weg=ds.filter(x=>!neu.includes(x));toast(k?k+' Termin'+(k>1?'e':'')+' angelegt: '+neu.map(fd).join(', ')+(vl?' Aufgaben aus „'+vl.name+'“ sind dabei.':'')+(weg.length?' Nicht angelegt, weil es dort schon einen gleichnamigen Termin gibt: '+weg.map(fd).join(', '):''):'Diese Termine gibt es schon.');render()}
  else if(d.form==='ffneu'){const n=(val('ff-n')||'').trim();if(n&&!FF.includes(n))FF.push(n);toast('Freifeld „'+n+'“ gibt es jetzt bei allen Terminen und als Platzhalter im Vertrag.');render()}
@@ -178,9 +178,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   // Nr. 29 (Özkan 20.12.2026, a): zweiter Vertrag im gleichen Zeitraum oder Summe über dem Budget der Position → Rückfrage
   {const ov=(f.hv||[]).find(o=>!o.storno&&o.p===p&&(o.von||'')<=(bis||'9999')&&(von||'')<=(o.bis||'9999'));
    if(ov&&!frag('Für '+pn(p)+' gibt es in diesem Zeitraum schon einen Vertrag: „'+ov.leist+'“, '+hvFd(ov.von)+' bis '+hvFd(ov.bis)+'. Je Honorarkraft und Projekt gilt normalerweise ein Vertrag. Trotzdem einen zweiten anlegen?'))return;
-   const q=v.pos?f.pos.find(z=>z.n===v.pos):f.pos.find(z=>posArt(z)==='Honorare');
-   if(q&&+q.b>0){const su=(f.hv||[]).filter(o=>!o.storno&&(o.pos||'')===(v.pos||'')).reduce((s,o)=>s+hvSum(o),0)+hvSum(v);
-    if(su>Math.round(q.b*100)&&!frag('Die Honorarverträge auf „'+q.n+'“ ergeben damit '+cent(su)+', das Budget der Position ist '+cent(Math.round(q.b*100))+'. Bitte Betrag prüfen. Trotzdem speichern?'))return}}
+   const u=hvUeber(f,v);if(u&&(hvBudgetStopp(u)||!frag(u+' Bitte Betrag prüfen. Trotzdem speichern?')))return}
   (f.hv=f.hv||[]).push(v);(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Honorarvertrag angelegt: '+pn(p)+', '+leist+', '+cent(hvSum(v))+(v.ersetzt?'. Ersetzt den stornierten Vertrag „'+hvFind(v.ersetzt).v.leist+'“':'')});S.hvNeu=null;toast('Honorarvertrag für '+pn(p)+' gespeichert ('+cent(hvSum(v))+').');render()}
  else if(d.form==='fpmit'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k];if(!f)return;const b=+val('fm-b'),am=val('fm-am')||'';if(!(b>0)||!am)return;if(am>HEUTE){toast('Das Datum liegt nach heute. Bitte prüfen.');return}
   const m={am,b,art:val('fm-art'),notiz:(val('fm-n')||'').trim(),p:S.me,erf:now()};(f.mittel=f.mittel||[]).push(m);(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Zahlung vom Geldgeber: '+m.art+', '+cent(Math.round(b*100))+' am '+hvFd(am)});
@@ -282,6 +280,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
  else if(d.form==='vtwahl'&&a){const e=E[+val('vt-ev')];if(!e)return;a.ev=e.i;logA(a,'Mit Termin verknüpft: '+fd(e.d)+' '+e.t);toast('Verknüpft. Hier Mieter*in, Mietzins und Vertrag eintragen.');go('deal',{ev:e.i})}
  else if(d.form==='vtneu'&&a){const va=a.b==='va',o=val('vt-o'),t=(val('vt-t')||'').trim();if(!t)return;
   if(va){const x=vaDoppelt(t,val('vt-d'));if(x&&!frag(vaDoppeltFrage(x)))return}
+  if(o&&raumStopp(nvKonflikt({o,d:val('vt-d'),von:val('vt-von')||'',bis:val('vt-bis')||''}),o))return;
   const e={cal:va?'va':'rb',d:val('vt-d'),von:val('vt-von')||'',bis:val('vt-bis')||'',t:va?t:(o?o+': ':'')+t,o,b:a.b,i:E.length};
   if(va)e.web=false;else{e.st='angefragt';e.miete=true}
   E.push(e);if(va)VA_E[vaId(e)]=e;a.ev=e.i;logA(a,'Termin angelegt und verknüpft: '+fd(e.d)+' '+e.t);
@@ -317,7 +316,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   if(andr&&!andr[1]){toast('Bitte bei „Wo genau?“ eintragen, wo der Ort ist.');const x=document.getElementById('nv-ow');if(x)x.focus();return}
   const oA=andr?andr.filter(Boolean).join(', '):o;
   if(rg.kal==='va'){const x=vaDoppelt(name,dd);if(x&&!frag(vaDoppeltFrage(x)))return}
-  if(raum&&!f.dataset.trotz){const k=nvKonflikt({d:dd,o,von,bis});if(k.length){const w=document.getElementById('nv-warn');w.innerHTML=nvWarnHtml(k);w.scrollIntoView({block:'center'});return}}
+  if(raum&&(!f.dataset.trotz||regel('raum'))){const k=nvKonflikt({d:dd,o,von,bis});if(k.length){const w=document.getElementById('nv-warn');w.innerHTML=nvWarnHtml(k);w.scrollIntoView({block:'center'});return}}
   // Kalendereintrag nach Regel: Öffentlich → „Veranstaltungen“ (nicht auf der Webseite, bis freigegeben) + Raum vormerken; Privat → „Raumbelegung“, ohne Raum „Allgemein“
   let ev=null,kal='';const rbSt=v.b==='vm'?'angefragt':'optioniert',rbE=()=>{const x={cal:'rb',d:dd,von,bis,t:o+': '+name,o,st:rbSt,b:v.b,i:E.length,wer:S.me};if(v.b==='vm')x.miete=true;if(f.dataset.trotz&&f.dataset.grund)x.ausn={grund:f.dataset.grund,wer:S.me,am:now()};E.push(x);return x};
   if(rg.kal==='va'){ev={cal:'va',d:dd,von,bis,t:name,o:oA,web:false,b:v.b,i:E.length,wer:S.me};E.push(ev);VA_E[vaId(ev)]=ev;kal='„Veranstaltungen“';

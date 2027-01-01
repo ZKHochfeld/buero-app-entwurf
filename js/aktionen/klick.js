@@ -124,7 +124,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   merke('Reservierung entfernt: '+x.n,()=>{x.res.push(...z);eqPack(e,x,z.length);return true});toastUndo('Reservierung entfernt: '+x.n+'.');render()}
  else if(act==='vsok'){const a=A.find(x=>x.id===+d.id),v=S.vsDraft;if(!a||!v||v.id!==a.id||a.ev==null)return;modHolen();const e=E[a.ev],dd=Math.round((new Date(v.nd)-new Date(e.d))/864e5),k=vschKids(a);
   const ft=vschFt(a),alt={d:e.d,ende:e.ende,af:a.frist,k:k.map(x=>[x,x.frist,x.datum,x.z]),ft:ft.map(x=>{const t=A.find(y=>y.id===x.anfA);return [x,x.d,x.st,x.antwVon,t,t&&t.t,t&&t.frist,t&&t.fs,t&&t.notiz]})};
-  if(v.nd<HEUTE){toast('Der neue Termin liegt in der Vergangenheit.');return}const rbs=vschRb(a),rbAlt=rbs.map(x=>[x,x.d,x.st]),wvAlt=[a,...k].map(x=>[x,x.wv,x.rem]);
+  if(v.nd<HEUTE){toast('Der neue Termin liegt in der Vergangenheit.');return}if(raumStopp(vschKonf(a,v.nd),e.o))return;const rbs=vschRb(a),rbAlt=rbs.map(x=>[x,x.d,x.st]),wvAlt=[a,...k].map(x=>[x,x.wv,x.rem]);
   const konf=vschResKonf(a,v.nd),ftNam=[],vnAlt=vaName(e);e.d=v.nd;if(e.ende)e.ende=dPlus(e.ende,dd);const nH=x=>{const f=dPlus(x,dd);return f<HEUTE?HEUTE:f};if(a.frist)a.frist=nH(a.frist);const vnNeu=vaName(e);vaEkText(vnAlt,vnNeu,vaId(e));
   rbs.forEach(x=>{x.d=dPlus(x.d,dd);if(x.st!=='angefragt')x.st='optioniert'});wvAlt.forEach(([x])=>{if(x.wv)x.wv=nH(x.wv);if(x.rem)x.rem=nH(x.rem)});const resAlt=[];INV.forEach(o=>(o.res||[]).forEach(z=>{if(z.z===vaId(e)&&z.d===alt.d){resAlt.push(z);z.d=e.d}}));const kurz=d=>' '+d.slice(8)+'.'+d.slice(5,7)+'.',tAlt=[a,...A.filter(x=>x.parent===a.id)].map(x=>[x,x.t]);tAlt.forEach(([x])=>{if(x.t)x.t=x.t.split(kurz(alt.d)+':').join(kurz(e.d)+':')});
   k.forEach(x=>{if(x.frist)x.frist=nH(x.frist);if(x.datum){x.datum=dPlus(x.datum,dd);if(x.z==='zugesagt')x.z='angefragt'}});
@@ -144,14 +144,14 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='nagel'){const n=NA.find(x=>x.id===+d.id);n.gel[S.me]=HEUTE;(n.ges=n.ges||{})[S.me]=1;toast('Danke! Du hast bestätigt, dass du „'+n.t+'“ gelesen hast.');render()}
  else if(act==='nadatei')toast('Im Klick-Entwurf gibt es die Datei nicht. In der echten App öffnet sie sich hier.');
  else if(act==='neu')go('neu',{b:d.b||null,vorlage:d.v?+d.v:null});
- else if(act==='join'){const b=bb(d.b);if(b.id==='fi'&&!frag('Finanzen ist sensibel: Aktive Mitglieder erhalten automatisch Adminrechte und sehen Finanzdaten. Beitritt wirklich anfragen?'))return;
+ else if(act==='join'){const b=bb(d.b);if(b.id==='fi'&&!frag('Finanzen ist sensibel: Aktive Mitglieder '+(regel('adm')?'erhalten automatisch Adminrechte und ':'')+'sehen Finanzdaten. Beitritt wirklich anfragen?'))return;
   const r=d.r||'zuständig';for(let i=M.length-1;i>=0;i--){if(M[i].b===b.id&&M[i].p===S.me&&M[i].status==='gefragt')M.splice(i,1)}
   if(b.s){M.push({b:b.id,p:S.me,r,seit:HEUTE,status:'angefragt'});toast('Anfrage gestellt. Ein Admin bestätigt sie.')}
   else{M.push({b:b.id,p:S.me,r,seit:HEUTE,status:'aktiv'});toast(r==='Vertretung'?'Du bist jetzt Vertretung für '+b.name+'.':'Du bist jetzt zuständig für '+b.name+'.')}render()}
  else if(act==='vzusage'){const m=M.find(x=>x.b===d.b&&x.p===S.me&&x.status==='gefragt');if(!m)return;
   if(d.z==='ja'){m.seit=HEUTE;m.status=bb(d.b).s?'angefragt':'aktiv';toast(bb(d.b).s?'Zugesagt. Weil der Bereich sensibel ist, bestätigt noch ein Admin.':'Zugesagt. Du bist jetzt Vertretung für '+bb(d.b).name+'.')}
   else{M.splice(M.indexOf(m),1);toast('Abgesagt. '+pn(m.von)+' bekommt einen Hinweis.')}render()}
- else if(act==='leave'){if(d.b==='fi'&&!frag('Finanzen verlassen? Dadurch können automatische Adminrechte entfallen. Alex bleibt unabhängig davon Admin.'))return;for(let i=M.length-1;i>=0;i--){if(M[i].b===d.b&&M[i].p===S.me)M.splice(i,1)}
+ else if(act==='leave'){if(d.b==='fi'&&!frag('Finanzen verlassen?'+(regel('adm')?' Dadurch können automatische Adminrechte entfallen. Alex bleibt unabhängig davon Admin.':'')))return;for(let i=M.length-1;i>=0;i--){if(M[i].b===d.b&&M[i].p===S.me)M.splice(i,1)}
   A.forEach(a=>{if(a.b===d.b&&a.p===S.me&&open(a)){a.p='';a.z='';logA(a,'Frei geworden, weil '+pn(S.me)+' den Bereich verlassen hat')}});S.form='';toast('Du hast den Bereich verlassen.');render()}
  else if(act==='bestaetigen'){const m=M.find(x=>x.b===d.b&&x.p===d.p&&x.status==='angefragt');if(m)m.status='aktiv';toast('Bestätigt. In echt bekommt die Person jetzt Zugang zu den geschützten Daten des Bereichs.');render()}
  else if(act==='exta'){const e=EX.find(x=>x.id===+d.x),st=aStand(a),er=ersatzOk(a,e.n+' (extern)');if(!er)return;
@@ -229,7 +229,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   const z=mo?document.querySelector('.mon .tag.heute'):[...document.querySelectorAll('.day[data-tag]')].find(x=>x.dataset.tag>=HEUTE);if(z)z.scrollIntoView({block:mo?'center':'start'});
   if(!mo&&(!z||z.dataset.tag!==HEUTE))toast('Heute steht nichts in den eingeblendeten Kalendern.'+(z?' Der nächste Termin ist am '+fd(z.dataset.tag):''))}
  else if(act==='caltag'){S.calTag=d.d;S.calBer='tag';S.calM={y:+d.d.slice(0,4),m:+d.d.slice(5,7)-1};render()}
- else if(act==='rbok'){const g=((document.getElementById('rb-grund')||{}).value||'').trim();if(!g){toast('Bitte kurz begründen, warum trotzdem.');const x=document.getElementById('rb-grund');if(x)x.focus();return}S.rbDraft.ausn={grund:g,wer:S.me,am:now()};rbSpeichern(S.rbDraft)}
+ else if(act==='rbok'){if(!S.rbDraft||raumZu(rbKonflikt(S.rbDraft),S.rbDraft))return;const g=((document.getElementById('rb-grund')||{}).value||'').trim();if(!g){toast('Bitte kurz begründen, warum trotzdem.');const x=document.getElementById('rb-grund');if(x)x.focus();return}S.rbDraft.ausn={grund:g,wer:S.me,am:now()};rbSpeichern(S.rbDraft)}
  else if(act==='rbaendern'){S.rbWarn=false;render()}
  else if(act==='nvaendern'){nvNeuPruefen();const x=document.getElementById('nv-von');if(x)x.focus()}
  else if(act==='nvtrotz'){const f=document.querySelector('form[data-form="neu"]'),g=((document.getElementById('nv-grund')||{}).value||'').trim();if(!g){toast('Bitte kurz begründen, warum trotzdem.');const x=document.getElementById('nv-grund');if(x)x.focus();return}if(f){f.dataset.trotz='1';f.dataset.grund=g;f.requestSubmit()}}
@@ -309,7 +309,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
   const zurBand=b.teile.some(t=>t.kat==='Gagen')?[...new Set(b.teile.map(t=>t.va))].filter(v=>belZurBand(b,v)):[],bandAlt=zurBand.flatMap(bandDa);
   {const g=b.teile[0].kat==='Gagen'&&!(zurBand.length&&finC(bandAlt)>=belC(b))&&belGageDeal(b);if(g&&(belVonBand(b,g.d)||Math.abs(b.betrag-(+(g.d.dtyp==='fest'?g.d.gage:g.d.sockel)||0))<0.005))belIstGage(b,g)}
   {const du=belGleich(b,b);if(du&&!frag('Vielleicht doppelt: Einreichung '+du.id+' von '+pn(du.von)+' hat denselben Betrag, Tag und dasselbe Geschäft ('+eur(b.betrag)+', „'+b.empf+'“, '+du.st+'). Trotzdem übernehmen?'))return}
-  const ueber=belUeber(b);if(ueber.length&&!frag('Damit ist das Budget überzogen: Position '+ueber.join('; Position ')+'. Trotzdem übernehmen?'))return;
+  const ueber=belUeber(b);if(ueber.length&&regel('budget')){toast('Damit ist das Budget überzogen: Position '+ueber.join('; Position ')+'. Das ist in den Regeln des Vereins ausgeschaltet. Bitte eine andere Position wählen oder den Finanzplan ändern.');render();return}if(ueber.length&&!frag('Damit ist das Budget überzogen: Position '+ueber.join('; Position ')+'. Trotzdem übernehmen?'))return;
   // Korrigierter Beleg aus der Bürokasse: neue Zeile am Tag des Bons, Gegenbuchung der alten heute. Dazwischen darf die Kasse nicht unbemerkt ins Minus
   if(b.bez==='Barkasse'&&b.rdat&&belTauschOffen(b)&&!kbTauschOk(b.rdat,b.betrag,b))return
   const vas0=[...new Set(b.teile.map(t=>t.va))],tausch=belTausch(b),finRaus=[],finNeu=[],bAlt={st:b.st,prVon:b.prVon,prAm:b.prAm,kat:b.kat},notA=[];
@@ -393,9 +393,9 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='webed'){S.webEd=S.webEd===+d.i?null:+d.i;render()}
  else if(act==='webfotoweg'){const w=webWb(E[+d.i]),f=w.foto;w.foto='';merke('Foto für die Webseite entfernt',()=>{if(!w.foto)w.foto=f},()=>w.foto?'da':'weg');toastUndo('Foto entfernt.');render()}
  else if(act==='webab'){const e=E[+d.i];e.web=false;toast('Von der Webseite genommen: „'+e.t+'“ steht nicht mehr im Veranstaltungskalender der Webseite.');render()}
- else if(act==='fest'){const e=E[+d.i];if(!e||!raumDarf())return;const k=rbKonflikt(e);if(k.length&&!frag('Achtung: '+e.o+' ist am '+fd(e.d)+' schon belegt: '+k.map(x=>x.t+' ('+raumZeit(x)+', '+(x.cal==='va'?'Veranstaltung':ST[x.st])+')').join('; ')+'. Trotzdem fest buchen?'))return;
+ else if(act==='fest'){const e=E[+d.i];if(!e||!raumDarf())return;const k=rbKonflikt(e);if(raumStopp(k,e.o))return;if(k.length&&!frag('Achtung: '+e.o+' ist am '+fd(e.d)+' schon belegt: '+k.map(x=>x.t+' ('+raumZeit(x)+', '+(x.cal==='va'?'Veranstaltung':ST[x.st])+')').join('; ')+'. Trotzdem fest buchen?'))return;
   const st0=e.st,au0=e.ausn;e.st='fest';if(k.length)e.ausn={grund:'Trotz Überschneidung fest gebucht',wer:S.me,am:now()};merke('Fest gebucht: '+e.t,()=>{e.st=st0;e.ausn=au0;return true});toastUndo('Fest gebucht.');render()}
- else if(act==='rbfest'){const e=E[+d.i];if(!e||e.cal!=='rb'||!raumDarf()||!['angefragt','optioniert'].includes(e.st))return;const st0=e.st;e.st='fest';merke('Raum fest gebucht: '+e.t,()=>{e.st=st0;return true},()=>e.st);toastUndo(e.o+' am '+fd(e.d)+' ist fest gebucht.');render()}
+ else if(act==='rbfest'){const e=E[+d.i];if(!e||e.cal!=='rb'||!raumDarf()||!['angefragt','optioniert'].includes(e.st)||raumStopp(rbKonflikt(e),e.o))return;const st0=e.st;e.st='fest';merke('Raum fest gebucht: '+e.t,()=>{e.st=st0;return true},()=>e.st);toastUndo(e.o+' am '+fd(e.d)+' ist fest gebucht.');render()}
  else if(act==='rbab'){const e=E[+d.i];if(!e||e.cal!=='rb'||!raumDarf())return;if(!frag('Raumbelegung „'+e.t+'“ am '+fd(e.d)+' absagen? Der Raum ist dann wieder frei.'))return;const st0=e.st;e.st='abgesagt';merke('Raumbelegung abgesagt: '+e.t,()=>{e.st=st0;return true});toastUndo('Raumbelegung abgesagt, der Raum ist wieder frei.');render()}
  else if(act==='einNehme'){const t=A.find(x=>x.id===+d.id);if(t&&!urlaubOk(t))return;if(t&&!t.p&&(!konfliktOk(t)||!azOk(S.me,t)))return;if(t&&!t.p){t.p=S.me;t.z='zugesagt';t.abg=null;logA(t,'Übernommen');toast('Eingetragen. Danke!')}render()}
  else if(act==='fpanl'){if(!isAdm(S.me))return;const q=P.find(x=>x.id===d.p);if(!q)return;q.fpAnl=!q.fpAnl;toast(q.name+(q.fpAnl?' darf jetzt Förderprojekte anlegen.':' darf keine Förderprojekte mehr anlegen.'));render()}

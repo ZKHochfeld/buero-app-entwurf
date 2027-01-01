@@ -11,8 +11,8 @@ function naGlocke(){return NA.filter(n=>naFuer(n)&&(!(n.ges||{})[S.me]||(naOffen
 function naBox(){const l=NA.filter(naOffen);if(!l.length)return '';
  return '<section class="panel" style="margin:12px 0;border-left:4px solid var(--warn,#d9a400)"><h2 style="margin-top:0">Bitte lesen und bestätigen</h2><ul class="list">'+
   l.map(n=>'<li><button class="go" data-act="na" data-id="'+n.id+'">'+esc(n.t)+'</button><div class="muted" style="font-size:.8125rem">von '+esc(pn(n.von))+(n.frist?' · bis '+fd(n.frist):'')+'</div></li>').join('')+'</ul></section>'}
-// Admin ist, wer auf der Liste steht oder in Finanzen ist (Entscheidung Oezkan 07.12.2026)
-const ADMINS=['alex'],isAdm=p=>!!p&&(ADMINS.includes(p)||M.some(m=>m.b==='fi'&&m.p===p&&m.status==='aktiv'));
+// Admin ist, wer auf der Liste steht oder in Finanzen ist (Entscheidung Oezkan 07.12.2026), seit 01.01.2027 als Regel „adm“ schaltbar
+const ADMINS=['alex'],isAdm=p=>!!p&&(ADMINS.includes(p)||regel('adm')&&M.some(m=>m.b==='fi'&&m.p===p&&m.status==='aktiv'));
 // Sonderwerkzeuge (Gerichte/Portionen, Prüftermine, Barlager, Sharepics, Führungszeugnisse, Fördermitglieder, Anwesenheit, Fahrtenbuch):
 // in echt nur Özkan und Lena, im Entwurf steht Alex für beide. Alle anderen sehen sie nicht.
 // Ausnahme (Özkan, 07.12.2026): Gerichte und Einsatz-Planung sieht auch der Bereich Foodtruck (und Finanzen), Code canFt().

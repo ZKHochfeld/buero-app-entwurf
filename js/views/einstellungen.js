@@ -9,7 +9,10 @@ const REGEL=[{id:'eigen',an:true,n:'Finanzen darf eigene Auslagen selbst freigeb
  {id:'frei',an:true,n:'Aufgaben werden frei, wenn jemand austritt',t:'Wenn an: Offene Aufgaben und Einsätze gehen ab dem Austrittstag zurück an den Bereich. Wenn aus: Sie bleiben bei der Person.'},
  {id:'vprot',an:true,n:'Vorstandsprotokolle schließen nur Protokoll und Vorstand ab',t:'Wenn aus: Das ganze Team kann sie abschließen.'},
  {id:'zwei',an:false,n:'Zwei Personen zählen die Kasse',t:'Wenn an: Die Kasse lässt sich erst abschließen, wenn eine zweite Person eingetragen ist.'},
- {id:'leih',an:false,n:'Honorarkräfte in Projekten sehen, wer etwas ausgeliehen hat',t:'Wenn aus: Sie sehen nur „vergeben“.'}];
+ {id:'leih',an:false,n:'Honorarkräfte in Projekten sehen, wer etwas ausgeliehen hat',t:'Wenn aus: Sie sehen nur „vergeben“.'},
+ {id:'adm',an:true,n:'Wer bei Finanzen mitmacht, ist automatisch Admin',t:'Admins können alle Einstellungen und Regeln ändern. Wenn aus: Admins sind nur die eingetragenen Admins. Die Arbeit in Finanzen geht weiter wie bisher.'},
+ {id:'raum',an:false,n:'Räume nie doppelt belegen',t:'Wenn an: Ein belegter Raum lässt sich nicht noch einmal eintragen, auch nicht als Anfrage. Einen Raum sperren geht weiter. Wenn aus: Die App fragt nach.'},
+ {id:'budget',an:false,n:'Nie mehr ausgeben als Budget oder Honorarvertrag',t:'Gilt für Förderprojekte. Wenn an: Finanzen kann nichts übernehmen, was darüber liegt, und Honorarverträge über dem Budget lassen sich nicht speichern. Wenn aus: Die App fragt nach.'}];
 const regel=id=>REGEL.find(r=>r.id===id).an;
 // Abschließen trotz offener Punkte: je nach Regel gesperrt oder Rückfrage. true heißt: nicht abschließen
 const offenStopp=t=>{if(!regel('zu'))return !frag(t+' noch offen. Trotzdem abschließen?');toast(t+' noch offen. Abschließen geht erst, wenn alles erledigt ist.');return true};
