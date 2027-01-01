@@ -197,6 +197,8 @@ function toast(t){t+=azAnhang();const el=$('#toast');el.textContent=t;el.hidden=
 let fzJetzt=null;
 function fzStart(e){const btn=e.type==='submit'?e.submitter:e.target.closest&&e.target.closest('button');if(e.type==='click'&&(!btn||(btn.type==='submit'&&btn.form)))return;
  const host=e.type==='submit'?e.target:btn.closest('form,section.panel');if(!host||!host.closest('#app'))return;
+ // Nur Leerzeichen in einem Pflichtfeld: wie leer behandeln, damit der Hinweis am Feld kommt, statt dass nichts passiert (Kritik 32, 01.01.2027)
+ if(e.type==='submit'&&!(btn&&btn.formNoValidate)){const L=[...host.querySelectorAll('input[required]:not([type=password]),textarea[required]')].filter(f=>f.value&&!f.value.trim());if(L.length){e.preventDefault();e.stopImmediatePropagation();L.forEach(f=>f.value='');fzWeg(host);host.reportValidity();return}}
  const q=fzJetzt={t:'',n:render.n||0};setTimeout(()=>{if(fzJetzt===q)fzJetzt=null;if(!host.isConnected||q.n!==(render.n||0))return;
   if(e.type==='submit'||q.t)fzWeg(host);if(!q.t||/^Nichts geändert/.test(q.t)||(e.type==='click'&&!/bitte|fehlt|nicht|muss|schon|nur /i.test(q.t)))return;fzZeige(host,btn,q.t)})}
 function fzWeg(host){host.querySelectorAll('.fzeile').forEach(x=>x.remove());host.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'))}

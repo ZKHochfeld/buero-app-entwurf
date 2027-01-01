@@ -83,7 +83,7 @@ function vKiProt(){const f=S.kpf||(S.kpf={b:'',st:''}),vis=KIPL().filter(k=>canS
  h+='<div class="row" style="align-items:flex-end;margin:10px 0"><label>Bereich<select data-kpf="b"><option value="">alle</option>'+[...new Set(vis.map(k=>k.b))].map(b=>'<option value="'+b+'"'+(f.b===b?' selected':'')+'>'+esc(bb(b).name)+'</option>').join('')+'</select></label>'+
   '<label>Stand<select data-kpf="st"><option value="">alle</option>'+KIST.map(x=>'<option'+(f.st===x?' selected':'')+'>'+x+'</option>').join('')+'</select></label>'+(offen?'<span class="chip warn">'+offen+' noch zu prüfen</span>':'<span class="chip ok">alles geprüft</span>')+'</div>';
  h+=list.length?'<ul class="list">'+list.map(k=>{const a=k.a&&A.find(x=>x.id===k.a);
-  return '<li style="display:block"><div><strong>'+esc(k.t)+'</strong> <span class="chip'+(k.stand==='zu prüfen'?' warn':k.stand==='verworfen'?'':' ok')+'">'+esc(k.stand)+'</span> <span class="chip">'+esc(k.verl)+'</span></div>'+
+  return '<li style="display:block"><div><strong>'+esc(k.t)+'</strong> <span class="chip'+(k.stand==='zu prüfen'?' warn':k.stand==='verworfen'?'':' ok')+'">'+esc(k.stand)+'</span> <span class="chip">KI-Angabe: '+esc(k.verl)+'</span></div>'+
    '<div class="muted" style="font-size:.8125rem">'+esc(k.am)+' Uhr · '+esc(bb(k.b).name)+' · Auftrag von '+esc(pn(k.von))+'</div>'+
    '<div style="font-size:.875rem;margin-top:4px"><strong>Was die KI getan hat:</strong> '+esc(k.was)+'<br><strong>Quelle:</strong> '+esc(k.quelle)+'<br><strong>Ergebnis:</strong> '+esc(k.erg)+'</div>'+
    (a?'<div style="margin-top:4px"><button class="link" data-act="aufgabe" data-id="'+a.id+'">Zum Vorgang: '+esc(a.t)+'</button></div>':'')+
