@@ -52,13 +52,13 @@ function belFreiSperre(b){if(!darfIn('fi'))return 'Belege übernehmen darf nur F
  if(b.st==='ersetzt')return 'Diese Fassung ist durch eine Korrektur ersetzt. Bitte die neue Fassung prüfen.';
  if(b.st==='geprüft'||belAktiv(b).length)return 'Dieser Beleg ist schon übernommen.';
  if(belKette(b).some(x=>x!==b&&x.st==='geprüft'))return 'Eine andere Fassung dieses Belegs ist schon übernommen. Zwei Fassungen gehen nicht.';
- if(b.st!=='zu prüfen')return b.st==='zur Klärung'?'Der Beleg ist noch in Klärung. Bitte zuerst auf „Geklärt“ setzen.':'Dieser Beleg ist abgelehnt.';if(b.von===S.me&&belZahlArt(b)==='erst'&&!regel('eigen'))return 'Deine eigene Auslage muss eine andere Person aus Finanzen freigeben.';return hvSperre(b)}
+ if(b.st!=='zu prüfen')return b.st==='zur Klärung'?'Der Beleg ist noch in Klärung. Bitte zuerst auf „Geklärt“ setzen.':'Dieser Beleg ist abgelehnt.';if(b.von===S.me&&belZahlArt(b)==='erst'&&!regel('eigen'))return 'Deine eigene Auslage muss eine andere Person aus Finanzen freigeben.';if(!b.datei&&regel('quit'))return 'Die Quittung fehlt. Übernehmen geht erst, wenn sie eingereicht ist.';return hvSperre(b)}
 // Aufteilen, Topf, Kategorie und Teilbeträge ändern: nur Finanzen und nur, solange der Beleg zu prüfen ist
 const belTeilZu=b=>!b||b.st!=='zu prüfen'||!darfIn('fi');
 function belZahlSperre(b,art){if(!darfIn('fi'))return 'Zahlungen vermerken darf nur Finanzen.';if(belZahlArt(b)!==art)return 'Dieser Beleg wird nicht auf diesem Weg bezahlt.';
  if(b.st==='ersetzt')return 'Diese Fassung ist durch eine Korrektur ersetzt. Bitte nicht überweisen.';
  if(b.st!=='geprüft'||belStorniert(b))return 'Die Freigabe fehlt oder die Buchung ist storniert. Bitte erst klären und neu übernehmen.';
- if(b[art]||belRest(b)<=0)return 'Dieser Beleg ist schon bezahlt.';const h=b.hon&&b.hon.hv?hvFind(b.hon.hv):null;
+ if(b[art]||belRest(b)<=0)return 'Dieser Beleg ist schon bezahlt.';if(b.prVon===S.me&&regel('trenn'))return 'Du hast diesen Beleg übernommen. Auszahlen muss ihn eine andere Person aus Finanzen.';const h=b.hon&&b.hon.hv?hvFind(b.hon.hv):null;
  return h&&!hvGilt(h.v)?'Der Vertrag zu dieser Rechnung ist storniert. Bitte erst klären.':''}
 // Zahlung vermerken. Zurücknehmen heißt: Der Vermerk war falsch. Beides bleibt im Verlauf, beim zweiten Mal fragt die App nach.
 function belZahlen(b,art,am){const s=belZahlSperre(b,art);if(s){toast(s);render();return false}const c=belRest(b),wort=art==='erst'?'Erstattet':'Überwiesen',zr=(b.verl||[]).filter(e=>e.zr).pop();

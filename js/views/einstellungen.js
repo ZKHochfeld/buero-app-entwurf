@@ -2,9 +2,17 @@
 // Links die Punkte, rechts der Inhalt; am Handy erst die Liste, dann der Punkt. Welcher Punkt offen ist: S.es
 // REGEL: Entscheidungen des Vereins als Schalter. Das Team beschließt, hier wird es eingestellt. Gelesen wird überall mit regel('eigen')
 const REGEL=[{id:'eigen',an:true,n:'Finanzen darf eigene Auslagen selbst freigeben',t:'Wenn aus: Eine andere Person aus Finanzen muss freigeben.'},
+ {id:'trenn',an:false,n:'Freigeben und Auszahlen machen zwei Personen',t:'Wenn an: Wer einen Beleg oder Stunden bestätigt hat, kann sie nicht selbst als bezahlt eintragen. Dafür braucht es zwei Personen in Finanzen.'},
+ {id:'quit',an:false,n:'Belege nur mit Quittung übernehmen',t:'Wenn an: Finanzen kann einen Beleg erst übernehmen, wenn die Quittung da ist.'},
+ {id:'mahn',an:false,n:'Freundliche Erinnerung bei überfälligen Rechnungen',t:'Wenn an: Die App schlägt bei einer überfälligen Rechnung einen freundlichen Text vor, ohne Gebühren. Verschicken müsst ihr ihn selbst.'},
+ {id:'zu',an:false,n:'Erst abschließen, wenn alles erledigt ist',t:'Wenn an: Aufgaben und Förderprojekte lassen sich nicht abschließen, solange noch etwas offen ist. Wenn aus: Die App fragt nach.'},
+ {id:'frei',an:true,n:'Aufgaben werden frei, wenn jemand austritt',t:'Wenn an: Offene Aufgaben und Einsätze gehen ab dem Austrittstag zurück an den Bereich. Wenn aus: Sie bleiben bei der Person.'},
+ {id:'vprot',an:true,n:'Vorstandsprotokolle schließen nur Protokoll und Vorstand ab',t:'Wenn aus: Das ganze Team kann sie abschließen.'},
  {id:'zwei',an:false,n:'Zwei Personen zählen die Kasse',t:'Wenn an: Die Kasse lässt sich erst abschließen, wenn eine zweite Person eingetragen ist.'},
  {id:'leih',an:false,n:'Honorarkräfte in Projekten sehen, wer etwas ausgeliehen hat',t:'Wenn aus: Sie sehen nur „vergeben“.'}];
 const regel=id=>REGEL.find(r=>r.id===id).an;
+// Abschließen trotz offener Punkte: je nach Regel gesperrt oder Rückfrage. true heißt: nicht abschließen
+const offenStopp=t=>{if(!regel('zu'))return !frag(t+' noch offen. Trotzdem abschließen?');toast(t+' noch offen. Abschließen geht erst, wenn alles erledigt ist.');return true};
 // Aufbewahrung: nur festhalten. Die App löscht nichts und schlägt nichts zum Löschen vor, solange die Fristen nicht bestätigt sind
 const AUFBEW=[{n:'Belege und Rechnungen',j:'8',t:'Vorschlag, noch bestätigen'},{n:'Verträge',j:'',t:'noch festlegen'},{n:'Fördernachweise',j:'5',t:'heute schon so in der App'},{n:'Protokolle der Büro-Runde',j:'',t:'noch festlegen'}];
 const ES_T=()=>[['verein','Verein','Name, Anschrift, Konto'],['bereiche','Bereiche',B.filter(b=>!b.archiviert).length+' Bereiche, Zuständige'],['module','Module',MODULE.filter(m=>m.an).length+' von '+MODULE.length+' an'],['zugang','Zugänge',P.length+' Personen'],

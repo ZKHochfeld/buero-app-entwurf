@@ -60,6 +60,12 @@ function reFormHtml(r){const f=reFehlt(r),null0=r.pos.some(p=>p.s==='0');
  (f.length?'<div class="box warn"><strong>Es fehlt noch:</strong><ul style="margin:4px 0 0">'+f.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'<div class="box"><strong>Alle Pflichtangaben sind da.</strong> Beim Fertigstellen bekommt die Rechnung ihre Nummer. Danach lässt sie sich nicht mehr ändern, nur noch stornieren.</div>')+
  '</div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="primary" id="re-fertig" data-ract="fertig"'+(f.length?' disabled':'')+'>Rechnung fertigstellen</button><button data-ract="druck">Vorschau</button><button data-ract="weg">Entwurf löschen</button></div></div>'}
 
+// Freundliche Erinnerung an eine überfällige Rechnung, ohne Gebühren (Özkan 01.01.2027). Nur mit Regel „mahn“; die App verschickt nichts
+const reErinnGeht=r=>regel('mahn')&&r.st==='fertig'&&!r.storno&&!r.stoDurch&&r.bis<HEUTE&&!zahlWeg(reFin(r))&&zahlStand(r,reFin(r)).offen>0;
+function reErinnText(r){const s=zahlStand(r,reFin(r)),v=reVer(r);return 'Hallo '+r.name+',\n\nvielleicht ist es im Alltag untergegangen: Unsere Rechnung '+r.nr+' vom '+reDat(r.am)+' war am '+reDat(r.bis)+' fällig. '+(s.da>0?'Einen Teil habt ihr schon bezahlt, vielen Dank. Offen sind noch '+cent(s.offen)+'.':'Offen sind '+cent(s.offen)+'.')+
+ '\n\nBitte überweist den Betrag bis zum '+reDat(dPlus(HEUTE,14))+(v.konto?' auf unser Konto: '+v.konto:'')+'. Als Verwendungszweck reicht die Rechnungsnummer.\n\nHat sich das mit eurer Zahlung überschnitten, ist diese Nachricht erledigt. Stimmt etwas nicht oder passt es gerade nicht, meldet euch gern.\n\nViele Grüße\n'+pn(S.me)+'\n'+v.name}
+function reErinnHtml(r){const t=reErinnText(r),l=r.erinn;return '<details class="panel noprint" style="margin-bottom:12px"><summary><strong>Freundlich erinnern</strong>'+(l?' <span class="muted">Zuletzt vorbereitet am '+reDat(l.am)+' von '+esc(pn(l.von))+'</span>':'')+'</summary><p style="margin:8px 0;white-space:pre-wrap">'+esc(t)+'</p><div class="row" style="gap:8px">'+
+ (reMailOk(r)?'<a class="btn primary" target="_blank" rel="noopener" data-ract="erinnmail" href="mailto:'+encodeURIComponent(r.mail.trim())+'?subject='+encodeURIComponent('Erinnerung an die Rechnung '+r.nr)+'&body='+encodeURIComponent(t)+'">Als E-Mail öffnen</a>':'')+'<button type="button" data-ract="erinnkopie">Text kopieren</button></div></details>'}
 function vReDruck(){const r=reHol();if(!darfIn('fi')||!r)return '<div class="wrap"><h1>Rechnung nicht gefunden</h1><button data-act="bereich" data-b="fi" data-t="rechnungen">Zu den Rechnungen</button></div>';
  const ent=r.st==='entwurf',v=reVer(r),eh=k=>(RE_EINH.find(x=>x[0]===k)||['',''])[1];
  let h='<div class="wrap zettel"><div class="crumb noprint"><button class="link" data-act="nav" data-v="bereiche">Bereiche</button> › <button class="link" data-ract="liste">Rechnungen</button></div><div class="row noprint" style="margin:12px 0;gap:8px;flex-wrap:wrap">'+
@@ -68,6 +74,7 @@ function vReDruck(){const r=reHol();if(!darfIn('fi')||!r)return '<div class="wra
  if(gegen)h+='<div class="box noprint" style="margin-bottom:12px">'+(r.storno?'Diese Stornorechnung hebt auf: ':'Diese Rechnung gilt nicht mehr. Aufgehoben durch: ')+'<button class="link" data-ract="auf" data-id="'+gegen.id+'">'+esc(reTitel(gegen))+'</button>. Grund: '+esc((r.storno?r:gegen).stoGrund)+'</div>';
  else if(!ent&&zahlWeg(reFin(r)))h+='<div class="box warn noprint">Die Einnahme ist storniert, die Rechnung gilt aber noch. Soll sie auch nicht mehr gelten, bitte hier stornieren.</div>';
  if(!ent&&!r.stoDurch&&!zahlWeg(reFin(r))&&(!r.storno||r.rueck>0))h+=zahlFeld(r,reFin(r));
+ if(!ent&&reErinnGeht(r))h+=reErinnHtml(r);
  if(!ent&&!reMailOk(r))h+='<div class="box warn noprint"><label>Für die E-Rechnung fehlt die E-Mail des Kunden<input type="email" data-re="mail" value="'+esc(r.mail)+'"></label></div>';
  if(!ent)h+='<p class="muted noprint" style="font-size:.8125rem">Die E-Rechnung ist eine XML-Datei (Format XRechnung). Sie ist für das Buchhaltungsprogramm gedacht und sieht beim Öffnen wie Code aus. Das PDF zeigt dasselbe lesbar. Ob bezahlt ist, steht nur im PDF und hier: Die XML-Datei bleibt so, wie die Rechnung geschrieben wurde.</p>';
  return h+'<div class="vl-brief re-brief">'+vlKopf(v)+(ent||reMuster(r)?'<p class="re-muster">'+(ent?'ENTWURF':'MUSTER')+' – keine gültige Rechnung</p>':'')+(r.stoDurch?'<p class="re-muster">STORNIERT durch '+esc(r.stoDurch)+'</p>':'')+
@@ -165,6 +172,8 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
  else if(!r)return;
  else if(a==='druck')zeig('redruck',r.id);
  else if(a==='papier')window.print();
+ else if(a==='erinnmail'&&reErinnGeht(r))r.erinn={am:HEUTE,von:S.me};
+ else if(a==='erinnkopie'&&reErinnGeht(r)){r.erinn={am:HEUTE,von:S.me};(navigator.clipboard?navigator.clipboard.writeText(reErinnText(r)):Promise.reject()).then(()=>toast('Text kopiert.'),()=>toast('Kopieren ging nicht. Bitte den Text markieren und kopieren.'))}
  else if(a==='xml')reHerunter(r);
  else if(a==='bezahlt'&&!ent){const w=(k,i)=>el.dataset[k]!=null?el.dataset[k]:(document.getElementById(i)||{}).value,am=w('am','za-am'),b=w('b','za-b');fragQuelle={ract:'bezahlt',am:am||'',b:b||''};const ok=zahlDa(r,reFin(r),am==null?HEUTE:am||'-',b==null?null:Math.round(+String(b).replace(',','.')*100));fragQuelle=null;if(ok){const f=document.getElementById('za-am');if(f)f.value=HEUTE;render()}}
  else if(a==='storno'&&!ent){fragQuelle={ract:'storno'};const n=reStornieren(r);fragQuelle=null;if(n)zeig('redruck',n.id)}

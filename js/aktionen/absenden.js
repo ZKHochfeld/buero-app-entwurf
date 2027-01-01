@@ -186,7 +186,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   const m={am,b,art:val('fm-art'),notiz:(val('fm-n')||'').trim(),p:S.me,erf:now()};(f.mittel=f.mittel||[]).push(m);(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Zahlung vom Geldgeber: '+m.art+', '+cent(Math.round(b*100))+' am '+hvFd(am)});
   const su=f.mittel.reduce((s,x)=>s+x.b,0),fo=f.st&&+f.st.foerd;S.fpMit=null;toast('Gespeichert.'+(fo&&su>fo?' Achtung: Insgesamt '+eur(su)+' erhalten, mehr als der Förderbetrag ('+eur(fo)+').':''));render()}
  else if(d.form==='fpabs'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k];if(!f)return;const am=val('fa-am'),j=+val('fa-j')||5;if(!am)return;if(am>HEUTE){toast('Das Datum der Einreichung liegt in der Zukunft. Bitte ein Datum bis heute wählen.');return}
-  const off=fpOffen(k),nw=A.filter(t=>t.fproj===k&&open(t));
+  const off=fpOffen(k),nw=A.filter(t=>t.fproj===k&&open(t));if(off.length&&regel('zu')){toast('Noch offen: '+off.join('; ')+'. Abschließen geht erst, wenn alles erledigt ist.');return}
   const bis=(+am.slice(0,4)+j)+am.slice(4),fdA=x=>x.split('-').reverse().join('.');
   if(!frag('„'+fpKurz(k)+'“ '+(off.length?'trotzdem abschließen? Noch offen: '+off.join('; ')+'.':'abschließen?')+' Danach lässt es sich nur noch lesen und taucht nicht mehr als Topf (Kostenstelle) für neue Belege auf. Aufbewahren bis '+fdA(bis)+'.'))return;
   nw.forEach(t=>{t.fs='erledigt';logA(t,'Von selbst erledigt: Projekt abgeschlossen, Nachweis eingereicht am '+fdA(am))});
@@ -298,7 +298,8 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   Object.assign(m,{name:val('mg-name').trim(),adr:val('mg-adr').trim(),mail:val('mg-mail').trim(),tel:val('mg-tel').trim(),seit:val('mg-seit'),aus});
   if(d.g==='foerder'&&!neu&&(m.summe!==(+val('mg-summe')||0)||m.iv!==val('mg-iv'))){const ab=val('mg-ab')||HEUTE;m.vor=(m.vor||[]).filter(x=>x.bis<ab);if(ab>m.seit)m.vor.push({bis:ab,summe:m.summe,iv:m.iv})}
   if(d.g==='foerder')Object.assign(m,{summe:+val('mg-summe')||0,iv:val('mg-iv')});else m.pos=val('mg-pos');
-  S.form='';toast((neu?'Angelegt.':aus&&aus<=HEUTE?'Gespeichert. Steht jetzt unter „Ehemalige“.':aus?'Gespeichert. Tritt am '+dLang(aus)+' aus.':'Gespeichert.')+(aus&&/vorstand|vorsitz/i.test(m.pos||'')?' War im Vorstand: bitte Nachfolge klären und dem Vereinsregister melden.':''));render()}
+  const fr=mgFrei(m);if(!m.aus||m.aus>HEUTE)delete m.frei;if(fr&&fr.L.length)merke('Austritt '+m.name+': Aufgaben frei',()=>{fr.L.forEach(([a,st])=>aZurueck(a,st,'Austritt: Aufgabe zurück an '+fr.q.name));return true});
+  S.form='';(fr&&fr.L.length?toastUndo:toast)((neu?'Angelegt.':aus&&aus<=HEUTE?'Gespeichert. Steht jetzt unter „Ehemalige“.':aus?'Gespeichert. Tritt am '+dLang(aus)+' aus.':'Gespeichert.')+(aus&&/vorstand|vorsitz/i.test(m.pos||'')?' War im Vorstand: bitte Nachfolge klären und dem Vereinsregister melden.':'')+(fr?(fr.L.length?' '+fr.L.length+(fr.L.length===1?' offene Aufgabe ist':' offene Aufgaben sind')+' wieder frei.':'')+' Bitte auch den Zugang zur App ändern.':''));render()}
  else if(d.form==='punkt'){const v=VL.find(x=>x.id===+d.v);v.items.push({typ:val('pt-typ-'+v.id),t:val('pt-text-'+v.id),von:S.me});toast('Ergänzt. Danke!');render()}
  else if(d.form==='aufgabe'){const art=val('na-art'),ein=['Einsatz','Theke'].includes(art),of=(document.getElementById('na-of')||{}).checked,dd=of?'':val('na-d');if(ein&&!dd){toast('Einsätze und Theke brauchen ein Datum. Bitte „ohne Frist“ abwählen und ein Datum eintragen.');return}
   const kriter=(val('na-k')||'').split(';').map(x=>x.trim()).filter(Boolean).map(t=>({t,ok:false}));

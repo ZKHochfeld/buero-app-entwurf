@@ -2,7 +2,7 @@
 pruefAufgaben();
 E.forEach((e,i)=>e.i=i);
 if(typeof beispielVorgaenge==='function')beispielVorgaenge();
-nachVeranstaltung();
+nachVeranstaltung();MG.forEach(mgFrei);
 if(typeof beispielWartezeit==='function')beispielWartezeit();
 if(typeof beispielZettelNele==='function')beispielZettelNele();
 vdInit();

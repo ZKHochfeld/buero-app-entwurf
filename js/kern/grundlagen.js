@@ -110,6 +110,11 @@ function vaNummern(){const um=new Map();E.filter(e=>e.cal==='va').forEach(e=>{co
 // Verschieben: Die Daten hängen fest an der Nummer, nur der Grund auf der Einkaufsliste nennt den Tag im Text
 function vaEkText(alt,neu,id){if(alt===neu)return;EK.forEach(x=>{if(x.va===id&&typeof x.grund==='string')x.grund=x.grund.split(alt).join(neu)})}
 // Foodtruck-Einsätze aus einer Anfrage (cal 'te') haben eine eigene Kasse und zählen mit, sobald sie zugesagt sind (Testabend 01.01.2027)
+// Mitglied und Person in der App sind dieselbe: gleiche E-Mail oder gleicher Name
+const mgIst=(m,p)=>{const k=x=>(x||'').trim().toLowerCase();return !!k(m.mail)&&k(m.mail)===k(p.mail)||k(m.name)===k(p.name)};
+// Austritt (Regel „frei“, Özkan 01.01.2027): offene Aufgaben und kommende Einsätze gehen zurück an den Bereich, sobald der Austrittstag da ist. Gibt die Person und die frei gewordenen Aufgaben zurück
+function mgFrei(m){const q=m.g==='verein'&&m.aus&&m.aus<=HEUTE&&!m.frei&&regel('frei')&&P.find(p=>mgIst(m,p));if(!q)return null;m.frei=true;
+ const L=A.filter(a=>a.p===q.id&&open(a)&&!einsVorbei(a)).map(a=>[a,aStand(a)]);L.forEach(([a])=>{a.p='';if(isEinsatz(a))a.z='';logA(a,'Wieder frei: '+q.name+' ist ausgetreten')});return {q,L}}
 function nachVeranstaltung(){E.filter(e=>(e.cal==='va'||e.b==='ft'&&e.st==='fest'&&!e.weg)&&evVorbei(e)).forEach(e=>{const v=vaId(e),da=VERANST.includes(v);if(e.st==='abgesagt'&&(da||!(FIN[v]||[]).length))return;
  // K2: In der App angelegte Veranstaltungen stehen schon in der Übersicht, brauchen die Aufgabe aber auch
  if(da&&(e.cal==='va'&&!A.some(a=>a.ev===e.i&&a.vl!=null)||A.some(a=>a.kasse&&a.kasse.va===v)||KKEINE[v]||(KASSE[v]&&KASSE[v].fertig)))return;

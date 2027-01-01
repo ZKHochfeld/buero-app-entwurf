@@ -14,8 +14,8 @@ function prPruef(b,x){const n=k=>b[k]===''||b[k]==null?null:+b[k],j=n('ja'),ne=n
  if(/angenommen/.test(b.erg)&&j!=null&&j<=(ne||0))return {frage:'Das Ergebnis ist „'+b.erg+'“, es gibt aber nicht mehr Ja- als Nein-Stimmen ('+st2+'). Trotzdem so eintragen?'};
  if(b.erg==='abgelehnt'&&j!=null&&j>(ne||0))return {frage:'Das Ergebnis ist „abgelehnt“, es gibt aber mehr Ja- als Nein-Stimmen ('+st2+'). Trotzdem so eintragen?'};return {}}
 // Vorstandssitzung: abschließen nur, wer das Protokoll schreibt, und der Vorstand (Özkan 01.01.2027). Vorstand ist, wer in der Mitgliederliste so steht, erkannt an E-Mail oder Name
-const prVorst=p=>MG.some(m=>m.g==='verein'&&/vorstand|vorsitz/i.test(m.pos||'')&&!(m.aus&&m.aus<=HEUTE)&&((m.mail&&p.mail&&m.mail.trim().toLowerCase()===p.mail.trim().toLowerCase())||m.name.trim().toLowerCase()===p.name.trim().toLowerCase())),
- prDarfZu=x=>x.art!=='Vorstandssitzung'||x.prot===S.me||prLeute().some(p=>p.id===S.me&&prVorst(p)),
+const prVorst=p=>MG.some(m=>m.g==='verein'&&/vorstand|vorsitz/i.test(m.pos||'')&&!(m.aus&&m.aus<=HEUTE)&&mgIst(m,p)),
+ prDarfZu=x=>x.art!=='Vorstandssitzung'||!regel('vprot')||x.prot===S.me||prLeute().some(p=>p.id===S.me&&prVorst(p)),
  prZuWer=x=>{const v=prLeute().filter(prVorst).map(p=>p.name);return 'Abschließen '+(x.prot||v.length!==1?'können ':'kann ')+(x.prot?pn(x.prot)+' (Protokoll) und ':'')+'der Vorstand'+(v.length?' ('+v.join(', ')+')':'')+'.'};
 function prNeu(art,d){const x={id:Math.max(0,...PROT.map(y=>y.id))+1,art,d,von:'',bis:'',ort:'',leit:'',prot:S.me,da:[S.me],gast:'',stimm:'',text:'',st:'entwurf',log:[],be:[]};PROT.push(x);prLog(x,'Angelegt');return x}
 const prRunde=()=>PROT.find(x=>x.art==='Büro-Runde'&&x.d===PR_RUNDE);
