@@ -98,6 +98,10 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
   if(!/^image\//.test(fl.type)){toast('Bitte ein Foto wählen.');el.value='';return}
   if(fl.size>15e6){toast('Das Foto ist zu groß (höchstens 15 MB).');el.value='';return}
   const r=new FileReader();r.onerror=()=>toast('Das Foto konnte nicht gelesen werden.');r.onload=()=>{const o=AZFOTO[v]=AZFOTO[v]||{};(o[S.me]=o[S.me]||[]).push({foto:r.result,am:now()});const t=A.find(x=>x.kasse&&x.kasse.va===v);if(t)logA(t,'Foto vom Abendzettel hochgeladen');toast('Foto hochgeladen. Finanzen sieht es bei der Kassenabrechnung.');render()};r.readAsDataURL(fl)}
+ else if(d.logo&&el.files&&el.files[0]){if(!isAdm(S.me))return;const fl=el.files[0];
+  if(!/^image\/(jpeg|png)$/.test(fl.type)){toast('Bitte ein JPG- oder PNG-Bild wählen.');el.value='';return}
+  if(fl.size>2e6){toast('Das Logo ist zu groß (höchstens 2 MB).');el.value='';return}
+  const fehler=()=>toast('Das Bild konnte nicht gelesen werden.'),r=new FileReader();r.onerror=fehler;r.onload=()=>{const im=new Image();im.onerror=fehler;im.onload=()=>{VEREIN.logo=r.result;toast('Logo gespeichert.');render()};im.src=r.result};r.readAsDataURL(fl)}
  else if(d.webfoto&&el.files&&el.files[0]){const fl=el.files[0];
   if(!/^image\/(jpeg|png)$/.test(fl.type)){toast('Bitte ein JPG- oder PNG-Bild wählen.');el.value='';return}
   if(fl.size>15e6){toast('Das Bild ist zu groß (höchstens 15 MB).');el.value='';return}

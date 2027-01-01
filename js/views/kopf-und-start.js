@@ -22,7 +22,7 @@ function header(){const h=hinweise().filter(x=>x.ich||hOk(x.a)),hn=h.filter(x=>!
   (hn.length?'<ul class="list">'+hn.map(x=>'<li class="row" style="flex-wrap:nowrap;align-items:center;gap:8px"><button class="go" style="flex:1" data-act="hinweis" data-id="'+x.a.id+'" data-k="'+esc(x.k)+'"'+(x.ziel?' data-ziel="'+esc(JSON.stringify(x.ziel))+'"':'')+'>'+esc(x.t)+'</button><button class="small" data-act="hgel" data-k="'+esc(x.k)+'" aria-label="Gelesen: '+esc(x.t)+'">✓ Gelesen</button></li>').join('')+'</ul>':'<p class="muted" style="margin:0">Nichts Neues.</p>')+
   (ha.length?'<details style="margin-top:8px"><summary class="muted">Schon gesehen ('+ha.length+')</summary><ul class="list">'+ha.map(x=>'<li><button class="go muted" data-act="hinweis" data-id="'+x.a.id+'" data-k="'+esc(x.k)+'"'+(x.ziel?' data-ziel="'+esc(JSON.stringify(x.ziel))+'"':'')+'>'+esc(x.t)+'</button></li>').join('')+'</ul></details>':'')+
   '<p class="muted" style="font-size:.75rem;margin-bottom:0">In der echten App kommen diese Nachrichten zusätzlich per Teams oder E-Mail.</p></div>';
- return '<header class="top"><div class="in" style="position:relative"><div class="brand"><i></i>Büro-App</div><nav class="nav-oben" aria-label="Hauptmenü">'+
+ return '<header class="top"><div class="in" style="position:relative"><div class="brand"><img src="'+esc(VEREIN.logo)+'" alt="">'+esc(VEREIN.app)+'</div><nav class="nav-oben" aria-label="Hauptmenü">'+
  unten.map(n=>'<button data-act="nav" data-v="'+n[0]+'"'+(cur(n[0])?' aria-current="page"':'')+'>'+n[1]+'</button>').join('')+
  (mehr.length?'<span class="anker"><button data-act="mehr" aria-expanded="'+!!S.mehr+'"'+(imMehr?' aria-current="page"':'')+'>Mehr <span aria-hidden="true">▾</span></button>'+(S.mehr?mehrPop('pop-mehr-pc'):'')+'</span>':'')+
  '</nav>'+(zg()==='einsatz'?'':'<button class="such" data-act="suche"'+(S.view==='suche'?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Suchen</button>'+
@@ -38,7 +38,7 @@ function header(){const h=hinweise().filter(x=>x.ich||hOk(x.a)),hn=h.filter(x=>!
  (S.mehr?mehrPop('pop-mehr'):'')}
 // „Spielwiese“ steht nur auf dem eigenen Rechner und im WLAN dabei, online heißt die App wie bisher (Özkan 23.12.2026)
 const istLokal=()=>location.protocol==='file:'||/^(localhost$|127\.|192\.168\.)/.test(location.hostname);
-function vLogin(){return '<div class="wrap"><div class="login panel"><h1>Büro-App Kulturzentrum'+(istLokal()?' · Spielwiese':'')+'</h1>'+
+function vLogin(){return '<div class="wrap"><div class="login panel"><h1><img src="'+esc(VEREIN.logo)+'" alt="">'+esc(VEREIN.app)+' Kulturzentrum'+(istLokal()?' · Spielwiese':'')+'</h1>'+
  '<p class="sub">In der echten App meldest du dich mit deinem Google-Konto des Vereins an. Ein eigenes Passwort für die App gibt es nicht.</p>'+
  '<button class="primary" disabled style="opacity:.6">Mit dem Google-Konto des Vereins anmelden</button>'+
  '<p style="margin-top:18px"><span class="nurentw">Nur im Entwurf</span> Wähle eine Beispielperson. So siehst du die App aus ihrer Sicht.</p>'+
