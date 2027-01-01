@@ -22,7 +22,7 @@ function extHtml(a){const e=a.ext&&EX.find(x=>x.id===a.ext);
 // Externe: wo ist die Person angefragt oder eingesetzt? Kommende zuerst, Vergangene nur die letzten 2
 function exEins(id){const l=A.filter(a=>a.ext===id&&a.datum&&canSee(a.b)),k=l.filter(a=>a.datum>=HEUTE).sort((p,q)=>p.datum.localeCompare(q.datum)),v=l.filter(a=>a.datum<HEUTE).sort((p,q)=>q.datum.localeCompare(p.datum)).slice(0,2);
  if(!k.length&&!v.length)return '<span class="muted">–</span>';
- const z=(a,alt)=>'<div style="margin:2px 0'+(alt?';opacity:.7':'')+'"><button class="evlink" data-act="aufgabe" data-id="'+a.id+'">'+esc(fd(a.datum))+' · '+esc(a.t)+' ›</button> <span class="chip'+(a.z==='zugesagt'?' ok':a.z==='abgesagt'?' crit':' warn')+'">'+(a.z==='angefragt'||!a.z?'angefragt':a.z)+'</span></div>';
+ const st=a=>a.fs==='abgesagt'?'abgesagt':a.z||'angefragt',z=(a,alt)=>'<div style="margin:2px 0'+(alt?';opacity:.7':'')+'"><button class="evlink" data-act="aufgabe" data-id="'+a.id+'">'+esc(fd(a.datum))+' · '+esc(a.t)+' ›</button> <span class="chip'+(st(a)==='zugesagt'?' ok':st(a)==='abgesagt'?' crit':' warn')+'">'+st(a)+'</span></div>';
  return k.map(a=>z(a)).join('')+(v.length?'<div class="muted" style="font-size:.75rem;margin-top:4px">zuletzt:</div>'+v.map(a=>z(a,1)).join(''):'')}
 // Ehrenamtspauschale (Oezkan 13.12.2026): nur Finanzen sieht und setzt das Haekchen und die jaehrliche Erklaerung
 let EAP_MAX=960; // steuerfrei im Jahr, änderbar unter Einstellungen › Regeln

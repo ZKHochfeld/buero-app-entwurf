@@ -293,8 +293,10 @@ const meineAbs=(a,me)=>!a.p&&!a.ext&&!!a.abg&&!!a.abg.abs&&a.abg.von===me;
 const eAn=(e,d)=>e.d===d||(!!e.ende&&e.d<d&&d<=e.ende);
 function abwesend(p,d){return !!d&&E.some(e=>e.cal==='ur'&&!e.weg&&e.p===p&&eAn(e,d))}
 // Urlaub: Einsätze an Urlaubstagen sind gesperrt, bei Fristen im Urlaub kommt eine Rückfrage
-const urlaubSperre=t=>isEinsatz(t)&&abwesend(S.me,t.datum),URL_CHIP='<span class="chip warn">Du bist an dem Tag abwesend</span>';
-function urlaubOk(t){if(urlaubSperre(t)){toast('Am '+fd(t.datum)+' bist du laut Urlaubskalender abwesend. Diesen Einsatz kannst du nicht übernehmen.');return false}
+// Geht der Einsatz über Mitternacht, zählt auch der Folgetag (01.01.2027)
+const einsEnde=a=>uebernacht(a)&&a.bis>'00:00'?dPlus(a.datum,1):a.datum,urlTag=(p,a)=>a.datum?[a.datum,einsEnde(a)].find(d=>abwesend(p,d))||'':'';
+const urlaubSperre=t=>isEinsatz(t)&&!!urlTag(S.me,t),URL_CHIP='<span class="chip warn">Du bist an dem Tag abwesend</span>';
+function urlaubOk(t){if(urlaubSperre(t)){toast('Am '+fd(urlTag(S.me,t))+' bist du laut Urlaubskalender abwesend. Diesen Einsatz kannst du nicht übernehmen.');return false}
  if(!isEinsatz(t)&&t.frist&&abwesend(S.me,t.frist))return frag('Die Frist ('+fd(t.frist)+') fällt in deinen Urlaub. Trotzdem übernehmen?');return true}
 // Zwei Einsätze gleichzeitig (R3-PERS-02, Özkan 20.12.2026, Weg A = Sperre): gleiche Person, Zeiten überschneiden sich, auch über Mitternacht.
 // mitAnfrage: auch Einsätze zählen, für die die Person erst angefragt ist (für „Wer kann?“)
@@ -317,7 +319,7 @@ function mitDazu(a,p){if(!a||!p||a.p===p||a.mit.includes(p)||!mitFrag(p,a)||!azO
 function konfliktOk(t){const x=einsatzKonflikt(S.me,t);if(!x){const m=mitKonflikt(S.me,t);return !m||frag('Du hilfst zu der Zeit schon mit bei '+eTxt(m)+'. Trotzdem übernehmen?')}
  toast('Du hast zu der Zeit schon einen Einsatz: „'+x.t+'“, '+fd(x.datum)+', '+x.von+'–'+x.bis+'. Bitte erst dort absagen.');return false}
 function verfuegbar(p,a){
- if(abwesend(p,a.datum))return {ok:false,txt:'abwesend'};
+ if(urlTag(p,a))return {ok:false,txt:'abwesend'};
  const k=einsatzKonflikt(p,a,true);if(k)return {ok:false,txt:(k.z==='angefragt'?'schon angefragt ':'hat schon Einsatz ')+k.von+'–'+k.bis+' ('+esc(k.t)+')'};
  // Nr. 28: in Minuten rechnen, Ende vor Beginn = über Mitternacht (+24 Std.)
  const sp=(v,b)=>{const m=u=>+u.slice(0,2)*60+ +u.slice(3,5),x=m(v),y=m(b||'24:00');return [x,y<=x?y+1440:y]},az=sp(a.von,a.bis);
@@ -345,7 +347,7 @@ function hinweise(){const me=S.me,h=[];
   else if(a.p===me&&open(a)&&a.frist&&a.frist>=HEUTE&&a.frist<=dPlus(HEUTE,2))h.push({a,t:'Frist naht: '+a.t+' ('+fd(a.frist)+')'});
   // K5: Raum kurz vor dem Termin noch nicht fest
   if(a.p===me&&open(a)&&!a.parent&&a.ev!=null&&E[a.ev]&&E[a.ev].cal==='va'&&E[a.ev].d>=HEUTE&&E[a.ev].d<=dPlus(HEUTE,14)){const rb=rbVon(E[a.ev]);if(rb&&['angefragt','optioniert'].includes(rb.st))h.push({a,t:'Raum ist nur vorgemerkt: '+rb.o+' am '+fd(rb.d)+' für „'+a.t+'“ – bitte fest buchen'})}
-  if(a.p===me&&open(a)&&isEinsatz(a)&&a.datum>=HEUTE&&abwesend(me,a.datum))h.push({a,t:'Einsatz in deinem Urlaub: '+a.t+' ('+fd(a.datum)+') – bitte abgeben'});
+  if(a.p===me&&open(a)&&isEinsatz(a)&&a.datum>=HEUTE&&urlTag(me,a))h.push({a,t:'Einsatz in deinem Urlaub: '+a.t+' ('+fd(a.datum)+') – bitte abgeben'});
   else if(a.p===me&&open(a)&&!isEinsatz(a)&&a.frist&&a.frist>=HEUTE&&abwesend(me,a.frist)&&!(a.uebg&&a.uebg.von===me))h.push({a,t:'Frist fällt in deinen Urlaub: '+a.t+' ('+fd(a.frist)+') – abgeben?'});
   // ich: geht an die Person selbst, auch wenn sie die Aufgabe nicht mehr hat (Einsatzkräfte und Projektleute dürfen sie dann nicht mehr öffnen, darum führt der Hinweis auf ihre Startseite)
   (a.ueb||[]).forEach(u=>{if(u.von===me&&!u.gesehen&&(a.p===me)===!!u.zurueck)h.push(Object.assign({a,ich:true,z:u.nr,t:uebText(a,u)},zg()==='team'?{}:{ziel:{v:zg()==='projekt'?'projekt':'einsaetze'}}))});
@@ -402,7 +404,7 @@ function chipsFor(a){let c='';
  if(a.art!=='Büro')c+='<span class="chip">'+esc(a.art)+'</span>';
  if(a.z)c+='<span class="chip'+(a.z==='zugesagt'?' ok':a.z==='abgesagt'?' crit':' warn')+'">'+(a.z==='angefragt'?'Zusage offen':a.z)+'</span>';
 
- if(isEinsatz(a)&&a.p&&a.z==='zugesagt'&&open(a)&&abwesend(a.p,a.datum))c+='<span class="chip crit">an dem Tag abwesend</span>';
+ if(isEinsatz(a)&&a.p&&a.z==='zugesagt'&&open(a)&&urlTag(a.p,a))c+='<span class="chip crit">an dem Tag abwesend</span>';
  if(a.abg&&!a.p&&!a.ext)c+=a.abg.abs?'<span class="chip crit">Ersatz gesucht: '+esc(pn(a.abg.von))+' hat abgesagt</span>':'<span class="chip warn">abgegeben von '+esc(pn(a.abg.von))+(a.abg.grund?': '+esc(a.abg.grund):'')+'</span>';
  return c}
 const bChip=b=>'<span class="chip bk">'+esc(bb(b).name)+'</span>';

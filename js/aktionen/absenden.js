@@ -355,7 +355,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   const an=[...new Set(auf.map(a=>pn(a.vert)))];merke('Übergabe geschickt ('+auf.length+' Aufgaben)',()=>alt.forEach(x=>{x.a.uebg=x.g;ausListe(x.a.log,x.l)}));S.uebT={};S.uebPr=false;
   toast('Übergabe geschickt an '+an.join(', ')+' ('+auf.length+(auf.length===1?' Aufgabe':' Aufgaben')+'). Die Aufgaben bleiben bei dir.');render()}
  else if(d.form==='urlaub'){const von=val('ur-von'),bis=val('ur-bis');if(!von||!bis)return;if(bis<von){toast('„Bis“ darf nicht vor „Von“ liegen.');return}
-  const ein=A.filter(a=>isEinsatz(a)&&a.p===S.me&&a.z==='zugesagt'&&a.fs!=='abgesagt'&&a.datum>=von&&a.datum<=bis).length;
+  const ein=A.filter(a=>isEinsatz(a)&&a.p===S.me&&a.z==='zugesagt'&&a.fs!=='abgesagt'&&einsEnde(a)>=von&&a.datum<=bis).length;
   // Nr. 27 (R3-PERS-06): Überschneidung mit vorhandenem Urlaub – zusammenlegen statt doppelt eintragen
   const ue=E.filter(e=>e.cal==='ur'&&!e.weg&&e.p===S.me&&e.d<=bis&&(e.ende||e.d)>=von);
   if(ue.length){const alt=ue.map(e=>[e,e.d,e.ende]),nv=ue.reduce((m,e)=>e.d<m?e.d:m,von),nb=ue.reduce((m,e)=>(e.ende||e.d)>m?(e.ende||e.d):m,bis),h=ue[0];h.d=nv;if(nb!==nv)h.ende=nb;else delete h.ende;ue.slice(1).forEach(e=>{e.weg=true});S.form='';

@@ -56,6 +56,8 @@ function vschResKonf(a,nd){if(!invAn())return [];const e=E[a.ev],dd=Math.round((
  INV.forEach(o=>{const w=eig.flatMap(q=>(o.res||[]).filter(z=>z.z===q.v&&z.d===q.d).map(z=>({z,n:q.n}))).concat(teil.filter(t=>t.o===o).map(t=>({z:t.z,n:dPlus(t.d,dd)})));
   new Set(w.map(y=>y.n)).forEach(tag=>{const n=w.filter(y=>y.n===tag).length,and=o.res.filter(z=>z.d===tag&&!w.some(y=>y.z===z)).length,vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(o,tag):0,fr=Math.max(0,(+o.m||1)-and-vl);
   if(o.st==='reparatur')aus.push(o.n+' (in Reparatur)');else if(n>fr)aus.push(o.n+' ('+fr+' von '+n+' frei)')})});return aus}
+// Verschieben zurücknehmen (01.01.2027): Was ist am alten Tag inzwischen anders vergeben? L = mitgewanderte Reservierungen {o,z,d}, d = alter Tag
+function resStand(L){return L.map(({o,d})=>o.res.filter(y=>y.d===d&&!L.some(q=>q.z===y)).length+L.filter(q=>q.o===o&&q.d===d&&o.res.includes(q.z)).length+(typeof vlLeihAmTag==='function'?vlLeihAmTag(o,d):0))}
 function vschResHtml(a,nd){const k=vschResKonf(a,nd);return k.length?'<p class="chip warn" style="display:block;border-radius:8px">Am '+fd(nd)+' nicht genug frei: '+k.map(esc).join(', ')+'. Die Reservierungen wandern trotzdem mit, bitte danach klären.</p>':''}
 // PT-09 (Özkan, 01.01.2027): Vertrag und Buchungen wandern nicht von selbst mit. Nur ein Hinweis, gesperrt wird nichts; sichtbar nur mit Recht auf Deal und Vertrag
 function vschVtHtml(e){if(!canDeal(e))return '';const d=DEAL[e.i],s=d&&d.vstat,n=(FIN[vaId(e)]||[]).filter(f=>!finPlan(f)&&!f.sto&&!f.stoZu).length,L=[];
@@ -148,9 +150,10 @@ function vschKonf(a,nd){const e=E[a.ev],eig=vschRb(a);if(!e.o||!e.von)return [];
 function vschRbHtml(a,nd){const rb=vschRb(a),k=vschKonf(a,nd);return (rb.length?'<p>Die Raumbelegung ('+rb.map(x=>esc(x.o)).join(', ')+') wandert mit und steht danach auf „optioniert“, bis '+raumWer()+' sie für den neuen Tag bestätigt.</p>':'')+
  (k.length?'<div class="box crit" style="margin:6px 0"><strong>Achtung, am '+fd(nd)+' ist '+esc(E[a.ev].o)+' schon belegt:</strong> '+k.map(x=>esc(x.t)+' ('+esc(x.von)+'–'+esc(x.bis||'')+')').join('; ')+'. Bitte mit '+raumWer()+' klären.</div>':'')}
 // Nr. 22 (R2-VA-06, Özkan 20.12.2026, F6 b): beim Absagen Liste zum Abhaken – was soll mit abgesagt werden?
-// Reservierungen im Inventar, die zu dieser Aufgabe gehören (Punkt 18, Özkan 27.12.2026): für den Abend, für die Raumbelegung und für die Teilaufgaben
-function absInv(a){const e=!a.parent&&a.ev!=null?E[a.ev]:null,rb=e&&rbVon(e),v=e&&vaId(e),T=[a].concat(A.filter(x=>x.parent===a.id&&open(x))).filter(x=>x.datum);
- return INV.flatMap(x=>(x.res||[]).filter(z=>(e&&z.d===e.d&&(z.z===v||(z.rb!=null&&(E[z.rb]===e||(rb&&E[z.rb]===rb)))))||T.some(t=>z.d===t.datum&&z.z===t.t)).map(z=>({x,z})))}
+// Reservierungen im Inventar, die zu dieser Aufgabe gehören (Punkt 18, Özkan 27.12.2026): für den Abend, für die Raumbelegung und für die Teilaufgaben, auch erledigte.
+// Der Titel zählt nur bei Reservierungen ohne Aufgaben-Nummer und nur, wenn an dem Tag keine andere Aufgabe so heißt (01.01.2027)
+function absInv(a){const e=!a.parent&&a.ev!=null?E[a.ev]:null,rb=e&&rbVon(e),v=e&&vaId(e),T=[a].concat(A.filter(x=>x.parent===a.id)).filter(x=>x.datum),fremd=z=>A.some(y=>!T.includes(y)&&y.fs!=='abgesagt'&&y.datum===z.d&&y.t===z.z);
+ return INV.flatMap(x=>(x.res||[]).filter(z=>(e&&z.d===e.d&&(z.z===v||(z.rb!=null&&(E[z.rb]===e||(rb&&E[z.rb]===rb)))))||T.some(t=>z.d===t.datum&&(z.a!=null?z.a===t.id:z.z===t.t&&!fremd(z)))).map(z=>({x,z})))}
 // PT-05: Was ist für die Veranstaltung schon gebucht oder unterschrieben? Dafür legt die Absage eine Aufgabe bei Finanzen an
 function absGeld(a){const e=!a.parent&&a.ev!=null?E[a.ev]:null;if(!e||e.cal!=='va')return '';const L=(FIN[vaId(e)]||[]).filter(x=>!finPlan(x)&&!x.sto&&!x.stoZu),su=art=>L.filter(x=>x.art===art).reduce((s,x)=>s+(+x.b||0),0),au=su('Ausgabe'),ei=su('Einnahme'),r=[];
  if(au)r.push('Ausgaben '+eur(au));if(ei)r.push('Einnahmen '+eur(ei));if((DEAL[a.ev]||{}).vstat==='unterschrieben')r.push('Vertrag ist unterschrieben');return r.join(', ')}
