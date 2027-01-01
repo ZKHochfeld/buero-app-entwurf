@@ -35,7 +35,11 @@ function vHilfe(){if(zg()==='einsatz')return '<div class="wrap help"><h1>So geht
  '<li>Der Reiter <strong>„Foodtruck“</strong> zeigt alle Einsätze, öffentliche und private, und wo noch Hilfe fehlt. Mit „Ich mach das“ bist du dabei. Wie viele Leute gebraucht werden, stellt das Foodtruck-Team dort unter <strong>„Bedarf ändern“</strong> ein.</li>'+
  '<li>Eine Veranstaltung braucht den Foodtruck? Im Vorgang unter „Bausteine hinzufügen“ den Baustein <strong>„Foodtruck“</strong> nehmen. Das Foodtruck-Team sagt zu oder ab. Das Ergebnis steht im Verlauf des Vorgangs, und du bekommst einen Hinweis.</li>'+
  '<li>Das Foodtruck-Team plant je Einsatz Gerichte und Portionen. Die App rechnet daraus die Einkaufsliste. Sonderwünsche, zum Beispiel Ananas, kommen unter <strong>„Extra dazu“</strong>.</li>'+
- '<li><strong>„Unsere Gerichte“</strong>: Rezept, Zubereitung, Zutaten und Preis je Gericht.</li></ul></section>')+
+ '<li><strong>„Unsere Gerichte“</strong>: Rezept, Zubereitung, Zutaten und Preis je Gericht.</li>'+
+ '<li><strong>Ausgaben eintragen:</strong> den vollen Betrag vom Beleg und den MwSt-Satz. Die Kalkulation rechnet die Steuer selbst heraus.</li></ul></section>')+
+ (invAn()||!modAus('fm')?'<section class="panel"><h3>'+[invAn()?'Verleih':'',modAus('fm')?'':'Fördergeld'].filter(Boolean).join(' und ')+'</h3><ul>'+
+ (invAn()?'<li><strong>Beschädigt zurück:</strong> Kommt etwas kaputt aus dem Verleih zurück, sperrt die App diese Stücke, und die Haustechnik bekommt eine Aufgabe. Ist es repariert, im Inventar unter „Melden“ auf <strong>„Wieder da“</strong> tippen. Lohnt es sich nicht mehr: „Kaputt oder weg“.</li>':'')+
+ (modAus('fm')?'':'<li><strong>Geld vom Geldgeber</strong> nur im Förderprojekt eintragen. Die App schreibt es von selbst unter Finanzen als Zuschuss dazu, auch in den Export für die Steuerberatung. Bitte dort nicht noch einmal eintragen.</li>')+'</ul></section>':'')+
  '<section class="panel"><h3>Stundenzettel</h3><ul>'+
  '<li>Leute mit Zugang „Einsatz“, zum Beispiel Thekenkräfte, stempeln am Einsatztag freiwillig und schicken am Monatsende ihren Stundenzettel an Personal.</li>'+
  '<li><strong>Personal</strong> findet die Zettel unter Bereiche › Personal › „Stundenzettel“ und unter „Nachrichten“. Zeilen mit „geplante Zeit“ oder „geändert“ genau ansehen (bei „geändert“ steht dabei, was vorher war). Dann „Bestätigen“ oder mit Grund „Zurückgeben“. Den eigenen Zettel kannst du auch selbst bestätigen, dann steht überall „selbst bestätigt“ dabei. Dort steht auch der Stundenlohn je Person.</li>'+

@@ -35,7 +35,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='ftopen')go('foodtruck',{ftv:d.ev!==undefined?+d.ev:S.ftv});
  else if(act==='ftanf'){const e=E[+d.ev],par=A.find(x=>x.id===e.anf),a=A.find(x=>x.id===e.anfA);
   e.antwVon=S.me;if(d.z==='ja'){e.st='fest';if(a){a.fs='erledigt';logA(a,'Zugesagt')}if(par)logA(par,'Foodtruck zugesagt von '+pn(S.me));S.ftv=e.i;toast('Zugesagt. Der Einsatz ist fest, jetzt Gerichte und Portionen planen.')}
-  else{e.st='abgesagt';e.weg=true;if(a){a.fs='abgesagt';logA(a,'Abgesagt')}if(par)logA(par,'Foodtruck abgesagt von '+pn(S.me));if(S.ftv===e.i)S.ftv=null;toast('Abgesagt. Im Vorgang der Veranstaltung steht jetzt „Foodtruck abgesagt“.')}render()}
+  else{const fr=ftFreigeben(vaId(e));e.st='abgesagt';e.weg=true;if(a){a.fs='abgesagt';logA(a,'Abgesagt')}if(par)logA(par,'Foodtruck abgesagt von '+pn(S.me));if(S.ftv===e.i)S.ftv=null;toast('Abgesagt. Im Vorgang der Veranstaltung steht jetzt „Foodtruck abgesagt“.'+(fr.ek||fr.res?' Einkaufsliste und Reservierungen dafür sind wieder frei.':''))}render()}
  else if(act==='ftxdel'){const k=ftk(vaId(E[S.ftv]));k.extra=k.extra||[];const x=k.extra[+d.j];if(x)wegUndo(k.extra,d.j,'„'+x.n+'“ von der Einkaufsliste entfernt')}
  else if(act==='ftgdel'){const k=ftk(vaId(E[S.ftv]));wegUndo(k.gs,d.j,'Gericht aus dem Einsatz entfernt')}
  else if(act==='ftzdel'){wegUndo(gg(d.g).zut,d.j)}
@@ -51,7 +51,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(act==='ftres'){const e=E[S.ftv],v=vaId(e),k=ftk(v),inv=ftInv(k);let r=0,pk=0;
   // Nr. 32 (R5-FT-03): wie das Inventar-Formular prüfen (Reparatur, Verleih, andere Reservierungen), Menge mitzählen, Packliste nicht doppelt
   const fehlt=[];inv.forEach(o=>{o.x.res=o.x.res||[];const eig=o.x.res.filter(z=>z.d===e.d&&z.z===v).length;if(eig>=o.n)return;if(o.x.st==='reparatur'){fehlt.push(o.x.n+' (in Reparatur)');return}
-   const and=o.x.res.filter(z=>z.d===e.d&&z.z!==v).length,vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(o.x,e.d):0,frei=Math.max(0,(+o.x.m||1)-and-vl-eig),dazu=Math.min(o.n-eig,frei);
+   const and=o.x.res.filter(z=>z.d===e.d&&z.z!==v).length,vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(o.x,e.d):0,frei=Math.max(0,invDa(o.x,1)-and-vl-eig),dazu=Math.min(o.n-eig,frei);
    for(let i=0;i<dazu;i++){o.x.res.push({d:e.d,z:v,p:S.me});r++}if(eig+dazu<o.n)fehlt.push(o.x.n+' (nur '+(eig+dazu)+' von '+o.n+' frei)')});
   A.filter(t=>t.b==='ft'&&t.pack&&t.frist===e.d).forEach(t=>inv.forEach(o=>{if(!o.x.res.some(z=>z.d===e.d&&z.z===v))return;if(!t.pack.some(q=>q.t===o.x.n||q.t.indexOf(o.x.n+' × ')===0)){t.pack.push({t:o.x.n+(o.n>1?' × '+o.n:''),ok:false});pk++}}));
   k.res=now();toast(r+' reserviert, '+pk+' in die Packliste.'+(fehlt.length?' Nicht verfügbar: '+fehlt.join(', ')+'.':''));render()}
@@ -83,7 +83,7 @@ else if(act==='fpue'){S.fpDrB=S.view==='bereich'?S.b:'fi';go('fpue')}
 else if(act==='fpuexl'){const FL=fpListe().filter(k=>!FP[k].ab),z2=c=>zahl(c/100);const rows=[['Projektmonitoring laufende Förderungen'],['Stand',fdJ(HEUTE)],[],['Projekt','Geldgeber','Förderbetrag (€)','Gesamtbudget (€)','Honorar-Budget (€)','Sach-Budget (€)','Honorar-Ist (€)','Sach-Ist (€)','Ohne Position (€)','Gesamt verausgabt (€)','verausgabt %','Ampel Geld','Grund','Frist Verwendungsnachweis','Frist-Farbe','Mittel erhalten (€)']];
  FL.forEach(k=>{const z=fpZahl(k);rows.push([fpKurz(k),z.st.geber||'',z.foerd!=null?z2(z.foerd):'',z2(z.bud),z2(z.hb),z2(z.sb),z2(z.hi),z2(z.si),z2(z.oi),z2(z.gi),z.pct!=null?String(z.pct).replace('.',','):'',z.a,z.w,z.f.vnw?fdJ(z.f.vnw)+' ('+z.fw+')':z.fw,z.fa,z2(z.mit)])});csvDl('Projektmonitoring_'+HEUTE+'.csv',rows)}
 else if(act==='fpmit'){const k=d.k!=null?fpListe()[+d.k]:null;S.fpMit=!k||S.fpMit===k?null:k;render()}
-else if(act==='fpmitdel'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k],m=f&&(f.mittel||[])[+d.j];if(!m)return;if(!frag('Zahlung vom Geldgeber ('+m.art+', '+cent(Math.round(m.b*100))+' am '+hvFd(m.am)+') entfernen?'))return;f.mittel.splice(+d.j,1);(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Zahlung vom Geldgeber entfernt: '+m.art+', '+cent(Math.round(m.b*100))});toast('Entfernt.');render()}
+else if(act==='fpmitdel'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k],m=f&&(f.mittel||[])[+d.j];if(!m)return;if(!frag('Zahlung vom Geldgeber ('+m.art+', '+cent(Math.round(m.b*100))+' am '+hvFd(m.am)+') entfernen? Unter Finanzen wird dafür ein Storno gebucht.'))return;f.mittel.splice(+d.j,1);mitBuchWeg(m);(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Zahlung vom Geldgeber entfernt: '+m.art+', '+cent(Math.round(m.b*100))});toast('Entfernt.');render()}
 else if(act==='fpbelg'){S.fpBelG=S.fpBelG==='durch'?'':'durch';render()}
 else if(act==='fpbelxl'){const k=S.fpDr,D=k&&FP[k]&&fpBelDaten(k);if(!D)return;const st=D.f.st||{};
  const rows=[['Belegliste Ausgaben – Anlage zum Verwendungsnachweis'],['Projekt',fpKurz(k)],['Geldgeber',st.geber||''],['Aktenzeichen',st.az||''],['Stand',fdJ(HEUTE)],[],
@@ -218,7 +218,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='belabl'){const b=BEL.find(x=>x.id===+d.id);if(!b||!darfIn('fi'))return;S.belAbl=S.belAbl===b.id?null:b.id;S.belKl=null;render()}
  else if(act==='finsto'){S.sto={va:+d.va,j:+d.j};render()}
  else if(act==='finsto0'){S.sto=null;render()}
- else if(act==='finstook'){const v=VERANST[+d.va],x=FIN[v]&&FIN[v][+d.j],g=((document.getElementById('sto-g')||{}).value||'').trim();if(!x||x.sto||x.stoZu||x.bei||x.kb)return;if(!darfIn('fi')){toast('Stornieren darf nur Finanzen.');return}if(!g){toast('Bitte den Grund für das Storno eintragen.');return}
+ else if(act==='finstook'){const v=VERANST[+d.va],x=FIN[v]&&FIN[v][+d.j],g=((document.getElementById('sto-g')||{}).value||'').trim();if(!x||x.sto||x.stoZu||x.bei||x.mit||x.kb)return;if(!darfIn('fi')){toast('Stornieren darf nur Finanzen.');return}if(!g){toast('Bitte den Grund für das Storno eintragen.');return}
   if(reGesperrt(x)){toast('Diese Buchung gehört zu einer stornierten Rechnung und bleibt, wie sie ist.');return}
   if(x.bel!=null){const b=belVon(x.bel);if(b){const n=belStorno(b,g),gz=belGezahlt(b);S.sto=null;toastUndo('Storniert'+(n>1?' (alle '+n+' Teile des Belegs)':'')+'. Der Beleg „'+b.n+'“ steht wieder unter „Zur Klärung“.'+(gz>0?' Schon gezahlt bleibt vermerkt: '+cent(gz)+'.':b.bez==='Barkasse'?' Im Kassenbuch steht das Geld noch als ausgezahlt.':''));render();return}}
   if(kzStoSperre(x))return;finGegen(v,x,g);gageAng(v);S.sto=null;
@@ -252,7 +252,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='gemaM'){const m=gemaMon(),x=new Date(+m.slice(0,4),+m.slice(5,7)-1+(+d.n),1);S.gm=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');render()}
  else if(act==='kskcsv'){const rows=[['Veranstaltung am','Veranstaltung','Künstler*in','Gage-Art','Gage bezahlt am','Gage (EUR)']],kj=kskJahr();kskListe(kj).forEach(v=>{const x=VD[v];rows.push([fdJ(vaDatum(v)),vaT(v).replace(/ \(.*\)$/,''),x.kuenstler,GTYP[x.gtyp],x.gbez?fdJ(x.gbez):'noch offen',zahl(x.gage)])});kskHon(kj).forEach(x=>rows.push(['',x.was,x.wer,'Honorarvertrag',x.z?fdJ(x.z):'noch offen',zahl(x.b)]));csvDl('KSK-Liste_'+kj+'.csv',rows)}
  else if(act==='kskJ'){S.ky=String(+kskJahr()+(+d.n));render()}
- else if(act==='rep'){const x=INV.find(i=>i.id===+d.x);x.st=x.st==='reparatur'?'':'reparatur';S.invMeld=null;toast(x.st?x.n+' ist in Reparatur und kann nicht reserviert werden.':x.n+' ist wieder verfügbar.');render()}
+ else if(act==='rep'){const x=INV.find(i=>i.id===+d.x);if(x.def){const n=x.def;delete x.def;S.invMeld=null;toast(n+' × '+x.n+(n>1?' sind':' ist')+' wieder verfügbar.');render();return}x.st=x.st==='reparatur'?'':'reparatur';S.invMeld=null;toast(x.st?x.n+' ist in Reparatur und kann nicht reserviert werden.':x.n+' ist wieder verfügbar.');render()}
  else if(act==='spwahl'){spInit(+d.i);render()}
  else if(act==='spki'){const sp=S.sp;if(sp.text&&!sp.ki&&!frag('Deinen eigenen Text durch einen Vorschlag der KI ersetzen?'))return;if(!KIPL().some(k=>k.art==='sp'&&k.sp===sp.i&&k.stand==='zu prüfen'))kiLog({art:'sp',sp:sp.i,t:'Text für Sharepic vorgeschlagen',b:'oe',was:'Textvorschlag aus Titel, Termin und dem Text der Band geschrieben',quelle:'Angaben zu „'+((PM[sp.i]||{}).titel||'Veranstaltung')+'“',erg:'Vorschlag für den Sharepic-Text',verl:'Annahme'});if(sp.text&&sp.ki)sp.var++;sp.text=spTexte(PM[sp.i],sp.var);sp.ki=true;sp.ok=null;render()}
  else if(act==='spok'){const sp=S.sp,t=document.getElementById('sp-text');sp.text=t?t.value:sp.text;if(!sp.text.trim()){toast('Bitte erst einen Text schreiben.');return}sp.ok={von:S.me,am:now()};kiDone({art:'sp',sp:sp.i},'übernommen');PM[sp.i].status='Text freigegeben';toast('Text freigegeben.');render()}

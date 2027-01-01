@@ -98,6 +98,12 @@ Eine Seite nur für Admins: Verein, Bereiche, Module, Zugänge, Regeln, Aufbewah
 - **Regeln:** Entscheidungen des Vereins als Schalter in `REGEL`, abgefragt mit `regel('eigen')` (eigene Auslagen freigeben, `belFreiSperre`), `regel('zwei')` (zweite Person beim Kassenabschluss, `kFertig`), `regel('leih')` (Namen beim Verleih für Honorarkräfte, `resFremd` und `leihFremd`).
 - **Aufbewahrung** (`AUFBEW`) hält die Fristen nur fest. Es wird nichts gelöscht oder zum Löschen vorgeschlagen.
 
+## Geld und Bestand, die zusammenhängen (01.01.2027)
+
+- **Zahlung vom Geldgeber** (`f.mittel` in `foerderprojekte.js`): `mitBuch` legt dazu eine Einnahme „Zuschüsse“ unter Finanzen an (Kennzeichen `mit`), `mitBuchWeg` bucht beim Entfernen ein Storno. In Finanzen lässt sie sich nicht einzeln stornieren.
+- **Beschädigte Stücke** (`x.def` am Gegenstand, `inventar.js`): `invDa(x)` ist die Menge ohne Beschädigtes. Wer Freies zählt, nimmt `invDa` statt `x.m`. Geändert wird `x.def` über `invDef`; sind alle Stücke beschädigt, steht der ganze Posten auf „in Reparatur“.
+- **Foodtruck-Kalkulation**: Gebucht wird der volle Betrag vom Beleg, das Ist rechnet mit dem MwSt-Satz der Zeile auf netto um.
+
 ## Module (23.12.2026)
 Admins schalten unter Einstellungen › Module Teile der App für alle an und aus. Bisher: Foodtruck, Inventar und Verleih, Kinder und Jugend, Vermietung, Öffentlichkeitsarbeit, Mitglieder, Förderprojekte. Code: `js/kern/module.js`.
 - **Aus heißt beiseitegelegt, nicht gelöscht:** Aufgaben, Einkaufsposten, Daueraufgaben, Bereich und Mitgliedschaften wandern nach `MODBEI` (`modRaeumen`, läuft bei jedem `render()`). Beim Einschalten legt `modHolen` alles an die alte Stelle zurück.

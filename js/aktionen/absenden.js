@@ -72,14 +72,14 @@ document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setT
    S.invDel=null;S.invMeld=null;merke('Meldung: '+x.n,()=>{const i=A.indexOf(t);if(i>=0)A.splice(i,1);return true});toastUndo('An Haus und Technik gemeldet. '+x.n+' bleibt im Inventar, bis sie es prüfen.');render();return}
   const betr=g==='verbraucht'?[]:invBetr(x);
   if(betr.length&&!frag(x.n+' ist noch eingeplant: '+betr.join('; ')+'. Trotzdem '+n+' × austragen? Reservierungen bleiben beim Gegenstand gespeichert und kommen mit „Wieder ins Inventar“ zurück.'))return;
-  const m0=x.m,idx=INV.indexOf(x),neuVB=[],neuEK=[];let ausE=null;
-  x.m-=n;let msg=n+' × '+x.n+' ausgetragen';
+  const m0=x.m,def0=x.def,st0=x.st,idx=INV.indexOf(x),neuVB=[],neuEK=[];let ausE=null;
+  x.m-=n;if(x.def)invDef(x,['kaputt','ausgemustert'].includes(g)?-n:0);let msg=n+' × '+x.n+' ausgetragen';
   if(x.mb&&g==='verbraucht'){const va=val('id-va');neuVB.push({inv:x.id,n:x.n,m:n,va,von:S.me,am:'19.11.',gemeldet:false});msg+=' für „'+vaT(va)+'“'}
   else{ausE={x,m:n,g,no,von:S.me,am:now(),betr};AUSG.push(ausE);if(x.m<=0)INV.splice(idx,1)}
   if(x.mb){if(x.m<x.mb&&!EK.some(e=>e.n===x.n)){neuEK.push({id:ekId++,n:x.n,m:x.mb-x.m,grund:'unter Mindestbestand ('+x.m+' da, mindestens '+x.mb+')',quelle:'Inventar',o:x.o,von:S.me,am:'19.11.'});msg+='. Bestand unter Minimum, steht jetzt auf der Einkaufsliste.'}else msg+='.'}
   else if(ek){neuEK.push({id:ekId++,n:x.n,m:n,grund:g,quelle:'Inventar',o:x.o,von:S.me,am:'19.11.'});msg+=', steht auf der Einkaufsliste.'}else msg+='.';
   VB.push(...neuVB);EK.push(...neuEK);
-  merke(n+' × '+x.n+' ausgetragen',()=>{x.m=m0;if(!INV.includes(x))INV.splice(Math.min(idx,INV.length),0,x);const weg=(L,E)=>E.forEach(e=>{const i=L.indexOf(e);if(i>=0)L.splice(i,1)});weg(VB,neuVB);weg(EK,neuEK);if(ausE)weg(AUSG,[ausE]);return true});
+  merke(n+' × '+x.n+' ausgetragen',()=>{x.m=m0;if(def0)Object.assign(x,{def:def0,st:st0});if(!INV.includes(x))INV.splice(Math.min(idx,INV.length),0,x);const weg=(L,E)=>E.forEach(e=>{const i=L.indexOf(e);if(i>=0)L.splice(i,1)});weg(VB,neuVB);weg(EK,neuEK);if(ausE)weg(AUSG,[ausE]);return true});
   S.invDel=null;S.invMeld=null;toastUndo(msg);render()}
  else if(d.form==='rem'){a.rem=val('rem-d');a.remAn=val('rem-an');logA(a,'Erinnerung am '+fd(a.rem)+' an '+REMAN[a.remAn]);S.form='';toast('Erinnerung gesetzt.');render()}
  else if(d.form==='zumiet'){const n=val('zm-n'),m=Math.max(1,+val('zm-m')||1),bei=val('zm-bei'),va=val('zm-va'),e=VA_E[va]||{};ZM.push({n,m,bei,va});
@@ -187,8 +187,8 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
    const u=hvUeber(f,v);if(u&&(hvBudgetStopp(u)||!frag(u+' Bitte Betrag prüfen. Trotzdem speichern?')))return}
   (f.hv=f.hv||[]).push(v);(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Honorarvertrag angelegt: '+pn(p)+', '+leist+', '+cent(hvSum(v))+(v.ersetzt?'. Ersetzt den stornierten Vertrag „'+hvFind(v.ersetzt).v.leist+'“':'')});S.hvNeu=null;toast('Honorarvertrag für '+pn(p)+' gespeichert ('+cent(hvSum(v))+').');render()}
  else if(d.form==='fpmit'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k];if(!f)return;const b=+val('fm-b'),am=val('fm-am')||'';if(!(b>0)||!am)return;if(am>HEUTE){toast('Das Datum liegt nach heute. Bitte prüfen.');return}
-  const m={am,b,art:val('fm-art'),notiz:(val('fm-n')||'').trim(),p:S.me,erf:now()};(f.mittel=f.mittel||[]).push(m);(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Zahlung vom Geldgeber: '+m.art+', '+cent(Math.round(b*100))+' am '+hvFd(am)});
-  const su=f.mittel.reduce((s,x)=>s+x.b,0),fo=f.st&&+f.st.foerd;S.fpMit=null;toast('Gespeichert.'+(fo&&su>fo?' Achtung: Insgesamt '+eur(su)+' erhalten, mehr als der Förderbetrag ('+eur(fo)+').':''));render()}
+  const m={am,b,art:val('fm-art'),notiz:(val('fm-n')||'').trim(),p:S.me,erf:now()};(f.mittel=f.mittel||[]).push(m);const dop=mitDoppel(m);mitBuch(k,m);(f.verlauf=f.verlauf||[]).push({am:now(),p:S.me,t:'Zahlung vom Geldgeber: '+m.art+', '+cent(Math.round(b*100))+' am '+hvFd(am)});
+  const su=f.mittel.reduce((s,x)=>s+x.b,0),fo=f.st&&+f.st.foerd;S.fpMit=null;toast('Gespeichert, auch unter Finanzen als Zuschuss.'+(dop?' Achtung: Dort steht schon ein Zuschuss über '+eur(dop.b)+(dop.zd?' vom '+hvFd(dop.zd):'')+'. Ist es dieselbe Zahlung, bitte den alten Eintrag stornieren.':'')+(fo&&su>fo?' Achtung: Insgesamt '+eur(su)+' erhalten, mehr als der Förderbetrag ('+eur(fo)+').':''));render()}
  else if(d.form==='fpabs'){if(!fpAnlDarf())return;const k=fpListe()[+d.k],f=k&&FP[k];if(!f)return;const am=val('fa-am'),j=+val('fa-j')||5;if(!am)return;if(am>HEUTE){toast('Das Datum der Einreichung liegt in der Zukunft. Bitte ein Datum bis heute wählen.');return}
   const off=fpOffen(k),nw=A.filter(t=>t.fproj===k&&open(t));if(off.length&&regel('zu')){toast('Noch offen: '+off.join('; ')+'. Abschließen geht erst, wenn alles erledigt ist.');return}
   const bis=(+am.slice(0,4)+j)+am.slice(4),fdA=x=>x.split('-').reverse().join('.');
@@ -236,9 +236,9 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   FB.push({d:val('fb-d'),fz:+val('fb-fz'),von:S.me,km1:k1,km2:k2,zweck:val('fb-z')});toast('Fahrt eingetragen.');render()}
  else if(d.form==='inv'){const x=INV.find(i=>i.id===+val('iv-x')),dd=val('iv-d'),z=val('iv-z'),am=x.res.filter(r=>r.d===dd);
   // 12.12.2026: auch Verliehenes zählt (Verleih-Maske)
-  const vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(x,dd):0;if(vl&&am.length+vl>=x.m){S.invMsg='<strong>Verliehen:</strong> '+esc(x.n)+' ist am '+fd(dd)+' '+esc(vlBelegtText(x,dd,dd).join(', ')).replace(/\.?$/,'.');render();return}
+  const vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(x,dd):0;if(vl&&am.length+vl>=invDa(x)){S.invMsg='<strong>Verliehen:</strong> '+esc(x.n)+' ist am '+fd(dd)+' '+esc(vlBelegtText(x,dd,dd).join(', ')).replace(/\.?$/,'.');render();return}
   if(x.st==='reparatur'){S.invMsg='<strong>In Reparatur:</strong> '+esc(x.n)+' ist gerade nicht verfügbar.';render();return}
-  if(am.length>=x.m){S.invMsg='<strong>Schon belegt:</strong> '+esc(x.n)+' ist am '+fd(dd)+' reserviert'+(resFremd(am[0])?'. Bitte sprich das Team an.':' für „'+esc(vaT(am[0].z))+'“. Sprich dich mit '+esc(pn(am[0].p))+' ab.');render()}
+  if(am.length>=invDa(x)){S.invMsg='<strong>Schon belegt:</strong> '+esc(x.n)+' ist am '+fd(dd)+' reserviert'+(resFremd(am[0])?'. Bitte sprich das Team an.':' für „'+esc(vaT(am[0].z))+'“. Sprich dich mit '+esc(pn(am[0].p))+' ab.');render()}
   else{const rb=val('iv-rb');x.res.push(Object.assign({d:dd,z,p:S.me},rb&&E[+rb]&&E[+rb].d===dd?{rb:+rb}:{}));S.invMsg='';toast('Reserviert: '+x.n+', '+fd(dd));render()}}
  else if(d.form==='abgeben'&&a)gebAb([a]);
  else if(d.form==='abgebenalle'&&a)gebAb(meineHier(a));
@@ -259,7 +259,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
    if(!modAus('ft')){mit.push('Foodtruck');if(!ftA.length)NA.unshift(naFt={id:++naNr,von:S.me,an:{alle:false,b:['ft'],p:[]},t:'Foodtruck abgesagt: '+a.t,text:'„'+a.t+'“'+(e?' am '+fd(e.d):'')+' ist abgesagt'+(a.grund?' ('+a.grund+')':'')+'. Der Foodtruck wird nicht gebraucht.',am:HEUTE,best:false,frist:'',datei:'',ges:{},gel:{}})}}
   if(iv.length){iv.forEach(o=>o.x.res.splice(o.x.res.indexOf(o.z),1));if(invAn())mit.push(iv.length===1?'1 Reservierung':iv.length+' Reservierungen')}
   const gT=ge?T({t:'Nach der Absage klären: '+a.t,b:'fi',frist:dPlus(HEUTE,7),ersteller:S.me,notiz:'Die Veranstaltung ist abgesagt. Schon gebucht oder vereinbart: '+ge+'. Bitte klären, was zurückkommt, was noch zu zahlen ist und ob ein Ausfallhonorar anfällt.'}):null;if(gT)mit.push('Aufgabe bei Finanzen');
-  S.form='';merke('Abgesagt: '+a.t,()=>{if(gT&&(gT.p||gT.fs!=='offen')){toast('Die Aufgabe „'+gT.t+'“ ist schon in Arbeit und bleibt stehen. Bitte dort Bescheid geben.')}else if(gT)ausListe(A,gT);a.fs=alt.fs;a.grund=alt.gr;if(e)e.st=alt.e;if(rb)rb.st=alt.rb;alt.k.forEach(([x,f])=>{if(x.fs==='abgesagt')x.fs=f});alt.ft.forEach(([x,s,wg,av])=>{if(x.st==='abgesagt'){x.st=s;x.weg=wg;x.antwVon=av}});ftE.forEach(x=>{if(!EK.includes(x))EK.push(x)});ftK.forEach(([k,ek,l,r])=>{k.ek=ek;k.ekListe=l;k.res=r});ausListe(NA,naNeu);ausListe(NA,naFt);const zu=iv.filter(({x,z})=>{if(x.res.includes(z))return false;const vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(x,z.d):0;if(x.st==='reparatur'||x.res.filter(y=>y.d===z.d).length+vl>=(+x.m||1))return true;x.res.push(z);return false});if(zu.length)setTimeout(()=>toast('Die Absage ist zurückgenommen. Inzwischen vergeben und nicht mehr reserviert: '+[...new Set(zu.map(o=>o.x.n))].join(', ')+'.'));return true});
+  S.form='';merke('Abgesagt: '+a.t,()=>{if(gT&&(gT.p||gT.fs!=='offen')){toast('Die Aufgabe „'+gT.t+'“ ist schon in Arbeit und bleibt stehen. Bitte dort Bescheid geben.')}else if(gT)ausListe(A,gT);a.fs=alt.fs;a.grund=alt.gr;if(e)e.st=alt.e;if(rb)rb.st=alt.rb;alt.k.forEach(([x,f])=>{if(x.fs==='abgesagt')x.fs=f});alt.ft.forEach(([x,s,wg,av])=>{if(x.st==='abgesagt'){x.st=s;x.weg=wg;x.antwVon=av}});ftE.forEach(x=>{if(!EK.includes(x))EK.push(x)});ftK.forEach(([k,ek,l,r])=>{k.ek=ek;k.ekListe=l;k.res=r});ausListe(NA,naNeu);ausListe(NA,naFt);const zu=iv.filter(({x,z})=>{if(x.res.includes(z))return false;const vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(x,z.d):0;if(x.st==='reparatur'||x.res.filter(y=>y.d===z.d).length+vl>=invDa(x,1))return true;x.res.push(z);return false});if(zu.length)setTimeout(()=>toast('Die Absage ist zurückgenommen. Inzwischen vergeben und nicht mehr reserviert: '+[...new Set(zu.map(o=>o.x.n))].join(', ')+'.'));return true});
   toastUndo('Abgesagt'+(mit.length?' (mit '+mit.join(', ')+')':'')+'. Steht jetzt in der Übersicht für die Runde.');render()}
  else if(d.form==='ftadd'){const k=ftk(vaId(E[S.ftv])),g=gg(val('ft-add'));if(!g)return;k.gs.push({g:g.id,preis:g.preis,port:val('ft-port')||'',verk:''});toast(g.n+' steht auf der Speisekarte.');render()}
  else if(d.form==='gk'){const p=d.id||'neu',o={n:(val('gk-n-'+p)||'').trim(),k:val('gk-k-'+p),m:(val('gk-m-'+p)||'').trim(),vk:+val('gk-vk-'+p)||0,b:(val('gk-b-'+p)||'').trim(),zub:(val('gk-zub-'+p)||'').trim(),hin:(val('gk-hin-'+p)||'').trim(),zs:(val('gk-zs-'+p)||'').replace(/\s/g,'')};if(!o.n)return;
@@ -365,8 +365,8 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
  // Aufbau einer Projekt-Honorarkraft: aus dem Inventar reservieren / von außen ausleihen (Özkan 20.12.2026)
  else if(d.form==='afres'){const t=A.find(i=>i.id===+d.a),x=INV.find(i=>i.id===+val('ar-x'));if(!t||!x||!t.datum)return;const dd=t.datum;
   if(x.st==='reparatur'){toast(x.n+' ist gerade in Reparatur.');return}x.res=x.res||[];const am=x.res.filter(z=>z.d===dd);
-  {const vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(x,dd):0;if(vl&&am.length+vl>=(+x.m||1)){toast((x.n+' ist am '+fd(dd)+' '+vlBelegtText(x,dd,dd).join(', ')).replace(/\.?$/,'.'));return}}
-  if(am.length>=(+x.m||1)){toast(x.n+' ist am '+fd(dd)+' schon reserviert'+(resFremd(am[0])?'. Bitte sprich das Team an.':' für „'+vaT(am[0].z)+'“. Sprich dich mit '+pn(am[0].p)+' ab.'));return}
+  {const vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(x,dd):0;if(vl&&am.length+vl>=invDa(x,1)){toast((x.n+' ist am '+fd(dd)+' '+vlBelegtText(x,dd,dd).join(', ')).replace(/\.?$/,'.'));return}}
+  if(am.length>=invDa(x,1)){toast(x.n+' ist am '+fd(dd)+' schon reserviert'+(resFremd(am[0])?'. Bitte sprich das Team an.':' für „'+vaT(am[0].z)+'“. Sprich dich mit '+pn(am[0].p)+' ab.'));return}
   x.res.push({d:dd,z:t.t,p:S.me,a:t.id});logA(t,'Reserviert: '+x.n);toast('Reserviert: '+x.n+', '+fd(dd)+' Steht auch im Inventar.');render()}
  else if(d.form==='afzum'){const t=A.find(i=>i.id===+d.a);if(!t)return;const n=(val('az-n')||'').trim(),m=Math.max(1,+val('az-m')||1),bei=val('az-bei');if(!n)return;
   const wof=t.t+(t.datum?' am '+fd(t.datum):'');ZM.push({n,m,bei,va:wof,aufgabe:t.id});
@@ -375,9 +375,9 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   nt.parent=null;logA(t,'Von außen ausleihen angefragt: '+m+' × '+n+' (bei '+bei+')');toast('Angefragt: '+m+' × '+n+'. Haus und Technik kümmert sich darum.');render()}
  else if(d.form==='evres'){const e=E[+d.ev],v=vaId(e),x=INV.find(i=>i.id===+val('er-x'));if(!e||!x)return;
   if(x.st==='reparatur'){toast(x.n+' ist gerade in Reparatur.');return}const am=(x.res=x.res||[]).filter(z=>z.d===e.d);
-  {const vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(x,e.d):0;if(vl&&am.length+vl>=(+x.m||1)){toast((x.n+' ist am '+fd(e.d)+' '+vlBelegtText(x,e.d,e.d).join(', ')).replace(/\.?$/,'.'));return}}
+  {const vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(x,e.d):0;if(vl&&am.length+vl>=invDa(x,1)){toast((x.n+' ist am '+fd(e.d)+' '+vlBelegtText(x,e.d,e.d).join(', ')).replace(/\.?$/,'.'));return}}
   const n=Math.max(1,Math.round(+val('er-n')||1)),frei=eqFrei(x,e);if(frei>0&&n>frei){toast('Von „'+x.n+'“ '+(frei===1?'ist':'sind')+' am '+fd(e.d)+' nur '+frei+' frei.');return}
-  if(am.length>=(+x.m||1)){toast(x.n+' ist am '+fd(e.d)+' schon reserviert für „'+am[0].z+'“. Sprich dich mit '+pn(am[0].p)+' ab.');return}
+  if(am.length>=invDa(x,1)){toast(x.n+' ist am '+fd(e.d)+' schon reserviert für „'+am[0].z+'“. Sprich dich mit '+pn(am[0].p)+' ab.');return}
   for(let i=0;i<n;i++)x.res.push({d:e.d,z:v,p:S.me});eqPack(e,x,eqStk(x,e));toast('Reserviert: '+eqText(x,n)+', '+fd(e.d)+' Steht im Inventar und auf der Packliste.');render()}
  else if(d.form==='jnach'){const a2=A.find(x=>x.id===S.a),z=a2&&(a2.abs||[]).find(x=>x.nr===+d.n),t=(document.getElementById('jn-t').value||'').trim();if(!z||!t||!canFinJ())return;z.nach.push({am:now(),von:S.me,t});logA(a2,'Nachtrag zum Finanz-Journal '+z.nr);toast('Nachtrag gespeichert. Das Eingefrorene bleibt unverändert.');render()}
  else if(d.form==='zgok'){const v=S.zgDraft,q=v&&P.find(x=>x.id===v.p);if(!q)return;

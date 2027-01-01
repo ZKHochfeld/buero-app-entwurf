@@ -19,7 +19,7 @@ function phasenHtml(kids,d){const of=k=>{const t=k.datum||k.frist;return !t||t<d
 // Seite des Abends: Abschnitte "Abendzettel und Kasse" und "Einkauf und Belege" zum Aufklappen
 // Equipment für den Abend: eine Liste für Veranstaltung, Deal und Tech-Rider (Özkan 29.12.2026). Reservieren schreibt es auch auf die Packliste
 const eqStk=(x,e)=>x.res.filter(z=>z.d===e.d&&z.z===vaId(e)).length,eqListe=e=>INV.filter(x=>eqStk(x,e)),
- eqFrei=(x,e)=>Math.max(0,(+x.m||1)-x.res.filter(z=>z.d===e.d).length-(typeof vlLeihAmTag==='function'?vlLeihAmTag(x,e.d):0)),eqText=(x,n)=>x.n+(n>1?', '+n+' Stück':'');
+ eqFrei=(x,e)=>Math.max(0,invDa(x,1)-x.res.filter(z=>z.d===e.d).length-(typeof vlLeihAmTag==='function'?vlLeihAmTag(x,e.d):0)),eqText=(x,n)=>x.n+(n>1?', '+n+' Stück':'');
 function eqPack(e,x,n){const p=lsVg(e);if(!p)return;const alt=(p.pack||[]).find(k=>k.x===x.id);if(!n){if(alt)p.pack=p.pack.filter(k=>k!==alt);if(p.pack&&!p.pack.length)p.pack=null}else if(alt)alt.t=eqText(x,n);else(p.pack=p.pack||[]).push({t:eqText(x,n),ok:false,x:x.id})}
 function eqHtml(e){const v=vaId(e),eq=eqListe(e),am=x=>x.res.filter(z=>z.d===e.d&&z.z!==v);
  return (eq.length?'<ul class="list">'+eq.map(x=>'<li><div class="main">'+esc(x.n)+(+x.m>1?' · '+eqStk(x,e)+' Stück (von '+x.m+')':'')+'<div class="muted" style="font-size:.8125rem">'+esc(x.o||'')+'</div></div><button class="small" data-act="evresweg" data-x="'+x.id+'" data-ev="'+e.i+'">Nicht mehr nötig</button></li>').join('')+'</ul>':'')+

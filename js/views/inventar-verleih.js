@@ -56,10 +56,10 @@ function invKopfHtml(PR){
  const bild=x.fotoKlein?'<button type="button" class="iv-bildknopf" data-iact="gross" data-x="'+x.id+'" aria-label="Foto groß ansehen"><img class="iv-bild" src="'+esc(x.fotoKlein)+'" alt="Foto von '+esc(x.n)+'"></button>':'<div class="iv-bild iv-leer">Noch kein Foto</div>';
  h+='<section class="panel iv-detail" id="iv-detail" aria-label="Ausgewählter Gegenstand"><div class="iv-dz">'+bild+
   '<div class="iv-dinfo"><h2 style="margin:0 0 4px">'+esc(x.n)+'</h2><p class="muted" style="margin:0 0 8px">'+esc(x.assetId)+' · '+esc(x.k||'ohne Kategorie')+'</p>'+
-  '<p style="margin:0 0 4px"><strong>'+x.m+'</strong> Stück · '+esc(x.o||'Standort offen')+'</p><p style="margin:0 0 4px">Zustand: '+esc(x.zustand||'offen')+(x.st==='reparatur'?' · <span class="chip crit">in Reparatur</span>':'')+'</p>'+
+  '<p style="margin:0 0 4px"><strong>'+x.m+'</strong> Stück · '+esc(x.o||'Standort offen')+'</p><p style="margin:0 0 4px">Zustand: '+esc(x.zustand||'offen')+(x.st==='reparatur'?' · <span class="chip crit">in Reparatur</span>':'')+(x.def?' · <span class="chip crit">'+x.def+' beschädigt</span>':'')+'</p>'+
   (x.code?'<p class="muted" style="margin:0 0 4px">Code: '+esc(x.code)+'</p>':'')+
   (vlRaus(x)?'<p style="margin:0 0 4px">Verliehen: '+vlOffen().filter(v=>v.posten.some(p=>p.aid===x.assetId&&!p.zurueck)).map(v=>(leihFremd(v)?'vergeben':esc(v.an))+' bis '+fd(v.bis)).join(', ')+'</p>':'')+
-  (x.res&&x.res.length?'<p style="margin:0 0 4px">Reserviert: '+x.res.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(r=>fd(r.d)+' '+esc(resName(r))).join(', ')+'</p>':vlRaus(x)||x.st==='reparatur'?'':'<p class="muted" style="margin:0 0 4px">Zurzeit frei.</p>')+
+  (x.res&&x.res.length?'<p style="margin:0 0 4px">Reserviert: '+x.res.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(r=>fd(r.d)+' '+esc(resName(r))).join(', ')+'</p>':vlRaus(x)||x.st==='reparatur'?'':'<p class="muted" style="margin:0 0 4px">Zurzeit '+(x.def?vlFrei(x)+' ':'')+'frei.</p>')+
   '<div class="row" style="margin-top:10px"><label class="btn iv-datei">'+(x.fotoKlein?'Neues Foto':'Foto aufnehmen')+'<input type="file" accept="image/*" capture="environment" data-iinput="foto" data-x="'+x.id+'" class="sr-only"></label>'+
   (PR?'':(x.st!=='reparatur'?'<button type="button" class="primary" data-iact="vlgeben" data-x="'+x.id+'">Verleihen</button>':'')+'<button type="button" data-iact="etikett1" data-x="'+x.id+'">Etikett drucken</button>')+'<button type="button" data-iact="zu">Schließen</button></div></div>'+
   '<div class="iv-qr" title="QR-Code dieses Gegenstands">'+ivQr(ivCodeText(x),x.assetId)+'<span class="muted">'+esc(x.assetId)+'</span></div></div></section>';
@@ -164,7 +164,7 @@ const vlPad=n=>'VL-'+String(n).padStart(4,'0');
 const vlDing=p=>INV.find(x=>x.assetId===p.aid);
 // Was ist JETZT draußen? Nur Verleihe, die schon begonnen haben (eine Vormerkung für später zählt hier nicht)
 function vlRaus(x,ohne){return VLG.reduce((s,v)=>v===ohne||v.ab>HEUTE?s:s+v.posten.filter(p=>p.aid===x.assetId&&!p.zurueck).reduce((t,p)=>t+(+p.m||1),0),0)}
-function vlFrei(x){return x.st==='reparatur'?0:Math.max(0,(+x.m||0)-vlRaus(x))}
+function vlFrei(x){return x.st==='reparatur'?0:Math.max(0,invDa(x)-vlRaus(x))}
 // Belegung im Zeitraum (Prüfung Özkan 11.12.2026: erst Sachen wählen, dann Datum ändern – die Warnung muss mitgehen).
 // Verliehen zählt, wenn sich die Zeiträume überschneiden. Was überfällig und noch nicht zurück ist, gilt als weiter belegt.
 // Reservierungen (z. B. für eine Veranstaltung) belegen an ihrem Tag 1 Stück.
@@ -179,9 +179,9 @@ function vlBelegung(x,ab,bis){const L=[];VLG.forEach(v=>{const ende=v.bis<HEUTE?
   v.posten.forEach(p=>{if(p.aid===x.assetId&&!p.zurueck)L.push({v,m:+p.m||1,ueber:v.bis<HEUTE})})});
  const res=(x.res||[]).filter(r=>r.d>=ab&&r.d<=bis);let max=0;
  vlTage2(ab,bis).forEach(t=>{max=Math.max(max,vlLeihAmTag(x,t)+res.filter(r=>r.d===t).length)});
- return {verl:L,res,frei:x.st==='reparatur'?0:Math.max(0,(+x.m||0)-max)}}
+ return {verl:L,res,frei:x.st==='reparatur'?0:Math.max(0,invDa(x)-max)}}
 function vlBelegtText(x,ab,bis){const b=vlBelegung(x,ab,bis),t=[];
- if(x.st==='reparatur')t.push('in Reparatur');
+ if(x.st==='reparatur')t.push('in Reparatur');if(x.def)t.push(x.def+' beschädigt');
  b.verl.forEach(o=>t.push((o.m>1||x.m>1?o.m+' verliehen':'verliehen')+' an '+o.v.an+' bis '+fd(o.v.bis)+(o.ueber?' (überfällig, noch nicht zurück)':'')));
  b.res.forEach(r=>t.push('reserviert am '+fd(r.d)+(resFremd(r)?'':' für '+vaT(r.z))));return t}
 function vlStatus(v){const z=v.posten.filter(p=>p.zurueck).length;return z===0?'verliehen':z<v.posten.length?'teilweise zurück':'zurück'}
@@ -293,11 +293,11 @@ document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset||!/^vl/.te
  else if(art==='vlrueck'&&v){let n=0;const melde=[];
   v.posten.forEach((p,i)=>{const c=f.elements['p'+i];if(!c||!c.checked||p.zurueck)return;const z=(f.elements['z'+i]||{}).value||'in Ordnung';
    Object.assign(p,{zurueck:true,zZur:z,rueckAm:HEUTE,rueckVon:S.me});n++;const x=vlDing(p);if(!x)return;
-   if(z==='beschädigt'){const m=+p.m||1,alle=m>=(+x.m||1);if(alle){x.st='reparatur';x.zustand='beschädigt'}(x.wartung=x.wartung||[]).push({d:HEUTE,t:m+' beschädigt zurück aus Verleih '+v.nr+' ('+v.an+')',p:S.me});
+   if(z==='beschädigt'){const m=+p.m||1,alle=m+(+x.def||0)>=(+x.m||1);invDef(x,m);if(alle){x.st='reparatur';x.zustand='beschädigt'}(x.wartung=x.wartung||[]).push({d:HEUTE,t:m+' beschädigt zurück aus Verleih '+v.nr+' ('+v.an+')',p:S.me});
     // wie „Melden“: eine Aufgabe für die Haustechnik, damit sich jemand kümmert
-    const t=T({t:'Beschädigt aus dem Verleih: '+(m>1?m+' × ':'')+x.n,b:'ht',p:(typeof WZ!=='undefined'&&WZ[0])||'',frist:HEUTE,inv:x.id,notiz:'Zurückgegeben von '+v.an+(v.org?' ('+v.org+')':'')+', Verleih '+v.nr+'. Angenommen von '+pn(S.me)+'. Bitte ansehen und reparieren lassen oder ausbuchen.'});logA(t,'Aus dem Verleih angelegt von '+pn(S.me));
-    melde.push(alle?x.n+' ist jetzt „in Reparatur“, die Haustechnik hat eine Aufgabe':m+' × '+x.n+' beschädigt: die Haustechnik hat eine Aufgabe')}
-   else if(z==='fehlt'){const m=+p.m||1;x.m=Math.max(0,(+x.m||0)-m);(x.korrekturen=x.korrekturen||[]).push({d:HEUTE,t:m+' fehlt nach Verleih '+v.nr+' ('+v.an+')',p:S.me});
+    const t=T({t:'Beschädigt aus dem Verleih: '+(m>1?m+' × ':'')+x.n,b:'ht',p:(typeof WZ!=='undefined'&&WZ[0])||'',frist:HEUTE,inv:x.id,notiz:'Zurückgegeben von '+v.an+(v.org?' ('+v.org+')':'')+', Verleih '+v.nr+'. Angenommen von '+pn(S.me)+'. Bitte ansehen und reparieren lassen oder ausbuchen. Bis dahin '+(m>1?'sind sie':'ist es')+' gesperrt. Danach im Inventar unter „Melden“: „Wieder da“ oder „Kaputt oder weg“.'});logA(t,'Aus dem Verleih angelegt von '+pn(S.me));
+    melde.push(alle?x.n+' ist jetzt „in Reparatur“, die Haustechnik hat eine Aufgabe':m+' × '+x.n+' beschädigt und gesperrt: die Haustechnik hat eine Aufgabe')}
+   else if(z==='fehlt'){const m=+p.m||1;x.m=Math.max(0,(+x.m||0)-m);invDef(x,0);(x.korrekturen=x.korrekturen||[]).push({d:HEUTE,t:m+' fehlt nach Verleih '+v.nr+' ('+v.an+')',p:S.me});
     EK.push({id:ekId++,n:x.n,m,grund:'fehlt nach Verleih '+v.nr,quelle:'Inventar',o:x.o,von:S.me,am:HEUTE.slice(8,10)+'.'+HEUTE.slice(5,7)+'.'});melde.push(x.n+' fehlt: steht auf der Einkaufsliste')}});
   if(!n){toast('Bitte abhaken, was zurück ist.');return}
   v.status=vlStatus(v);if(v.status==='zurück')v.zurueckAm=HEUTE;
@@ -308,7 +308,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset||!/^vl/.te
  else if(art==='vlverl'&&v){const b=f.elements.bis.value;if(b&&b>=v.ab){
    // Nr. 36 (R5-VL-01): für die zusätzlichen Tage prüfen, ob die Stücke schon vergeben oder reserviert sind
    const ab=v.bis<HEUTE?HEUTE:dPlus(v.bis,1),zu=[];if(b>=ab)v.posten.forEach(p=>{if(p.zurueck)return;const x=INV.find(y=>y.assetId===p.aid);if(!x)return;let max=0;
-    vlTage2(ab,b).forEach(t=>{max=Math.max(max,vlLeihAmTag(x,t,v)+(x.res||[]).filter(r=>r.d===t).length)});if((+p.m||1)>Math.max(0,(+x.m||0)-max))zu.push(x.n+' ('+vlBelegtText(x,ab,b).join(', ').replace(/\.$/,'')+')')});
+    vlTage2(ab,b).forEach(t=>{max=Math.max(max,vlLeihAmTag(x,t,v)+(x.res||[]).filter(r=>r.d===t).length)});if((+p.m||1)>Math.max(0,invDa(x)-max))zu.push(x.n+' ('+vlBelegtText(x,ab,b).join(', ').replace(/\.$/,'')+')')});
    if(zu.length)fragForm=f;if(zu.length&&!frag('Nicht frei bis '+fd(b)+': '+zu.join('; ')+'. Trotzdem verlängern? Dann bitte mit den anderen absprechen.'))return;
    const alt=v.bis;v.bis=b;S.vlVerl=null;merke('Verleih verlängert bis '+fd(b),()=>{v.bis=alt;return true});toastUndo('Verlängert bis '+fd(b));render()}}},true);
 

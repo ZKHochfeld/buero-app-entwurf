@@ -90,7 +90,7 @@ const hvFind=id=>{let r=null;if(id)fpListe().forEach(k=>(FP[k].hv||[]).forEach(v
 const hvHatRe=v=>!!v.id&&BEL.some(b=>b.hon&&b.hon.hv===v.id);
 // Stornieren statt Loeschen: Vertrag bleibt sichtbar (durchgestrichen), gilt aber nicht mehr
 const hvStoTxt=v=>v.storno?'storniert am '+esc(v.storno.am)+' von '+esc(pn(v.storno.p))+' · Grund: '+esc(v.storno.grund):'';
-const hvAbger=(v,ohne)=>v.id?BEL.filter(b=>b.hon&&b.hon.hv&&hvIds(v).includes(b.hon.hv)&&b.st!=='ersetzt'&&b!==ohne).reduce((s,b)=>s+Math.round(b.betrag*100),0):0;
+const hvAbger=(v,ohne)=>v.id?BEL.filter(b=>b.hon&&b.hon.hv&&hvIds(v).includes(b.hon.hv)&&b.st!=='ersetzt'&&b.st!=='abgelehnt'&&b!==ohne).reduce((s,b)=>s+Math.round(b.betrag*100),0):0;
 const hvStand=v=>{const a=hvAbger(v),g=hvSum(v);return 'abgerechnet '+cent(a)+' von '+cent(g)+(a>g?' <span class="chip warn">'+cent(a-g)+' über Vertrag</span>':' · offen '+cent(g-a))};
 function hrHvHtml(){const L=[],pl=projOffen();pl.forEach(k=>{if(FP[k]&&!FP[k].ab)(FP[k].hv||[]).forEach(v=>{if(v.p===S.me&&v.id&&!v.storno)L.push({k,v})})});if(!L.length)return '';
  return '<label class="grow">Wofür ist die Rechnung?<select id="hr-hv" required>'+(L.length>1?'<option value="">Bitte wählen</option>':'')+L.map(({k,v})=>'<option value="hv:'+esc(v.id)+'">Vertrag: '+esc(v.leist)+' ('+esc(fpKurz(k))+', offen '+cent(Math.max(0,hvSum(v)-hvAbger(v)))+')</option>').join('')+pl.map(k=>'<option value="pj:'+esc(k)+'">ohne Vertrag: '+esc(fpKurz(k))+'</option>').join('')+'</select></label>'}
@@ -138,8 +138,13 @@ function vFpDruck(){const k=S.fpDr,f=k&&FP[k];if(!f||!fpDarf())return '<div clas
  return h}
 // Mittel vom Geldgeber und Übersicht aller Förderprojekte (Vorbild: Projektmonitoring-Tabelle im Team, Özkan 12.12.2026)
 const FP_MIT=['Vorschuss','Mittelabruf','Rate','Schlusszahlung'];
+// Jede Zahlung vom Geldgeber steht auch als Einnahme „Zuschüsse“ unter Finanzen › laufender Betrieb und damit im Export für die Steuerberatung (Özkan 01.01.2027). Entfernen bucht dort ein Storno.
+function mitBuch(k,m){const v=beiVa();if(!v)return;const x={art:'Einnahme',kat:'Zuschüsse',p:m.art+' vom Geldgeber: '+fpKurz(k),b:m.b,zd:m.am,zw:'Überweisung',bnr:'Kontoauszug',topf:k,q:'Förderprojekt, eingetragen von '+pn(m.p)+', '+m.erf,mit:true};FIN[v].push(x);m.fin=x}
+function mitBuchWeg(m){const v=beiVa();if(v&&m.fin)finGegen(v,m.fin,'Zahlung im Förderprojekt entfernt').mit=true}
+// Steht derselbe Betrag schon von Hand als Zuschuss da? Nur ein Hinweis, damit nichts doppelt zählt
+const mitDoppel=m=>Object.values(FIN).flat().find(x=>x.art==='Einnahme'&&katVon(x)==='Zuschüsse'&&!x.mit&&!x.sto&&!x.stoZu&&!finPlan(x)&&x.b===m.b&&(x.zd||'').slice(0,4)===m.am.slice(0,4));
 function fpMitHtml(k,i,ro){const f=FP[k],M=f.mittel||[],ed=!ro&&fpAnlDarf(),st=f.st||{},su=M.reduce((s,m)=>s+Math.round(m.b*100),0);
- let h='<h3>Mittel vom Geldgeber</h3><section class="panel"><p class="muted" style="margin-top:0;font-size:.8125rem">Vorschüsse, Mittelabrufe und Schlusszahlung, die auf dem Vereinskonto angekommen sind.</p>';
+ let h='<h3>Mittel vom Geldgeber</h3><section class="panel"><p class="muted" style="margin-top:0;font-size:.8125rem">Vorschüsse, Mittelabrufe und Schlusszahlung, die auf dem Vereinskonto angekommen sind. Jede Zahlung steht von selbst auch unter Finanzen als Zuschuss.</p>';
  h+=M.length?'<ul class="list">'+M.map((m,j)=>'<li><div class="main"><strong>'+cent(Math.round(m.b*100))+'</strong> · '+esc(m.art)+'<div class="muted" style="font-size:.8125rem">angekommen am '+hvFd(m.am)+(m.notiz?' · '+esc(m.notiz):'')+'</div></div>'+(ed?'<button class="small" data-act="fpmitdel" data-k="'+i+'" data-j="'+j+'">Entfernen</button>':'')+'</li>').join('')+'</ul><p style="margin:6px 0 0"><strong>Erhalten: '+cent(su)+'</strong>'+(st.foerd?' von '+eur(+st.foerd)+' Förderbetrag · noch offen '+cent(Math.round(st.foerd*100)-su):'')+'</p>':'<p class="muted">Noch nichts vom Geldgeber angekommen.</p>';
  if(ed)h+=S.fpMit===k?'<form class="inline" data-form="fpmit" data-k="'+i+'" style="margin-top:8px"><label>angekommen am<input id="fm-am" type="date" required value="'+HEUTE+'" max="'+HEUTE+'"></label><label>Art<select id="fm-art">'+FP_MIT.map(x=>'<option>'+x+'</option>').join('')+'</select></label><label>Betrag (€)<input id="fm-b" type="number" step="0.01" min="0.01" required style="width:120px"></label><label class="grow">Notiz<input id="fm-n" placeholder="z. B. 1. Rate laut Bescheid"></label><button class="primary">Speichern</button><button type="button" data-act="fpmit">Abbrechen</button></form>':'<div class="row" style="margin-top:8px"><button data-act="fpmit" data-k="'+i+'">Zahlung vom Geldgeber eintragen</button></div>';
  return h+'</section>'}
