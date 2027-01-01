@@ -4,9 +4,11 @@
 const lsVg=e=>{const L=A.filter(x=>!x.parent&&x.ev===e.i&&x.gageUeb==null&&!x.kasse);return L.find(x=>A.some(k=>k.parent===x.id))||L[0]||null};
 const lsTitel=e=>{const p=lsVg(e);return p&&canSee(p.b)?p.t:e.t};
 const lsBel=e=>BEL.filter(b=>b.st!=='ersetzt'&&b.teile.some(t=>t.va===vaId(e)));
+// Stand der Foodtruck-Anfrage zu dieser Veranstaltung (Özkan 29.12.2026): Einzelheiten sieht nur der Foodtruck, den Stand alle auf dieser Seite
+function lsFt(e){const p=lsVg(e),f=p&&!modAus('ft')&&E.filter(x=>x.b==='ft'&&x!==e&&x.anf===p.id).pop();return !f?'':f.weg||f.st==='abgesagt'?(f.antwVon?'abgesagt':''):f.st==='angefragt'?'angefragt':'zugesagt'}
 function leisteTeile(e){const r=[],par=lsVg(e),va=e.cal==='va',v=va?vaId(e):null,ft=e.b==='ft'&&!modAus('ft')&&canFt();
  if(par&&canSee(par.b)&&!modAus(par.b)){const au=A.filter(x=>x.parent===par.id&&x.fs!=='abgesagt'&&!isEinsatz(x)&&open(x)),bl=au.filter(x=>x.blk).length;
-  r.push({k:'auf',t:'Aufgaben',s:au.length?au.length+' offen'+(bl?', '+bl+' blockiert':''):'alles erledigt',c:au.length?'w':'g'});
+  r.push({k:'auf',t:'Aufgaben',s:au.length?au.length+' offen'+(bl?', '+bl+' blockiert':''):lsFt(e)==='angefragt'?'wartet auf Foodtruck':'alles erledigt',c:au.length||lsFt(e)==='angefragt'?'w':'g'});
   if(pbHtml(par)){const g=pbGruppen(par),fe=g.reduce((s,x)=>s+x.fehlt,0),an=g.reduce((s,x)=>s+x.angN,0);r.push({k:'team',t:'Team',s:!g.length?'nichts geplant':fe?fe+(fe===1?' Platz frei':' Plätze frei'):an?'Zusage offen':'besetzt',c:!g.length?'':fe||an?'w':'g'})}}
  if(ft)r.push({k:'ft',t:'Speisekarte',s:'mit Einkauf und Kasse',c:''});
  if((va||e.miete)&&e.b!=='ft'&&canDeal(e)){const d=DEAL[e.i],ae=d&&d.vstat==='unterschrieben'&&vtAend(e,d).length;
@@ -15,9 +17,9 @@ function leisteTeile(e){const r=[],par=lsVg(e),va=e.cal==='va',v=va?vaId(e):null
  if(va&&VD[v]&&VERANST.includes(v)&&(darfIn('va')||darfIn('fi'))){const x=VD[v];r.push({k:'gema',t:'GEMA',s:!x.gema||vaAbg(v)?'nicht nötig':x.setlist==='eingereicht'?'eingereicht':x.setlist==='da'?'Setlist liegt vor':x.setlist==='angefordert'?'Setlist angefordert':'Setlist offen',c:!x.gema||vaAbg(v)?'':x.setlist==='eingereicht'?'g':'w'})}
  if(va&&par&&canSee(par.b)||va&&canWeb())r.push({k:'web',t:'Webseite',s:e.web?(webFehlt(e).length?'unvollständig':'online'):'noch nicht drauf',c:e.web&&!webFehlt(e).length?'g':'w'});
  return r}
-function leisteHtml(e,aktiv){const L=leisteTeile(e);
+function leisteHtml(e,aktiv){const L=leisteTeile(e),fs=lsFt(e);
  const kf=e.von?konflikte().filter(p=>p.some(x=>x.o===e.o&&ueberlapp(x,e))):[];
- return '<p class="muted ls-kopf">'+fd(e.d)+(e.von?', '+zeitE(e)+' Uhr':'')+' · '+(e.o?esc(e.o):'noch kein Raum eingetragen')+(kf.length?' <span class="chip warn">Raum doppelt belegt</span>'+ausnHtml(kf[0]):'')+'</p>'+
+ return '<p class="muted ls-kopf">'+fd(e.d)+(e.von?', '+zeitE(e)+' Uhr':'')+' · '+(e.o?esc(e.o):'noch kein Raum eingetragen')+(kf.length?' <span class="chip warn">Raum doppelt belegt</span>'+ausnHtml(kf[0]):'')+(fs?' <span class="chip '+(fs==='zugesagt'?'ok':'warn')+'">Foodtruck: '+fs+(fs==='angefragt'?', noch keine Antwort':'')+'</span>':'')+'</p>'+
   (L.length>1?'<nav class="ls" style="--n:'+L.length+'" aria-label="Alles zu dieser Veranstaltung">'+L.map(x=>'<button data-act="leiste" data-ev="'+e.i+'" data-z="'+x.k+'"'+(x.k===aktiv?' aria-current="page"':'')+'><strong>'+x.t+'</strong><span class="'+x.c+'">'+esc(x.s)+'</span></button>').join('')+'</nav>':'')}
 // Wechsel in der Leiste: Der Weg zurück (Brotkrumen) bleibt der, über den man zur Veranstaltung gekommen ist
 function leisteGeh(e,z){if(!e||!leisteTeile(e).some(x=>x.k===z))return;const par=lsVg(e);

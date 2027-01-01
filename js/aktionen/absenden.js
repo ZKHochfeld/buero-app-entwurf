@@ -364,8 +364,9 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
  else if(d.form==='evres'){const e=E[+d.ev],v=vaId(e),x=INV.find(i=>i.id===+val('er-x'));if(!e||!x)return;
   if(x.st==='reparatur'){toast(x.n+' ist gerade in Reparatur.');return}const am=(x.res=x.res||[]).filter(z=>z.d===e.d);
   {const vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(x,e.d):0;if(vl&&am.length+vl>=(+x.m||1)){toast((x.n+' ist am '+fd(e.d)+' '+vlBelegtText(x,e.d,e.d).join(', ')).replace(/\.?$/,'.'));return}}
+  const n=Math.max(1,Math.round(+val('er-n')||1)),frei=eqFrei(x,e);if(frei>0&&n>frei){toast('Von „'+x.n+'“ '+(frei===1?'ist':'sind')+' am '+fd(e.d)+' nur '+frei+' frei.');return}
   if(am.length>=(+x.m||1)){toast(x.n+' ist am '+fd(e.d)+' schon reserviert für „'+am[0].z+'“. Sprich dich mit '+pn(am[0].p)+' ab.');return}
-  x.res.push({d:e.d,z:v,p:S.me});toast('Reserviert: '+x.n+', '+fd(e.d)+'. Steht auch im Inventar.');render()}
+  for(let i=0;i<n;i++)x.res.push({d:e.d,z:v,p:S.me});eqPack(e,x,eqStk(x,e));toast('Reserviert: '+eqText(x,n)+', '+fd(e.d)+'. Steht im Inventar und auf der Packliste.');render()}
  else if(d.form==='jnach'){const a2=A.find(x=>x.id===S.a),z=a2&&(a2.abs||[]).find(x=>x.nr===+d.n),t=(document.getElementById('jn-t').value||'').trim();if(!z||!t||!canFinJ())return;z.nach.push({am:now(),von:S.me,t});logA(a2,'Nachtrag zum Finanz-Journal '+z.nr);toast('Nachtrag gespeichert. Das Eingefrorene bleibt unverändert.');render()}
  else if(d.form==='zgok'){const v=S.zgDraft,q=v&&P.find(x=>x.id===v.p);if(!q)return;
   const alt={z:q.zugang,zEin:q.zEin,zProj:q.zProj,fach:q.fach,proj:q.proj&&q.proj.slice(),zVor:q.zVor},mAlt=[],mWeg=[],aAlt=[];let nA=0,nM=0;

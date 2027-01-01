@@ -184,7 +184,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mu
 .azunt{display:grid;grid-template-columns:1fr 1fr;gap:9mm;margin-top:9.5mm}.azunt span{border-top:.3mm solid #000;padding-top:.6mm;font-size:8.8pt}.azl{border-bottom:.25mm solid #555;height:7.5mm}
 @page abendzettel{size:A4;margin:10mm 12mm 9mm 14mm}
 @media print{body:has(.az4){page:abendzettel}.wrap.azw{max-width:none;margin:0;padding:0}.azs{overflow:visible;padding:0}.az4{width:auto;min-height:277mm;margin:0;padding:0;border:0;break-after:page}.az4:last-child{break-after:auto}.azblock,.azunt,.az4 table{break-inside:avoid}.az4 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-.vtext{white-space:pre-wrap;line-height:1.55;padding:16px;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+.vt-us{display:flex;flex-wrap:wrap;gap:16px 48px}.vtext{white-space:pre-wrap;line-height:1.55;padding:16px;border:1px solid var(--line);border-radius:8px;margin-top:10px}
 .vende{display:block;break-inside:avoid;page-break-inside:avoid}
 mark.fehlt{background:#ffd9d4;color:#8a1408;padding:0 2px;border-radius:3px}
 @media print{header.top,.demo,.noprint,nav{display:none!important}body{background:#fff;color:#000}.zettel{max-width:none;padding:0}.zettel *{color:#000}}

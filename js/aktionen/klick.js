@@ -120,8 +120,8 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='vsab'){S.vsDraft=null;render()}
  else if(act==='afresweg'){const t=A.find(i=>i.id===+d.a),x=INV.find(i=>i.id===+d.x);if(!t||!x)return;const i=(x.res||[]).findIndex(z=>z.d===t.datum&&z.z===t.t);if(i<0)return;const z=x.res.splice(i,1)[0];
   merke('Reservierung entfernt: '+x.n,()=>{x.res.push(z);return true});toastUndo('Reservierung entfernt: '+x.n+'.');render()}
- else if(act==='evresweg'){const e=E[+d.ev],v=vaId(e),x=INV.find(i=>i.id===+d.x);if(!e||!x)return;const i=x.res.findIndex(z=>z.d===e.d&&z.z===v);if(i<0)return;const z=x.res.splice(i,1)[0];
-  merke('Reservierung entfernt: '+x.n,()=>{x.res.push(z);return true});toastUndo('Reservierung entfernt: '+x.n+'.');render()}
+ else if(act==='evresweg'){const e=E[+d.ev],v=vaId(e),x=INV.find(i=>i.id===+d.x);if(!e||!x)return;const z=x.res.filter(z=>z.d===e.d&&z.z===v);if(!z.length)return;x.res=x.res.filter(y=>!z.includes(y));eqPack(e,x,0);
+  merke('Reservierung entfernt: '+x.n,()=>{x.res.push(...z);eqPack(e,x,z.length);return true});toastUndo('Reservierung entfernt: '+x.n+'.');render()}
  else if(act==='vsok'){const a=A.find(x=>x.id===+d.id),v=S.vsDraft;if(!a||!v||v.id!==a.id||a.ev==null)return;modHolen();const e=E[a.ev],dd=Math.round((new Date(v.nd)-new Date(e.d))/864e5),k=vschKids(a);
   const ft=vschFt(a),alt={d:e.d,ende:e.ende,af:a.frist,k:k.map(x=>[x,x.frist,x.datum,x.z]),ft:ft.map(x=>{const t=A.find(y=>y.id===x.anfA);return [x,x.d,x.st,x.antwVon,t,t&&t.t,t&&t.frist,t&&t.fs,t&&t.notiz]})};
   if(v.nd<HEUTE){toast('Der neue Termin liegt in der Vergangenheit.');return}const rbs=vschRb(a),rbAlt=rbs.map(x=>[x,x.d,x.st]),wvAlt=[a,...k].map(x=>[x,x.wv,x.rem]);
