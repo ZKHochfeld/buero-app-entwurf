@@ -79,7 +79,7 @@ function bkHtml(m,w){if(!wz()||!m)return '';const K=kbW(w),D=bkDaten(m,w),x=D.x,
  if(HEUTE<kbEnde(m))return h+'<p class="muted" style="margin:0">Der '+monN(m)+' lässt sich ab dem '+fdJ(kbEnde(m))+' abschließen.</p></section>';
  h+=kzSturz()+'<form data-form="bk" data-w="'+K.w+'" data-m="'+m+'"><div class="row" style="flex-wrap:wrap;align-items:flex-end">'+
   '<label>Gezählt (€)<input name="bk-ist" inputmode="decimal" style="width:120px" placeholder="0,00" required></label>'+
-  '<label class="grow">Grund, wenn gezählt und Soll nicht gleich sind<input name="bk-grund" placeholder="z. B. Wechselgeld falsch herausgegeben"></label>'+
+  '<label class="grow">Grund (wenn gezählt und Soll nicht gleich sind)<input name="bk-grund" placeholder="z. B. Wechselgeld falsch herausgegeben"></label>'+
   '<button class="primary">Kassensturz speichern und Monat abschließen</button></div></form></section>';
  return h}
 // Seite „Kassenbuch“: Kasse und Monat wählen, buchen, zählen, drucken
