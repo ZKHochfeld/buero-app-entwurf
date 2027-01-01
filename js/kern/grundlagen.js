@@ -363,7 +363,10 @@ function hinweise(){const me=S.me,h=[];
   if(a.kasse&&open(a)&&isMem('fi',me))h.push({a,t:'Veranstaltung vorbei, Kasse abrechnen: '+vaT(a.kasse.va)});
   if(a.rider&&!a.rider.ok&&isMem(a.b,me))h.push({a,t:'Neuer Tech-Rider eingegangen: '+a.t});
  });
- WEGH.forEach(x=>{const a=x.p===me&&A.find(y=>y.id===x.par);if(a)h.push({a,t:pn(x.von)+' hat deine Teilaufgabe entfernt: '+x.t})});
+ WEGH.forEach(x=>{const a=x.p===me&&A.find(y=>y.id===x.par);if(a)h.push({a,b:x.b,t:pn(x.von)+' hat deine Teilaufgabe entfernt: '+x.t})});
+ // Titel aus geschützten Bereichen nur für Leute mit Zugang. Was der Person selbst zugeteilt ist, bleibt; wurde es ihr abgenommen, steht der Bereich statt des Titels da (zweiter KI-Test 01.01.2027)
+ const zuB=x=>zg()==='team'&&[x.b,x.a.b].find(b=>b&&!sichtP(b,me));
+ h.filter(x=>x.ich&&zuB(x)).forEach(x=>{x.t=x.t.split(x.a.t).join('„'+bb(zuB(x)).name+'“')});h.splice(0,h.length,...h.filter(x=>x.ich||x.a.p===me&&!x.b||!zuB(x)));
  VNEIN.forEach(x=>{if(x.an===me)h.push({a:{id:'vn'+x.b+x.p},t:pn(x.p)+' kann die Vertretung für '+bb(x.b).name+' nicht übernehmen. Bitte jemand anderen fragen',z:x.am,ziel:{v:'bereich',b:x.b,tab:'leute'}})});
  // Stundenzettel: Personal bekommt neue Zettel, die Person die Antwort von Personal
  Object.keys(ZETTEL).forEach(key=>{const z=ZETTEL[key],a=z.zeilen[0]&&z.zeilen[0].a,mn=zTitel(z);if(!a)return;

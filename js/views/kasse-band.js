@@ -12,8 +12,8 @@ const kModusWahl=v=>{const d=kBand(v);return Object.keys(MODUS).filter(m=>!(kBet
 // Bargeld in einer Kasse ohne das Wechselgeld
 const kBarDa=r=>r?Math.max(0,r.e-r.a-r.rein):0;
 // Steht für den Abend schon ein übernommener Beleg mit dieser Kategorie in den Finanzen?
-// Nicht dazu zählen der Vorschuss, Rechnungen von jemand anderem (nb) und Rechnungen, auf die schon eine Zahlung aus der Kasse angerechnet ist
-const reAng=f=>(f.ang||0)>(f.vsa||0),kKatBel=(v,kat)=>(FIN[v]||[]).filter(f=>f.bel!=null&&!reAng(f)&&!f.nb&&!f.sto&&!f.stoZu&&katVon(f)===kat&&!vsGeb(v).includes(f)),kKatBeleg=(v,kat)=>kKatBel(v,kat).length>0;
+// Nicht dazu zählen der Vorschuss, Rechnungen von jemand anderem (nb, belFremd) und Rechnungen, auf die schon eine Zahlung aus der Kasse angerechnet ist
+const reAng=f=>(f.ang||0)>(f.vsa||0),kKatBel=(v,kat)=>(FIN[v]||[]).filter(f=>f.bel!=null&&!reAng(f)&&!f.nb&&!f.sto&&!f.stoZu&&katVon(f)===kat&&!(kat==='Gagen'&&belFremd(belVon(f.bel),v))&&!vsGeb(v).includes(f)),kKatBeleg=(v,kat)=>kKatBel(v,kat).length>0;
 // Was die Band bekommt und woher. L: Zahlungen {id,n,c = Ausgabe, bar = jetzt zu zahlen (ohne Vorschuss), aus, vor, nach, grund, q, p, kat}; rw: Rechenweg; hin: Hinweise
 function kBandPlan(v,k,r){const P={name:'Band',L:[],rw:[],hin:[],weg:'bar',wahl:false,summe:0,kosten:0,vs:0,vsB:0};if(k.ft)return P;
  const d=kBand(v),bet=kBet(d),fest=!!d&&d.dtyp==='fest'&&kC(d.gage)>0,ohne=!bet&&!fest&&k.modus==='band_aus',ein=(r.abend?Math.max(0,r.abend.ges):0)+kVvk(v,k,r);
@@ -32,7 +32,8 @@ function kBandPlan(v,k,r){const P={name:'Band',L:[],rw:[],hin:[],weg:'bar',wahl:
  const V=c?vsGeb(v):[],vs=d&&(d.vsdat||V.length)&&c?Math.min(c,kC(d.vorsch)):0,vsB=Math.min(vs,finC(V)),due=c-vs,cb=c-vsB,q=ohne?'Quittung der Band':'Gage laut Deal',p=ohne?'Eintritt an die Band ausgezahlt':'Gage '+nm+' laut Deal ('+(fest?'Festgage':d&&d.dtyp==='tuer'?'Anteil vom Eintritt':'Garantie + Beteiligung')+')',g={id:'gage',n:'Gage',q,p,kat:'Gagen'};
  
  if(c&&kKatBeleg(v,'Gagen')){P.hin.push('Zur Gage gibt es schon eine übernommene Rechnung. Sie wird hier nicht noch einmal gebucht und nicht bar ausgezahlt.');const fe=c-vs-finC(kKatBel(v,'Gagen'));if(fe>0)P.hin.push('Die Rechnung ist '+cent(fe)+' niedriger als die Gage laut Vertrag. Bitte klären, ob die Band noch Geld bekommt.')}
- else if(c&&fest&&!bar){P.hin.push('Die feste Gage wird überwiesen, sobald die Rechnung der Band da ist. Sie kommt nicht aus der Kasse.')}
+ else{if(c)(FIN[v]||[]).filter(f=>f.bel!=null&&!f.nb&&!f.sto&&!f.stoZu&&katVon(f)==='Gagen'&&belFremd(belVon(f.bel),v)).forEach(f=>P.hin.push('Unter „Gagen“ steht auch eine Rechnung von „'+belVon(f.bel).empf+'“ über '+cent(kC(f.b))+'. Sie zählt nicht als Gage von '+nm+'. Gehört sie doch zur Band, den Namen bitte im Deal ergänzen, sonst wird die Gage doppelt gezahlt.'));
+ if(c&&fest&&!bar){P.hin.push('Die feste Gage wird überwiesen, sobald die Rechnung der Band da ist. Sie kommt nicht aus der Kasse.')}
  else if(c){if(vs)P.rw.push([d.vsdat?'Vorschuss, schon gezahlt am '+fdJ(d.vsdat):'Vorschuss, schon bei Finanzen gebucht',-vs]);P.vs=vs;P.vsB=vsB;if(!cb)P.hin.push('Die Gage ist mit dem Vorschuss schon bezahlt und gebucht.');
   if(!cb);else if(!bar)P.L.push({...g,c:cb,bar:due,aus:'konto'});
   else if(fest){if(due)theke({...g,c:cb},due);else P.L.push({...g,c:cb,bar:0,aus:'theke'})}
@@ -40,7 +41,7 @@ function kBandPlan(v,k,r){const P={name:'Band',L:[],rw:[],hin:[],weg:'bar',wahl:
    if(cb-rest>0)P.L.push({...g,c:cb-rest,bar:jetzt,aus:'abend',vor:da,nach:da-jetzt});
    if(rest)P.L.push({...g,id:'rest',n:c-rest>0?'Rest der Gage':'Gage',p:p.replace(/\)$/,', Rest per Überweisung)'),c:rest,bar:rest,aus:'konto',grund:'In der Eintrittskasse ist nicht genug Bargeld. Dieser Teil wird überwiesen.'})}
   // Der Rest steht schon auf der übernommenen Rechnung der Band (Befund 90)
-  if((FIN[v]||[]).some(f=>reAng(f)&&!f.sto&&!f.stoZu&&!belVorsch(belVon(f.bel),v))){const n=P.L.length;P.L=P.L.filter(x=>x.aus!=='konto'||kBezahlt(k,x));if(P.L.length<n){P.re=true;P.hin.push('Der Rest der Gage steht auf der übernommenen Rechnung der Band und wird darüber überwiesen.')}}}
+  if((FIN[v]||[]).some(f=>reAng(f)&&!f.sto&&!f.stoZu&&!belVorsch(belVon(f.bel),v))){const n=P.L.length;P.L=P.L.filter(x=>x.aus!=='konto'||kBezahlt(k,x));if(P.L.length<n){P.re=true;P.hin.push('Der Rest der Gage steht auf der übernommenen Rechnung der Band und wird darüber überwiesen.')}}}}
  // Fahrt
  let fahrt=0;if(d&&d.dtyp){const f=kC(d.reise);
   if(d.rkart==='beleg'&&f)P.hin.push('Reisekosten nach Beleg, höchstens '+cent(f)+': Bitte den Beleg einreichen oder bei den Ausgaben der Thekenkasse eintragen.');

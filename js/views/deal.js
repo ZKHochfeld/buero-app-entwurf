@@ -70,7 +70,7 @@ function breakEven(d,preis){preis=+preis||0;if(d.art==='miete')return null;
  for(let n=0;n<=3000;n++){const ein=n*preis,gage=d.dtyp==='ohne'||hand('Gagen')?planW(d,'Gagen'):bandAnteil(d,ein),ksa=hand('Künstlersozialabgabe')?planW(d,'Künstlersozialabgabe'):KSA.satz?gage*(+KSA.satz)/100:0;
   if(einOhne+ein-ausOhne-gage-ksa>=0)return n;if(!preis)break}return -1}
 // Steht die echte Gage schon in Einnahmen und Ausgaben? (aus der Kassenabrechnung „Gage laut Deal“ oder ein übernommener Beleg mit Kategorie Gagen)
-function gageIstDa(v,ausser=[]){return (FIN[v]||[]).some(f=>!f.sto&&!f.stoZu&&!ausser.includes(f)&&!f.nb&&!vsGeb(v).includes(f)&&(f.q==='Gage laut Deal'||f.bel!=null&&((typeof BEL!=='undefined'?BEL:[]).find(b=>b.id===f.bel)||{teile:[]}).teile.some(t=>t.va===v&&t.kat==='Gagen')))}
+function gageIstDa(v,ausser=[]){return (FIN[v]||[]).some(f=>!f.sto&&!f.stoZu&&!ausser.includes(f)&&!f.nb&&!(f.bel!=null&&belFremd(belVon(f.bel),v))&&!vsGeb(v).includes(f)&&(f.q==='Gage laut Deal'||f.bel!=null&&((typeof BEL!=='undefined'?BEL:[]).find(b=>b.id===f.bel)||{teile:[]}).teile.some(t=>t.va===v&&t.kat==='Gagen')))}
 // Geplante Gage („Gage laut GEMA und KSK“) neu setzen – aber nur, solange die echte Gage noch fehlt. Sonst würde sie doppelt zählen.
 // Gebuchte „Gage laut Deal“ wird durch Rechnung oder Kassenabrechnung ersetzt: gegenbuchen statt löschen. ers = kein echtes Storno, die Kasse lässt sich weiter öffnen
 // Ersetzte Gage oder Fahrtpauschale zurückholen, wenn inzwischen nichts anderes dafür eingetragen ist. Einmal vorher prüfen: Die Gage kann aus zwei Teilen bestehen (bar und Rest per Überweisung)
@@ -84,6 +84,8 @@ const bandGez=v=>(FIN[v]||[]).filter(f=>f.band&&!f.sto&&!f.stoZu),finC=L=>L.redu
 const vsGeb=v=>{const d=kBand(v),c=d?kC(d.vorsch):0;return c>0?(FIN[v]||[]).filter(f=>f.art==='Ausgabe'&&!f.band&&f.ang==null&&!f.sto&&!f.stoZu&&!finPlan(f)&&Math.round(f.b*100)===c&&katVon(f)==='Gagen'&&(f.bel==null||belVorsch(belVon(f.bel),v))):[]};
 // b.zb: Antwort auf „Ist das die Rechnung der Band?“ (true, false oder noch nicht gefragt)
 const bandRe=(b,d)=>b.zb!=null?b.zb:!!d&&belVonBand(b,d);
+// Rechnung von jemand anderem, zum Beispiel Licht oder eine zweite Band: Der Name passt nicht zur Band im Deal. Fehlt einer der Namen, bleibt es offen (zweiter KI-Test 01.01.2027)
+const belFremd=(b,v)=>{const d=kBand(v),n=s=>(s||'').trim().length>2;return !!b&&(b.zb!=null?!b.zb:!!d&&n(d.partner)&&n(b.empf)&&!belVonBand(b,d))};
 // Ist der Beleg nur der Vorschuss? Ist er genau die halbe Gage, entscheidet das Datum: nach dem Abend ist es die Rechnung über den Rest
 function belVorsch(b,v){const d=kBand(v),c=d?kC(d.vorsch):0,g=d&&d.dtyp==='fest'?kC(d.gage):0;return !!b&&c>0&&belC(b)===c&&b.teile.length===1&&bandRe(b,d)&&!(g&&(c>=g||c*2===g&&(b.rdat||'')>=vaDatum(v)))}
 // Steckt der Vorschuss laut Deal schon in der Gage, die die Kasse gebucht hat?
