@@ -19,11 +19,12 @@ document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.datase
 document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.dealauf;if(g!==undefined)(S.dealAuf=S.dealAuf||{})[g]=e.target.open},true);
 document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.finauf;if(g!==undefined)(S.finAuf=S.finAuf||{})[g]=e.target.open},true);
 document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.invauf;if(g!==undefined)(S.invAuf=S.invAuf||{})[g]=e.target.open},true);
+document.addEventListener('toggle',e=>{if(e.target.dataset&&e.target.dataset.kalauf!==undefined)S.kalAuf=e.target.open},true);
 document.getElementById('frag').addEventListener('cancel',e=>{e.preventDefault();fragZu(null)});
 // Aufgeklapptes Menü (Mehr, Nachrichten, Namens-Menü): Klick daneben schließt es. Der Klick selbst wirkt weiter (z. B. ein Knopf auf der Seite).
 document.addEventListener('click',e=>{if(!(S.mehr||S.bell||S.ichMenu))return;if(e.target.closest('.pop-mehr,.pop-mehr-pc,.pop-h,.pop-ich,[data-act="mehr"],[data-act="bell"],[data-act="ichmenu"]'))return;
  S.mehr=false;S.bell=false;S.ichMenu=false;document.querySelectorAll('.pop-mehr,.pop-mehr-pc,.pop-h,.pop-ich').forEach(x=>x.remove());
  document.querySelectorAll('[data-act="mehr"],[data-act="bell"],[data-act="ichmenu"]').forEach(b=>{if(b.hasAttribute('aria-expanded'))b.setAttribute('aria-expanded','false')})},true);
-// Inventar wechselt zwischen Tabelle (PC) und Liste (Handy): beim Drehen oder Ändern der Fensterbreite neu zeichnen
-{const mq=matchMedia('(max-width:699.98px)'),neu=()=>{const l=document.querySelector('#app .inv-list'),t=document.querySelector('#app .inv-tab');if(S.me&&S.view==='inventar'&&((mq.matches&&t)||(!mq.matches&&l)))render()};
+// Inventar wechselt zwischen Tabelle (PC) und Liste (Handy), der Kalender zwischen offenen und eingeklappten Filtern: beim Drehen oder Ändern der Fensterbreite neu zeichnen
+{const mq=matchMedia('(max-width:699.98px)'),neu=()=>{const l=document.querySelector('#app .inv-list'),t=document.querySelector('#app .inv-tab');if(S.me&&(S.view==='inventar'&&((mq.matches&&t)||(!mq.matches&&l))||S.view==='kalender'&&mq.matches!==!!document.querySelector('#app .kalf')))render()};
  mq.addEventListener('change',neu);addEventListener('resize',()=>{clearTimeout(neu.h);neu.h=setTimeout(()=>{neu();if(S.me)scrollBereiche()},150)})}

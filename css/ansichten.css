@@ -35,6 +35,8 @@
 .hbt{display:none}.hbs{display:none}
 .kf2{display:contents}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:.8125rem;padding:3px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);white-space:nowrap}
+/* Reine Hinweise bleiben flach. Nur was man antippen kann, hat einen Rand (Özkan 01.01.2027) */
+.chip:not(button,label,a,.pub){border-color:transparent}
 .chip.crit{white-space:normal;max-width:100%}
 .such{display:inline-flex;align-items:center;gap:6px}
 .such svg{width:16px;height:16px;flex:none}
@@ -61,6 +63,19 @@ button:disabled{cursor:not-allowed}
 .list li:first-child{border-top:0}
 .list .main{min-width:0;flex:1 1 220px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* Bereichsseite: „Deine Bereiche“ als Knöpfe, 20 px zwischen Bereichen, Hinweis, Reitern, Knöpfen und Liste (Özkan 01.01.2027) */
+.bl{font-size:.8125rem}.bl>.muted{font-size:inherit}
+.bl button{background:var(--surface);border-color:var(--feld);padding:6px 12px}
+.bl-an{display:inline-flex;align-items:center;padding:6px 12px;border:1px solid transparent;border-radius:8px;background:var(--btn-bg,var(--accent-fill));color:var(--btn-fg,var(--on-accent));font-weight:600}
+.bs>.bl,.bs>.box,.bs>.tabs{margin-block:20px}.bs>h1+.bl{margin-top:8px}.bs>.tabs+.row{margin-bottom:20px!important}
+/* Kalender am Handy: 8 px in einer Gruppe, 28 px zwischen den Gruppen */
+.kalv{margin-top:28px}
+.kalf{margin-top:8px;border:1px solid var(--feld);border-radius:8px;background:var(--surface);padding:0 12px}
+.kalf>summary{display:flex;align-items:center;gap:8px 12px;cursor:pointer;list-style:none}.kalf>summary::-webkit-details-marker{display:none}
+.kalf>summary span{margin-left:auto;text-align:right;font-size:.8125rem;color:var(--muted)}
+.kalf>summary::after{content:"▾";flex:none}.kalf[open]>summary::after{content:"▴"}
+.kalf>.kf2{margin:8px 0 12px}
+.kalf+.row{margin-block:28px 8px!important}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 .tile{display:flex;flex-direction:column;gap:8px;text-align:left;padding:12px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);min-height:112px}
 @media (hover:hover){.tile:hover{border-color:var(--accent)}}
