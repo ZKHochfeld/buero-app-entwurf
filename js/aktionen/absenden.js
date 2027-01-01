@@ -334,7 +334,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   v.items.filter(i=>(i.typ==='Schritt'||i.typ==='Anforderung')&&!weg(i.t)).forEach(i=>T({t:(i.typ==='Anforderung'?'Klären: ':'')+i.t,b:v.b,parent:par.id,frist:vlFrist(i,dd)}));
   // F1: Aufbau liegt vor dem Beginn, Abbau nach dem Ende (wie bei den Bausteinen), damit eine Person beides übernehmen kann
   const eZeit=t=>/abbau/i.test(t)?[bis,tPlus(bis,60)]:/aufbau/i.test(t)?[tPlus(von,-120),von]:[von,bis];
-  v.items.filter(i=>i.typ==='Einsatz').forEach((i,j)=>{const ez=eZeit(i.t);const anz=pbAnzahl(f)('vl',j);if(anz<1)return;const k=T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',bz:/abbau/i.test(i.t)?'abbau':/aufbau/i.test(i.t)?'aufbau':/einlass|kasse/i.test(i.t)?'kasse':/ton|technik/i.test(i.t)?'technik':'',datum:dd,von:ez[0],bis:ez[1],frist:dd,notiz:ez[0]===von&&ez[1]===bis?'Uhrzeit ist die Zeit der Veranstaltung. Bitte nach der Zeitleiste anpassen.':'Uhrzeit ist ein Vorschlag. Bitte nach der Zeitleiste anpassen.'});for(let n=anz;n>1;n--)pbKlon(k)});
+  v.items.filter(i=>i.typ==='Einsatz').forEach((i,j)=>{const ez=eZeit(i.t);const anz=pbAnzahl(f)('vl',j);if(anz<1)return;const tag=/abbau/i.test(i.t)?bstTag('abbau',ez[0],{von},dd):dd,k=T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',bz:/abbau/i.test(i.t)?'abbau':/aufbau/i.test(i.t)?'aufbau':/einlass|kasse/i.test(i.t)?'kasse':/ton|technik/i.test(i.t)?'technik':'',datum:tag,von:ez[0],bis:ez[1],frist:tag,notiz:ez[0]===von&&ez[1]===bis?'Uhrzeit ist die Zeit der Veranstaltung. Bitte nach der Zeitleiste anpassen.':'Uhrzeit ist ein Vorschlag. Bitte nach der Zeitleiste anpassen.'});for(let n=anz;n>1;n--)pbKlon(k)});
   {const ks=[...f.querySelectorAll('input[name=bst]:checked')].map(x=>x.value);if(o)par.notiz+=' Ort: '+o+'.';if(ks.length)bstAdd(par,ks,weg,pbAnzahl(f));
    // Neue Veranstaltung gleich in GEMA & KSK und Finanzen fuehren, sonst hat „Bei der GEMA anmelden“ kein Arbeitsfeld (Fund Oezkan 13.12.2026)
    if(ev&&ev.cal==='va'){const vn=vaId(ev);if(!VERANST.includes(vn)){VERANST.splice(Math.max(0,VERANST.length-1),0,vn);FIN[vn]=FIN[vn]||[]}if(!VD[vn])VD[vn]={gema:ks.includes('M'),setlist:ks.includes('M')?'offen':'nicht',gaeste:'',preis:'',ksk:ks.includes('Ü'),gtyp:'ohne',gage:'',kuenstler:''}}}
@@ -364,7 +364,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   if(x.st==='reparatur'){toast(x.n+' ist gerade in Reparatur.');return}x.res=x.res||[];const am=x.res.filter(z=>z.d===dd);
   {const vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(x,dd):0;if(vl&&am.length+vl>=(+x.m||1)){toast((x.n+' ist am '+fd(dd)+' '+vlBelegtText(x,dd,dd).join(', ')).replace(/\.?$/,'.'));return}}
   if(am.length>=(+x.m||1)){toast(x.n+' ist am '+fd(dd)+' schon reserviert'+(resFremd(am[0])?'. Bitte sprich das Team an.':' für „'+vaT(am[0].z)+'“. Sprich dich mit '+pn(am[0].p)+' ab.'));return}
-  x.res.push({d:dd,z:t.t,p:S.me});logA(t,'Reserviert: '+x.n);toast('Reserviert: '+x.n+', '+fd(dd)+' Steht auch im Inventar.');render()}
+  x.res.push({d:dd,z:t.t,p:S.me,a:t.id});logA(t,'Reserviert: '+x.n);toast('Reserviert: '+x.n+', '+fd(dd)+' Steht auch im Inventar.');render()}
  else if(d.form==='afzum'){const t=A.find(i=>i.id===+d.a);if(!t)return;const n=(val('az-n')||'').trim(),m=Math.max(1,+val('az-m')||1),bei=val('az-bei');if(!n)return;
   const wof=t.t+(t.datum?' am '+fd(t.datum):'');ZM.push({n,m,bei,va:wof,aufgabe:t.id});
   const nt=T({ersteller:S.me,t:'Zumieten: '+m+' × '+n+' für '+wof,b:'ht',art:'Einkauf',frist:t.datum?dPlus(t.datum,-7)<HEUTE?HEUTE:dPlus(t.datum,-7):'',

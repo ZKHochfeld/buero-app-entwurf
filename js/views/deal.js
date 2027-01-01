@@ -87,11 +87,13 @@ const finHandGage=v=>(FIN[v]||[]).filter(f=>f.art==='Ausgabe'&&f.q!=='Gage laut 
 function gagePlan(v,text,betrag){if(!FIN[v])return;FIN[v]=FIN[v].filter(f=>f.q!=='Gage laut GEMA und KSK'||f.sto||f.stoZu);betrag=Math.max(0,Math.round((+betrag||0)*100-finHandGage(v)*100)/100);if(gageIstDa(v)||!betrag)return;FIN[v].push({art:'Ausgabe',p:text,b:+betrag,q:'Gage laut GEMA und KSK',kat:'Gagen'})}
 // K5: Raum zur Veranstaltung noch nicht fest: Hinweis und, wer Räume vergibt, ein Knopf
 function rbFestHtml(e){const rb=rbVon(e);return rb&&['angefragt','optioniert'].includes(rb.st)?'<p style="margin:8px 0 0"><span class="chip warn">'+esc(rb.o)+' am '+fd(rb.d)+' ist nur vorgemerkt</span>'+(raumDarf()?' <button class="small" data-act="rbfest" data-i="'+rb.i+'">'+esc(rb.o)+' fest buchen</button>':' <span class="muted" style="font-size:.8125rem">Fest buchen kann '+raumWer()+'.</span>')+'</p>':''}
-function syncVD(e){if(e.cal!=='va')return;const v=vaId(e),x=VD[v],d=dl(e);if(!x)return;
+function syncVD(e,artNeu){if(e.cal!=='va')return;const v=vaId(e),x=VD[v],d=dl(e);if(!x)return;
  // K3: Gage an eine Band = Häkchen „KSK“ einmal von selbst setzen. Wer es wegnimmt, bei dem bleibt es weg
  {const gg=d.art==='band'&&d.dtyp!=='ohne'&&!!d.partner;if(gg&&!x.kskAuto){x.kskAuto=true;x.ksk=true}else if(!gg&&x.kskAuto){x.kskAuto=false;x.ksk=false}}
  x.kuenstler=d.partner;x.preis=d.preis;x.gtyp={fest:'fest',garantie:'anteil',tuer:'eintritt',ohne:'ohne'}[d.dtyp];if(d.dtyp==='fest')x.gage=d.gage;else if(d.dtyp==='garantie'&&!(FIN[v]||[]).some(f=>!f.sto&&f.q==='Gage laut Deal'))x.gage=d.sockel;
- if(d.dtyp==='fest'||d.dtyp==='garantie')gagePlan(v,'Gage '+(x.kuenstler||'')+(d.dtyp==='garantie'?' (Garantie, Plan)':''),x.gage)}
+ if(d.dtyp==='fest'||d.dtyp==='garantie')gagePlan(v,'Gage '+(x.kuenstler||'')+(d.dtyp==='garantie'?' (Garantie, Plan)':''),x.gage);
+ // Neue Gage-Art ohne festen Betrag: alte Gage und ihre Planung weg, eine schon gebuchte Gage bleibt (01.01.2027)
+ else if(artNeu){if(!gageIstDa(v))x.gage='';gagePlan(v,'','')}}
 function dInp(i,k,lbl,t,extra){const d=DEAL[i];return '<label'+(extra&&/grow/.test(extra)?' class="grow"':'')+'>'+lbl+'<input data-dl="'+k+'" data-ev="'+i+'" value="'+esc(d[k])+'" '+(t||'')+'></label>'}
 function dSel(i,k,lbl,obj){const d=DEAL[i];return '<label>'+lbl+'<select data-dl="'+k+'" data-ev="'+i+'">'+Object.keys(obj).map(o=>'<option value="'+o+'"'+(d[k]===o?' selected':'')+'>'+obj[o]+'</option>').join('')+'</select></label>'}
 function dChk(i,k,lbl){return '<label style="flex-direction:row;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" data-dl="'+k+'" data-ev="'+i+'"'+(DEAL[i][k]?' checked':'')+'> '+lbl+'</label>'}

@@ -52,9 +52,10 @@ function vschFt(a){return E.filter(x=>x.b==='ft'&&x.anf===a.id&&!x.weg&&x.st!=='
 function vaVschDoppelt(e,nd){const x=e.cal==='va'&&vaDoppelt(e.t,nd,e);return !!x&&!frag(vaDoppeltFrage(x))}
 // F-01 (23.12.2026): Reservierte Geräte (Veranstaltung und Foodtruck), die am neuen Tag nicht mehr frei sind
 function vschResKonf(a,nd){if(!invAn())return [];const e=E[a.ev],dd=Math.round((new Date(nd)-new Date(e.d))/864e5),aus=[],eig=[e,...vschFt(a)].map(x=>({v:vaId(x),d:x.d,n:dPlus(x.d,dd)}));
- INV.forEach(o=>eig.forEach(q=>{const n=(o.res||[]).filter(z=>z.z===q.v&&z.d===q.d).length;if(!n)return;
-  const and=o.res.filter(z=>z.d===q.n&&!eig.some(y=>y.v===z.z)).length,vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(o,q.n):0,fr=Math.max(0,(+o.m||1)-and-vl);
-  if(o.st==='reparatur')aus.push(o.n+' (in Reparatur)');else if(n>fr)aus.push(o.n+' ('+fr+' von '+n+' frei)')}));return aus}
+ const teil=resEinsatz(vschKids(a));
+ INV.forEach(o=>{const w=eig.flatMap(q=>(o.res||[]).filter(z=>z.z===q.v&&z.d===q.d).map(z=>({z,n:q.n}))).concat(teil.filter(t=>t.o===o).map(t=>({z:t.z,n:dPlus(t.d,dd)})));
+  new Set(w.map(y=>y.n)).forEach(tag=>{const n=w.filter(y=>y.n===tag).length,and=o.res.filter(z=>z.d===tag&&!w.some(y=>y.z===z)).length,vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(o,tag):0,fr=Math.max(0,(+o.m||1)-and-vl);
+  if(o.st==='reparatur')aus.push(o.n+' (in Reparatur)');else if(n>fr)aus.push(o.n+' ('+fr+' von '+n+' frei)')})});return aus}
 function vschResHtml(a,nd){const k=vschResKonf(a,nd);return k.length?'<p class="chip warn" style="display:block;border-radius:8px">Am '+fd(nd)+' nicht genug frei: '+k.map(esc).join(', ')+'. Die Reservierungen wandern trotzdem mit, bitte danach klären.</p>':''}
 // PT-09 (Özkan, 01.01.2027): Vertrag und Buchungen wandern nicht von selbst mit. Nur ein Hinweis, gesperrt wird nichts; sichtbar nur mit Recht auf Deal und Vertrag
 function vschVtHtml(e){if(!canDeal(e))return '';const d=DEAL[e.i],s=d&&d.vstat,n=(FIN[vaId(e)]||[]).filter(f=>!finPlan(f)&&!f.sto&&!f.stoZu).length,L=[];
@@ -78,7 +79,7 @@ function vAufgabe(){const a=A.find(x=>x.id===S.a),b=bb(a.b),me=S.me;const ftA=op
  const colsAt=h.length;
  h+='<div class="cols"><section class="panel"><div class="grid2"><div class="paf"><div class="pafc"><span class="muted">Person</span><span>'+wer(a)+'</span></div><div class="pafc pafm"><span class="muted">Art</span><span>'+esc(a.art)+'</span></div><div class="pafc pafr"><span class="muted">Frist</span><span>'+fd(a.frist)+(over(a)?' <span class="chip crit">überfällig</span>':'')+'</span></div></div>'+
  (isEinsatz(a)?'<span class="wzline"><span class="muted">Wann</span><span>'+fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr</span></span>':'')+
- (isEK?('<span class="selrow"><label for="ks" class="muted" style="font-size:.9375rem">Kostenstelle</label><select id="ks" data-act="ks">'+KS.filter(k=>!ksZu(k)||a.ks===k).map(k=>'<option'+(a.ks===k||(!a.ks&&k==='–')?' selected':'')+'>'+k+'</option>').join('')+'</select></span>'):'')+
+ (isEK?('<span class="selrow"><label for="ks" class="muted" style="font-size:.9375rem">Kostenstelle</label><select id="ks" data-act="ks">'+KS.filter(k=>!ksZu(k)||a.ks===k).map(k=>'<option'+(a.ks===k||(!a.ks&&k==='–')?' selected':'')+'>'+esc(k)+'</option>').join('')+'</select></span>'):'')+
  '<span class="wzline"><span class="muted">Wiedervorlage</span><span class="wz">'+(a.wv?fd(a.wv)+': '+esc(a.wvText)+(a.wv<=HEUTE?' <span class="chip warn">fällig</span>':''):'–')+' <button class="small" data-act="form" data-f="wv">'+(a.wv?'Ändern':'Setzen')+'</button></span></span>'+
  '<span class="wzline"><span class="muted">Erinnerung</span><span class="wz">'+(a.rem?fd(a.rem)+' an '+REMAN[a.remAn]+(a.rem<=HEUTE?' <span class="chip warn">fällig</span>':''):'–')+' <button class="small" data-act="form" data-f="rem">'+(a.rem?'Ändern':'Setzen')+'</button></span></span>'+
  (isES?('<span class="selrow"><label for="erl" class="muted" style="font-size:.9375rem">Wer hakt ab?</label><select id="erl" data-act="erl">'+Object.keys(ERL).map(k=>'<option value="'+k+'"'+(a.erl===k?' selected':'')+'>'+ERL[k]+'</option>').join('')+'</select></span>'):'')+
@@ -162,3 +163,5 @@ function absFolgen(a){const r=[],e=a.ev!=null?E[a.ev]:null;
  const ge=absGeld(a);if(ge)r.push({k:'geld',t:'Aufgabe bei Finanzen anlegen: schon Gebuchtes und Vertrag klären ('+ge+')'});
  return r}
 function absFolgenHtml(a){const r=absFolgen(a);return r.length?'<fieldset style="flex-basis:100%;margin:6px 0"><legend>Was soll mit abgesagt werden?</legend>'+r.map(x=>'<label class="check"><input type="checkbox" class="ab-x" value="'+x.k+'" checked> '+esc(x.t)+'</label>').join('')+'</fieldset>':''}
+// Reservierungen, die an einem Einsatz hängen (z. B. Aufbau): a = Nummer der Aufgabe, ältere Einträge haben nur Titel und Tag (01.01.2027)
+function resEinsatz(L){return L.filter(x=>x.datum).flatMap(x=>INV.flatMap(o=>(o.res||[]).filter(z=>z.d===x.datum&&(z.a!=null?z.a===x.id:z.z===x.t)).map(z=>({o,x,z,d:z.d,t:z.z}))))}

@@ -8,9 +8,9 @@ function evAufg(e){const allein=evAllein(e);return evAufgTag(e).filter(a=>{const
 // Geräte fürs Technikblatt (Befund 17): nur, was für diesen Termin reserviert ist, ohne Küche, Geschirr, Fahrzeuge und die Ausstattung des Foodtrucks
 function evTechnik(e){const v=vaId(e),rb=rbVon(e),k=FTK[v],ft=k?ftInv(k).map(o=>o.x):[],T=evAufg(e).map(a=>a.t),allein=evAllein(e);
  return INV.filter(i=>!['Küche','Geschirr und Gläser','Fahrzeug'].includes(i.k)&&!(ft.includes(i)&&!/technik$/.test(i.k||''))&&(i.res||[]).some(r=>r.d===e.d&&(r.rb!=null?E[r.rb]===e||!!rb&&E[r.rb]===rb:VA_NR[r.z]?r.z===v:T.includes(r.z)||evImText(e,r.z)&&!/Foodtruck/.test(r.z)||allein&&!/Foodtruck|Verliehen/.test(r.z))))}
-function evAufgTag(e){const tag=e.d.slice(8)+'.'+e.d.slice(5,7)+'.',k=e.t.replace(/^Saal: /,'').split(/[: ]/)[0];return A.filter(a=>a.datum===e.d||(a.t.indexOf(k)===0&&a.t.indexOf(tag)>=0))}
+function evAufgTag(e){const tag=e.d.slice(8)+'.'+e.d.slice(5,7)+'.',k=e.t.replace(/^Saal: /,'').split(/[: ]/)[0];return A.filter(a=>einsatzAm(a,e)||(a.t.indexOf(k)===0&&a.t.indexOf(tag)>=0))}
 function zeitleiste(e,d,intern){const r=[{u:d.zl.aufbau,t:'Aufbau'},{u:d.eintr,t:d.art==='band'?'Band ist da':'Eintreffen'},{u:d.zl.soundcheck,t:'Soundcheck'},{u:d.einlass,t:'Einlass'},{u:e.von,t:'Beginn'},{u:d.ende||e.bis,t:'Ende'},{u:d.zl.abbau,t:'Abbau bis'}].concat(d.zx.map((x,k)=>({u:x.u,t:x.t,k})));
- if(intern)evAufg(e).filter(a=>a.art==='Einsatz'&&a.von&&a.datum===e.d&&open(a)).forEach(a=>r.push({u:a.von,t:'Einsatz: '+a.t.replace(/^.*?: /,'')+' bis '+a.bis+' ('+(a.ext?exN(a.ext)+', extern':a.p?pn(a.p):'noch niemand')+')',ein:1}));
+ if(intern)evAufg(e).filter(a=>a.art==='Einsatz'&&a.von&&einsatzAm(a,e)&&open(a)).forEach(a=>r.push({u:a.von,t:'Einsatz: '+a.t.replace(/^.*?: /,'')+' bis '+a.bis+' ('+(a.ext?exN(a.ext)+', extern':a.p?pn(a.p):'noch niemand')+')',ein:1}));
  return r.filter(x=>x.u).sort((p,q)=>tMin(p.u)-tMin(q.u))}
 function zlTab(z){return z.length?'<table><tr><th>Uhr</th><th>Was</th></tr>'+z.map(x=>'<tr><td>'+esc(x.u)+'</td><td>'+esc(x.t)+'</td></tr>').join('')+'</table>':'<p class="muted">Noch keine Zeiten.</p>'}
 function zeitHtml(e,d){const i=e.i,z=zeitleiste(e,d,true);
@@ -28,8 +28,10 @@ function vorgangAus(v,titel,dd){const par=T({ersteller:S.me,t:titel+': '+v.name,
  v.items.filter(i=>i.typ==='Einsatz').forEach(i=>T({t:i.t,b:v.b,parent:par.id,art:'Einsatz',datum:dd,von:'14:00',bis:'18:00',frist:dd}));return par}
 function kopiere(e,dates,mitRaum,vl){let n=0;
  dates.forEach(dd=>{if(e.cal!=='va'&&E.some(x=>x.cal===e.cal&&x.d===dd&&x.t===e.t))return;const ne=Object.assign({},e,{d:dd,web:false,vid:'',i:E.length});if(e.cal==='rb')ne.st='angefragt';else if(ne.st)ne.st='optioniert';if(e.ende)ne.ende=dPlus(e.ende,Math.round((new Date(dd)-new Date(e.d))/864e5));E.push(ne);n++;
-  const nd=JSON.parse(JSON.stringify(dl(e)));Object.assign(nd,{vstat:'keiner',vnr:'',vdat:'',hin:{}});DEAL[ne.i]=nd;
-  if(e.cal==='va'){const v=vaId(ne),x=VD[vaId(e)];VA_E[v]=ne;if(!VERANST.includes(v)){VERANST.splice(VERANST.length-1,0,v);FIN[v]=[];VD[v]=Object.assign({},x||{},{gaeste:'',setlist:x&&x.gema?'offen':'nicht'})}
+  const nd=JSON.parse(JSON.stringify(dl(e)));const ab=Math.round((new Date(dd)-new Date(e.d))/864e5),rb=nd.riderBis?dPlus(nd.riderBis,ab):'';
+  // Gehört zum alten Abend und kommt nicht mit: unterschriebene Fassungen, Rechnung, gezahlter Vorschuss, bezahlte Gage, Setlist (01.01.2027)
+  delete nd.fass;Object.assign(nd,{vstat:'keiner',vnr:'',vdat:'',hin:{},rdat:'',vsdat:'',riderBis:rb<HEUTE?'':rb});if(e.wb)ne.wb=Object.assign({},e.wb);DEAL[ne.i]=nd;
+  if(e.cal==='va'){const v=vaId(ne),x=VD[vaId(e)];VA_E[v]=ne;if(!VERANST.includes(v)){VERANST.splice(VERANST.length-1,0,v);FIN[v]=[];VD[v]=Object.assign({},x||{},{gaeste:'',setlist:x&&x.gema?'offen':'nicht',setl:null,setlE:null,gbez:'',gbezAuto:false,gage:nd.dtyp==='fest'?nd.gage:nd.dtyp==='garantie'?nd.sockel:''})}
    if(mitRaum&&e.o)E.push({cal:'rb',d:dd,von:e.von,bis:e.bis,t:e.o+': '+e.t,o:e.o,st:'optioniert',va:ne.i,i:E.length})}
   if(vl)vorgangAus(vl,e.t+' '+dd.slice(8)+'.'+dd.slice(5,7)+'.',dd)});return n}
 function kopHtml(e){const vls=VL.filter(v=>v.b===(e.cal==='va'?'va':'vm')&&!modAus(v.b));
@@ -50,7 +52,7 @@ function vBericht(){const bt=S.bt;
   '<div class="row" style="margin-bottom:10px"><button class="primary" onclick="window.print()">Drucken / als PDF</button><button data-act="bmail" data-ev="'+e.i+'">Per Mail senden</button></div>'+
   '<label class="grow" style="margin-bottom:10px">Hinweis für diesen Empfänger'+(bt==='nach'?' (Was lief gut, was nicht?)':'')+'<textarea data-berhin="'+bt+'" data-ev="'+e.i+'" rows="2" placeholder="'+(bt==='technik'?'z. B. Bühne erst ab 16 Uhr frei':bt==='info'?'z. B. Die Kasse ist 30 Minuten vor Beginn besetzt':'z. B. Einlass war zu knapp, nächstes Mal früher')+'">'+esc(hin)+'</textarea></label></div>';
  h+='<h1>'+BT[bt]+': '+esc(e.t.replace(/^Saal: /,''))+'</h1><p class="k">'+fd(e.d)+e.d.slice(0,4)+' · '+esc(e.o||'')+' · '+esc(adr)+(d.abend?' · Ansprechperson am Abend: '+esc(d.abend):'')+'</p>';
- if(bt==='technik'){const rid=evAufg(e).filter(a=>a.rider),inv=evTechnik(e),tech=evAufg(e).filter(a=>a.art==='Einsatz'&&a.datum===e.d&&(a.fach||/Ton|Licht|Technik/.test(a.t)));
+ if(bt==='technik'){const rid=evAufg(e).filter(a=>a.rider),inv=evTechnik(e),tech=evAufg(e).filter(a=>a.art==='Einsatz'&&einsatzAm(a,e)&&(a.fach||/Ton|Licht|Technik/.test(a.t)));
   h+='<h2>Zeitleiste</h2>'+zlTab(zeitleiste(e,d,false))+
    '<h2>Auf der Bühne</h2><p>'+esc(d.partner||'–')+(d.vtyp?' · '+esc(d.vtyp):'')+(d.genre?' · '+esc(d.genre):'')+(d.ff.Zuschauererwartung?' · erwartet: '+esc(d.ff.Zuschauererwartung):d.erw?' · erwartet: '+esc(d.erw)+' Gäste':'')+'</p>'+
    '<h2>Technik und Tech-Rider</h2>'+(d.technik&&d.technik.trim()?'<p style="white-space:pre-line">'+esc(d.technik.trim())+'</p>':'')+(rid.length?'<ul>'+rid.map(a=>'<li>'+esc(a.rider.datei)+' – '+(a.rider.ok?'geprüft':'noch nicht geprüft')+'</li>').join('')+'</ul>':(d.technik&&d.technik.trim()?'':'<p>Noch nichts eingetragen und kein Tech-Rider in der App.</p>'))+

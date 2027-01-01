@@ -8,7 +8,9 @@ const azPflicht=min=>(AZ.pause.find(x=>min>x[0])||[0,0])[1],azGastro=x=>x.b==='b
 // Netto-Arbeitszeit: gestempelte Zeit, sonst Plan; ohne eingetragene Pause wird die Pflichtpause abgezogen. Liefert die Zeile mit Beginn und Ende in Minuten
 function azZeile(x){const z=x.stz&&x.stz.an&&x.stz.ab?x.stz:null,[s,e]=evSpan({d:x.datum,von:z?z.an:x.von,bis:z?z.ab:x.bis}),pa=z&&z.pause!=null?+z.pause:0,br=e-s;
  // Pflichtpause so abziehen, dass die Arbeitszeit ohne Pause zählt (6:15 Std. Anwesenheit = 6 Std. Arbeit)
- let n=br-pa;if(!pa)n=br>585?br-45:br>540?540:br>390?br-30:Math.min(br,360);return {x,d:x.datum,s,e,n,b:x.b}}
+ let n=br-pa;if(!pa)n=br>585?br-45:br>570?540:br>390?br-30:Math.min(br,360);
+ // Abbau nach Mitternacht gehört zum Arbeitstag der Veranstaltung, sonst fehlt scheinbar die Ruhezeit
+ const ev=x.bz==='abbau'&&aufgEv(x);return {x,d:ev&&x.datum===dPlus(ev.d,1)?ev.d:x.datum,s,e,n,b:x.b}}
 const azSchichten=(p,ohne)=>A.filter(x=>x!==ohne&&isEinsatz(x)&&x.von&&x.bis&&x.fs!=='abgesagt'&&((x.p===p&&x.z==='zugesagt')||(x.mit||[]).includes(p)));
 const azSo=r=>{const L=[];if(azWt(r.d)===0)L.push(r.d);const f=dPlus(r.d,1);if(azWt(f)===0&&r.e>evSpan({d:f,von:'00:00',bis:'24:00'})[0])L.push(f);return L};
 // Was stimmt nicht, wenn p den Einsatz t übernimmt? dazu = weitere Einsätze, die gerade mit übernommen werden

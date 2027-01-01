@@ -163,8 +163,8 @@ function kFertig(i){const v=VERANST[i],k=KASSE[v];if(!k)return;if(k.fertig){toas
  const vorher=FIN[v].length;FIN[v]=FIN[v].filter(x=>!(x.art==='Einnahme'&&/Schätzung/.test(x.p)));const ersetzt=vorher-FIN[v].length;
  akt.forEach(s=>{const x=r[s],mw=k.mw[s];
   const kt=s==='ft'?'Essen und Foodtruck':undefined;
-  if(s==='ft'){const g=x.getr||0,es=x.ges-g-x.pf,herk='Zählprotokoll (bar '+cent(x.ein)+', gezählt von '+wer+')'+(x.ein<0?', Erklärung: '+x.dt:'')+(x.karte?' und Tagesbericht PayPal POS (Karte '+cent(x.karte)+')':'')+', Aufteilung laut Tagesbericht',pf=x.karte?{pp:'offen'}:{};
-   if(es)FIN[v].push({art:'Einnahme',p:'Verkauf Foodtruck Essen (bar und Karte)',b:es/100,mw:'7 %',kat:kt,q:herk,...pf});
+  if(s==='ft'){const g=x.getr||0,es=x.ges-g-x.pf,herk='Zählprotokoll (bar '+cent(x.ein)+', gezählt von '+wer+')'+(x.ein<0?', Erklärung: '+x.dt:'')+(x.karte?' und Tagesbericht PayPal POS (Karte '+cent(x.karte)+')':'')+', Aufteilung laut Tagesbericht',pf=x.karte?{pp:'offen',ppk:x.karte}:{};
+   if(es)FIN[v].push({art:'Einnahme',p:'Verkauf Foodtruck Essen (bar und Karte)',b:es/100,mw:'7 %',kat:kt,q:herk,...pf});if(es&&x.karte)pf.ppk=0; // ppk = Kartenanteil in Cent, steht nur an der ersten Buchung
    if(g)FIN[v].push({art:'Einnahme',p:'Verkauf Foodtruck Getränke (bar und Karte)',b:g/100,mw:'19 %',kat:'Getränke',q:herk,...pf})}
   else{const bar=x.ein-(s==='abend'?0:x.pf);if(bar)FIN[v].push({art:'Einnahme',p:POS2[s]+' bar',b:bar/100,mw,kat:kt,q:'Kassenbericht '+k.nr+', Zählprotokoll, gezählt von '+wer+' um '+k.um+' Uhr'+(x.ein<0?', Erklärung: '+x.dt:'')});
   if(x.karte)FIN[v].push({art:'Einnahme',p:POS2[s]+' Karte (PayPal POS)',b:x.karte/100,mw,kat:kt,q:'Tagesbericht PayPal POS',pp:'offen'})}

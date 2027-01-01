@@ -27,10 +27,10 @@ const pbVorlage=v=>{const l=pbVlEins(v);return l.length?'<h3 style="margin:0 0 2
 const pbFt=e=>vorgangEv(e)||{id:'',ev:e.i,b:'ft',p:''};
 function pbVonForm(d){if(d.id)return A.find(x=>x.id===+d.id)||null;const e=d.ev!==''&&d.ev!=null&&E[+d.ev];return e&&e.b==='ft'&&!e.weg?pbFt(e):null}
 // Aufbau vor der ersten oder Abbau nach der letzten Schicht: Plätze können voll sein und die Zeiten trotzdem nicht reichen (Befund 09, 31.12.2026)
-function pbZeitLuecke(par,e){const z=e&&e.von&&DEAL[e.i]&&DEAL[e.i].zl;if(!z)return '';const L=A.filter(k=>k.parent===par.id&&isEinsatz(k)&&k.fs!=='abgesagt'&&k.von&&k.bis&&k.datum===e.d);if(!L.length)return '';
+function pbZeitLuecke(par,e){const z=e&&e.von&&DEAL[e.i]&&DEAL[e.i].zl;if(!z)return '';const L=A.filter(k=>k.parent===par.id&&isEinsatz(k)&&k.fs!=='abgesagt'&&k.von&&k.bis&&einsatzAm(k,e));if(!L.length)return '';
  const s=L.map(k=>evSpan({d:k.datum,von:k.von,bis:k.bis})),r=raumSpan(e),f=L[s.findIndex(x=>x[0]===Math.min(...s.map(y=>y[0])))],l=L[s.findIndex(x=>x[1]===Math.max(...s.map(y=>y[1])))],t=[];
  if(z.aufbau&&evSpan({d:e.d,von:f.von,bis:f.bis})[0]>r[0])t.push('Aufbau ab '+z.aufbau+', die erste Schicht beginnt um '+f.von);
- if(z.abbau&&evSpan({d:e.d,von:l.von,bis:l.bis})[1]<r[1])t.push('Abbau bis '+z.abbau+', die letzte Schicht endet um '+l.bis);
+ if(z.abbau&&evSpan({d:l.datum,von:l.von,bis:l.bis})[1]<r[1])t.push('Abbau bis '+z.abbau+', die letzte Schicht endet um '+l.bis);
  return t.length?'<br><strong>Zeiten prüfen:</strong> '+t.join('. ')+'.':''}
 function pbHtml(par){const g=pbGruppen(par),e=par.ev!=null&&E[par.ev],darf=pbDarf(par);
  if(!g.length&&!(e&&(e.cal==='va'||e.b==='ft')&&e.d>=HEUTE&&darf))return '';

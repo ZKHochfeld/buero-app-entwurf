@@ -78,7 +78,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
    // K5: An den Raum erinnern. Der Knopf „fest buchen“ steht im Deal unter „Vertrag“
    if(rb&&['angefragt','optioniert'].includes(rb.st))rt=' '+rb.o+' ist noch nur vorgemerkt, bitte fest buchen.'
    toast('Unterschrieben: Fassung '+f.nr+' ist eingefroren. Spätere Änderungen werden Fassung '+(f.nr+1)+'.'+rt+luT)}
-  else if(d.dl!=='vstat'&&x.vstat==='unterschrieben'&&!fa&&vtAend(ev,x).length)toast('Der Vertrag ist schon unterschrieben (Fassung '+x.fass[x.fass.length-1].nr+'). Diese Änderung wird Fassung '+(x.fass[x.fass.length-1].nr+1)+': bitte neu unterschreiben lassen.');syncVD(ev);if(d.dl==='rdat'||d.dl==='zweg')gageAufg(ev);if(d.dl==='einlass')zeitNach(ev,'kasse');if(d.dl==='ende')zeitNach(ev,'abbau');render()}
+  else if(d.dl!=='vstat'&&x.vstat==='unterschrieben'&&!fa&&vtAend(ev,x).length)toast('Der Vertrag ist schon unterschrieben (Fassung '+x.fass[x.fass.length-1].nr+'). Diese Änderung wird Fassung '+(x.fass[x.fass.length-1].nr+1)+': bitte neu unterschreiben lassen.');syncVD(ev,d.dl==='dtyp');if(d.dl==='rdat'||d.dl==='zweg')gageAufg(ev);if(d.dl==='einlass')zeitNach(ev,'kasse');if(d.dl==='ende')zeitNach(ev,'abbau');render()}
  else if(d.zl){const ev=E[+d.ev],z=dl(ev).zl,alt=z[d.zl],rb=rbVon(ev)||ev,pr=()=>ev.o&&rbAktiv(ev)?rbKonflikt(rb):[],vor=pr();z[d.zl]=el.value;
   // Auf- und Abbau belegen den Raum mit: nur neue Überschneidungen zählen, kürzer machen geht immer (01.01.2027)
   const neu=pr().filter(x=>!vor.includes(x)),txt=neu.map(x=>fd(x.d)+' '+raumZeit(x)+' '+x.t).join('; ');
@@ -96,7 +96,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
   if((d.vd==='gage'||d.vd==='gtyp')&&(x.gtyp==='fest'||x.gtyp==='anteil'))gagePlan(v,'Gage '+(x.kuenstler||''),x.gage);render()}
  else if(d.act==='erl'&&a){a.erl=el.value;logA(a,'Abhaken: '+ERL[a.erl]);render()}
  else if(d.act==='mitadd'&&a&&el.value){const p=el.value;el.value='';fragQuelle={act:'mitja',id:a.id,p};mitDazu(a,p);fragQuelle=null}
- else if(d.act==='extrow'&&el.value){const t=A.find(y=>y.id===+d.id),e2=EX.find(x=>x.id===+el.value);if(t&&e2){t.ext=e2.id;t.p='';t.z='angefragt';logA(t,e2.n+' (extern) per Termineinladung angefragt');toast(e2.n+' angefragt.');render()}}
+ else if(d.act==='extrow'&&el.value){const t=A.find(y=>y.id===+d.id),e2=EX.find(x=>x.id===+el.value);if(t&&e2){el.value='';fragQuelle={act:'extja',id:t.id,x:e2.id};extAnfragen(t,e2);fragQuelle=null}}
  else if(d.act==='done'&&a){a.done[d.p]=el.checked;const alle=[a.p].concat(a.mit).filter(Boolean);if(alle.every(x=>a.done[x])){a.fs='erledigt';logA(a,'Alle haben abgehakt')}else if(a.fs==='erledigt')a.fs='arbeit';logA(a,pn(d.p)+(el.checked?' hat abgehakt':' hat Haken entfernt'));render()}
  else if(d.setl&&el.files&&el.files[0])slDatei(VERANST[+d.setl],el.files[0]);
  else if(d.azfoto&&el.files&&el.files[0]){const fl=el.files[0],v=d.azfoto;
