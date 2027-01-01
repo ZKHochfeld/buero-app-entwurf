@@ -24,7 +24,7 @@ function reFehlt(r){const f=[],v=RE_VEREIN;
  if(r.am&&r.bis&&r.bis<r.am)f.push('„Zahlbar bis“ liegt vor dem Rechnungsdatum');
  if(!r.pos.length)f.push('mindestens ein Posten');
  r.pos.forEach((p,i)=>{const w=[!p.n.trim()&&'Bezeichnung',!(+p.m>0)&&'Menge',!(+p.p>0)&&'Preis',p.s===''&&'MwSt'].filter(Boolean);if(w.length)f.push('Posten '+(i+1)+': '+w.join(', '))});
- if(r.pos.some(p=>p.s==='0')&&!r.grund.trim())f.push('Grund für 0 % MwSt');return f}
+ if(r.pos.some(p=>p.s==='0')&&!r.grund.trim())f.push('Grund für 0 % MwSt');if(r.va==='?')f.push('Auswahl, wozu die Einnahme gehört');return f}
 const reMailOk=r=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((r.mail||'').trim());
 const reFeld=(k,l,r,x)=>'<label>'+l+'<input data-re="'+k+'" value="'+esc(r[k]||'')+'" '+(x||'')+'></label>';
 const reWahl=(L,w)=>L.map(([v,n])=>'<option value="'+esc(v)+'"'+(v===w?' selected':'')+'>'+esc(n)+'</option>').join('');
@@ -42,7 +42,7 @@ const reTopf=r=>r.topf&&!ksZu(r.topf)?r.topf:ksVorschlag({va:r.va});
 function reZuordHtml(r){const t=reTopf(r),L=KS.filter(k=>k!=='–'&&!ksZu(k));
  return '<div class="vl-grid" style="margin-top:12px"><label>Topf (Kostenstelle)'+(r.topf===t?'':' <span class="chip">Vorschlag</span>')+'<select data-re="topf">'+reWahl(L.map(k=>[k,k]),t)+'</select></label></div>'+
  (r.pos.length?'<h4 style="margin:14px 0 6px">Sphäre je Posten</h4><div class="vl-grid">'+r.pos.map((p,i)=>'<label>'+esc(p.n.trim()||'Posten '+(i+1))+'<select data-rp="sph" data-i="'+i+'" aria-label="Sphäre für '+esc(p.n.trim()||'Posten '+(i+1))+'">'+reWahl([['','– noch offen –']].concat(SPH.map(s=>[s,s])),p.sph||'')+'</select></label>').join('')+'</div>':'')+
- '<p class="muted" style="font-size:.8125rem">'+(r.va?'':'Topf und Sphäre werden nur übernommen, wenn oben eine Veranstaltung oder der laufende Betrieb gewählt ist. ')+'Beides ist nur für euch, der Kunde sieht es nicht. Die Sphäre lässt sich später unter „Geld“ noch ändern, der Topf nach dem Fertigstellen nicht mehr.</p>'+SPH_HILFE}
+ '<p class="muted" style="font-size:.8125rem">'+(r.va&&r.va!=='?'?'':'Topf und Sphäre werden nur übernommen, wenn oben eine Veranstaltung oder der laufende Betrieb gewählt ist. ')+'Beides ist nur für euch, der Kunde sieht es nicht. Die Sphäre lässt sich später unter „Geld“ noch ändern, der Topf nach dem Fertigstellen nicht mehr.</p>'+SPH_HILFE}
 // Einnahmen für Finanzen: je MwSt-Satz und Sphäre eine Zeile. Die letzte Zeile eines Satzes nimmt den Rest der Steuer, damit die Summe auf den Cent stimmt.
 function reZeilen(r){return reSumme(r).saetze.flatMap(x=>{const g={};r.pos.filter(p=>p.s===x.s).forEach(p=>{const k=p.sph||'';g[k]=(g[k]||0)+reZeile(p)});
  let rest=x.steuer;const K=Object.keys(g);return K.map((k,i)=>{const st=i===K.length-1?rest:Math.round(g[k]*+x.s/100);rest-=st;return {s:x.s,sph:k,c:g[k]+st}})})}
@@ -56,7 +56,7 @@ function reFormHtml(r){const f=reFehlt(r),null0=r.pos.some(p=>p.s==='0');
   return '<fieldset class="re-pos"><legend>Posten '+(i+1)+'</legend><div class="vl-grid">'+a('n','Bezeichnung')+a('m','Menge','type="number" min="0" step="any"')+'<label>Einheit<select data-rp="e" data-i="'+i+'">'+reWahl(RE_EINH,p.e)+'</select></label>'+a('p','Einzelpreis netto (€)','type="number" min="0" step="0.01"')+'<label>MwSt<select data-rp="s" data-i="'+i+'">'+reWahl(RE_SATZ,p.s)+'</select></label></div><div class="row" style="justify-content:space-between;margin-top:8px"><span>Netto: <strong id="re-netto-'+i+'">'+eur(reZeile(p)/100)+'</strong></span><button class="small" data-ract="posweg" data-i="'+i+'" aria-label="Posten '+(i+1)+' entfernen">Entfernen</button></div></fieldset>'}).join('')+
  '<button data-ract="posneu">Posten hinzufügen</button>'+
  (null0?'<div style="margin-top:12px"><label>Grund für 0 % MwSt (steht auf der Rechnung)<input data-re="grund" value="'+esc(r.grund)+'"></label><p class="muted" style="font-size:.8125rem">Welcher Grund gilt, legt die Steuerberatung fest.</p></div>':'')+'<div id="re-summe">'+reSummeHtml(r)+'</div></section>'+
- '<section class="panel"><h3>Bei Finanzen eintragen</h3><label>Einnahme gehört zu<select data-re="va">'+reWahl([['','Nicht eintragen (steht schon bei Finanzen)']].concat(VERANST.map(v=>[v,vaT(v)])),r.va)+'</select></label><div id="re-zuord">'+reZuordHtml(r)+'</div></section><div id="re-fehlt">'+
+ '<section class="panel"><h3>Bei Finanzen eintragen</h3><label>Einnahme gehört zu<select data-re="va">'+reWahl([...(r.va==='?'?[['?','Bitte wählen']]:[]),['','Nicht eintragen (steht schon bei Finanzen)']].concat(VERANST.map(v=>[v,vaT(v)])),r.va)+'</select></label><div id="re-zuord">'+reZuordHtml(r)+'</div></section><div id="re-fehlt">'+
  (f.length?'<div class="box warn"><strong>Es fehlt noch:</strong><ul style="margin:4px 0 0">'+f.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'<div class="box"><strong>Alle Pflichtangaben sind da.</strong> Beim Fertigstellen bekommt die Rechnung ihre Nummer. Danach lässt sie sich nicht mehr ändern, nur noch stornieren.</div>')+
  '</div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="primary" id="re-fertig" data-ract="fertig"'+(f.length?' disabled':'')+'>Rechnung fertigstellen</button><button data-ract="druck">Vorschau</button><button data-ract="weg">Entwurf löschen</button></div></div>'}
 
@@ -166,7 +166,7 @@ async function reHerunter(r){if(!reMailOk(r)){toast('Bitte zuerst die E-Mail des
 
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-ract]');if(!el||!darfIn('fi'))return;const a=el.dataset.ract,r=reHol(),ent=r&&r.st==='entwurf';
  const zeig=(view,id)=>{S.reId=id;S._fokus='h1';if(view==='redruck')S.view=view;else Object.assign(S,{view:'bereich',b:'fi',tab:'rechnungen',form:''});render();verlauf('push');scrollTo(0,0)};
- if(a==='neu'){const n={id:reId++,nr:'',st:'entwurf',am:HEUTE,leist:'',bis:dPlus(HEUTE,14),name:'',str:'',plz:'',ort:'',mail:'',ref:'',va:'',grund:'',pos:[{n:'',m:1,e:'C62',p:'',s:''}]};REN.unshift(n);zeig('bereich',n.id)}
+ if(a==='neu'){const n={id:reId++,nr:'',st:'entwurf',am:HEUTE,leist:'',bis:dPlus(HEUTE,14),name:'',str:'',plz:'',ort:'',mail:'',ref:'',va:'?',grund:'',pos:[{n:'',m:1,e:'C62',p:'',s:''}]};REN.unshift(n);zeig('bereich',n.id)}
  else if(a==='auf'){const x=REN.find(y=>y.id===+el.dataset.id);if(x)zeig(x.st==='entwurf'?'bereich':'redruck',x.id)}
  else if(a==='liste')zeig('bereich',null);
  else if(!r)return;

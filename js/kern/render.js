@@ -46,5 +46,7 @@ function fragWahl(msg,ja,nein,f,g){if(fragOffen)return;frag(msg);if(!fragOffen)r
 function fragKnopf(ja,nein){document.querySelector('#frag [data-act="fragja"]').textContent=ja;document.querySelector('#frag [data-act="fragnein"]').textContent=nein}
 function fragZu(ok){const f=fragOffen,dlg=document.getElementById('frag');if(f&&f.wahl){fragOffen=null;fragKnopf('Ja','Abbrechen');if(dlg.open)dlg.close();if(ok!=null)f.wahl[ok?0:1]();return}if(ok&&f&&f.grund){const g=document.getElementById('frag-gt'),t=g.value.trim();if(t.length<5){document.getElementById('frag-gf').textContent='Bitte kurz schreiben, warum.';g.focus();return}GRUND.set(f.msg,t)}fragOffen=null;if(dlg.open)dlg.close();if(!ok||!f)return;JA.add(f.msg);
  if(f.form){if(f.form.isConnected)f.form.requestSubmit();return}if(!f.ds){toast('Bitte noch einmal klicken.');return}
- const b=document.createElement('button');b.type='button';b.hidden=true;Object.assign(b.dataset,f.ds);document.body.appendChild(b);
+ fragWeiter(f.ds)}
+// Denselben Klick nach einer Antwort noch einmal auslösen, ohne schon beantwortete Fragen zu wiederholen
+function fragWeiter(ds){const b=document.createElement('button');b.type='button';b.hidden=true;Object.assign(b.dataset,ds);document.body.appendChild(b);
  fragNochmal=true;try{b.click()}finally{fragNochmal=false;b.remove()}}

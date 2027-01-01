@@ -2,6 +2,7 @@
 // Beleg: Jede Korrektur ist ein eigener Eintrag in BEL mit derselben Kette (b.kette = Nr. der ersten Fassung). Betrag, Datei und Zahlungsvermerk
 // bleiben an ihrer Fassung. Freigegeben sein kann je Kette nur eine Fassung; die Buchung (FIN) zeigt mit x.bel, x.fas und x.datei genau auf sie.
 // b.erst / b.bezahlt = Vermerk, dass Geld geflossen ist ({von, am, c in Cent}). Ein Storno ändert ihn nie.
+const ganzCent=x=>Math.abs(+x*100-Math.round(+x*100))<1e-6,CENT_TXT='Bitte nur ganze Cent eintragen, also höchstens zwei Stellen nach dem Komma.';
 const belVon=id=>BEL.find(b=>b.id===id),belC=b=>Math.round(b.betrag*100),belKt=b=>b.kette||b.id;
 const belKette=b=>BEL.filter(x=>belKt(x)===belKt(b)),belFas=b=>belKette(b).indexOf(b)+1;
 const belNotiz=(b,t,mehr)=>{const e=Object.assign({am:now(),p:S.me,t},mehr||{});(b.verl=b.verl||[]).push(e);return e};
@@ -45,7 +46,7 @@ function hvSperre(b){const h=b.hon&&b.hon.hv?hvFind(b.hon.hv):null;if(!h)return 
 // B06 (Stresstest 28.12.2026): gleicher Betrag, gleicher Tag, gleiches Geschäft in einer anderen Einreichung, egal von wem
 function belGleich(b,ohne){const em=x=>(x.empf||'').trim().toLowerCase(),kt=ohne&&belKt(ohne),L=BEL.filter(x=>x!==b&&(!kt||belKt(x)!==kt)&&!['ersetzt','abgelehnt'].includes(x.st)&&Math.abs(x.betrag-b.betrag)<0.005&&(x.rdat||'')===(b.rdat||'')&&!!em(b)&&em(x)===em(b));return L.find(x=>x.von===b.von)||L[0]||null}
 // K1 (Konzert durchgespielt 28.12.2026): Rechnung der Band laut Deal erkennen. Mit b.vertrag läuft die Zahlung nur über die Aufgabe „Gage überweisen“, nicht noch einmal über die Rechnungsliste
-function belGageDeal(b){if(b.vertrag||b.hon||b.eap||b.honorar||b.teile.length!==1)return null;const v=b.teile[0].va,e=VA_E[v],d=e&&dealVon(v);if(!d||d.art!=='band'||!d.partner||d.dtyp==='ohne'||b.bez!==(d.zweg==='bar'?'Barkasse':'Überweisung (Rechnung)'))return null;
+function belGageDeal(b){if(b.vertrag||b.hon||b.eap||b.honorar||b.teile.length!==1||belVorsch(b,b.teile[0].va))return null;const v=b.teile[0].va,e=VA_E[v],d=e&&dealVon(v);if(!d||d.art!=='band'||!d.partner||d.dtyp==='ohne'||b.bez!==(d.zweg==='bar'?'Barkasse':'Überweisung (Rechnung)'))return null;
  return BEL.some(x=>x!==b&&x.vertrag&&!['ersetzt','abgelehnt'].includes(x.st)&&x.teile.some(t=>t.va===v))?null:{e,d}}
 function belVonBand(b,d){const n=s=>(s||'').trim().toLowerCase(),em=n(b.empf);return em.length>2&&[d.partner,d.firma,d.kinh,d.ansprech].map(n).some(x=>x.length>2&&(x===em||x.includes(em)||em.includes(x)))}
 function belIstGage(b,g){b.vertrag=true;if(g.d.zweg!=='bar'&&!g.d.rdat){g.d.rdat=b.rdat||HEUTE;gageAufg(g.e)}}
@@ -90,12 +91,12 @@ function finGegen(v,x,g){x.sto={von:S.me,am:now(),grund:g};if(x.pp==='offen'){x.
 // Gagen werden über die Aufgabe „Gage überweisen“ bezahlt: dort steht dann der Hinweis
 function gageNotiz(b,txt){if(!b.vertrag)return [];return A.filter(t=>open(t)&&/Gage.*überweisen/.test(t.t)&&t.ev!=null&&E[t.ev]&&b.teile.some(x=>x.va===vaId(E[t.ev]))).map(t=>{const n=[t,t.notiz];t.notiz=txt;return n})}
 // Storno einer Buchung aus einem Beleg: die ganze Freigabe fällt weg (alle Teile), der Beleg geht zurück in die Klärung. Vermerktes Geld bleibt stehen.
-function belStorno(b,g){const L=belAktiv(b);L.forEach(({v,x})=>finGegen(v,x,g));if((b.bezahlt||{}).gage)delete b.bezahlt;const alt={st:b.st,kl:b.kl,vorSt:b.vorSt},gz=belGezahlt(b),ed=b.ersetztDurch;let na=null;const nt=gageNotiz(b,'Buchung storniert ('+g+'). Bitte nicht überweisen, bis die Rechnung geklärt und neu übernommen ist.');
- if(b.st==='geprüft'){b.st='zur Klärung';b.kl={am:now(),p:S.me,grund:'Buchung storniert: '+g,sto:1};
+function belStorno(b,g){const L=belAktiv(b);L.forEach(({v,x})=>finGegen(v,x,g));if((b.bezahlt||{}).gage)delete b.bezahlt;new Set(L.map(z=>z.v)).forEach(gageAng);const alt={st:b.st,kl:b.kl,vorSt:b.vorSt,zb:b.zb},gz=belGezahlt(b),ed=b.ersetztDurch;let na=null;const nt=gageNotiz(b,'Buchung storniert ('+g+'). Bitte nicht überweisen, bis die Rechnung geklärt und neu übernommen ist.');
+ delete b.zb;if(b.st==='geprüft'){b.st='zur Klärung';b.kl={am:now(),p:S.me,grund:'Buchung storniert: '+g,sto:1};
   if(b.von&&b.von!==S.me){na={id:++naNr,von:S.me,an:{alle:false,b:[],p:[b.von]},t:'Rückfrage zu deinem Beleg: '+b.n,text:'Finanzen hat die Buchung zu deinem Beleg „'+b.n+'“ ('+eur(b.betrag)+') storniert. Grund: '+g+(/[.!?]$/.test(g)?'':'.')+' Der Beleg wird neu geprüft.'+(gz>0?' Eine schon vermerkte Zahlung bleibt eingetragen.':''),am:HEUTE,best:false,frist:'',datei:'',ges:{},gel:{}};NA.unshift(na)}}
  else if(b.vorSt)b.vorSt='zur Klärung';
  belNotiz(b,'Buchung storniert: '+g+(gz>0?'. Schon gezahlt bleibt: '+belGezahltTxt(b):'. Keine Zahlung vermerkt'));
- merke('Storno: '+b.n,()=>{if(belAktiv(b).length||b.ersetztDurch!==ed||b.st==='abgelehnt'||belKette(b).some(x=>x!==b&&belAktiv(x).length)){toast('Der Beleg wurde inzwischen neu übernommen, korrigiert oder abgelehnt. Rückgängig geht nicht mehr.');return false}L.forEach(({x})=>finWieder(x));new Set(L.map(z=>z.v)).forEach(gageAng);b.st=alt.st;if(alt.kl)b.kl=alt.kl;else delete b.kl;if(alt.vorSt)b.vorSt=alt.vorSt;nt.forEach(([t,n])=>t.notiz=n);if(na)ausListe(NA,na);belNotiz(b,'Storno zurückgenommen');return true},()=>JSON.stringify([b.st,b.kl,b.vorSt,b.ersetztDurch,b.erst,b.bezahlt]));
+ merke('Storno: '+b.n,()=>{if(belAktiv(b).length||b.ersetztDurch!==ed||b.st==='abgelehnt'||belKette(b).some(x=>x!==b&&belAktiv(x).length)){toast('Der Beleg wurde inzwischen neu übernommen, korrigiert oder abgelehnt. Rückgängig geht nicht mehr.');return false}L.forEach(({x})=>finWieder(x));if(alt.zb!=null)b.zb=alt.zb;new Set(L.map(z=>z.v)).forEach(gageAng);b.st=alt.st;if(alt.kl)b.kl=alt.kl;else delete b.kl;if(alt.vorSt)b.vorSt=alt.vorSt;nt.forEach(([t,n])=>t.notiz=n);if(na)ausListe(NA,na);belNotiz(b,'Storno zurückgenommen');return true},()=>JSON.stringify([b.st,b.kl,b.vorSt,b.ersetztDurch,b.erst,b.bezahlt]));
  return L.length}
 
 // ---- Korrektur ----

@@ -70,22 +70,37 @@ function breakEven(d,preis){preis=+preis||0;if(d.art==='miete')return null;
  for(let n=0;n<=3000;n++){const ein=n*preis,gage=d.dtyp==='ohne'||hand('Gagen')?planW(d,'Gagen'):bandAnteil(d,ein),ksa=hand('Künstlersozialabgabe')?planW(d,'Künstlersozialabgabe'):KSA.satz?gage*(+KSA.satz)/100:0;
   if(einOhne+ein-ausOhne-gage-ksa>=0)return n;if(!preis)break}return -1}
 // Steht die echte Gage schon in Einnahmen und Ausgaben? (aus der Kassenabrechnung „Gage laut Deal“ oder ein übernommener Beleg mit Kategorie Gagen)
-function gageIstDa(v,ausser=[]){return (FIN[v]||[]).some(f=>!f.sto&&!f.stoZu&&!ausser.includes(f)&&(f.q==='Gage laut Deal'||f.bel!=null&&((typeof BEL!=='undefined'?BEL:[]).find(b=>b.id===f.bel)||{teile:[]}).teile.some(t=>t.va===v&&t.kat==='Gagen')))}
+function gageIstDa(v,ausser=[]){return (FIN[v]||[]).some(f=>!f.sto&&!f.stoZu&&!ausser.includes(f)&&!f.nb&&!vsGeb(v).includes(f)&&(f.q==='Gage laut Deal'||f.bel!=null&&((typeof BEL!=='undefined'?BEL:[]).find(b=>b.id===f.bel)||{teile:[]}).teile.some(t=>t.va===v&&t.kat==='Gagen')))}
 // Geplante Gage („Gage laut GEMA und KSK“) neu setzen – aber nur, solange die echte Gage noch fehlt. Sonst würde sie doppelt zählen.
 // Gebuchte „Gage laut Deal“ wird durch Rechnung oder Kassenabrechnung ersetzt: gegenbuchen statt löschen. ers = kein echtes Storno, die Kasse lässt sich weiter öffnen
 // Ersetzte Gage oder Fahrtpauschale zurückholen, wenn inzwischen nichts anderes dafür eingetragen ist. Einmal vorher prüfen: Die Gage kann aus zwei Teilen bestehen (bar und Rest per Überweisung)
-function bandWieder(v,xs,ausser=[]){const g=gageIstDa(v,ausser),r=(FIN[v]||[]).some(f=>f.q==='Fahrt laut Deal'&&!f.sto&&!f.stoZu)||!!kKatBeleg(v,'Reisekosten');xs.forEach(x=>{if(!(x.q==='Fahrt laut Deal'?r:g))finWieder(x)})}
+function bandWieder(v,xs,ausser=[]){const g=gageIstDa(v,ausser),r=(FIN[v]||[]).some(f=>f.q==='Fahrt laut Deal'&&!f.sto&&!f.stoZu)||fahrtBel(v);xs.forEach(x=>{if(!(x.q==='Fahrt laut Deal'?r:g))finWieder(x)})}
 function finGageErsetzt(v,g,ausser=[],q='Gage laut Deal'){return FIN[v].filter(f=>f.q===q&&!f.sto&&!ausser.includes(f)).map(f=>{finGegen(v,f,g);f.sto.ers=true;return f})}
 // Befund 90 (Özkan 31.12.2026, ohne neue Klicks): Was die Band laut Kasse schon bekommen hat, wird auf ihre Rechnung angerechnet und nie noch einmal fällig.
 // Die Zahlung aus der Kasse bleibt gebucht. Die Zeile der Rechnung (x.ang = angerechnet, x.tc = ganzer Betrag, in Cent) zeigt nur noch den Rest, auch 0 €.
 const bandGez=v=>(FIN[v]||[]).filter(f=>f.band&&!f.sto&&!f.stoZu),finC=L=>L.reduce((s,f)=>s+Math.round(f.b*100),0),
  bandDa=v=>bandGez(v).filter(f=>f.zd);
-// Kommt die Rechnung von dieser Band? Am Namen erkannt oder am genau gleichen Betrag. Private Auslagen nie
-function belZurBand(b,v){const L=bandDa(v),d=dealVon(v),c=belC(b);return L.length>0&&!b.bez.startsWith('Auslage')&&!!(d&&belVonBand(b,d)||c===finC(L)||c===finC(L.filter(f=>f.band!=='fahrt')))}
+// KI-Prüfung 01.01.2027: Vorschuss laut Deal, der schon als eigene Ausgabe gebucht ist (von Hand oder als Beleg der Band). Erkannt am gleichen Betrag, er ist ein Teil der Gage
+const vsGeb=v=>{const d=kBand(v),c=d?kC(d.vorsch):0;return c>0?(FIN[v]||[]).filter(f=>f.art==='Ausgabe'&&!f.band&&f.ang==null&&!f.sto&&!f.stoZu&&!finPlan(f)&&Math.round(f.b*100)===c&&katVon(f)==='Gagen'&&(f.bel==null||belVorsch(belVon(f.bel),v))):[]};
+// b.zb: Antwort auf „Ist das die Rechnung der Band?“ (true, false oder noch nicht gefragt)
+const bandRe=(b,d)=>b.zb!=null?b.zb:!!d&&belVonBand(b,d);
+// Ist der Beleg nur der Vorschuss? Ist er genau die halbe Gage, entscheidet das Datum: nach dem Abend ist es die Rechnung über den Rest
+function belVorsch(b,v){const d=kBand(v),c=d?kC(d.vorsch):0,g=d&&d.dtyp==='fest'?kC(d.gage):0;return !!b&&c>0&&belC(b)===c&&b.teile.length===1&&bandRe(b,d)&&!(g&&(c>=g||c*2===g&&(b.rdat||'')>=vaDatum(v)))}
+// Steckt der Vorschuss laut Deal schon in der Gage, die die Kasse gebucht hat?
+const vsInGage=v=>{const P=KASSE[v]&&KASSE[v].fertig&&KASSE[v].bandP;return !!(P&&P.vs>0&&!P.vsB)&&bandGez(v).some(f=>f.band!=='fahrt')};
+// Rechnung über die ganze Gage (c in Cent): Der gebuchte Vorschuss geht davon ab. Rechnung nur über den Rest: nicht noch einmal abziehen
+function vsAbzug(b,v,c){const V=vsGeb(v);if(!V.length||belVorsch(b,v))return 0;const d=kBand(v),vs=kC(d.vorsch),k=KASSE[v],Z=bandGez(v).filter(f=>f.band!=='fahrt'),g=Z.length?finC(Z)+(k&&k.fertig&&k.bandP&&k.bandP.vsB||0):d.dtyp==='fest'?kC(d.gage):0;return g&&c>=g&&c!==g+(d.rkart==='pausch'?kC(d.reise):0)-vs?vs:0}
+// Steht die offene Fahrtpauschale mit auf der Rechnung der Band? Ja, wenn sie so hoch ist wie Gage und Fahrt zusammen
+function fahrtMit(b,v,c){const Z=bandGez(v),G=Z.filter(f=>f.band!=='fahrt'),F=Z.filter(f=>f.band==='fahrt'&&!f.zd);return F.length>0&&G.length>0&&!b.bez.startsWith('Auslage')&&bandRe(b,dealVon(v))&&c>=finC(G)+finC(F)}
+const fahrtBel=v=>kKatBeleg(v,'Reisekosten')||(FIN[v]||[]).some(f=>f.fa&&!f.sto&&!f.stoZu);
+// Passt nur der Betrag und nicht der Name, fragt die App nach
+function belNurBetrag(b,v){const L=bandDa(v),d=dealVon(v),c=belC(b),e=kBand(v);return b.zb==null&&!b.hon&&!b.eap&&!b.honorar&&!b.bez.startsWith('Auslage')&&!(d&&belVonBand(b,d))&&!!(L.length&&(c===finC(L)||c===finC(L.filter(f=>f.band!=='fahrt')))||e&&e.partner&&(e.dtyp==='fest'||e.dtyp==='garantie')&&c===kC(e.dtyp==='fest'?e.gage:e.sockel))}
+// Kommt die Rechnung von dieser Band? Am Namen erkannt oder nachgefragt. Private Auslagen nie
+function belZurBand(b,v){return !b.bez.startsWith('Auslage')&&bandRe(b,dealVon(v))&&(bandDa(v).length>0||(belVorsch(b,v)?vsInGage(v):vsAbzug(b,v,belC(b))>0))}
 function gageAng(v){const Z=bandGez(v);let topf=finC(Z);const R=(FIN[v]||[]).filter(f=>f.ang!=null&&!f.sto&&!f.stoZu);
- R.forEach(x=>{const a=Math.min(topf,x.tc),b=(x.tc-a)/100;topf-=a;if(x.b!==b&&x.angZ)(x.aend=x.aend||[]).push({f:'b',von:x.b,auf:b,p:S.me,am:now(),zur:false});x.angZ=1;x.ang=a;x.b=b;x.q=x.q.replace(/, schon bezahlt: .*$/,'')+(a?', schon bezahlt: '+cent(a):'')});
+ R.forEach(x=>{const vs=Math.min(x.vsa||0,finC(vsGeb(v))),z=Math.min(topf,x.tc-vs),a=z+vs,b=(x.tc-a)/100;topf-=z;if(x.b!==b&&x.angZ)(x.aend=x.aend||[]).push({f:'b',von:x.b,auf:b,p:S.me,am:now(),zur:false});x.angZ=1;x.ang=a;x.b=b;x.q=x.q.replace(/, schon bezahlt: .*$/,'')+(a?', schon bezahlt: '+cent(a):'')});
  new Set(R.map(x=>x.bel)).forEach(id=>{const b=belVon(id);if(!b)return;const zu=belAng(b)>0&&belRest(b)<=0&&Z.every(f=>f.zd);
-  if(b.bezahlt&&b.bezahlt.gage&&!zu)delete b.bezahlt;else if(!b.bezahlt&&zu&&belZahlArt(b)==='bezahlt'){const z=Object.values((KASSE[v]||{}).bez||{})[0];b.bezahlt={von:z?z.von:S.me,am:fdJ(Z.map(f=>f.zd).sort().pop()),c:0,gage:true}}
+  if(b.bezahlt&&b.bezahlt.gage&&!zu)delete b.bezahlt;else if(!b.bezahlt&&zu&&belZahlArt(b)==='bezahlt'){const z=Object.values((KASSE[v]||{}).bez||{})[0];b.bezahlt={von:z?z.von:S.me,am:fdJ(Z.map(f=>f.zd).sort().pop()||HEUTE),c:0,gage:true}}
   belKbSoll(b)})}
 // PT-07: Von Hand geplante Gage zählt mit, aus dem Deal kommt nur der Rest dazu. extra = ausdrücklich zusätzlich geplant
 const finHandGage=v=>(FIN[v]||[]).filter(f=>f.art==='Ausgabe'&&f.q!=='Gage laut GEMA und KSK'&&!f.extra&&!f.sto&&!f.stoZu&&finPlan(f)&&katVon(f)==='Gagen').reduce((s,f)=>s+(+f.b||0),0);

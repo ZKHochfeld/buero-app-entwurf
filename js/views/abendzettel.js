@@ -27,7 +27,7 @@ function azBand(v,k,akt,fi,n){const voll={e:1e7,a:0,rein:0,ein:1e7,karte:0,ges:1
   ab=[fest?'feste Gage '+cent(kC(d.gage)):selbst?'':proz?p+' vom Eintritt'+(ko?' nach Abzug von '+cent(ko)+' Kosten':'')+(s?', mindestens '+cent(s):''):bet||g?'gesamter Eintritt':'',fa?'Fahrtpauschale '+cent(fa):''].filter(Boolean).join(', dazu '),
   aus=x=>x.aus==='konto'?KO:x.aus==='theke'?'Thekenkasse':'Bürokasse',sub=x=>x.aus==='theke'?'Reicht das Geld dort nicht: Bürokasse':'',vs=P.vs&&g;
  let r='',z='';
- if(g&&!fest){r=(proz?(s?azZ(p+(ko?' nach Abzug von '+azZahl(ko)+' Kosten':' von Eintritt gesamt'))+azZ('Gage (mindestens '+azZahl(s)+')','',1):azZ('Gage: '+p+(ko?' nach Abzug von '+azZahl(ko)+' Kosten':' von Eintritt gesamt'),'',1)):azZ('Gage = Eintritt gesamt','',1))+(vs?azZ('− Vorschuss vom '+fdJ(d.vsdat),azZahl(P.vs))+azZ('= noch zu zahlen','',1):'');
+ if(g&&!fest){r=(proz?(s?azZ(p+(ko?' nach Abzug von '+azZahl(ko)+' Kosten':' von Eintritt gesamt'))+azZ('Gage (mindestens '+azZahl(s)+')','',1):azZ('Gage: '+p+(ko?' nach Abzug von '+azZahl(ko)+' Kosten':' von Eintritt gesamt'),'',1)):azZ('Gage = Eintritt gesamt','',1))+(vs?azZ('− Vorschuss'+(d.vsdat?' vom '+fdJ(d.vsdat):''),azZahl(P.vs))+azZ('= noch zu zahlen','',1):'');
   z=P.weg==='bar'&&da('abend')?zeile('Gage bar','','Eintrittskasse','Nur so viel, wie ohne das Wechselgeld da ist')+zeile('Rest der Gage','',KO,'',true):zeile('Gage',da('abend')?'':cent(g.bar),KO,'',true)}
  else if(g)z=zeile(g.aus==='konto'?'Gage':'Gage bar',cent(g.bar),g.bar?aus(g):'Mit dem Vorschuss schon bezahlt',[g.bar?sub(g):'',vs&&g.bar?'Vorschuss von '+cent(P.vs)+' ist schon abgezogen':''].filter(Boolean).join('. '),g.aus==='konto'||!g.bar);
  if(f)z+=zeile('Fahrtpauschale',cent(f.bar),aus(f),sub(f),f.aus==='konto');

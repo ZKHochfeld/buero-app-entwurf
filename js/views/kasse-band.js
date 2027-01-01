@@ -12,9 +12,10 @@ const kModusWahl=v=>{const d=kBand(v);return Object.keys(MODUS).filter(m=>!(kBet
 // Bargeld in einer Kasse ohne das Wechselgeld
 const kBarDa=r=>r?Math.max(0,r.e-r.a-r.rein):0;
 // Steht für den Abend schon ein übernommener Beleg mit dieser Kategorie in den Finanzen?
-const kKatBeleg=(v,kat)=>(FIN[v]||[]).some(f=>f.bel!=null&&!f.ang&&!f.sto&&!f.stoZu&&katVon(f)===kat);
+// Nicht dazu zählen der Vorschuss, Rechnungen von jemand anderem (nb) und Rechnungen, auf die schon eine Zahlung aus der Kasse angerechnet ist
+const reAng=f=>(f.ang||0)>(f.vsa||0),kKatBel=(v,kat)=>(FIN[v]||[]).filter(f=>f.bel!=null&&!reAng(f)&&!f.nb&&!f.sto&&!f.stoZu&&katVon(f)===kat&&!vsGeb(v).includes(f)),kKatBeleg=(v,kat)=>kKatBel(v,kat).length>0;
 // Was die Band bekommt und woher. L: Zahlungen {id,n,c = Ausgabe, bar = jetzt zu zahlen (ohne Vorschuss), aus, vor, nach, grund, q, p, kat}; rw: Rechenweg; hin: Hinweise
-function kBandPlan(v,k,r){const P={name:'Band',L:[],rw:[],hin:[],weg:'bar',wahl:false,summe:0,kosten:0,vs:0};if(k.ft)return P;
+function kBandPlan(v,k,r){const P={name:'Band',L:[],rw:[],hin:[],weg:'bar',wahl:false,summe:0,kosten:0,vs:0,vsB:0};if(k.ft)return P;
  const d=kBand(v),bet=kBet(d),fest=!!d&&d.dtyp==='fest'&&kC(d.gage)>0,ohne=!bet&&!fest&&k.modus==='band_aus',ein=(r.abend?Math.max(0,r.abend.ges):0)+kVvk(v,k,r);
  P.name=d&&d.partner||'Band';P.weg=k.bandWeg||(ohne||!d||d.zweg==='bar'?'bar':'ueber');const bar=P.weg==='bar',nm=P.name;
  let T=kBarDa(r.theke),c=0;
@@ -28,27 +29,27 @@ function kBandPlan(v,k,r){const P={name:'Band',L:[],rw:[],hin:[],weg:'bar',wahl:
  else if(fest){c=kC(d.gage);P.rw.push(['Feste Gage laut Vertrag',c,'Hängt nicht vom Eintritt ab.'])}
  else if(ohne){c=ein;P.rw.push(['Gesamter Eintritt',c,'Bar '+cent(r.abend?r.abend.ein:0)+' und Karte '+cent(r.abend?r.abend.karte:0)+' zusammen'])}
  P.wahl=!!d&&(c>0||(d.rkart==='pausch'&&kC(d.reise)>0));
- const vs=d&&d.vsdat&&c?Math.min(c,kC(d.vorsch)):0,due=c-vs,q=ohne?'Quittung der Band':'Gage laut Deal',p=ohne?'Eintritt an die Band ausgezahlt':'Gage '+nm+' laut Deal ('+(fest?'Festgage':d&&d.dtyp==='tuer'?'Anteil vom Eintritt':'Garantie + Beteiligung')+')',g={id:'gage',n:'Gage',q,p,kat:'Gagen'};
+ const V=c?vsGeb(v):[],vs=d&&(d.vsdat||V.length)&&c?Math.min(c,kC(d.vorsch)):0,vsB=Math.min(vs,finC(V)),due=c-vs,cb=c-vsB,q=ohne?'Quittung der Band':'Gage laut Deal',p=ohne?'Eintritt an die Band ausgezahlt':'Gage '+nm+' laut Deal ('+(fest?'Festgage':d&&d.dtyp==='tuer'?'Anteil vom Eintritt':'Garantie + Beteiligung')+')',g={id:'gage',n:'Gage',q,p,kat:'Gagen'};
  
- if(c&&kKatBeleg(v,'Gagen')){P.hin.push('Zur Gage gibt es schon eine übernommene Rechnung. Sie wird hier nicht noch einmal gebucht und nicht bar ausgezahlt.')}
+ if(c&&kKatBeleg(v,'Gagen')){P.hin.push('Zur Gage gibt es schon eine übernommene Rechnung. Sie wird hier nicht noch einmal gebucht und nicht bar ausgezahlt.');const fe=c-vs-finC(kKatBel(v,'Gagen'));if(fe>0)P.hin.push('Die Rechnung ist '+cent(fe)+' niedriger als die Gage laut Vertrag. Bitte klären, ob die Band noch Geld bekommt.')}
  else if(c&&fest&&!bar){P.hin.push('Die feste Gage wird überwiesen, sobald die Rechnung der Band da ist. Sie kommt nicht aus der Kasse.')}
- else if(c){if(vs)P.rw.push(['Vorschuss, schon gezahlt am '+fdJ(d.vsdat),-vs]);P.vs=vs;
-  if(!bar)P.L.push({...g,c,bar:due,aus:'konto'});
-  else if(fest){if(due)theke({...g,c},due);else P.L.push({...g,c,bar:0,aus:'theke'})}
+ else if(c){if(vs)P.rw.push([d.vsdat?'Vorschuss, schon gezahlt am '+fdJ(d.vsdat):'Vorschuss, schon bei Finanzen gebucht',-vs]);P.vs=vs;P.vsB=vsB;if(!cb)P.hin.push('Die Gage ist mit dem Vorschuss schon bezahlt und gebucht.');
+  if(!cb);else if(!bar)P.L.push({...g,c:cb,bar:due,aus:'konto'});
+  else if(fest){if(due)theke({...g,c:cb},due);else P.L.push({...g,c:cb,bar:0,aus:'theke'})}
   else{const da=kBarDa(r.abend),jetzt=Math.min(due,da),rest=due-jetzt;
-   if(c-rest>0)P.L.push({...g,c:c-rest,bar:jetzt,aus:'abend',vor:da,nach:da-jetzt});
+   if(cb-rest>0)P.L.push({...g,c:cb-rest,bar:jetzt,aus:'abend',vor:da,nach:da-jetzt});
    if(rest)P.L.push({...g,id:'rest',n:c-rest>0?'Rest der Gage':'Gage',p:p.replace(/\)$/,', Rest per Überweisung)'),c:rest,bar:rest,aus:'konto',grund:'In der Eintrittskasse ist nicht genug Bargeld. Dieser Teil wird überwiesen.'})}
   // Der Rest steht schon auf der übernommenen Rechnung der Band (Befund 90)
-  if((FIN[v]||[]).some(f=>f.ang&&!f.sto&&!f.stoZu)){const n=P.L.length;P.L=P.L.filter(x=>x.aus!=='konto'||kBezahlt(k,x));if(P.L.length<n){P.re=true;P.hin.push('Der Rest der Gage steht auf der übernommenen Rechnung der Band und wird darüber überwiesen.')}}}
+  if((FIN[v]||[]).some(f=>reAng(f)&&!f.sto&&!f.stoZu&&!belVorsch(belVon(f.bel),v))){const n=P.L.length;P.L=P.L.filter(x=>x.aus!=='konto'||kBezahlt(k,x));if(P.L.length<n){P.re=true;P.hin.push('Der Rest der Gage steht auf der übernommenen Rechnung der Band und wird darüber überwiesen.')}}}
  // Fahrt
  let fahrt=0;if(d&&d.dtyp){const f=kC(d.reise);
   if(d.rkart==='beleg'&&f)P.hin.push('Reisekosten nach Beleg, höchstens '+cent(f)+': Bitte den Beleg einreichen oder bei den Ausgaben der Thekenkasse eintragen.');
-  else if(d.rkart==='pausch'&&f){if(kKatBeleg(v,'Reisekosten'))P.hin.push('Zur Fahrt gibt es schon einen übernommenen Beleg. Sie wird hier nicht noch einmal gebucht.');
+  else if(d.rkart==='pausch'&&f){if(fahrtBel(v))P.hin.push('Zur Fahrt gibt es schon einen übernommenen Beleg. Sie wird hier nicht noch einmal gebucht.');
    else if(fest&&!bar)P.hin.push('Die Fahrtpauschale von '+cent(f)+' kommt mit auf die Rechnung der Band.');
    else{fahrt=f;P.rw.push(['Fahrtpauschale laut Vertrag',f]);const o={id:'fahrt',n:'Fahrtpauschale',q:'Fahrt laut Deal',p:'Fahrtpauschale '+nm+' laut Deal',kat:'Reisekosten',c:f};if(bar)theke(o,f);else P.L.push({...o,bar:f,aus:'konto'})}}}
  if(d&&c&&d.brutto==='netto'&&d.ust==='id')P.hin.push('Im Vertrag steht „netto“. Die Umsatzsteuer kommt also dazu und ist hier noch nicht eingerechnet. Bitte vor der Auszahlung klären.');
  if(d&&c&&d.ausl)P.hin.push('Band aus dem Ausland: Ausländersteuer vor der Auszahlung klären.');
- P.kosten=P.L.reduce((s,x)=>s+x.c,0);P.summe=P.L.reduce((s,x)=>s+x.bar,0);return P}
+ P.kosten=P.L.reduce((s,x)=>s+x.c,0)+P.vsB;P.summe=P.L.reduce((s,x)=>s+x.bar,0);return P}
 // Bestätigte Zahlung gilt nur für genau diesen Betrag aus genau dieser Kasse
 const kBezahlt=(k,x)=>{if(!x.bar)return {am:'',vs:true};const b=k.bez&&k.bez[x.id];return b&&b.c===x.bar&&b.aus===x.aus?b:null};
 const kBezTxt=(x,b)=>b.vs?'Mit dem Vorschuss schon bezahlt.':'Am '+fdJ(b.am)+(b.um?' um '+esc(b.um)+' Uhr':'')+' '+(x.aus==='konto'?'überwiesen':'bar ausgezahlt')+', vermerkt von '+esc(pn(b.von))+'.';

@@ -173,7 +173,7 @@ function kFertig(i){const v=VERANST[i],k=KASSE[v];if(!k)return;if(k.fertig){toas
  // Zahlung an die Band: jede Zahlung eine eigene Ausgabe; was vom letzten Abschluss unverändert ist, bleibt stehen
  if(B.L.some(x=>x.q==='Gage laut Deal')){FIN[v]=FIN[v].filter(f=>f.q!=='Gage laut GEMA und KSK'||f.sto||f.stoZu);finGageErsetzt(v,'ersetzt durch Kassenabrechnung '+k.nr,halt.xs).forEach(f=>{gg.push(f);finVor.push(FIN[v].find(y=>y.stoVon===f))})}
  B.L.forEach(x=>{if(!halt.xs.some(f=>f.band===x.id))FIN[v].push({art:'Ausgabe',p:x.p,b:x.c/100,q:x.q,kat:x.kat,band:x.id,bandAus:x.aus})});
- if(VD[v]){if(k.gaeste)VD[v].gaeste=k.gaeste;const g=B.L.filter(x=>x.id!=='fahrt').reduce((s,x)=>s+x.c,0);if(g&&!B.re)VD[v].gage=String(g/100);if(g&&B.L[0].q==='Quittung der Band')VD[v].gtyp='eintritt'}
+ if(VD[v]){if(k.gaeste)VD[v].gaeste=k.gaeste;const g=B.L.filter(x=>x.id!=='fahrt').reduce((s,x)=>s+x.c,0)+(B.vsB||0);if(g&&!B.re)VD[v].gage=String(g/100);if(g&&B.L.length&&B.L[0].q==='Quittung der Band')VD[v].gtyp='eintritt'}
  A.filter(t=>t.kasse&&t.kasse.va===v&&open(t)).forEach(t=>{t.fs='erledigt';logA(t,'Kasse abgerechnet: Einnahmen '+cent(r.ges))});
  ekbAbrechnung(v,k,r,akt); // erst kommt das Geld der Kassen zurück, dann geht heraus, was die Band bekommen hat
  // Nr. 62: Zahlungsdatum = Tag der Veranstaltung, Zahlweg und Nummer der Kassenabrechnung; die Zahlung an die Band gilt erst als bezahlt, wenn sie jemand bestätigt hat
