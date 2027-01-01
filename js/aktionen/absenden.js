@@ -294,7 +294,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   Object.assign(m,{name:val('mg-name').trim(),adr:val('mg-adr').trim(),mail:val('mg-mail').trim(),tel:val('mg-tel').trim(),seit:val('mg-seit'),aus});
   if(d.g==='foerder'&&!neu&&(m.summe!==(+val('mg-summe')||0)||m.iv!==val('mg-iv'))){const ab=val('mg-ab')||HEUTE;m.vor=(m.vor||[]).filter(x=>x.bis<ab);if(ab>m.seit)m.vor.push({bis:ab,summe:m.summe,iv:m.iv})}
   if(d.g==='foerder')Object.assign(m,{summe:+val('mg-summe')||0,iv:val('mg-iv')});else m.pos=val('mg-pos');
-  S.form='';toast(neu?'Angelegt.':aus&&aus<=HEUTE?'Gespeichert. Steht jetzt unter „Ehemalige“.':aus?'Gespeichert. Tritt am '+dLang(aus)+' aus.':'Gespeichert.');render()}
+  S.form='';toast((neu?'Angelegt.':aus&&aus<=HEUTE?'Gespeichert. Steht jetzt unter „Ehemalige“.':aus?'Gespeichert. Tritt am '+dLang(aus)+' aus.':'Gespeichert.')+(aus&&/vorstand|vorsitz/i.test(m.pos||'')?' War im Vorstand: bitte Nachfolge klären und dem Vereinsregister melden.':''));render()}
  else if(d.form==='punkt'){const v=VL.find(x=>x.id===+d.v);v.items.push({typ:val('pt-typ-'+v.id),t:val('pt-text-'+v.id),von:S.me});toast('Ergänzt. Danke!');render()}
  else if(d.form==='aufgabe'){const art=val('na-art'),ein=['Einsatz','Theke'].includes(art),of=(document.getElementById('na-of')||{}).checked,dd=of?'':val('na-d');if(ein&&!dd){toast('Einsätze und Theke brauchen ein Datum. Bitte „ohne Frist“ abwählen und ein Datum eintragen.');return}
   const kriter=(val('na-k')||'').split(';').map(x=>x.trim()).filter(Boolean).map(t=>({t,ok:false}));
