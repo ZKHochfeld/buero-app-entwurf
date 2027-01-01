@@ -156,7 +156,7 @@ const pp=id=>P.find(p=>p.id===(id||S.me))||{};
 const finPlan=x=>!!x.plan||x.q==='Gage laut GEMA und KSK'||/\((Schätzung|[^()]*geplant)\)/.test(x.p||''),
  finIst=(v,art)=>(FIN[v]||[]).filter(x=>x.art===art&&!finPlan(x)).reduce((s,x)=>s+(+x.b||0),0),
  finPl=(v,art)=>(FIN[v]||[]).filter(x=>x.art===art&&finPlan(x)).reduce((s,x)=>s+(+x.b||0),0),
- finTr=x=>finPlan(x)?'<tr title="geplant, zählt nicht im Ergebnis">':'<tr>',
+ finTr=x=>x.sto?'<tr style="text-decoration:line-through;opacity:.65">':x.stoZu?'<tr style="opacity:.65">':finPlan(x)?'<tr title="geplant, zählt nicht im Ergebnis">':'<tr>',
  finArt=x=>'<span class="chip'+(x.art==='Einnahme'?' ok':'')+'">'+x.art+'</span>'+(finPlan(x)?' <span class="chip">geplant</span>':''),
  mwOpt=w=>'<option value="">–</option>'+MWST.filter(Boolean).map(m=>'<option'+(m===w?' selected':'')+'>'+m+'</option>').join(''),
  finPlanKb=i=>'<label class="grow">Belegnummer oder wo der Beleg liegt<input id="fi-bl-'+i+'" placeholder="z. B. RE-1024 oder Ordner Bank, November"></label><label>MwSt<select id="fi-mw-'+i+'">'+mwOpt('')+'</select></label><label>Zahlungsdatum<input type="date" id="fi-zd-'+i+'" max="'+HEUTE+'"></label><label>Zahlweg<select id="fi-zw-'+i+'"><option value="">– bitte wählen –</option>'+ZAHLWEG.map(w=>'<option>'+w+'</option>').join('')+'</select></label><label style="flex-direction:row;align-items:center;gap:6px;color:var(--fg)"><input type="checkbox" id="fi-pl-'+i+'"> nur geplant</label>';

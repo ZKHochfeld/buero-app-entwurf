@@ -43,7 +43,7 @@ function kopHtml(e){const vls=VL.filter(v=>v.b===(e.cal==='va'?'va':'vm')&&!modA
 // Berichte
 const BT={technik:'Technik-Blatt',info:'Infoblatt Band / Veranstalter',nach:'Nachbericht'};
 function berHtml(e){return '<section class="panel"><h3>Berichte</h3><div class="row">'+Object.keys(BT).map(b=>'<button data-act="bericht" data-ev="'+e.i+'" data-bt="'+b+'">'+BT[b]+'</button>').join('')+'</div><p class="muted" style="font-size:.8125rem">Jeder Bericht zeigt nur, was der Empfänger braucht. Das Technik-Blatt und das Infoblatt enthalten keine Beträge der Kalkulation.</p></section>'}
-function salden(e){const d=dl(e),v=vaId(e),isVa=e.cal==='va'&&FIN[v],s=(art,f)=>posFuer(d,art).reduce((t,p)=>t+f(p),0);
+function salden(e){const d=dl(e),v=vaId(e),isVa=e.cal==='va'&&FIN[v],s=(art,f)=>posFuer(d,art,isVa&&v).reduce((t,p)=>t+f(p),0);
  return {pE:s('Einnahme',p=>planW(d,p)),pA:s('Ausgabe',p=>planW(d,p)),iE:isVa?s('Einnahme',p=>istW(v,p)):0,iA:isVa?s('Ausgabe',p=>istW(v,p)):0}}
 function vBericht(){const bt=S.bt;
  if(bt==='monat')return vMonat();

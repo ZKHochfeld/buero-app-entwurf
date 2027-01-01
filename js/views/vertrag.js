@@ -52,7 +52,9 @@ function vtAendChip(e,d){return d&&d.vstat==='unterschrieben'&&vtAend(e,d).lengt
 function vtFassHtml(e,d){const F=vtFass(e,d);if(!F.length)return '';const a=d.vstat==='unterschrieben'?vtAend(e,d):[],L=F[F.length-1];
  return (a.length?'<div class="box crit" style="margin:0 0 10px"><p style="margin:0"><strong>Seit der Unterschrift geändert:</strong> '+esc(a.join(', '))+'.</p><p style="margin:4px 0 0">Das wird <strong>Fassung '+(L.nr+1)+'</strong>. Bitte den Vertrag neu erzeugen, verschicken und neu unterschreiben lassen (Stand auf „verschickt“, dann wieder „unterschrieben“). Fassung '+L.nr+' bleibt gespeichert.</p></div>':'')+
   '<p class="muted" style="font-size:.8125rem;margin:0 0 8px">Eingefroren: '+F.map(f=>'Fassung '+f.nr+' unterschrieben am '+fd(f.am)+(f.von?' (eingetragen von '+esc(pn(f.von))+')':'')+' <button class="small" data-act="vfass" data-ev="'+e.i+'" data-n="'+f.nr+'">Ansehen</button>').join(' · ')+'</p>'}
-function vtStd(d){return d.art==='miete'?(d.mart==='ohne'?'nutzung':d.mart==='proz'?'miete_proz':'miete_fest'):d.art==='koop'?'koop':d.dtyp==='tuer'?'eintritt':'band'}
+// Von Hand gewählte Vorlage (d.vo) gilt auch beim Einfrieren, bis der Deal eine andere Art bekommt (01.01.2027)
+function vtStd(d){const a=vtArt(d);return d.vo&&d.vo.zu===a&&VORL[d.vo.k]?d.vo.k:a}
+function vtArt(d){return d.art==='miete'?(d.mart==='ohne'?'nutzung':d.mart==='proz'?'miete_proz':'miete_fest'):d.art==='koop'?'koop':d.dtyp==='tuer'?'eintritt':'band'}
 // Leere Angaben als ganze Sätze (Özkan 31.12.2026). Gilt für alle Vorlagen. Unterschriebene Fassungen behalten den Text, der beim Unterschreiben dastand (tt).
 const VT_OHNE_GEMA='Nach Angabe der Künstler*in wird keine Musik gespielt, die von der GEMA vertreten wird. Wird Musik gespielt, bestätigt sie das spätestens 7 Kalendertage vor dem Auftritt mit einer vollständigen Liste der Stücke (Titel, Komponist*innen, Texter*innen).';
 function vtSatz(t,w){const e=w['Eintritt ermäßigt'];if(!e)t=t.replace(/, ermäßigt \{\{Eintritt ermäßigt\}\} €| \(ermäßigt \{\{Eintritt ermäßigt\}\} €\)/g,'');else if(/^0([.,]0+)?$/.test(e))t=t.replace(/ermäßigt \{\{Eintritt ermäßigt\}\} €/g,'ermäßigt frei');

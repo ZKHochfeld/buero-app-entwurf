@@ -46,6 +46,8 @@ const kbEnde=m=>m+'-'+String(new Date(+m.slice(0,4),+m.slice(5,7),0).getDate()).
 const kbStoTxt=(k,w)=>{const g=kbW(w).kb.find(x=>x.nr===k.storniert),m=g&&g.d.slice(0,7);return 'storniert durch Nr. '+k.storniert+(m&&m!==k.d.slice(0,7)?' im '+monN(m):'')};
 function kbGegenTag(k,w){const d0=kbTag(k.d,w);return HEUTE.slice(0,7)===d0.slice(0,7)&&HEUTE>d0?HEUTE:d0}
 function kbGegen(k,w,zus){if(k.fin&&!k.fin.sto){const v=Object.keys(FIN).find(q=>FIN[q].includes(k.fin));if(v)finGegen(v,k.fin,'im '+k.fin.bnr+' storniert')}const nr=kbNr(w),d=kbGegenTag(k,w);kbW(w).kb.push({nr,d,art:'storno',t:'Storno von Nr. '+k.nr+': '+k.t+(zus||''),c:-k.c,beleg:k.beleg,von:S.me,ref:k.nr,...(k.va?{va:k.va,vn:k.vn}:{}),...(k.ueb?{ueb:k.ueb}:{})});k.storniert=nr;return nr}
+// Kassenstürze der Reihe nach: der erste Monat vor m, der noch offen ist. Sonst ändert seine Differenz später den Bestand eines fertigen Monats (01.01.2027)
+function kbVorher(m,w){const K=kbW(w),zu=Object.keys(K.bk).filter(k=>k<m&&K.bk[k].ist!=null).sort().pop(),o=zu?dPlus(kbEnde(zu),1).slice(0,7):K.kb.map(z=>z.d.slice(0,7)).sort()[0];return o&&o<m?o:''}
 function bkDaten(m,w){kbSync();const ende=m+'-31',x=kbW(w).bk[m]||{},alle=kbSort(w),vorher=alle.filter(k=>k.d<m+'-01'),zeilen=alle.filter(k=>k.d.slice(0,7)===m);
  const anf=vorher.reduce((s,k)=>s+k.c,0),soll=kbStand(ende,w);return {x,anf,zeilen,soll,zu:x.ist!=null}}
 // Zeile anklickbar (Özkan 25.12.2026): Abend führt zu seinen Einnahmen und Ausgaben, Beleg klappt unter der Zeile auf. Im Ausdruck bleibt alles Text.

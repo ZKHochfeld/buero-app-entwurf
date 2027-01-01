@@ -36,17 +36,20 @@ function vaPreis(v){const d=dealVon(v);return d?d.preis:(VD[v]||{}).preis}
 function dealVon(v){const e=E.find(x=>x.cal==='va'&&vaId(x)===v);return e?dl(e):null}
 function dl(e){if(!DEAL[e.i])DEAL[e.i]=dealNeu(e);return DEAL[e.i]}
 // Was die Band bei einer bestimmten Eintrittssumme bekommt
-function bandAnteil(d,eintritt){const p=(+d.pBand||0)/100;
+// In ganzen Cent gerechnet, damit Rechenweg und Auszahlung gleich sind (01.01.2027)
+function bandAnteil(d,eintritt){const p=x=>Math.round((+d.pBand||0)*Math.round(x*100)/100)/100;
  if(d.dtyp==='fest')return +d.gage||0;
- if(d.dtyp==='garantie')return Math.max(+d.sockel||0,p*Math.max(0,eintritt-(+d.kosten||0)));
- if(d.dtyp==='tuer')return (d.pBand===''?1:p)*eintritt;return 0}
+ if(d.dtyp==='garantie')return Math.max(+d.sockel||0,p(Math.max(0,eintritt-(+d.kosten||0))));
+ if(d.dtyp==='tuer')return d.pBand===''?eintritt:p(eintritt);return 0}
+// Die Band bekommt nur einen Teil des Eintritts, der Rest bleibt beim Verein
+const tuerTeil=d=>d.dtyp==='tuer'&&d.pBand!==''&&d.pBand!=null&&+d.pBand<100;
 function mSumme(d){if(d.mart==='ohne')return 0;return ['miete','pa','techniker','ordner','mcat','licht','msonst'].reduce((s,k)=>s+(+d[k]||0),0)}
-function planAuto(d,pos){if(pos==='Gagen')return d.dtyp==='fest'||d.dtyp==='garantie'?Math.round(bandAnteil(d,(+d.erw||0)*(+d.preis||0))*100)/100:0;
+function planAuto(d,pos){if(pos==='Gagen')return d.dtyp==='fest'||d.dtyp==='garantie'||tuerTeil(d)?Math.round(bandAnteil(d,(+d.erw||0)*(+d.preis||0))*100)/100:0;
  if(pos==='Reisekosten')return d.rkart==='inkl'?0:+d.reise||0;if(pos==='Catering (wir bieten an)'&&d.catWir)return +d.catWirPreis||0;
  if(pos==='Catering für Künstler*innen'&&d.cat==='pauschale')return +d.catPreis||0;
  if(pos==='Raummiete')return d.art==='miete'?mSumme(d):0;
- if(pos==='Künstlersozialabgabe'&&KSA.satz)return Math.round(planAuto(d,'Gagen')*(+KSA.satz)/100*100)/100;
- if(pos==='Eintritt Abendkasse'&&d.erw&&d.dtyp!=='tuer')return (+d.erw||0)*(+d.preis||0);return 0}
+ if(pos==='Künstlersozialabgabe'&&KSA.satz)return Math.round(planW(d,'Gagen')*(+KSA.satz)/100*100)/100;
+ if(pos==='Eintritt Abendkasse'&&d.erw&&(d.dtyp!=='tuer'||tuerTeil(d)))return (+d.erw||0)*(+d.preis||0);return 0}
 function planW(d,pos){return d.plan[pos]!==undefined&&d.plan[pos]!==''?+d.plan[pos]:planAuto(d,pos)}
 function katVon(x){if(x.kat)return x.kat;const p=x.p||'';
  // Übernommene Belege heißen „Kategorie: Name“ (Nr. 02): Kategorie vorn erkennen
@@ -57,12 +60,14 @@ function katVon(x){if(x.kat)return x.kat;const p=x.p||'';
  if(ein&&/Foodtruck/.test(p))return 'Essen und Foodtruck';if(/Tontechnik|Technik/.test(p))return 'Veranstaltungstechnik';
  return x.art==='Einnahme'?'Sonstige Einnahmen':'Sonstige Kosten'}
 function istW(v,pos){return (FIN[v]||[]).filter(x=>!finPlan(x)&&katVon(x)===pos).reduce((s,x)=>s+x.b,0)}
-function posFuer(d,art){return KPOS[art].filter(p=>p!=='Mitgliedsbeiträge'&&p!=='Spenden').filter(p=>d.art==='miete'?(art==='Ausgabe'||['Raummiete','Catering (wir bieten an)','Getränke','Sonstige Einnahmen'].includes(p)):p!=='Raummiete'&&(d.vvk||p!=='Eintritt Vorverkauf'))}
+// v = Veranstaltung: Was dort schon gebucht ist, zählt immer mit, zum Beispiel Spenden (01.01.2027)
+function posFuer(d,art,v){return KPOS[art].filter(p=>v&&istW(v,p)||p!=='Mitgliedsbeiträge'&&p!=='Spenden'&&(d.art==='miete'?(art==='Ausgabe'||['Raummiete','Catering (wir bieten an)','Getränke','Sonstige Einnahmen'].includes(p)):p!=='Raummiete'&&(d.vvk||p!=='Eintritt Vorverkauf')))}
 // Ab wie vielen zahlenden Gästen trägt sich der Abend? (Plan ohne Eintritt und ohne Gage, dann Gäste hochzählen)
 function breakEven(d,preis){preis=+preis||0;if(d.art==='miete')return null;
  const einOhne=posFuer(d,'Einnahme').filter(p=>!/^Eintritt/.test(p)).reduce((s,p)=>s+planW(d,p),0),
   ausOhne=posFuer(d,'Ausgabe').filter(p=>p!=='Gagen'&&p!=='Künstlersozialabgabe').reduce((s,p)=>s+planW(d,p),0);
- for(let n=0;n<=3000;n++){const ein=n*preis,gage=d.dtyp==='ohne'?planW(d,'Gagen'):bandAnteil(d,ein),ksa=KSA.satz?gage*(+KSA.satz)/100:0;
+ const hand=p=>d.plan[p]!==undefined&&d.plan[p]!==''; // von Hand geplante Beträge gelten wie in der Tabelle
+ for(let n=0;n<=3000;n++){const ein=n*preis,gage=d.dtyp==='ohne'||hand('Gagen')?planW(d,'Gagen'):bandAnteil(d,ein),ksa=hand('Künstlersozialabgabe')?planW(d,'Künstlersozialabgabe'):KSA.satz?gage*(+KSA.satz)/100:0;
   if(einOhne+ein-ausOhne-gage-ksa>=0)return n;if(!preis)break}return -1}
 // Steht die echte Gage schon in Einnahmen und Ausgaben? (aus der Kassenabrechnung „Gage laut Deal“ oder ein übernommener Beleg mit Kategorie Gagen)
 function gageIstDa(v,ausser=[]){return (FIN[v]||[]).some(f=>!f.sto&&!f.stoZu&&!ausser.includes(f)&&(f.q==='Gage laut Deal'||f.bel!=null&&((typeof BEL!=='undefined'?BEL:[]).find(b=>b.id===f.bel)||{teile:[]}).teile.some(t=>t.va===v&&t.kat==='Gagen')))}
@@ -87,13 +92,14 @@ const finHandGage=v=>(FIN[v]||[]).filter(f=>f.art==='Ausgabe'&&f.q!=='Gage laut 
 function gagePlan(v,text,betrag){if(!FIN[v])return;FIN[v]=FIN[v].filter(f=>f.q!=='Gage laut GEMA und KSK'||f.sto||f.stoZu);betrag=Math.max(0,Math.round((+betrag||0)*100-finHandGage(v)*100)/100);if(gageIstDa(v)||!betrag)return;FIN[v].push({art:'Ausgabe',p:text,b:+betrag,q:'Gage laut GEMA und KSK',kat:'Gagen'})}
 // K5: Raum zur Veranstaltung noch nicht fest: Hinweis und, wer Räume vergibt, ein Knopf
 function rbFestHtml(e){const rb=rbVon(e);return rb&&['angefragt','optioniert'].includes(rb.st)?'<p style="margin:8px 0 0"><span class="chip warn">'+esc(rb.o)+' am '+fd(rb.d)+' ist nur vorgemerkt</span>'+(raumDarf()?' <button class="small" data-act="rbfest" data-i="'+rb.i+'">'+esc(rb.o)+' fest buchen</button>':' <span class="muted" style="font-size:.8125rem">Fest buchen kann '+raumWer()+'.</span>')+'</p>':''}
-function syncVD(e,artNeu){if(e.cal!=='va')return;const v=vaId(e),x=VD[v],d=dl(e);if(!x)return;
+// f = geändertes Feld im Deal. Gage und Gage-Art kommen nur dann aus dem Deal, wenn sie dort geändert wurden. Sonst ginge verloren, was unter GEMA & KSK steht (01.01.2027)
+function syncVD(e,f){if(e.cal!=='va')return;const v=vaId(e),x=VD[v],d=dl(e);if(!x)return;
  // K3: Gage an eine Band = Häkchen „KSK“ einmal von selbst setzen. Wer es wegnimmt, bei dem bleibt es weg
  {const gg=d.art==='band'&&d.dtyp!=='ohne'&&!!d.partner;if(gg&&!x.kskAuto){x.kskAuto=true;x.ksk=true}else if(!gg&&x.kskAuto){x.kskAuto=false;x.ksk=false}}
- x.kuenstler=d.partner;x.preis=d.preis;x.gtyp={fest:'fest',garantie:'anteil',tuer:'eintritt',ohne:'ohne'}[d.dtyp];if(d.dtyp==='fest')x.gage=d.gage;else if(d.dtyp==='garantie'&&!(FIN[v]||[]).some(f=>!f.sto&&f.q==='Gage laut Deal'))x.gage=d.sockel;
+ x.kuenstler=d.partner;x.preis=d.preis;if(!f||['dtyp','gage','sockel'].includes(f)){x.gtyp={fest:'fest',garantie:'anteil',tuer:'eintritt',ohne:'ohne'}[d.dtyp];if(d.dtyp==='fest')x.gage=d.gage;else if(d.dtyp==='garantie'&&!(FIN[v]||[]).some(f=>!f.sto&&f.q==='Gage laut Deal'))x.gage=d.sockel}
  if(d.dtyp==='fest'||d.dtyp==='garantie')gagePlan(v,'Gage '+(x.kuenstler||'')+(d.dtyp==='garantie'?' (Garantie, Plan)':''),x.gage);
  // Neue Gage-Art ohne festen Betrag: alte Gage und ihre Planung weg, eine schon gebuchte Gage bleibt (01.01.2027)
- else if(artNeu){if(!gageIstDa(v))x.gage='';gagePlan(v,'','')}}
+ else if(f==='dtyp'){if(!gageIstDa(v))x.gage='';gagePlan(v,'','')}}
 function dInp(i,k,lbl,t,extra){const d=DEAL[i];return '<label'+(extra&&/grow/.test(extra)?' class="grow"':'')+'>'+lbl+'<input data-dl="'+k+'" data-ev="'+i+'" value="'+esc(d[k])+'" '+(t||'')+'></label>'}
 function dSel(i,k,lbl,obj){const d=DEAL[i];return '<label>'+lbl+'<select data-dl="'+k+'" data-ev="'+i+'">'+Object.keys(obj).map(o=>'<option value="'+o+'"'+(d[k]===o?' selected':'')+'>'+obj[o]+'</option>').join('')+'</select></label>'}
 function dChk(i,k,lbl){return '<label style="flex-direction:row;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" data-dl="'+k+'" data-ev="'+i+'"'+(DEAL[i][k]?' checked':'')+'> '+lbl+'</label>'}
@@ -150,12 +156,12 @@ function unterlagenHtml(e){const d=dl(e),v=e.cal==='va'?vaId(e):'',x=VD[v]||{},f
  return '<details class="panel" open><summary style="cursor:pointer"><strong>Unterlagen</strong> <span class="chip">'+rows.length+'</span></summary>'+(rows.length?'<ul class="list" style="margin-top:8px">'+rows.join('')+'</ul>':'<p class="muted" style="margin:8px 0 0">Noch keine Unterlagen.</p>')+(zb?quittungHtml(zb):'')+'</details>'}
 function kalkHtml(e,d,v){const isVa=e.cal==='va'&&FIN[v],row=(art,p)=>{const pl=planW(d,p),auto=d.plan[p]===undefined||d.plan[p]==='',ist=isVa?istW(v,p):0;
   return '<tr><td>'+esc(p)+'</td><td><input data-dlp="'+esc(p)+'" data-ev="'+e.i+'" aria-label="Plan: '+esc(p)+' (Euro)" type="number" step="0.01" min="0" style="width:110px" value="'+(pl?pl:'')+'"'+(auto&&pl?' title="von selbst aus dem Deal"':'')+'>'+(auto&&pl?' <span class="chip">auto</span>':'')+'</td><td>'+(isVa?(ist?eur(ist):'–'):'')+'</td></tr>'};
- const sum=(art,f)=>posFuer(d,art).reduce((s,p)=>s+f(p),0),pE=sum('Einnahme',p=>planW(d,p)),pA=sum('Ausgabe',p=>planW(d,p)),iE=isVa?sum('Einnahme',p=>istW(v,p)):0,iA=isVa?sum('Ausgabe',p=>istW(v,p)):0;
+ const sum=(art,f)=>posFuer(d,art,isVa&&v).reduce((s,p)=>s+f(p),0),pE=sum('Einnahme',p=>planW(d,p)),pA=sum('Ausgabe',p=>planW(d,p)),iE=isVa?sum('Einnahme',p=>istW(v,p)):0,iA=isVa?sum('Ausgabe',p=>istW(v,p)):0;
  const be=breakEven(d,d.preis),beV=d.vvk?breakEven(d,d.vvkPreis):null;
  let h='<section class="panel"><h3>Kalkulation (Plan und Ist)</h3><div class="row" style="align-items:flex-end">'+(d.art!=='miete'?dInp(e.i,'erw','Erwartete zahlende Gäste','type="number" min="0" style="width:110px"'):'')+
   (darfIn('fi')?'<label>Satz Künstlersozialabgabe (%)<input data-ksa="1" type="number" step="0.1" min="0" style="width:90px" value="'+esc(KSA.satz)+'" placeholder="jährlich"></label>':'<span class="muted" style="font-size:.8125rem">Satz Künstlersozialabgabe: '+(KSA.satz?KSA.satz+' %':'trägt Finanzen ein')+'</span>')+'</div>';
- if(be!==null)h+='<div class="box" style="margin-top:10px"><p><strong>Break-Even:</strong> '+(d.dtyp==='tuer'?'Der Eintritt geht an die Band. Der Abend trägt sich über Getränke und Essen: Plan-Ergebnis ohne Eintritt '+eur(pE-pA):!(+d.preis)?'Ohne Eintritt. Plan-Ergebnis: '+eur(pE-pA):be<0?'Mit diesem Plan trägt sich der Abend auch mit 3000 Gästen nicht.':'Ab <strong>'+be+' zahlenden Gästen</strong> an der Abendkasse ('+eur(+d.preis)+')'+(beV!==null&&beV>=0?' oder ab <strong>'+beV+'</strong> im Vorverkauf ('+eur(+d.vvkPreis)+')':'')+' trägt sich der Abend.')+'</p></div>';
- const tab=(art,titel,sP,sI)=>{const alle=posFuer(d,art),voll=alle.filter(p=>planW(d,p)||(isVa&&istW(v,p))),leer=alle.filter(p=>!voll.includes(p));
+ if(be!==null)h+='<div class="box" style="margin-top:10px"><p><strong>Break-Even:</strong> '+(d.dtyp==='tuer'&&!tuerTeil(d)?'Der Eintritt geht an die Band. Der Abend trägt sich über Getränke und Essen: Plan-Ergebnis ohne Eintritt '+eur(pE-pA):!(+d.preis)?'Ohne Eintritt. Plan-Ergebnis: '+eur(pE-pA):be<0?'Mit diesem Plan trägt sich der Abend auch mit 3000 Gästen nicht.':'Ab <strong>'+be+' zahlenden Gästen</strong> an der Abendkasse ('+eur(+d.preis)+')'+(beV!==null&&beV>=0?' oder ab <strong>'+beV+'</strong> im Vorverkauf ('+eur(+d.vvkPreis)+')':'')+' trägt sich der Abend.')+'</p></div>';
+ const tab=(art,titel,sP,sI)=>{const alle=posFuer(d,art,isVa&&v),voll=alle.filter(p=>planW(d,p)||(isVa&&istW(v,p))),leer=alle.filter(p=>!voll.includes(p));
   return '<div class="scroll" style="margin-top:10px"><table><thead><tr><th>'+titel+'</th><th>Plan (€)</th><th>'+(isVa?'Ist':'')+'</th></tr></thead><tbody>'+voll.map(p=>row(art,p)).join('')+'<tr><th>Summe</th><th>'+eur(sP)+'</th><th>'+(isVa?eur(sI):'')+'</th></tr></tbody></table></div>'+
    (leer.length?'<details'+(voll.length?'':' open')+'><summary class="muted" style="font-size:.875rem;padding:6px 0">Weitere Posten ('+leer.length+') – leer, nur bei Bedarf eintragen</summary><div class="scroll"><table><tbody>'+leer.map(p=>row(art,p)).join('')+'</tbody></table></div></details>':'')};
  h+=tab('Einnahme','Einnahmen',pE,iE)+tab('Ausgabe','Ausgaben',pA,iA);

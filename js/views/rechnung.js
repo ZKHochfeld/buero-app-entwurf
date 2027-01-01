@@ -177,7 +177,7 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
  else if(a==='xml')reHerunter(r);
  else if(a==='bezahlt'&&!ent){const w=(k,i)=>el.dataset[k]!=null?el.dataset[k]:(document.getElementById(i)||{}).value,am=w('am','za-am'),b=w('b','za-b');fragQuelle={ract:'bezahlt',am:am||'',b:b||''};const ok=zahlDa(r,reFin(r),am==null?HEUTE:am||'-',b==null?null:Math.round(+String(b).replace(',','.')*100));fragQuelle=null;if(ok){const f=document.getElementById('za-am');if(f)f.value=HEUTE;render()}}
  else if(a==='storno'&&!ent){fragQuelle={ract:'storno'};const n=reStornieren(r);fragQuelle=null;if(n)zeig('redruck',n.id)}
- else if(a==='kopie'&&r.stoDurch){const n={...r,id:reId++,nr:'',st:'entwurf',am:HEUTE,bis:dPlus(HEUTE,14),bezahlt:'',pos:r.pos.map(p=>({...p}))};['stoDurch','zahl','bezVon','ver'].forEach(k=>delete n[k]);REN.unshift(n);toast('Neuer Entwurf mit denselben Angaben. Bitte berichtigen und fertigstellen.');zeig('bereich',n.id)}
+ else if(a==='kopie'&&r.stoDurch){const n={...r,id:reId++,nr:'',st:'entwurf',am:HEUTE,bis:dPlus(HEUTE,14),bezahlt:'',pos:r.pos.map(p=>({...p}))};['stoDurch','zahl','bezVon','ver','erinn'].forEach(k=>delete n[k]);REN.unshift(n);toast('Neuer Entwurf mit denselben Angaben. Bitte berichtigen und fertigstellen.');zeig('bereich',n.id)}
  else if(a==='posneu'&&ent){r.pos.push({n:'',m:1,e:'C62',p:'',s:''});render()}
  else if(a==='posweg'&&ent){r.pos.splice(+el.dataset.i,1);render()}
  else if(a==='fertig'&&ent){fragQuelle={ract:'fertig'};const ok=reFertig(r);fragQuelle=null;if(ok){toast(r.nr+' ist fertig.');zeig('redruck',r.id)}}

@@ -16,7 +16,8 @@ function vaDatum(v){const e=VA_E[v]||E.find(x=>x.b==='ft'&&!x.weg&&vaId(x)===v);
 const gemaMon=()=>S.gm||HEUTE.slice(0,7),gemaMonName=m=>MONATE[+m.slice(5,7)-1]+' '+m.slice(0,4);
 // KSK-Jahresliste: massgeblich ist das Zahlungsdatum der Gage (gbez); fehlt es, zaehlt vorlaeufig das Veranstaltungsdatum (Entscheidung Oezkan 11.12.2026)
 const fdJ=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'',kskDat=v=>VD[v].gbez||vaDatum(v),kskJahr=()=>S.ky||HEUTE.slice(0,4);
-function kskListe(j){return VERANST.filter(v=>VD[v]&&VD[v].ksk&&kskDat(v).slice(0,4)===j).sort((p,q)=>kskDat(p).localeCompare(kskDat(q)))}
+// Abgesagt zählt nur, wenn trotzdem Gage gezahlt wurde (01.01.2027)
+function kskListe(j){return VERANST.filter(v=>VD[v]&&VD[v].ksk&&(!vaAbg(v)||VD[v].gbez)&&kskDat(v).slice(0,4)===j).sort((p,q)=>kskDat(p).localeCompare(kskDat(q)))}
 // Nr. 48 (R4-FP-08, Özkan 20.12.2026, b): geprüfte Honorarrechnungen, deren Vertrag „künstlerisch“ angehakt hat. Jahr nach Zahlung, sonst vorläufig nach Rechnungsdatum
 function kskHon(j){return BEL.filter(b=>b.hon&&b.st==='geprüft').map(b=>({b,h:hvFind(b.hon.hv)})).filter(x=>x.h&&x.h.v.kuenst).map(({b,h})=>{const z=belZd(b),r=belRd(b);return {z,r,d:z||r,wer:pn(h.v.p),was:h.v.leist+' ('+fpKurz(h.k)+')',b:b.betrag}}).filter(x=>x.d.slice(0,4)===j).sort((p,q)=>p.d.localeCompare(q.d))}
 // Aufgabe „Setlist einreichen“ erledigt: der Stand bei GEMA zieht mit (Befund 33, 31.12.2026). Gibt die Rücknahme zurück

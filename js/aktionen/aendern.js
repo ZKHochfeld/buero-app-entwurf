@@ -78,7 +78,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
    // K5: An den Raum erinnern. Der Knopf „fest buchen“ steht im Deal unter „Vertrag“
    if(rb&&['angefragt','optioniert'].includes(rb.st))rt=' '+rb.o+' ist noch nur vorgemerkt, bitte fest buchen.'
    toast('Unterschrieben: Fassung '+f.nr+' ist eingefroren. Spätere Änderungen werden Fassung '+(f.nr+1)+'.'+rt+luT)}
-  else if(d.dl!=='vstat'&&x.vstat==='unterschrieben'&&!fa&&vtAend(ev,x).length)toast('Der Vertrag ist schon unterschrieben (Fassung '+x.fass[x.fass.length-1].nr+'). Diese Änderung wird Fassung '+(x.fass[x.fass.length-1].nr+1)+': bitte neu unterschreiben lassen.');syncVD(ev,d.dl==='dtyp');if(d.dl==='rdat'||d.dl==='zweg')gageAufg(ev);if(d.dl==='einlass')zeitNach(ev,'kasse');if(d.dl==='ende')zeitNach(ev,'abbau');render()}
+  else if(d.dl!=='vstat'&&x.vstat==='unterschrieben'&&!fa&&vtAend(ev,x).length)toast('Der Vertrag ist schon unterschrieben (Fassung '+x.fass[x.fass.length-1].nr+'). Diese Änderung wird Fassung '+(x.fass[x.fass.length-1].nr+1)+': bitte neu unterschreiben lassen.');syncVD(ev,d.dl);if(d.dl==='rdat'||d.dl==='zweg')gageAufg(ev);if(d.dl==='einlass')zeitNach(ev,'kasse');if(d.dl==='ende')zeitNach(ev,'abbau');render()}
  else if(d.zl){const ev=E[+d.ev],z=dl(ev).zl,alt=z[d.zl],rb=rbVon(ev)||ev,pr=()=>ev.o&&rbAktiv(ev)?rbKonflikt(rb):[],vor=pr();z[d.zl]=el.value;
   // Auf- und Abbau belegen den Raum mit: nur neue Überschneidungen zählen, kürzer machen geht immer (01.01.2027)
   const neu=pr().filter(x=>!vor.includes(x)),txt=neu.map(x=>fd(x.d)+' '+raumZeit(x)+' '+x.t).join('; ');
@@ -91,7 +91,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.dlp){dl(E[+d.ev]).plan[d.dlp]=el.value;render()}
  else if(d.dlf){dl(E[+d.ev]).ff[d.dlf]=el.value}
  else if(d.ksa){KSA.satz=el.value;render()}
- else if(d.vo){S.vo=el.value;S.form='';render()}
+ else if(d.vo){S.vo=el.value;{const ev=E[S.ev],x=ev&&canDeal(ev)&&dl(ev);if(x&&x.vstat!=='unterschrieben')x.vo={k:el.value,zu:vtArt(x)}}S.form='';render()}
  else if(d.vd){const v=VERANST[+d.va],x=VD[v];{const dd=dealVon(v);if(dd)vtFass(VA_E[v]||E.find(z=>z.cal==='va'&&vaId(z)===v),dd)}x[d.vd]=el.type==='checkbox'?el.checked:el.value;{const dd=dealVon(v);if(dd){if(d.vd==='preis')dd.preis=el.value;if(d.vd==='kuenstler')dd.partner=el.value}}if(d.vd==='gema'&&x.gema&&x.setlist==='nicht')x.setlist='offen';if(d.vd==='setlist'){if(x.setlist==='eingereicht')slEin(x);else delete x.setlE}
   if((d.vd==='gage'||d.vd==='gtyp')&&(x.gtyp==='fest'||x.gtyp==='anteil'))gagePlan(v,'Gage '+(x.kuenstler||''),x.gage);render()}
  else if(d.act==='erl'&&a){a.erl=el.value;logA(a,'Abhaken: '+ERL[a.erl]);render()}

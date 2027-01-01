@@ -15,7 +15,7 @@ const kBarDa=r=>r?Math.max(0,r.e-r.a-r.rein):0;
 const kKatBeleg=(v,kat)=>(FIN[v]||[]).some(f=>f.bel!=null&&!f.ang&&!f.sto&&!f.stoZu&&katVon(f)===kat);
 // Was die Band bekommt und woher. L: Zahlungen {id,n,c = Ausgabe, bar = jetzt zu zahlen (ohne Vorschuss), aus, vor, nach, grund, q, p, kat}; rw: Rechenweg; hin: Hinweise
 function kBandPlan(v,k,r){const P={name:'Band',L:[],rw:[],hin:[],weg:'bar',wahl:false,summe:0,kosten:0,vs:0};if(k.ft)return P;
- const d=kBand(v),bet=kBet(d),fest=!!d&&d.dtyp==='fest'&&kC(d.gage)>0,ohne=!bet&&!fest&&k.modus==='band_aus',ein=(r.abend?Math.max(0,r.abend.ges):0)+(d&&d.vvk&&r.abend?k.vvk||0:0);
+ const d=kBand(v),bet=kBet(d),fest=!!d&&d.dtyp==='fest'&&kC(d.gage)>0,ohne=!bet&&!fest&&k.modus==='band_aus',ein=(r.abend?Math.max(0,r.abend.ges):0)+kVvk(v,k,r);
  P.name=d&&d.partner||'Band';P.weg=k.bandWeg||(ohne||!d||d.zweg==='bar'?'bar':'ueber');const bar=P.weg==='bar',nm=P.name;
  let T=kBarDa(r.theke),c=0;
  const theke=(o,betr)=>{const ok=!!r.theke&&T>=betr;P.L.push({...o,bar:betr,aus:ok?'theke':'buero',...(ok?{vor:T,nach:T-betr}:{grund:r.theke?'In der Thekenkasse ist dafür zu wenig Geld.':'An diesem Abend gab es keine Theke.'})});if(ok)T-=betr};
@@ -68,9 +68,11 @@ function kBandInnen(v,k,r){const i=VERANST.indexOf(v),so=r.abend&&kSoll(v,'abend
  if(so&&r.abend.ein!==so.c&&!r.abend.dt)return '<div class="box"><p>Bitte zuerst oben erklären, warum die Eintrittskasse abweicht. Danach rechnet die App aus, was die Band bekommt.</p></div>';
  return kRw(P)+(P.wahl?'<label style="max-width:320px;margin-top:10px">Wie wird die Band bezahlt?<select data-act="kbweg" data-va="'+i+'"><option value="bar"'+(P.weg==='bar'?' selected':'')+'>bar am Abend</option><option value="ueber"'+(P.weg==='ueber'?' selected':'')+'>per Überweisung</option></select></label>':'')+
   P.L.map(x=>kZahlHtml(v,k,x)).join('')+(P.L.length?'<p style="margin:12px 0 0"><button type="button" data-act="kbq" data-va="'+i+'">Quittung für die Band</button></p>':'')}
+// Vorverkauf des Abends: Die Kasse bucht ihn nicht, er zählt aber zum Eintritt (01.01.2027)
+const kVvk=(v,k,r)=>r.abend&&(kBand(v)||{}).vvk?k.vvk||0:0;
 // Schritt 4: was bleibt, und wie viel Bargeld danach in den Kassen liegt
-function kEndeInnen(v,k,r){if(!k.fertig&&kAktiv(k).some(s=>kSum(k[s].a)>0)&&kAktiv(k).every(s=>!kSum(k[s].e)&&!+k[s].karte))return '<p class="muted" style="margin:0">Erst die Kasse zählen, dann steht hier das Ergebnis.</p>';const P=kBandPlan(v,k,r),akt=kAktiv(k),aus=akt.reduce((s,x)=>s+r[x].aus,0),ab=s=>P.L.filter(x=>x.aus===s).reduce((t,x)=>t+x.bar,0),off=P.L.filter(x=>x.aus!=='konto'&&!kBezahlt(k,x));
- return akt.map(s=>kZl(POS2[s],cent(r[s].ges),'bar '+cent(r[s].ein)+', Karte '+cent(r[s].karte))).join('')+(aus?kZl('Ausgaben aus der '+KS2[akt.find(s=>s!=='abend')||akt[0]].split(' ')[0],cent(-aus)):'')+(P.kosten?kZl('Band',cent(-P.kosten),P.vs?'mit dem Vorschuss von '+cent(P.vs):''):'')+kZl('Bleibt für den Verein',cent(r.ges-aus-P.kosten),'ohne Rechnungen und andere Kosten','sum')+
+function kEndeInnen(v,k,r){if(!k.fertig&&kAktiv(k).some(s=>kSum(k[s].a)>0)&&kAktiv(k).every(s=>!kSum(k[s].e)&&!+k[s].karte))return '<p class="muted" style="margin:0">Erst die Kasse zählen, dann steht hier das Ergebnis.</p>';const P=kBandPlan(v,k,r),vvk=kVvk(v,k,r),akt=kAktiv(k),aus=akt.reduce((s,x)=>s+r[x].aus,0),ab=s=>P.L.filter(x=>x.aus===s).reduce((t,x)=>t+x.bar,0),off=P.L.filter(x=>x.aus!=='konto'&&!kBezahlt(k,x));
+ return akt.map(s=>kZl(POS2[s],cent(r[s].ges),'bar '+cent(r[s].ein)+', Karte '+cent(r[s].karte))).join('')+(vvk?kZl('Vorverkauf ohne Gebühren',cent(vvk),istW(v,'Eintritt Vorverkauf')?'':'Die Kasse bucht ihn nicht. Finanzen trägt ihn als Einnahme ein.'):'')+(aus?kZl('Ausgaben aus der '+KS2[akt.find(s=>s!=='abend')||akt[0]].split(' ')[0],cent(-aus)):'')+(P.kosten?kZl('Band',cent(-P.kosten),P.vs?'mit dem Vorschuss von '+cent(P.vs):''):'')+kZl('Bleibt für den Verein',cent(r.ges+vvk-aus-P.kosten),'ohne Rechnungen und andere Kosten','sum')+
  '<p style="margin:14px 0 0"><strong>So viel Bargeld liegt danach in den Kassen</strong><small class="muted" style="display:block">'+(P.L.length?'wenn die Band bezahlt ist, ':'')+'mit Wechselgeld</small></p>'+akt.map(s=>kZl(KS2[s].split(' (')[0],cent(r[s].e-ab(s)))).join('')+
  (off.length?'<div class="box" style="margin-top:10px"><p>Noch nicht ausgezahlt: '+off.map(x=>x.n+' '+cent(x.bar)).join(', ')+'. Du kannst trotzdem abschließen. Der Betrag steht dann bei Finanzen als offen.</p></div>':'')}
 // ---- Buchen ----
