@@ -17,7 +17,7 @@ function eingFelder(){const n={},r=[],kf=new Map();
 function eingMerken(){if(!S.me||eingSeite!==eingOrt())return [];const weg=EING_FERTIG[eingKlick];
  return eingFelder().filter(x=>!(fragForm&&x.f===fragForm)&&!(weg&&weg.test(x.el.id))&&(x.el.type==='file'?x.el.files.length:eingWert(x.el)!==eingStart(x.el)))
   .map(x=>({k:x.k,el:x.el,w:eingWert(x.el),s:eingStart(x.el),akt:x.el===document.activeElement&&/^(text|search|tel|url|password|textarea)$/.test(x.el.type)?[x.el.selectionStart,x.el.selectionEnd]:null}))}
-function eingZurueck(alt){eingSeite=S.me?eingOrt():'';if(!alt.length)return;const neu=new Map(eingFelder().map(x=>[x.k,x.el])),da=[];
+function eingZurueck(alt){geldFelder();eingSeite=S.me?eingOrt():'';if(!alt.length)return;const neu=new Map(eingFelder().map(x=>[x.k,x.el])),da=[];
  alt.forEach(a=>{const el=neu.get(a.k);if(!el||el.type!==a.el.type)return;if(el.type==='file'){el.replaceWith(a.el);return}
   if(eingStart(el)!==a.s||(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===a.w)))return;da.push([el,a])});
  const setz=()=>da.forEach(([el,a])=>{if(eingFest(el))el.checked=a.w;else el.value=a.w});setz();
@@ -59,4 +59,15 @@ function eingWeiter(){const z=eingZiel;if(!z||!eingAendert||z.el.isConnected)ret
   else{const el=elFinde(z.m);if(el&&/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)&&!eingFest(el))el.focus({preventScroll:true})}})}
 // Komma in Zahlenfeldern (31.12.2026): Ein englisch eingestellter Browser lässt das Komma weg, aus 12,80 wurde 1280. Der Punkt gilt in jedem Browser.
 document.addEventListener('beforeinput',e=>{if(e.target.type!=='number'||!e.data||!e.data.includes(','))return;
- e.preventDefault();document.execCommand('insertText',false,e.data.replace(/\.(?=.*,)/g,'').replace(',','.'))});
+ e.preventDefault();document.execCommand('insertText',false,e.data.replace(/\.(?=.*,)/g,'').replace(',','.'));punktFeld=null});
+// Tausenderpunkt (01.01.2027): „1.500“ las der Browser als 1,5. Drei Ziffern nach einem getippten Punkt sind in Deutschland Tausender. Felder mit drei Nachkommastellen (Mengen in kg oder Liter) bleiben, wie sie sind.
+let punktFeld=null;
+document.addEventListener('beforeinput',e=>{const el=e.target,d=e.data;if(el.type!=='number'||!d||d.includes(',')||el.step==='0.001')return;
+ const neu=/^\d{1,3}(\.\d{3})+$/.test(d)?d.replace(/\./g,''):punktFeld===el&&/^\d$/.test(d)&&/\.\d\d$/.test(el.value)?el.value.replace('.','')+d:'';
+ if(d==='.')punktFeld=el;if(!neu)return;e.preventDefault();punktFeld=null;if(d.length===1)document.execCommand('selectAll');document.execCommand('insertText',false,neu)});
+document.addEventListener('keydown',e=>{if(/^(Arrow|Home|End|Backspace|Delete)/.test(e.key))punktFeld=null},true);
+document.addEventListener('mousedown',()=>{punktFeld=null},true);
+// Beträge immer mit zwei Stellen zeigen: 45,9 wird 45,90 (01.01.2027). Betragsfelder erkennt man an step="0.01".
+const geldZwei=w=>/^-?\d+(\.\d)?$/.test(w)?(+w).toFixed(2):w;
+document.addEventListener('focusout',e=>{const el=e.target;punktFeld=null;if(el.type==='number'&&el.step==='0.01'&&geldZwei(el.value)!==el.value)el.value=geldZwei(el.value)},true);
+const geldFelder=()=>document.querySelectorAll('#app input[type=number][step="0.01"]').forEach(el=>{if(geldZwei(el.defaultValue)!==el.defaultValue)el.defaultValue=geldZwei(el.defaultValue)});

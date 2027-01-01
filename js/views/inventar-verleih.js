@@ -221,7 +221,7 @@ function vVerleih(){const F=S.vlF||{},offen=vlOffen().sort((a,b)=>a.bis.localeCo
    '<label>Wofür?<input id="vl-zweck" data-vlf="zweck" value="'+esc(F.zweck||'')+'" placeholder="z. B. Straßenfest am Samstag"></label>'+
    '<label>Ab<input id="vl-ab" data-vlf="ab" type="date" required value="'+esc(F.ab||HEUTE)+'"></label>'+
    '<label>Zurück bis<input id="vl-bis" data-vlf="bis" type="date" required value="'+esc(F.bis||'')+'"></label>'+
-   '<label>Gebühr in € (leer = kostenlos)<input id="vl-geb" data-vlf="geb" type="number" min="0" step="0.5" value="'+esc(F.geb||'')+'" placeholder="kostenlos"></label>'+
+   '<label>Gebühr in € (leer = kostenlos)<input id="vl-geb" data-vlf="geb" type="number" min="0" step="0.01" value="'+esc(F.geb||'')+'" placeholder="kostenlos"></label>'+
    '<label class="vl-breit">Anschrift (nur nötig für eine Rechnung)<textarea id="vl-adr" data-vlf="adresse" rows="2" placeholder="Straße, PLZ Ort">'+esc(F.adresse||'')+'</textarea></label>'+
    '<label class="vl-breit">Notiz<input id="vl-notiz" data-vlf="notiz" value="'+esc(F.notiz||'')+'" placeholder="z. B. Kabel liegen in der Kiste"></label>'+
    '<fieldset class="vl-breit vl-korb"><legend>Was wird ausgeliehen?</legend>'+

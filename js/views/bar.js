@@ -73,7 +73,7 @@ function gkForm(g){const x=g||{n:'',k:'Cocktails',m:'',vk:'',b:'',zub:'',hin:'',
  '<label class="grow">Name<input id="gk-n-'+p+'" required value="'+esc(x.n)+'" placeholder="z. B. Aperol Spritz"></label>'+
  '<label>Art<select id="gk-k-'+p+'">'+BKAT.map(k=>'<option'+(k===x.k?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'+
  '<label>Menge<input id="gk-m-'+p+'" value="'+esc(x.m)+'" placeholder="z. B. 0,3 l" style="width:100px"></label>'+
- '<label>Preis auf der Karte (€)<input id="gk-vk-'+p+'" type="number" step="0.1" min="0" required value="'+esc(x.vk)+'" style="width:110px"></label></div>'+
+ '<label>Preis auf der Karte (€)<input id="gk-vk-'+p+'" type="number" step="0.01" min="0" required value="'+esc(x.vk)+'" style="width:110px"></label></div>'+
  '<p class="muted" style="font-size:.8125rem;margin:4px 0 8px">Den Preis legt ihr hier für die Karte fest. Einen Vorschlag aus Wareneinsatz × Faktor zeigt die Kalkulation beim Getränk.</p>'+
  '<label>Text auf der Karte<input id="gk-b-'+p+'" value="'+esc(x.b)+'" placeholder="z. B. Aperol, Prosecco, Soda, Orange"></label>'+
  '<label>Zubereitung<textarea id="gk-zub-'+p+'" rows="3" placeholder="z. B. Glas mit Eis füllen, Spirituose dazu, auffüllen, garnieren.">'+esc(x.zub)+'</textarea></label>'+
