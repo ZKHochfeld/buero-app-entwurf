@@ -2,7 +2,7 @@
 const INV=[
  {id:1,k:'Bühne',n:'Bühne (4 × 3 m, Elemente)',m:1,o:'Lager Keller',res:[{d:'2026-11-28',z:'Nachbarschaftsfest (Foodtruck)',p:'deniz'}]},
  {id:2,k:'Tontechnik',n:'Musikanlage (2 Boxen, Mischpult)',m:1,o:'Saal, Technikschrank',pr:'2027-02-15',res:[{d:'2026-11-27',z:'Lesung',p:'mira'}]},
- {id:3,k:'Möbel',n:'Biertischgarnituren',m:10,o:'Lager Hof',res:[{d:'2026-11-21',z:'Verliehen an Nachbarschaftsverein (Vertrag „Nur Equipment“)',p:'deniz'}]},
+ {id:3,k:'Möbel',n:'Biertischgarnituren',m:10,o:'Lager Hof',res:[{d:'2026-11-21',z:'Verliehen an Nachbarschaftsverein',p:'deniz'}]},
  {id:4,k:'Zelt und Draußen',n:'Pavillon 3 × 3 m',m:2,o:'Lager Hof',res:[{d:'2026-11-28',z:'Nachbarschaftsfest (Foodtruck)',p:'deniz'}]},
  {id:5,k:'Strom und Kabel',n:'Kabeltrommel 25 m',m:2,o:'Lager Keller',res:[],pr:'2026-11-25'},
  {id:6,k:'Fahrzeug',n:'Foodtruck',m:1,o:'Hof',res:[{d:'2026-11-28',z:'Nachbarschaftsfest',p:'deniz'}]},
