@@ -140,7 +140,12 @@ function vFpDruck(){const k=S.fpDr,f=k&&FP[k];if(!f||!fpDarf())return '<div clas
 const FP_MIT=['Vorschuss','Mittelabruf','Rate','Schlusszahlung'];
 // Jede Zahlung vom Geldgeber steht auch als Einnahme „Zuschüsse“ unter Finanzen › laufender Betrieb und damit im Export für die Steuerberatung (Özkan 01.01.2027). Entfernen bucht dort ein Storno.
 function mitBuch(k,m){const v=beiVa();if(!v)return;const x={art:'Einnahme',kat:'Zuschüsse',p:m.art+' vom Geldgeber: '+fpKurz(k),b:m.b,zd:m.am,zw:'Überweisung',bnr:'Kontoauszug',topf:k,q:'Förderprojekt, eingetragen von '+pn(m.p)+', '+m.erf,mit:true};FIN[v].push(x);m.fin=x}
-function mitBuchWeg(m){const v=beiVa();if(v&&m.fin)finGegen(v,m.fin,'Zahlung im Förderprojekt entfernt').mit=true}
+// Steht dieselbe Zahlung (Betrag und Tag) schon von Hand unter Finanzen, wird sie mit dem Förderprojekt verbunden statt noch einmal gebucht (02.01.2027)
+const mitGleich=(k,m)=>Object.values(FIN).flat().find(x=>x.art==='Einnahme'&&katVon(x)==='Zuschüsse'&&!x.mit&&!x.sto&&!x.stoZu&&!finPlan(x)&&x.b===m.b&&x.zd===m.am&&(!x.topf||x.topf===k));
+function mitVerbinden(k,m){const x=mitGleich(k,m);if(!x)return false;m.verb={topf:x.topf};x.mit=true;x.topf=k;m.fin=x;return true}
+// Umgekehrt: von Hand in Finanzen, obwohl die Zahlung aus dem Förderprojekt schon da ist
+const mitSchon=(b,zd)=>{const L=Object.values(FIN).flat().filter(x=>x.mit&&!x.sto&&!x.stoZu&&x.b===b&&(x.zd||'').slice(0,4)===zd.slice(0,4));return L.find(x=>x.zd===zd)||L[0]};
+function mitBuchWeg(m){if(m.verb){delete m.fin.mit;if(m.verb.topf)m.fin.topf=m.verb.topf;else delete m.fin.topf;return}const v=beiVa();if(v&&m.fin)finGegen(v,m.fin,'Zahlung im Förderprojekt entfernt').mit=true}
 // Steht derselbe Betrag schon von Hand als Zuschuss da? Nur ein Hinweis, damit nichts doppelt zählt
 const mitDoppel=m=>Object.values(FIN).flat().find(x=>x.art==='Einnahme'&&katVon(x)==='Zuschüsse'&&!x.mit&&!x.sto&&!x.stoZu&&!finPlan(x)&&x.b===m.b&&(x.zd||'').slice(0,4)===m.am.slice(0,4));
 function fpMitHtml(k,i,ro){const f=FP[k],M=f.mittel||[],ed=!ro&&fpAnlDarf(),st=f.st||{},su=M.reduce((s,m)=>s+Math.round(m.b*100),0);

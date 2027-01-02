@@ -20,9 +20,12 @@ function phasenHtml(kids,d){const of=k=>{const t=k.datum||k.frist;return !t||t<d
 // Equipment für den Abend: eine Liste für Veranstaltung, Deal und Tech-Rider (Özkan 29.12.2026). Reservieren schreibt es auch auf die Packliste
 const eqStk=(x,e)=>x.res.filter(z=>z.d===e.d&&z.z===vaId(e)).length,eqListe=e=>INV.filter(x=>eqStk(x,e)),
  eqFrei=(x,e)=>Math.max(0,invDa(x,1)-x.res.filter(z=>z.d===e.d).length-(typeof vlLeihAmTag==='function'?vlLeihAmTag(x,e.d):0)),eqText=(x,n)=>x.n+(n>1?', '+n+' Stück':'');
+// Reserviert, aber inzwischen beschädigt, in Reparatur oder noch verliehen (02.01.2027)
+const eqKnapp=(x,e)=>{const n=eqStk(x,e),da=x.st==='reparatur'?0:Math.max(0,invDa(x,1)-(x.res.filter(z=>z.d===e.d).length-n)-(typeof vlLeihAmTag==='function'?vlLeihAmTag(x,e.d):0));
+ return da>=n?'':' <span class="chip warn">'+(x.st==='reparatur'?'in Reparatur':da?'nur '+da+' von '+n+' einsatzbereit':'nicht einsatzbereit')+'</span>'};
 function eqPack(e,x,n){const p=lsVg(e);if(!p)return;const alt=(p.pack||[]).find(k=>k.x===x.id);if(!n){if(alt)p.pack=p.pack.filter(k=>k!==alt);if(p.pack&&!p.pack.length)p.pack=null}else if(alt)alt.t=eqText(x,n);else(p.pack=p.pack||[]).push({t:eqText(x,n),ok:false,x:x.id})}
 function eqHtml(e){const v=vaId(e),eq=eqListe(e),am=x=>x.res.filter(z=>z.d===e.d&&z.z!==v);
- return (eq.length?'<ul class="list">'+eq.map(x=>'<li><div class="main">'+esc(x.n)+(+x.m>1?' · '+eqStk(x,e)+' Stück (von '+x.m+')':'')+'<div class="muted" style="font-size:.8125rem">'+esc(x.o||'')+'</div></div><button class="small" data-act="evresweg" data-x="'+x.id+'" data-ev="'+e.i+'">Nicht mehr nötig</button></li>').join('')+'</ul>':'')+
+ return (eq.length?'<ul class="list">'+eq.map(x=>'<li><div class="main">'+esc(x.n)+(+x.m>1?' · '+eqStk(x,e)+' Stück (von '+x.m+')':'')+eqKnapp(x,e)+'<div class="muted" style="font-size:.8125rem">'+esc(x.o||'')+'</div></div><button class="small" data-act="evresweg" data-x="'+x.id+'" data-ev="'+e.i+'">Nicht mehr nötig</button></li>').join('')+'</ul>':'')+
   '<form class="inline" data-form="evres" data-ev="'+e.i+'" style="margin:6px 0 8px"><label class="grow">Was braucht ihr aus dem Inventar?<select id="er-x">'+INV.filter(x=>!eq.includes(x)||eqFrei(x,e)>0).map(x=>'<option value="'+x.id+'">'+esc(x.n)+(x.st==='reparatur'?' (in Reparatur)':!eqFrei(x,e)&&am(x).length?' (schon reserviert: '+esc(am(x)[0].z)+')':+x.m>1?' ('+eqFrei(x,e)+' frei)':'')+'</option>').join('')+'</select></label><label>Anzahl<input id="er-n" type="number" min="1" value="1" style="width:80px"></label><button>Reservieren</button></form>'}
 function abendExtraHtml(a){const e=E[a.ev],v=vaId(e),kids=A.filter(x=>x.parent===a.id),ids=new Set([a.id,...kids.map(x=>x.id)]),
   kt=A.find(x=>x.kasse&&x.kasse.va===v),k=KASSE[v],dl=canDeal(e),

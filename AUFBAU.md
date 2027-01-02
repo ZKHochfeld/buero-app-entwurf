@@ -102,8 +102,9 @@ Eine Seite nur für Admins: Verein, Bereiche, Module, Zugänge, Regeln, Aufbewah
 
 ## Geld und Bestand, die zusammenhängen (01.01.2027)
 
-- **Zahlung vom Geldgeber** (`f.mittel` in `foerderprojekte.js`): `mitBuch` legt dazu eine Einnahme „Zuschüsse“ unter Finanzen an (Kennzeichen `mit`), `mitBuchWeg` bucht beim Entfernen ein Storno. In Finanzen lässt sie sich nicht einzeln stornieren.
-- **Beschädigte Stücke** (`x.def` am Gegenstand, `inventar.js`): `invDa(x)` ist die Menge ohne Beschädigtes. Wer Freies zählt, nimmt `invDa` statt `x.m`. Geändert wird `x.def` über `invDef`; sind alle Stücke beschädigt, steht der ganze Posten auf „in Reparatur“.
+- **Zahlung vom Geldgeber** (`f.mittel` in `foerderprojekte.js`): `mitBuch` legt dazu eine Einnahme „Zuschüsse“ unter Finanzen an (Kennzeichen `mit`), `mitBuchWeg` bucht beim Entfernen ein Storno. In Finanzen lässt sie sich nicht einzeln stornieren. Steht dieselbe Zahlung (Betrag und Tag) dort schon von Hand, verbindet `mitVerbinden` beide, statt doppelt zu buchen. Umgekehrt fragt das Formular in Finanzen nach (`mitSchon`).
+- **Beschädigte Stücke** (`x.def` am Gegenstand, `inventar.js`): `invDa(x)` ist die Menge ohne Beschädigtes. Wer Freies zählt, nimmt `invDa` statt `x.m`. Geändert wird `x.def` über `invDef`; sind alle Stücke beschädigt, steht der ganze Posten auf „in Reparatur“. Ausgetragenes merkt sich den Schaden (`AUSG`, `def` und `rep`) und bringt ihn bei „Wieder ins Inventar“ mit. Reservierungen gelten nur als gedeckt, wenn genug einsatzbereit ist (`eqKnapp`, Foodtruck).
+- **Protokolle**: War eines schon abgeschlossen (`prWar`), bleibt ein entfernter Beschluss im Verlauf, seine Nummer wird nicht neu vergeben (`nrWeg`), und das Protokoll lässt sich nicht löschen.
 - **Foodtruck-Kalkulation**: Gebucht wird der volle Betrag vom Beleg, das Ist rechnet mit dem MwSt-Satz der Zeile auf netto um.
 
 ## Module (23.12.2026)
