@@ -114,6 +114,13 @@ table{border-collapse:collapse;width:100%;font-size:.875rem}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
 .scroll{overflow-x:auto;position:relative}
+/* Beträge rechtsbündig: zr4 am <table> richtet die 4. Spalte aus, zr eine einzelne Zelle */
+.zr2 tr>:nth-child(2):not([colspan]),.zr3 tr>:nth-child(3):not([colspan]),.zr4 tr>:nth-child(4):not([colspan]),.zr5 tr>:nth-child(5):not([colspan]),.zr6 tr>:nth-child(6):not([colspan]),td.zr{text-align:right;font-variant-numeric:tabular-nums}
+.valist tr>:nth-child(5){padding-left:28px}
+/* Alle Veranstaltungen am Handy: untereinander, ohne seitliches Wischen */
+@media screen and (max-width:640px){.valist,.valist tbody{display:block}.valist thead{display:none}.valist tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.valist tr:last-child{border-bottom:0}.valist td{display:block;border:0;padding:0}
+ .valist td[data-l]::before{content:attr(data-l) " ";color:var(--muted);font-size:.8125rem}.valist.zr2 tr>td:nth-child(2),.valist.zr3 tr>td:nth-child(3){grid-column:1;text-align:left;color:var(--muted);font-size:.8125rem}.valist td:nth-child(2){grid-row:2}.valist td:nth-child(3){grid-row:3}
+ .valist td:nth-child(4){grid-area:1/2/3/3;max-width:min(170px,42vw)}.valist tr>td:nth-child(5){grid-area:3/2;padding-left:0;text-align:right;align-self:end}}
 .day{margin-top:14px}
 .day h3{font-size:.875rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .ev{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-left:4px solid var(--c);background:var(--surface);border-radius:0 8px 8px 0;margin-top:6px;flex-wrap:wrap}
