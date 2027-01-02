@@ -102,6 +102,7 @@ button:disabled{cursor:not-allowed}
 .box.ok{background:var(--ok-bg)}
 .box p{margin:4px 0}
 .fzeile{grid-column:1/-1;flex-basis:100%;width:100%;box-sizing:border-box;margin:8px 0 0;padding:8px 12px;border-radius:8px;border-left:4px solid var(--crit);background:var(--crit-bg);color:var(--crit);font-weight:600}
+.haken{border:0;padding:0;margin:0;min-width:0}.haken[data-fehlt]{border:2px solid var(--crit);border-radius:10px;padding:10px 12px;margin:8px 0}.haken .fzeile{margin:0 0 8px;padding:0;border:0;background:none}
 [aria-invalid=true]{border-color:var(--crit)}
 form.inline{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:10px}
 form.inline>label{max-width:100%;min-width:0}

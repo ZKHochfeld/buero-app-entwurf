@@ -207,7 +207,7 @@ function fzStart(e){const btn=e.type==='submit'?e.submitter:e.target.closest&&e.
  if(e.type==='submit'&&!(btn&&btn.formNoValidate)){const L=[...host.querySelectorAll('input[required]:not([type=password]),textarea[required]')].filter(f=>f.value&&!f.value.trim());if(L.length){e.preventDefault();e.stopImmediatePropagation();L.forEach(f=>f.value='');fzWeg(host);host.reportValidity();return}}
  const q=fzJetzt={t:'',n:render.n||0};setTimeout(()=>{if(fzJetzt===q)fzJetzt=null;if(!host.isConnected||q.n!==(render.n||0))return;
   if(e.type==='submit'||q.t)fzWeg(host);if(!q.t||/^Nichts geändert/.test(q.t)||(e.type==='click'&&!/bitte|fehlt|nicht|muss|schon|nur /i.test(q.t)))return;fzZeige(host,btn,q.t)})}
-function fzWeg(host){host.querySelectorAll('.fzeile').forEach(x=>x.remove());host.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'))}
+function fzWeg(host){host.querySelectorAll('[data-fehlt]').forEach(x=>x.removeAttribute('data-fehlt'));host.querySelectorAll('.fzeile').forEach(x=>x.remove());host.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'))}
 function fzZeige(host,btn,t){const el=$('#toast');el.hidden=true;clearTimeout(toast.h);const p=document.createElement('p');p.className='fzeile';p.setAttribute('role','alert');
  let k=btn;while(k&&k.parentElement!==host)k=k.parentElement;if(k&&k!==btn)k.after(p);else host.append(p);p.textContent=t;
  // Feld markieren, dessen Beschriftung in der Meldung vorkommt; leere Felder zuerst
@@ -215,6 +215,8 @@ function fzZeige(host,btn,t){const el=$('#toast');el.hidden=true;clearTimeout(to
  Z.forEach(f=>{f.setAttribute('aria-invalid','true');f.addEventListener('input',()=>f.removeAttribute('aria-invalid'),{once:true})});
  // Kein Textfeld gemeint, sondern ein Häkchen: zum ersten in diesem Formular. Liegt das Feld außerhalb des Bildes, holt die Seite es herein und die Meldung bleibt zusätzlich unten stehen (01.01.2027)
  const z=Z[0]||(host.tagName==='FORM'&&/anhaken|ankreuzen/i.test(t)?[...host.querySelectorAll('input[type=checkbox]:not(:disabled)')].find(x=>x.offsetParent):null);
+ // Liste mit Häkchen: roter Rahmen, Meldung über dem ersten Häkchen, bis etwas angekreuzt ist (Özkan 02.01.2027)
+ const g=!Z.length&&z&&z.closest('.haken');if(g){g.dataset.fehlt='1';z.closest('label').before(p);g.addEventListener('change',()=>fzWeg(host),{once:true});z.focus({preventScroll:true});const q=p.getBoundingClientRect();if(q.top<80||q.bottom>innerHeight-160)p.scrollIntoView({block:'center'});return}
  if(z)z.focus({preventScroll:true});p.scrollIntoView({block:'nearest'});if(!z)return;const r=z.getBoundingClientRect();if(r.top>=80&&r.bottom<=innerHeight-80)return;
  z.scrollIntoView({block:'center'});const q=p.getBoundingClientRect();if(q.top<80||q.bottom>innerHeight-80){el.hidden=false;toastOben(el);toast.h=setTimeout(()=>el.hidden=true,Math.max(2600,t.length*70))}}
 document.addEventListener('submit',fzStart,true);document.addEventListener('click',fzStart,true);

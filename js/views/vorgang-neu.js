@@ -66,7 +66,7 @@ function bstRows(vor,hat){vor=vor||[];hat=hat||[];return BAUST.filter(x=>x.k!=='
 const bstPasst=a=>a.ev!=null||!!a.zt||a.b==='va'||a.b==='vm'||!!(a.bst&&a.bst.length);
 function bstForm(a){const hat=a.bst||[],par=a.parent&&A.find(x=>x.id===a.parent),ev=a.ev!=null?E[a.ev]:par&&par.ev!=null?E[par.ev]:null;return '<form class="panel" data-form="bst" data-id="'+a.id+'" style="width:100%"><h3 style="margin-top:0">Bausteine hinzufügen</h3>'+
  '<p class="muted" style="font-size:.8125rem;margin-top:0">Hake an, was der Abend braucht. Die Teilaufgaben entstehen ohne Person und erscheinen bei allen unter „Aufgaben“ › „Mitmachen“. Die Fristen richten sich nach dem Termin und sind Vorschläge.'+(ev&&SAAL_BST(ev.o).length?' Im Saal ist die Theke immer dabei.':'')+'</p>'+
- bstRows(ev?SAAL_BST(ev.o):[],hat)+
+ '<div class="haken">'+bstRows(ev?SAAL_BST(ev.o):[],hat)+'</div>'+
  '<p style="margin:10px 0 0">Nicht dabei? <button type="button" class="link" data-act="form" data-f="teil">Eigene Teilaufgabe hinzufügen</button></p>'+
  '<div class="row" style="margin-top:10px"><button class="primary">Hinzufügen</button><button type="button" data-act="form" data-f="bst">Abbrechen</button></div></form>'}
 // Neue Veranstaltung: Raum prüfen gegen Raumbelegung UND Veranstaltungen (eine Veranstaltung ohne eigene Raumbelegung zählt auch)
