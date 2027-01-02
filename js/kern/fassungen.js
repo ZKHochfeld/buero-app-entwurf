@@ -47,7 +47,7 @@ function hvSperre(b){const h=b.hon&&b.hon.hv?hvFind(b.hon.hv):null;if(!h)return 
 // B06 (Stresstest 28.12.2026): gleicher Betrag, gleicher Tag, gleiches Geschäft in einer anderen Einreichung, egal von wem
 function belGleich(b,ohne){const em=x=>(x.empf||'').trim().toLowerCase(),kt=ohne&&belKt(ohne),L=BEL.filter(x=>x!==b&&(!kt||belKt(x)!==kt)&&!['ersetzt','abgelehnt'].includes(x.st)&&Math.abs(x.betrag-b.betrag)<0.005&&(x.rdat||'')===(b.rdat||'')&&!!em(b)&&em(x)===em(b));return L.find(x=>x.von===b.von)||L[0]||null}
 // K1 (Konzert durchgespielt 28.12.2026): Rechnung der Band laut Deal erkennen. Mit b.vertrag läuft die Zahlung nur über die Aufgabe „Gage überweisen“, nicht noch einmal über die Rechnungsliste
-function belGageDeal(b){if(b.vertrag||b.hon||b.eap||b.honorar||b.teile.length!==1||belVorsch(b,b.teile[0].va))return null;const v=b.teile[0].va,e=VA_E[v],d=e&&dealVon(v);if(!d||d.art!=='band'||!d.partner||d.dtyp==='ohne'||b.bez!==(d.zweg==='bar'?'Barkasse':'Überweisung (Rechnung)'))return null;
+function belGageDeal(b){if(b.vertrag||b.hon||b.eap||b.honorar||b.teile.length!==1||belVorsch(b,b.teile[0].va))return null;const v=b.teile[0].va,e=VA_E[v],d=e&&dealVon(v);if(!d||d.art!=='band'||!d.partner||dOhne(d)||b.bez!==(d.zweg==='bar'?'Barkasse':'Überweisung (Rechnung)'))return null;
  return BEL.some(x=>x!==b&&x.vertrag&&!['ersetzt','abgelehnt'].includes(x.st)&&x.teile.some(t=>t.va===v))?null:{e,d}}
 function belVonBand(b,d){const n=s=>(s||'').trim().toLowerCase(),em=n(b.empf);return em.length>2&&[d.partner,d.firma,d.kinh,d.ansprech].map(n).some(x=>x.length>2&&(x===em||x.includes(em)||em.includes(x)))}
 function belIstGage(b,g){b.vertrag=true;if(g.d.zweg!=='bar'&&!g.d.rdat){g.d.rdat=b.rdat||HEUTE;gageAufg(g.e)}}

@@ -69,7 +69,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.dl){
   // IBAN der Band prüfen wie bei Personen (Özkan 27.12.2026); leer bleibt erlaubt, eine falsche wird nicht gespeichert
   if(d.dl==='iban'){const v=el.value.toUpperCase().replace(/\s+/g,'');if(v&&!ibanOk(v)){toast('Die IBAN stimmt nicht und wurde nicht gespeichert, wahrscheinlich ein Tippfehler. Bitte mit der Rechnung der Band vergleichen.');return}el.value=v.replace(/(.{4})/g,'$1 ').trim()}
-  const ev=E[+d.ev],x=dl(ev);vtFass(ev,x);const vor=x.vstat,fa=vor==='unterschrieben'?vtAend(ev,x).length:0;x[d.dl]=el.type==='checkbox'?el.checked:el.value;
+  const ev=E[+d.ev],x=dl(ev),zAlt={theke:bstZeit('theke',ev)[0],kasse:bstZeit('kasse',ev)[0],betreuung:bstZeit('betreuung',ev)[0]};vtFass(ev,x);const vor=x.vstat,fa=vor==='unterschrieben'?vtAend(ev,x).length:0;x[d.dl]=el.type==='checkbox'?el.checked:el.value;
   if(d.dl==='vstat'&&el.value==='unterschrieben'&&vor!=='unterschrieben'&&vtLeer((VORL[(S.view==='vertrag'&&S.ev===ev.i&&S.vo)||vtStd(x)]||{}).t)){x.vstat=vor;toast('Der Vertragstext ist leer. Bitte zuerst die Vorlage ausfüllen, dann als unterschrieben eintragen.');render();return}
   // Fehlen Angaben, erst fragen, dann einfrieren (01.01.2027)
   if(d.dl==='vstat'&&el.value==='unterschrieben'&&vor!=='unterschrieben'&&!vtTrotz){const L=vtOffen(ev,x);if(L.length){x.vstat=vor;render();vtFrage(ev,L);return}}
@@ -80,7 +80,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
    // K5: An den Raum erinnern. Der Knopf „fest buchen“ steht im Deal unter „Vertrag“
    if(rb&&['angefragt','optioniert'].includes(rb.st))rt=' '+rb.o+' ist noch nur vorgemerkt, bitte fest buchen.'
    toast('Unterschrieben: Fassung '+f.nr+' ist eingefroren. Spätere Änderungen werden Fassung '+(f.nr+1)+'.'+rt+luT)}
-  else if(d.dl!=='vstat'&&x.vstat==='unterschrieben'&&!fa&&vtAend(ev,x).length)toast('Der Vertrag ist schon unterschrieben (Fassung '+x.fass[x.fass.length-1].nr+'). Diese Änderung wird Fassung '+(x.fass[x.fass.length-1].nr+1)+': bitte neu unterschreiben lassen.');syncVD(ev,d.dl);if(d.dl==='rdat'||d.dl==='zweg')gageAufg(ev);if(d.dl==='einlass')zeitNach(ev,'kasse');if(d.dl==='ende')zeitNach(ev,'abbau');render()}
+  else if(d.dl!=='vstat'&&x.vstat==='unterschrieben'&&!fa&&vtAend(ev,x).length)toast('Der Vertrag ist schon unterschrieben (Fassung '+x.fass[x.fass.length-1].nr+'). Diese Änderung wird Fassung '+(x.fass[x.fass.length-1].nr+1)+': bitte neu unterschreiben lassen.');syncVD(ev,d.dl);if(d.dl==='rdat'||d.dl==='zweg')gageAufg(ev);if(d.dl==='einlass')zeitNach(ev,['kasse','theke'],'',zAlt);if(d.dl==='eintr')zeitNach(ev,'betreuung','',zAlt);if(d.dl==='ende')zeitNach(ev,'abbau');render()}
  else if(d.zl){const ev=E[+d.ev],z=dl(ev).zl,alt=z[d.zl],rb=rbVon(ev)||ev,pr=()=>ev.o&&rbAktiv(ev)?rbKonflikt(rb):[],vor=pr();z[d.zl]=el.value;
   // Auf- und Abbau belegen den Raum mit: nur neue Überschneidungen zählen, kürzer machen geht immer (01.01.2027)
   const neu=pr().filter(x=>!vor.includes(x)),txt=neu.map(x=>fd(x.d)+' '+raumZeit(x)+' '+x.t).join('; ');

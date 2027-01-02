@@ -8,7 +8,7 @@ function abgebenHtml(f,liste){const n=liste.length,nah=liste.some(x=>x.frist&&(D
  '<form class="inline" data-form="'+f+'"><label class="grow">Grund (freiwillig, erscheint in der Runde)<select id="ag-g"><option value="">– ohne Grund –</option><option>Schaffe es zeitlich nicht</option><option>Gerade zu viel</option><option>Kenne mich damit nicht aus</option></select></label><button class="primary">Abgeben</button><button type="button" data-act="form" data-f="'+f+'">Abbrechen</button></form></div>'}
 // Grund beim Abgeben: feste Auswahl statt freiem Text, damit nichts Privates in der Runde landet (Entscheidung Oezkan 08.12.2026)
 function gebAb(liste){const g=(document.getElementById('ag-g')||{}).value||'',gr=g.trim();
- const sts=liste.map(aStand);liste.forEach(x=>{x.p='';x.z='';x.abg={von:S.me,grund:gr};logA(x,'Abgegeben'+(gr?': '+gr:''))});
+ const sts=liste.map(aStand);liste.forEach(x=>{x.p='';x.z='';x.abg={von:S.me,grund:gr};logA(x,'Abgegeben'+(gr?': '+gr:''));zeitFrei(x,S.me)});
  merke(liste.length>1?liste.length+' Aufgaben abgegeben':'Abgegeben: „'+liste[0].t+'“',()=>liste.forEach((x,i)=>aZurueck(x,sts[i],'wieder bei '+pn(sts[i].p))),aZustL(liste));
  S.form='';toastUndo(liste.length>1?liste.length+' Aufgaben abgegeben. Sie stehen jetzt in der Runde unter „Noch frei“.':'Abgegeben. Die Aufgabe steht jetzt in der Runde unter „Noch frei“.');render()}
 // Seite des Abends: Teilaufgaben nach vorher / am Abend / danach, jeweils zum Aufklappen (offen, solange etwas offen ist)

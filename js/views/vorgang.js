@@ -69,7 +69,7 @@ const AF=[[/^Absprache mit den Künstler/,['Band / Veranstalter','Deal','Betreuu
  [/Sharepic/,a=>spDarf(a)?presseHtml(aufgEv(a)):''],
  [/Packliste/,(a,e,p)=>afPack(a,p)],
  [/Einkauf|einkaufen|bestellen/,()=>vEinkauf()],
- [/^Abendzettel drucken|kasse mit Wechselgeld/,(a,e,p)=>{if(!p||!e||e.cal!=='va')return '';const t=document.createElement('div');t.innerHTML=abendExtraHtml(p);const d=[...t.querySelectorAll('details')].find(x=>/Abendzettel und Kasse/.test((x.querySelector('summary')||{}).textContent||''));if(!d)return '';d.open=true;return '<section class="panel">'+d.outerHTML+'</section>'}],
+ [/^Abendzettel drucken|kasse mit Wechselgeld|^Einlass und Abendkasse/,(a,e,p)=>{if(!p||!e||e.cal!=='va')return '';const t=document.createElement('div');t.innerHTML=abendExtraHtml(p);const d=[...t.querySelectorAll('details')].find(x=>/Abendzettel und Kasse/.test((x.querySelector('summary')||{}).textContent||''));if(!d)return '';d.open=true;return '<section class="panel">'+d.outerHTML+'</section>'},'Derselbe Kasten steht auch auf der Seite der Veranstaltung.'],
  [/^Einsätze im \S+ abstimmen/,a=>einsMonHtml(a)],
  [/^Aufbau/,a=>aufbauHtml(a),'Was du hier reservierst, steht auch im Inventar. Was du ausleihen willst, geht an Haus und Technik.'],
  [{test:t=>/vormerken$/.test(t)&&(/^Raum\b/.test(t)||RAEUME.some(r=>t.startsWith(r.n+' ')))},(a,e,p)=>raumAfHtml(a,p),'Was du hier einträgst, steht auch im Kalender unter Raumbelegung.'],

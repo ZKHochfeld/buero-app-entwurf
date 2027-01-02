@@ -114,7 +114,7 @@ function vaEkText(alt,neu,id){if(alt===neu)return;EK.forEach(x=>{if(x.va===id&&t
 const mgIst=(m,p)=>{const k=x=>(x||'').trim().toLowerCase();return !!k(m.mail)&&k(m.mail)===k(p.mail)||k(m.name)===k(p.name)};
 // Austritt (Regel „frei“, Özkan 01.01.2027): offene Aufgaben und kommende Einsätze gehen zurück an den Bereich, sobald der Austrittstag da ist. Gibt die Person und die frei gewordenen Aufgaben zurück
 function mgFrei(m){const q=m.g==='verein'&&m.aus&&m.aus<=HEUTE&&!m.frei&&regel('frei')&&P.find(p=>mgIst(m,p));if(!q)return null;m.frei=true;
- const L=A.filter(a=>a.p===q.id&&open(a)&&!einsVorbei(a)).map(a=>[a,aStand(a)]);L.forEach(([a])=>{a.p='';if(isEinsatz(a))a.z='';logA(a,'Wieder frei: '+q.name+' ist ausgetreten')});return {q,L}}
+ const L=A.filter(a=>a.p===q.id&&open(a)&&!einsVorbei(a)).map(a=>[a,aStand(a)]);L.forEach(([a])=>{a.p='';if(isEinsatz(a))a.z='';logA(a,'Wieder frei: '+q.name+' ist ausgetreten');zeitFrei(a,q.id)});return {q,L}}
 function nachVeranstaltung(){E.filter(e=>(e.cal==='va'||e.b==='ft'&&e.st==='fest'&&!e.weg)&&evVorbei(e)).forEach(e=>{const v=vaId(e),da=VERANST.includes(v);if(e.st==='abgesagt'&&(da||!(FIN[v]||[]).length))return;
  // K2: In der App angelegte Veranstaltungen stehen schon in der Übersicht, brauchen die Aufgabe aber auch
  if(da&&(e.cal==='va'&&!A.some(a=>a.ev===e.i&&a.vl!=null)||A.some(a=>a.kasse&&a.kasse.va===v)||KKEINE[v]||(KASSE[v]&&KASSE[v].fertig)))return;
@@ -123,7 +123,7 @@ function nachVeranstaltung(){E.filter(e=>(e.cal==='va'||e.b==='ft'&&e.st==='fest
   notiz:'Von selbst angelegt, weil die Veranstaltung vorbei ist. Die Übersicht „Einnahmen und Ausgaben“ ist auch schon angelegt. Bitte das Zählprotokoll ausfüllen.'});
  t.log=[{p:'auto',t:'Nach der Veranstaltung von selbst angelegt',am:e.d.slice(8)+'.'+e.d.slice(5,7)+'., 23:00'}]})}
 // Rechnung der Band eingegangen (Überweisung): Aufgabe „Gage überweisen“ für Finanzen, Frist 14 Tage laut Vertrag. Ändert sich das Datum, wandert die Frist mit.
-function gageAufg(e){const d=dl(e);if(d.art!=='band'||d.dtyp==='ohne'||d.zweg!=='ueber'||!d.rdat)return;const bis=dPlus(d.rdat,14),a=A.find(x=>x.gageUeb===e.i&&open(x)),
+function gageAufg(e){const d=dl(e);if(d.art!=='band'||dOhne(d)||d.zweg!=='ueber'||!d.rdat)return;const bis=dPlus(d.rdat,14),a=A.find(x=>x.gageUeb===e.i&&open(x)),
   nz=()=>'Rechnung eingegangen: '+fd(d.rdat)+d.rdat.slice(0,4)+'. Laut Vertrag innerhalb von 14 Tagen zahlen an '+(d.kinh||'[Kontoinhaber*in fehlt]')+', IBAN '+(d.iban||'[fehlt]')+'.'+(+d.vorsch?' Vorschuss von '+eur(+d.vorsch)+' abziehen.':'')+(d.ausl?' Band aus dem Ausland: Ausländersteuer prüfen.':'');
  if(a){if(a.frist!==bis){a.frist=bis;a.notiz=nz();logA(a,'Rechnungsdatum geändert: zahlen bis '+fd(bis))}return}
  if(A.some(x=>x.gageUeb===e.i))return;
@@ -248,7 +248,7 @@ function uebText(a,u){const e=isEinsatz(a),w=a.t+(e?' ('+fd(a.datum)+', '+a.von+
  if(u.zurueck)return pn(u.durch)+' hat die '+(u.anfrage?'Anfrage':'Übernahme')+' zurückgenommen. '+(e?'Du bist wieder eingeplant: ':'Die Aufgabe liegt wieder bei dir: ')+w+'.';
  if(u.anfrage)return pn(u.durch)+' hat statt dir '+u.anN+' angefragt: '+a.t+' ('+fd(a.datum)+'). Du bist dort nicht mehr eingeplant.';
  return e?pn(u.an)+' hat deinen Einsatz übernommen: '+w+'. Du bist dort nicht mehr eingeplant.':pn(u.an)+' hat deine Aufgabe übernommen: '+a.t}
-function aZurueck(x,s,was){Object.assign(x,s);logA(x,'Rückgängig gemacht: '+was)}
+function aZurueck(x,s,was){Object.assign(x,s);if(x.zv&&x.p&&x.zv.p===x.p){einsSetz(x,x.zv.von,x.zv.bis,x.zv.tag);delete x.zv;x.zn=true}logA(x,'Rückgängig gemacht: '+was)}
 // Meldung mit „Rückgängig“ für die zuletzt gemerkte Aktion; danach bleibt sie unter „Rückgängig“ erreichbar
 function toastUndo(t){t+=azAnhang();const el=$('#toast'),h=HIST.find(x=>x.p===S.me);el.innerHTML=esc(t)+(h?' <button type="button" data-act="hundo" data-h="'+h.id+'" class="small" style="margin-left:10px">Rückgängig</button>':'');el.hidden=false;toastOben(el);clearTimeout(toast.h);
  // Nr. 57 (R6-BED-07): Meldung bleibt stehen, solange „Rückgängig“ den Fokus hat; wer mit der Tastatur arbeitet und dessen Fokus durch die Aktion verloren ging, landet auf „Rückgängig“
@@ -420,10 +420,13 @@ function tageZw(a,b){return Math.round((Date.parse(b)-Date.parse(a))/864e5)}
 function evTag(a){let t=a;while(t.parent!=null){const p=A.find(x=>x.id===t.parent);if(!p)break;t=p}const e=t.ev!=null?E[t.ev]:null;return e?e.d:t.zt?t.zt.d:''}
 function wartHtml(a){if(!open(a)||!ohneP(a))return '';const n=tageZw(a.seit||HEUTE,HEUTE),d=evTag(a),r=d&&d>=HEUTE&&(!a.frist||a.frist<=d)?tageZw(HEUTE,d):null;
  return ' · '+(n<=0?'seit heute offen':n===1?'seit gestern offen':'<strong>seit '+n+' Tagen offen</strong>')+(r==null?'':r===0?' · Termin ist heute':r===1?' · Termin ist morgen':' · noch '+r+' Tage bis zum Termin')}
+// Schicht in einer Liste: für welchen Abend und wann (Testlauf 02.01.2027)
+const einsTxt=a=>{const e=isEinsatz(a)&&aufgEv(a);return e&&!a.t.includes(e.t)&&!a.t.includes(e.d.slice(8)+'.'+e.d.slice(5,7)+'.')?esc(e.t):''},
+ einsWann=a=>isEinsatz(a)&&a.von?fd(a.datum)+', '+a.von+'–'+a.bis+' Uhr':'';
 function aItem(a,showB,knopf){const kids=A.filter(x=>x.parent===a.id);
  return '<li><div class="main"><button class="go" data-act="aufgabe" data-id="'+a.id+'">'+esc(a.t)+'</button>'+
  '<div class="muted" style="font-size:.8125rem">'+(showB?bChip(a.b)+' ':'')+wer(a)+
- (a.frist?' · bis '+fd(a.frist):'')+wartHtml(a)+(kids.length?' · '+kids.filter(open).length+' von '+kids.length+' Teilaufgaben offen':'')+(chipsFor(a)?' <span class="chipsin">'+chipsFor(a)+'</span>':'')+'</div></div>'+
+ (einsTxt(a)?' · '+einsTxt(a):'')+(einsWann(a)?' · '+einsWann(a):'')+(a.frist&&!(einsWann(a)&&a.frist===a.datum)?' · bis '+fd(a.frist):'')+wartHtml(a)+(kids.length?' · '+kids.filter(open).length+' von '+kids.length+' Teilaufgaben offen':'')+(chipsFor(a)?' <span class="chipsin">'+chipsFor(a)+'</span>':'')+'</div></div>'+
  (knopf?erlKnopf(a,true):'')+'</li>'}
 // Inventarnummer: immer sechs Stellen (Özkan, 23.12.2026). Verglichen wird nur die Zahl, damit alte Etiketten mit vier Stellen gültig bleiben
 const invNr=n=>'INV-'+String(n).padStart(6,'0');

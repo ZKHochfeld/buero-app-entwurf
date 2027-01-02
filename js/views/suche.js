@@ -15,7 +15,7 @@ function suchErgHtml(){const r=suchTreffer(S.q);if(!r)return '<p class="muted">M
   grp=(titel,l,f)=>'<h2 class="such-grp">'+titel+' ('+l.length+')</h2>'+(l.length?'<ul class="such-list">'+l.map(f).join('')+'</ul>':'<p class="muted">Nichts gefunden.</p>'),
   info=t=>' <span class="muted">'+t+'</span>';
  let h='<p class="muted" role="status">'+(n?n+' Treffer':'Keine Treffer')+'</p>';
- h+=grp('Aufgaben',r.auf,a=>'<li><button class="go" data-act="aufgabe" data-id="'+a.id+'">'+suchMark(a.t,q)+'</button>'+info(esc((bb(a.b)||{}).name||'')+(a.fs==='erledigt'?' · erledigt':a.fs==='abgesagt'?' · abgesagt':''))+'</li>');
+ h+=grp('Aufgaben',r.auf,a=>'<li><button class="go" data-act="aufgabe" data-id="'+a.id+'">'+suchMark(a.t,q)+'</button>'+info(esc((bb(a.b)||{}).name||'')+(einsTxt(a)?' · '+einsTxt(a):'')+(einsWann(a)?' · '+einsWann(a):'')+(a.fs==='erledigt'?' · erledigt':a.fs==='abgesagt'?' · abgesagt':''))+'</li>');
  if(r.team){
   h+=grp('Termine',r.ter,e=>'<li><button class="go" data-act="suchtermin" data-d="'+e.d+'" data-c="'+e.cal+'">'+suchMark(e.t,q)+'</button>'+info(fd(e.d)+(e.von?' · '+e.von+' Uhr':'')+(e.o?' · '+esc(e.o):''))+'</li>');
   h+=grp('Kontakte',r.kon,x=>'<li><button class="go" data-act="suchziel" data-v="externe" data-k="ex'+x.id+'">'+suchMark(x.n,q)+'</button>'+info(esc(x.f))+'</li>');

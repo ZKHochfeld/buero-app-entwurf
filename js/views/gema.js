@@ -3,14 +3,14 @@
 // ---- GEMA, KSK und Gage je Veranstaltung ----
 const VD={};const VA_E={};
 const SETL={nicht:'nicht nötig',offen:'offen',angefordert:'bei der Band angefordert',da:'liegt vor',eingereicht:'bei der GEMA eingereicht'};
-const GTYP={ohne:'ohne Gage',fest:'feste Gage',eintritt:'Band bekommt den Eintritt',anteil:'Anteil am Eintritt'};
+const GTYP={'':'– noch offen –',ohne:'ohne Gage',fest:'feste Gage',eintritt:'Band bekommt den Eintritt',anteil:'Anteil am Eintritt'};
 function vdInit(){E.filter(e=>e.cal==='va').forEach(e=>VA_E[vaId(e)]=e);
  const seed={'Kiezabend':{gema:true,setlist:'angefordert',preis:'5',ksk:true,gtyp:'eintritt',kuenstler:'Die Hochfelder'},
   'Lesung':{gema:false,setlist:'nicht',preis:'0',ksk:true,gtyp:'fest',gage:'150',kuenstler:'Autorin'},
   'Nachbarschaftsfest':{gema:true,setlist:'offen',preis:'0',ksk:false,gtyp:'ohne',kuenstler:''},
   'Konzert: Latin Night':{gema:true,setlist:'offen',preis:'13',ksk:true,gtyp:'anteil',gage:'900',kuenstler:'Banda Ejemplo'},
   'Soli-Café':{gema:false,setlist:'nicht',preis:'0',ksk:false,gtyp:'ohne',kuenstler:''}};
- VERANST.filter(v=>!/laufender/.test(v)).forEach(v=>{if(VD[v])return;const k=Object.keys(seed).find(s=>vaT(v).indexOf(s)===0);VD[v]=Object.assign({gema:false,setlist:'offen',gaeste:'',preis:'',ksk:false,gtyp:'ohne',gage:'',kuenstler:''},k?seed[k]:{})})}
+ VERANST.filter(v=>!/laufender/.test(v)).forEach(v=>{if(VD[v])return;const k=Object.keys(seed).find(s=>vaT(v).indexOf(s)===0);VD[v]=Object.assign({gema:false,setlist:'offen',gaeste:'',preis:'',ksk:false,gtyp:'',gage:'',kuenstler:''},k?seed[k]:{})})}
 function vaDatum(v){const e=VA_E[v]||E.find(x=>x.b==='ft'&&!x.weg&&vaId(x)===v);return e?e.d:''}
 // GEMA-Monatsliste: gewaehlter Monat (JJJJ-MM) und die Veranstaltungen genau dieses Monats, fuer Anzeige und CSV
 const gemaMon=()=>S.gm||HEUTE.slice(0,7),gemaMonName=m=>MONATE[+m.slice(5,7)-1]+' '+m.slice(0,4);

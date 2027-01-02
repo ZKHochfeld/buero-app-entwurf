@@ -5,7 +5,9 @@ const SGDV_LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAV0AAAB8CAYAAADKD
 // app und logo: Name und Bild im Menü und beim Anmelden, änderbar unter Einstellungen › Verein
 const VEREIN={app:'Büro-App',logo:'logo-hund.png',name:'Verein für die solidarische Gesellschaft der Vielen e.V. (SGDV)',haus:'ZK Hochfeld',anschrift:'Musfeldstraße 110, 47053 Duisburg',mail:'kontakt@sgdv.org',tel:'0000 0000000',konto:'GLS Bank, IBAN DE00 0000 0000 0000 0000 00, BIC GENODEM1GLS',vertreten:''};
 const DART={band:'Eigene Veranstaltung mit Band / Künstler*in',koop:'Externer Veranstalter (Kooperation)',miete:'Vermietung'};
-const DTYP={fest:'Festgage',garantie:'Garantie + Beteiligung',tuer:'Türdeal (Band bekommt Eintritt)',ohne:'Ohne Gage / Soli'};
+// Leer = noch nicht entschieden: zählt überall wie ohne Gage, fehlt aber im Vertrag (Testlauf 02.01.2027)
+const DTYP={'':'– bitte wählen –',fest:'Festgage',garantie:'Garantie + Beteiligung',tuer:'Türdeal (Band bekommt Eintritt)',ohne:'Ohne Gage / Soli'};
+const dOhne=d=>!d.dtyp||d.dtyp==='ohne';
 const VSTAT={keiner:'noch keiner',entwurf:'Entwurf',verschickt:'verschickt',unterschrieben:'unterschrieben'};
 const MART={fest:'Feste Miete',proz:'Prozente vom Eintritt',ohne:'Ohne Miete (kostenlos)'};
 const UNTERK={keine:'keine',hotel:'Hotel',penn:'Pennplatz / privat'};
@@ -27,7 +29,7 @@ const KPOS={Einnahme:['Eintritt Abendkasse','Eintritt Vorverkauf','Getränke','E
 const KAT_NICHT=(()=>{const g={'Honorare':['Gagen','Honorare','Sonstige Künstlerkosten'],'Personal / Lohn':['Lohnkosten (nur Summe)'],'Miete / Raumkosten':['Miete','Strom','Wasser','Nebenkosten','Veranstaltungstechnik'],'Bewirtung / Essen':['Wareneinsatz Getränke und Essen','Catering für Künstler*innen'],'Ehrenamtspauschale':['Ehrenamtspauschale'],'Sachkosten':['Deko','Verbrauchsmaterial'],'Anschaffungen':['Anschaffungen'],'Öffentlichkeitsarbeit':['Werbung: Gestaltung','Werbung: Druck','Werbung: Plakatierung','Werbung: Flyerverteilung','Werbung sonstige','Pressearbeit'],'Reise / Fahrt':['Reisekosten','Hotel / Unterkunft','Diesel','Fahrzeug: Reparatur','Fahrzeug: Tanken'],'Verwaltung / Sonstiges':['Post und Telefon','Büromaterial','GEMA','Künstlersozialabgabe','Genehmigungen und Gebühren','Versicherung','PayPal-Gebühren','Sonstige Kosten']},m={};for(const a in g)g[a].forEach(k=>m[k]=a);return m})();
 const fpNichtArt=(zweck,kat)=>{const f=FP[zweck],a=KAT_NICHT[kat];return f&&a&&((f.st||{}).nicht||[]).includes(a)?a:''};
 function dealNeu(e){return {art:e.cal==='rb'?'miete':'band',partner:'',firma:'',ansprech:'',str:'',ort:'',mail:'',vtyp:'',genre:'',einlass:'',ende:e.bis||'',preis:'',erm:'',vvk:false,vvkPreis:'',vvkKont:'',
- dtyp:'ohne',gemaK:'',gage:'',sockel:'',pBand:'',kosten:'',gtext:'',unterk:'keine',unterkBem:'',cat:'nein',catPreis:'',essen:'',reise:'',rkart:'pausch',vertr:'',ausl:false,eintr:'',dauer:'',sets:'',riderBis:'',besetz:'',fotos:'nein',ust:'',brutto:'brutto',zweg:'ueber',kinh:'',iban:'',rdat:'',vorsch:'',vsdat:'',ausfall:'',catWir:false,catWirPreis:'',
+ dtyp:'',gemaK:'',gage:'',sockel:'',pBand:'',kosten:'',gtext:'',unterk:'keine',unterkBem:'',cat:'nein',catPreis:'',essen:'',reise:'',rkart:'pausch',vertr:'',ausl:false,eintr:'',dauer:'',sets:'',riderBis:'',besetz:'',fotos:'nein',ust:'',brutto:'brutto',zweg:'ueber',kinh:'',iban:'',rdat:'',vorsch:'',vsdat:'',ausfall:'',catWir:false,catWirPreis:'',
  miete:'',pa:'',techniker:'',ordner:'',mcat:'',licht:'',msonst:'',mw:'',mStart:e.von||'',mEnde:e.bis||'',pVer:'',mart:'fest',vereinb:'',vstat:'keiner',vnr:'',vdat:'',ff:{},plan:{},erw:'',zl:{aufbau:'',soundcheck:'',abbau:''},zx:[],hin:{},abend:'',technik:''}}
 const isDealEv=e=>e.cal==='va'||(e.cal==='rb'&&e.miete);
 function canDeal(e){return darfIn('va')||darfIn('fi')||(e.cal==='rb'&&darfIn('vm'))}
@@ -67,7 +69,7 @@ function breakEven(d,preis){preis=+preis||0;if(d.art==='miete')return null;
  const einOhne=posFuer(d,'Einnahme').filter(p=>!/^Eintritt/.test(p)).reduce((s,p)=>s+planW(d,p),0),
   ausOhne=posFuer(d,'Ausgabe').filter(p=>p!=='Gagen'&&p!=='Künstlersozialabgabe').reduce((s,p)=>s+planW(d,p),0);
  const hand=p=>d.plan[p]!==undefined&&d.plan[p]!==''; // von Hand geplante Beträge gelten wie in der Tabelle
- for(let n=0;n<=3000;n++){const ein=n*preis,gage=d.dtyp==='ohne'||hand('Gagen')?planW(d,'Gagen'):bandAnteil(d,ein),ksa=hand('Künstlersozialabgabe')?planW(d,'Künstlersozialabgabe'):KSA.satz?gage*(+KSA.satz)/100:0;
+ for(let n=0;n<=3000;n++){const ein=n*preis,gage=dOhne(d)||hand('Gagen')?planW(d,'Gagen'):bandAnteil(d,ein),ksa=hand('Künstlersozialabgabe')?planW(d,'Künstlersozialabgabe'):KSA.satz?gage*(+KSA.satz)/100:0;
   if(einOhne+ein-ausOhne-gage-ksa>=0)return n;if(!preis)break}return -1}
 // Steht die echte Gage schon in Einnahmen und Ausgaben? (aus der Kassenabrechnung „Gage laut Deal“ oder ein übernommener Beleg mit Kategorie Gagen)
 function gageIstDa(v,ausser=[]){return (FIN[v]||[]).some(f=>!f.sto&&!f.stoZu&&!ausser.includes(f)&&!f.nb&&!(f.bel!=null&&belFremd(belVon(f.bel),v))&&!vsGeb(v).includes(f)&&(f.q==='Gage laut Deal'||f.bel!=null&&((typeof BEL!=='undefined'?BEL:[]).find(b=>b.id===f.bel)||{teile:[]}).teile.some(t=>t.va===v&&t.kat==='Gagen')))}
@@ -112,8 +114,8 @@ function rbFestHtml(e){const rb=rbVon(e);return rb&&['angefragt','optioniert'].i
 // f = geändertes Feld im Deal. Gage und Gage-Art kommen nur dann aus dem Deal, wenn sie dort geändert wurden. Sonst ginge verloren, was unter GEMA & KSK steht (01.01.2027)
 function syncVD(e,f){if(e.cal!=='va')return;const v=vaId(e),x=VD[v],d=dl(e);if(!x)return;
  // K3: Gage an eine Band = Häkchen „KSK“ einmal von selbst setzen. Wer es wegnimmt, bei dem bleibt es weg
- {const gg=d.art==='band'&&d.dtyp!=='ohne'&&!!d.partner;if(gg&&!x.kskAuto){x.kskAuto=true;x.ksk=true}else if(!gg&&x.kskAuto){x.kskAuto=false;x.ksk=false}}
- x.kuenstler=d.partner;x.preis=d.preis;if(!f||['dtyp','gage','sockel'].includes(f)){x.gtyp={fest:'fest',garantie:'anteil',tuer:'eintritt',ohne:'ohne'}[d.dtyp];if(d.dtyp==='fest')x.gage=d.gage;else if(d.dtyp==='garantie'&&!(FIN[v]||[]).some(f=>!f.sto&&f.q==='Gage laut Deal'))x.gage=d.sockel}
+ {const gg=d.art==='band'&&!dOhne(d)&&!!d.partner;if(gg&&!x.kskAuto){x.kskAuto=true;x.ksk=true}else if(!gg&&x.kskAuto){x.kskAuto=false;x.ksk=false}}
+ x.kuenstler=d.partner;x.preis=d.preis;if(!f||['dtyp','gage','sockel'].includes(f)){x.gtyp={fest:'fest',garantie:'anteil',tuer:'eintritt',ohne:'ohne'}[d.dtyp]||'';if(d.dtyp==='fest')x.gage=d.gage;else if(d.dtyp==='garantie'&&!(FIN[v]||[]).some(f=>!f.sto&&f.q==='Gage laut Deal'))x.gage=d.sockel}
  if(d.dtyp==='fest'||d.dtyp==='garantie')gagePlan(v,'Gage '+(x.kuenstler||'')+(d.dtyp==='garantie'?' (Garantie, Plan)':''),x.gage);
  // Neue Gage-Art ohne festen Betrag: alte Gage und ihre Planung weg, eine schon gebuchte Gage bleibt (01.01.2027)
  else if(f==='dtyp'){if(!gageIstDa(v))x.gage='';gagePlan(v,'','')}}
@@ -140,7 +142,7 @@ function vDeal(){const e=E[S.ev];if(!e)return vStart();
   (d.dtyp==='garantie'?'<p class="muted" style="font-size:.8125rem">Die Band bekommt den höheren Betrag: '+eur(+d.sockel||0)+' Garantie oder '+(+d.pBand||0)+' % vom Eintritt nach '+eur(+d.kosten||0)+' Kosten. Beispiel bei '+esc(d.erw||100)+' zahlenden Gästen: '+eur(bandAnteil(d,(+d.erw||100)*(+d.preis||0)))+'. Die Kasse rechnet das am Abend von selbst.</p>':'')+'</section>';
   h+='<section class="panel"><h3>Betreuung</h3><div class="row" style="align-items:flex-end">'+(bv?dInp(i,'abend','Ansprechperson am Abend','placeholder="Name und Telefon"','grow'):'')+dSel(i,'unterk','Übernachtung',UNTERK)+dInp(i,'unterkBem','Bemerkung','placeholder="z. B. Hotel Goethe, 3 DZ, 2 EZ"','grow')+dSel(i,'cat','Catering für die Band',CATB)+(d.cat==='pauschale'?dInp(i,'catPreis','Pauschale (€)',NUM):'')+(d.cat==='wir'?dInp(i,'essen','Essen und Getränke','placeholder="z. B. 5 Personen, 2 vegan, Wasser und Bier"','grow'):'')+dSel(i,'rkart','Reisekosten',RKART)+(d.rkart!=='inkl'?dInp(i,'reise',d.rkart==='beleg'?'höchstens (€)':'Pauschale (€)',NUM):'')+'</div></section>';
   if(bv){const zb=d.rdat?dPlus(d.rdat,14):'';
-   h+='<section class="panel"><h3>Zahlung und Steuer <span class="chip">für Finanzen</span></h3><div class="row" style="align-items:flex-end">'+dSel(i,'ust','Umsatzsteuer der Band',USTB)+(d.dtyp!=='ohne'?dSel(i,'brutto','Gage ist',BRUT):'')+dSel(i,'zweg','Zahlung',ZWEG)+'</div>'+
+   h+='<section class="panel"><h3>Zahlung und Steuer <span class="chip">für Finanzen</span></h3><div class="row" style="align-items:flex-end">'+dSel(i,'ust','Umsatzsteuer der Band',USTB)+(!dOhne(d)?dSel(i,'brutto','Gage ist',BRUT):'')+dSel(i,'zweg','Zahlung',ZWEG)+'</div>'+
    (d.zweg==='ueber'?'<div class="row" style="align-items:flex-end;margin-top:8px">'+dInp(i,'kinh','Kontoinhaber*in','','grow')+dInp(i,'iban','IBAN','placeholder="DE.."','grow')+dInp(i,'rdat','Rechnung eingegangen am','type="date"')+(zb?'<span class="chip warn">zahlen bis '+fd(zb)+'</span>':'')+'</div>':'')+
    '<div class="row" style="align-items:flex-end;margin-top:8px">'+dInp(i,'vorsch','Vorschuss (€)',NUM)+(+d.vorsch?dInp(i,'vsdat','Vorschuss gezahlt am','type="date"'):'')+dInp(i,'ausfall','Fällt der Abend aus (höhere Gewalt): Auslagen höchstens (€)',NUM)+'</div>'+
    (d.ausl?'<div class="box" style="margin-top:10px"><p><strong>Band aus dem Ausland:</strong> Der Verein muss unter Umständen einen Teil der Gage einbehalten und ans Finanzamt zahlen (Ausländersteuer, § 50a Einkommensteuergesetz). Finanzen klärt das vorher mit der Steuerberatung.</p></div>':'')+

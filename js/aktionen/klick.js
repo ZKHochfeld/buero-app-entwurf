@@ -161,7 +161,7 @@ else if(act==='bereich'){if(d.fp){if(FP[d.fp]&&FP[d.fp].ab){S.fpK='__ab';S.fpAbK
  else if(act==='bestaetigen'){const m=M.find(x=>x.b===d.b&&x.p===d.p&&x.status==='angefragt');if(m)m.status='aktiv';toast('Bestätigt. In echt bekommt die Person jetzt Zugang zu den geschützten Daten des Bereichs.');render()}
  else if(act==='exta'||act==='extja'){const t=act==='exta'?a:A.find(x=>x.id===+d.id),e=EX.find(x=>x.id===+d.x);if(t&&e)extAnfragen(t,e)}
  else if(act==='extz'){a.z=d.z;logA(a,(d.z==='zugesagt'?'Zusage':'Absage')+' von '+exN(a.ext)+' eingetragen');toast('Eingetragen.');render()}
- else if(act==='extweg'){logA(a,'Externe Person entfernt: '+exN(a.ext));a.ext=null;a.z='';render()}
+ else if(act==='extweg'){logA(a,'Externe Person entfernt: '+exN(a.ext));a.ext=null;a.z='';zeitFrei(a);render()}
  else if(act==='alleext'){S.extAlle=a.id;render()}
  else if(act==='vbmeld'){const v=VERANST[+d.va],pos=VB.filter(b=>b.va===v&&!b.gemeldet);pos.forEach(b=>b.gemeldet=true);
   const t=T({t:'Verbrauchsrechnung: '+vaT(v),b:'fi',frist:'2026-11-30',ks:/laufender/.test(v)?'Verein allgemein':'Eigenveranstaltung',rechnung:{va:v,pos:pos.map(b=>({inv:b.inv,n:b.n,m:b.m}))}});
@@ -443,7 +443,7 @@ else if(act==='hkproj'){const q=P.find(x=>x.id===d.p),k=fpListe()[+d.k];if(!q||!
   if(d.z==='zugesagt'&&(!t.p||t.p===S.me)&&(!konfliktOk(t)||(t.z!=='zugesagt'&&!azOk(S.me,t))))return; // R3-PERS-02: nicht zwei Einsätze gleichzeitig
   // Absagen: bei schon zugesagtem Einsatz erst nachfragen, danach 10 Sekunden „Rückgängig“ (Probelauf Ehrenamt mit Handy, 05.12.2026)
   if(d.z==='abgesagt'){const q='Einsatz „'+t.t+'“ am '+fd(t.datum)+' wirklich absagen? Die zuständige Person sieht das.';if(t.z==='zugesagt'){if(!frag(q))return;JA.delete(q)}
-   const st=aStand(t);t.abg={von:t.p||S.me,abs:1};if(t.anf)t.nein={n:pn(S.me),von:t.anf.von,am:now()};t.p='';t.z='';logA(t,'Einsatz abgesagt, Platz wieder frei');merke('Abgesagt: „'+t.t+'“',()=>aZurueck(t,st,'Absage zurückgenommen'),aZust(t));toastUndo('Abgesagt. Der Platz ist wieder frei, die zuständige Person sieht das.');render();return}
+   const st=aStand(t);t.abg={von:t.p||S.me,abs:1};if(t.anf)t.nein={n:pn(S.me),von:t.anf.von,am:now()};t.p='';t.z='';logA(t,'Einsatz abgesagt, Platz wieder frei');zeitFrei(t,S.me);merke('Abgesagt: „'+t.t+'“',()=>aZurueck(t,st,'Absage zurückgenommen'),aZust(t));toastUndo('Abgesagt. Der Platz ist wieder frei, die zuständige Person sieht das.');render();return}
   const vorher=t.abg&&t.abg.abs&&!t.p?'abgesagt':t.z;if(!t.p){t.p=S.me;t.abg=null}t.z=d.z;logA(t,vorher==='abgesagt'?'Doch zugesagt (nach Absage)':'Zugesagt');toast('Zugesagt. Danke!');render()}
  else if(act==='anfragen'){const k=einsatzKonflikt(d.p,a,true);if(k){toast(pn(d.p)+' hat zu der Zeit schon einen Einsatz: „'+k.t+'“, '+k.von+'–'+k.bis+'.');return}const mk=mitKonflikt(d.p,a);if(mk&&!frag(pn(d.p)+' hilft zu der Zeit schon mit bei '+eTxt(mk)+'. Trotzdem anfragen?'))return;const st=aStand(a),er=ersatzOk(a,pn(d.p));if(!er)return;
   a.ext=null;a.abg=null;a.p=d.p;a.z='angefragt';if(er.p)uebNeu(a,{von:er.p,an:d.p,anN:pn(d.p),durch:S.me,anfrage:true});logA(a,pn(d.p)+' angefragt'+(er.vor?' (statt '+er.vor+', hatte zugesagt)':''));

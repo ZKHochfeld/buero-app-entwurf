@@ -1,5 +1,6 @@
 // BEISPIELDATEN (erfunden, keine echten Personen): deals. Für echte Daten wird diese Datei nicht geladen
 function dealSeed(){if(ANSCHLUSS)return;/* echte Daten: keine Beispiel-Deals */const by=t=>E.find(e=>e.t.indexOf(t)===0);
+ ['Nachbarschaftsfest','Soli-Café'].forEach(t=>{const e=by(t);if(e)dl(e).dtyp='ohne'});
  Object.assign(dl(by('Kiezabend')),{partner:'Die Hochfelder',vtyp:'Konzert',genre:'Folk',einlass:'17:30',preis:'5',dtyp:'tuer',pBand:'100',zweg:'bar',gtext:'Eintritt gegen Quittung',cat:'wir',vstat:'entwurf',vnr:'00129',vdat:'2026-11-10',ff:{Zuschauererwartung:'80'}});
  Object.assign(dl(by('Lesung')),{partner:'Autorin',vtyp:'Lesung',einlass:'17:30',preis:'0',dtyp:'fest',gage:'150',gtext:'gegen Rechnung',reise:'40',cat:'wir',erw:'40',zl:{aufbau:'17:00',soundcheck:'',abbau:'21:00'}});
  Object.assign(dl(by('Konzert: Latin Night')),{partner:'Banda Ejemplo',firma:'Banda Ejemplo GbR',ansprech:'Ana Beispiel',str:'Musterstraße 1',ort:'47000 Musterstadt',mail:'booking@beispiel.invalid',

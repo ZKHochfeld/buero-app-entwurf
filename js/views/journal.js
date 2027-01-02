@@ -37,7 +37,7 @@ function jFinInhalt(a){const e=a.ev!=null?E[a.ev]:null,v=e&&e.cal==='va'?vaId(e)
  let h='<h1>Finanz-Journal: '+esc(a.t)+'</h1><p class="muted" style="margin:0 0 10px">Stand '+esc(now())+' · erstellt von '+esc(pn(S.me))+' · nur für Finanzen. Nachweis-Mappe für Steuerberatung und Finanzamt, keine Buchhaltung.</p>'+
   (e?'<p style="margin:6px 0"><strong>Termin:</strong> '+fd(e.d)+e.d.slice(0,4)+(e.von?', '+zeitE(e):'')+(e.o?' · '+esc(e.o):'')+'</p>':'');
  const d=e&&DEAL[e.i];
- if(d&&d.vstat&&d.vstat!=='keiner'){const F=vtFass(e,d),L=F[F.length-1];h+='<h2>Vertrag</h2>'+tab(['Vertrag','Partner','Gage-Art','Gage','Stand'],['<tr>'+td(d.vnr?'Nr. '+esc(d.vnr):'–')+td(esc(d.partner||'–'))+td(esc(DTYP[d.dtyp]||'–'))+td(d.gage?eur(+d.gage):'–')+td(esc(VSTAT[d.vstat]||'')+(L?', Fassung '+L.nr+' vom '+fd(L.am)+String(L.am).slice(0,4):'')+(vtAendChip(e,d)?' · <strong>geändert seit Unterschrift</strong>':''))+'</tr>'])}
+ if(d&&d.vstat&&d.vstat!=='keiner'){const F=vtFass(e,d),L=F[F.length-1];h+='<h2>Vertrag</h2>'+tab(['Vertrag','Partner','Gage-Art','Gage','Stand'],['<tr>'+td(d.vnr?'Nr. '+esc(d.vnr):'–')+td(esc(d.partner||'–'))+td(esc(d.dtyp?DTYP[d.dtyp]:'–'))+td(d.gage?eur(+d.gage):'–')+td(esc(VSTAT[d.vstat]||'')+(L?', Fassung '+L.nr+' vom '+fd(L.am)+String(L.am).slice(0,4):'')+(vtAendChip(e,d)?' · <strong>geändert seit Unterschrift</strong>':''))+'</tr>'])}
  const f=v&&FIN[v]||[];
  if(f.length){const sm=k=>f.filter(x=>x.art===k&&!finPlan(x)).reduce((s2,x)=>s2+(+x.b||0),0),si=sm('Einnahme'),sa=sm('Ausgabe');
   h+='<h2>Einnahmen und Ausgaben</h2>'+tab(['Art','Posten','Betrag','MwSt','Kategorie','Nachweis'],f.map(x=>'<tr>'+td(esc(x.art)+(finPlan(x)?' (geplant)':''))+td(esc(x.p))+td(eur(+x.b||0))+td(esc(x.mw||''))+td(esc(x.kat||''))+td(esc(x.q||''))+'</tr>'))+
