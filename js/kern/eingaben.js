@@ -31,10 +31,10 @@ function elFinde(m){const p=[...document.querySelectorAll('#app '+m.tag.toLowerC
  return p.find(x=>m.txt===null||x.textContent.trim()===m.txt)||p[0]}
 // Wer ein Feld ändert und dann Tab drückt oder woanders hinklickt, löst zuerst „change“ aus. Baut das die Seite neu, liefe der Sprung oder Klick ins Leere.
 // Dateien (Sicherheitsprüfung 25.12.2026): nur Fotos und PDF. SVG und HTML können Programmcode enthalten und werden abgelehnt, bevor eine Ansicht sie bekommt.
-// Felder ohne Vorgabe (Anhang einer Nachricht) nehmen auch anderes, z. B. Word, aber nie SVG, HTML oder XML. Nennt ein Feld .xlsx (Setlist), gehen dort auch Tabellen.
+// Felder ohne Vorgabe (Anhang einer Nachricht) nehmen auch anderes, z. B. Word, aber nie SVG, HTML oder XML. Nennt ein Feld .xlsx (Setlist), gehen dort auch Tabellen, nennt es Filme („Problem melden“), auch Filme und Tonaufnahmen.
 const dateiFoto=fl=>/^(image\/(jpeg|png|webp|gif|heic|heif|avif|bmp)|application\/pdf)$/i.test(fl.type),dateiCode=fl=>/svg|html|xml$/i.test(fl.type)||/\.(svgz?|x?html?|xml|js|mjs)$/i.test(fl.name);
 function dateiOk(fl,frei){if(!dateiCode(fl)&&(frei||dateiFoto(fl)))return true;toast('Diese Datei geht hier nicht. Bitte ein Foto (JPG, PNG) oder ein PDF wählen.');return false}
-window.addEventListener('change',e=>{const el=e.target;if(!el||el.type!=='file'||!el.files||[...el.files].every(f=>dateiOk(f,!el.accept||/\.xlsx/.test(el.accept)&&/\.(xlsx?|ods|csv)$/i.test(f.name))))return;el.value='';e.stopImmediatePropagation()},true);
+window.addEventListener('change',e=>{const el=e.target;if(!el||el.type!=='file'||!el.files||[...el.files].every(f=>dateiOk(f,!el.accept||/\.xlsx/.test(el.accept)&&/\.(xlsx?|ods|csv)$/i.test(f.name)||/video/.test(el.accept)&&(/^(video|audio)\//i.test(f.type)||/\.(mov|mp4|webm|m4a|mp3|wav|ogg)$/i.test(f.name)))))return;el.value='';e.stopImmediatePropagation()},true);
 // Uhrzeit und Datum Ziffer für Ziffer (Befunde 04, 39, 89; 31.12.2026): Der Browser meldet „change“ schon nach der ersten Ziffer. Baut die App dann die Seite neu,
 // beginnt die zweite Ziffer von vorn (aus 17:35 wird 05:03, aus 2026 das Jahr 0002). Beim Tippen darum warten, bis das Feld verlassen oder Enter gedrückt wird.
 // Auswahl im Kalender oder Uhrzeit-Fenster gilt weiter sofort.

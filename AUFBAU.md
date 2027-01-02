@@ -111,7 +111,7 @@ Eine Seite nur für Admins: Verein, Bereiche, Module, Zugänge, Regeln, Aufbewah
 - **Foodtruck-Kalkulation**: Gebucht wird der volle Betrag vom Beleg, das Ist rechnet mit dem MwSt-Satz der Zeile auf netto um.
 
 ## Module (23.12.2026)
-Admins schalten unter Einstellungen › Module Teile der App für alle an und aus. Bisher: Foodtruck, Inventar und Verleih, Kinder und Jugend, Vermietung, Öffentlichkeitsarbeit, Mitglieder, Förderprojekte. Code: `js/kern/module.js`.
+Admins schalten unter Einstellungen › Module Teile der App für alle an und aus. Bisher: Foodtruck, Inventar und Verleih, Kinder und Jugend, Vermietung, Öffentlichkeitsarbeit, Mitglieder, Förderprojekte, Problem melden. Code: `js/kern/module.js`.
 - **Aus heißt beiseitegelegt, nicht gelöscht:** Aufgaben, Einkaufsposten, Daueraufgaben, Bereich und Mitgliedschaften wandern nach `MODBEI` (`modRaeumen`, läuft bei jedem `render()`). Beim Einschalten legt `modHolen` alles an die alte Stelle zurück.
 - **Termine (`E`) bleiben stehen,** weil sie über ihre Position angesprochen werden. Anfragen und private Einsätze (`cal:'te'`) werden nur ausgeblendet (`e.weg` und `e.modAus`). Echte Veranstaltungen und Raumbelegungen bleiben im Kalender.
 - **Immer sichtbar** (`modBleibt`): gestempelte und gearbeitete Zeiten, Kasse, Rechnungen. Gebuchte Beträge in `FIN` werden nie angefasst.
@@ -125,5 +125,6 @@ Admins schalten unter Einstellungen › Module Teile der App für alle an und au
 - **Mitglieder** (`mi`): Bereich, Mitgliederlisten und Beitragsliste verschwinden, `MG` bleibt unverändert. Gebuchte Beiträge in `FIN`, Satzung und Beitragsordnung bleiben.
 - **Förderprojekte** (`fm`, Özkan 23.12.2026): `fpDarf` und `fpAnlDarf` sind dann falsch, `FP` bleibt stehen, weil Finanzen Belege weiter auf den Topf bucht. Offene Honorarrechnungen und Fristen gehen als Liste an Finanzen (`modFmBericht`, Empfänger `an2`). Honorarkräfte behalten Zugang, Verträge, Rechnungen und Aufgaben in anderen Bereichen.
 - **Rundnachricht:** Beim Ausschalten geht eine Nachricht an alle (`modRund`). Hat ein Modul `bericht`, steht in der Rückfrage, was noch offen ist (`kurz`). Nur ein gefülltes `lang` geht an Haus und Technik. Beim Inventar bekommt Haus und Technik die ausführliche Liste mit Kontakten (`modInvBericht`, `modInvMelden`). Namen von Leihenden nie in die Rundnachricht.
+- **Problem melden** (`prob`, 02.01.2027): am Anfang aus. Knopf auf jeder Seite (`probKnopf`), Fenster (`probFenster`) und Liste für Admins (`vProbleme`), alles in `js/views/probleme.js` und `css/probleme.css`. `leise:true` heißt: schaltet ohne Rückfrage und ohne Rundnachricht. Person, Seite, Uhrzeit und Bildschirmgröße trägt die App ein, einzelne Vorgänge ohne ihren Titel (`PROB_ALLG`). Meldungen stehen in `PROB` und sind nach dem Neuladen weg. Für die echte App fehlen Speichern, Dateiablage und das Leserecht nur für Admins.
 - **Neues Modul:** Eintrag in `MODULE` (id = Bereich, Name, Seiten), dann die Stellen suchen, die nicht über den Bereich laufen (Menü, Hilfe, Bausteine, Querverweise).
 - Nicht verwechseln mit „Bereiche verwalten“ › Archivieren (`b.archiviert`). Im Entwurf setzt Neuladen die Schalter zurück.

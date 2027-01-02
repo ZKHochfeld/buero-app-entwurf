@@ -1,0 +1,15 @@
+/* Modul „Problem melden“: Knopf, Fenster, Liste. Gehört zu js/views/probleme.js */
+.prob-k{position:fixed;right:16px;bottom:16px;z-index:14;display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:50%;background:var(--surface);color:var(--fg);border:1px solid var(--line);box-shadow:0 4px 16px rgba(40,20,10,.22)}
+.prob-k svg{width:22px;height:22px}
+@media (max-width:960px){.prob-k{right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px))}}
+.prob-d{width:min(480px,calc(100vw - 24px));max-height:92vh;overflow:auto;box-sizing:border-box;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--fg)}
+.prob-d::backdrop{background:rgba(20,7,0,.5)}
+.prob-d h2{margin:0 0 4px}.prob-d p{margin:0}.prob-d label{display:block;margin:14px 0 6px;font-weight:700}.prob-d label .muted{font-weight:400}
+.prob-d textarea,.prob-d input[type="file"]{width:100%;box-sizing:border-box}.prob-d details{margin-top:14px}.prob-d details textarea{margin-top:8px}
+.prob-d .row{gap:8px;margin-top:14px}.prob-d .prob-w{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:.875rem}.prob-d .prob-e{margin-top:8px}
+.prob-d .prob-fehlt{color:var(--crit);font-weight:600}.prob-d .prob-fehlt:not(:empty){margin-top:6px}
+.prob-z{gap:8px;margin:10px 0 0}.prob-o{gap:10px;align-items:flex-start;flex-wrap:nowrap}.prob-o h2{flex:1;min-width:0;margin:0;font-size:1.0625rem;overflow-wrap:anywhere}.prob-o .muted{font-weight:400}.prob-o .chip{flex:none}
+.prob-x{margin-top:14px}.prob-b{display:grid;gap:4px;max-width:260px}.prob-b img,.prob-b video,.prob-b audio{max-width:100%;max-height:220px;border-radius:8px}.prob-b a{overflow-wrap:anywhere}
+.prob-s{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;margin-top:10px}.prob-s select,.prob-s textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px}
+@media (max-width:640px){.prob-s{grid-template-columns:1fr}}
+@media print{.prob-k{display:none}}
