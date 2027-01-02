@@ -20,11 +20,15 @@ const SP_FOTO={};
 function spFoto(src){if(!SP_FOTO[src]){const im=new Image();im.onload=()=>spDraw();im.src=src;SP_FOTO[src]=im}return SP_FOTO[src]}
 // Öffentliche Zeitangabe mit Einlass, wenn er im Deal steht
 const zeitOeff=e=>zeitE(e)+' Uhr'+((DEAL[e.i]||{}).einlass?', Einlass '+DEAL[e.i].einlass:'');
-function pmSync(){E.forEach(e=>{if(e.cal!=='va'||e.weg)return;const v=vaId(e);let p=PM.find(x=>x.va===v);if(p&&!p.auto||!p&&!evKommt(e))return;if(!p)PM.push(p={va:v,auto:true,status:''});
-  const w=webWb(e);Object.assign(p,{titel:e.t,datum:TAGE[(new Date(e.d+'T12:00:00').getDay()+6)%7]+' '+fdJ(e.d),zeit:e.von?zeitOeff(e):'',ort:e.o?VEREIN.haus+', '+e.o:'',hinweis:w.ein||'',text:w.txt||'',bildnw:w.foto?w.bn||'':'',foto:w.foto||'',rechte:!!w.foto&&w.recht,img:3,quelle:'aus dem Kalender'})})}
+const pmTermin=e=>({datum:TAGE[(new Date(e.d+'T12:00:00').getDay()+6)%7]+' '+fdJ(e.d),zeit:e.von?zeitOeff(e):''}),pmAbg=x=>!!VA_NR[x.va]&&VA_NR[x.va].st==='abgesagt';
+const pmZeile=p=>[p.datum,p.zeit].filter(Boolean).join(' · '),spVon=p=>({titel:p.titel,zeile:pmZeile(p),ort:p.ort,hinweis:p.hinweis});
+// Ein offenes Sharepic folgt dem Termin. Selbst Geändertes bleibt stehen, dann kommt ein Hinweis (02.01.2027)
+function spAbgleich(sp,p){const neu=spVon(p),alt=sp.vor;if(!alt)return;Object.keys(neu).forEach(k=>{if(neu[k]===alt[k])return;if(sp[k]===alt[k])sp[k]=neu[k];if(k==='zeile'){if(alt.zeile)sp.text=sp.text.split(alt.zeile).join(neu.zeile);if(sp.text||sp.zeile!==neu.zeile)sp.neu=true;if(sp.ok){sp.ok=null;if(p.status==='Text freigegeben')p.status=''}}});sp.vor=neu}
+function pmSync(){E.forEach(e=>{if(e.cal!=='va'||e.weg)return;const v=vaId(e);let p=PM.find(x=>x.va===v);if(p&&!p.auto)Object.assign(p,pmTermin(e));if(p&&!p.auto||!p&&!evKommt(e))return;if(!p)PM.push(p={va:v,auto:true,status:''});
+  const w=webWb(e);Object.assign(p,{titel:e.t,...pmTermin(e),ort:e.o?VEREIN.haus+', '+e.o:'',hinweis:w.ein||'',text:w.txt||'',bildnw:w.foto?w.bn||'':'',foto:w.foto||'',rechte:!!w.foto&&w.recht,img:3,quelle:'aus dem Kalender'})})}
 const pmTag=x=>VA_NR[x.va]?VA_NR[x.va].d:'';
 const pmFuer=e=>{if(!e||e.cal!=='va')return -1;pmSync();const v=vaId(e);return PM.findIndex(x=>x.va===v)};
-function spInit(i){const p=PM[i];S.sp={i,fmt:S.sp?S.sp.fmt:'post',stil:S.sp?S.sp.stil:'rot',logo:S.sp?S.sp.logo:'rot',titel:p.titel,zeile:[p.datum,p.zeit].filter(Boolean).join(' · '),ort:p.ort,hinweis:p.hinweis,upl:null,text:'',var:0,ki:false,ok:null}}
+function spInit(i){const p=PM[i];S.sp={i,fmt:S.sp?S.sp.fmt:'post',stil:S.sp?S.sp.stil:'rot',logo:S.sp?S.sp.logo:'rot',...spVon(p),vor:spVon(p),neu:false,upl:null,text:'',var:0,ki:false,ok:null}}
 function spWrap(g,t,maxW){const w=t.split(' '),l=[];let cur='';w.forEach(x=>{const tt=cur?cur+' '+x:x;if(g.measureText(tt).width>maxW&&cur){l.push(cur);cur=x}else cur=tt});if(cur)l.push(cur);return l}
 function spCover(g,img,x,y,w,h){const iw=img.width,ih=img.height,s=Math.max(w/iw,h/ih),sw=w/s,sh=h/s;g.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h)}
 function spDraw(){const cv=document.getElementById('spc');if(!cv||!S.sp)return;const sp=S.sp,F=SPF[sp.fmt],st=SPS[sp.stil],p=PM[sp.i];cv.setAttribute('aria-label','Vorschau des Sharepics: '+sp.titel+', '+sp.zeile);cv.width=F.w;cv.height=F.h;const g=cv.getContext('2d');
@@ -55,12 +59,14 @@ function spTexte(p,v){const kurz=p.text?p.text.split('. ')[0].replace(/\.$/,'')+
 const spDarf=a=>!modAus('oe')&&(wz()||!!a&&/Sharepic/.test(a.t)&&a.p===S.me);
 // Reiter „Sharepics“ im Bereich Veranstaltungen, nur für die WZ-Liste (kein eigener Menüpunkt mehr)
 // e = Veranstaltung der Aufgabe: Sie steht oben und ist beim Öffnen schon ausgewählt. Ohne e (Reiter „Sharepics“) bleibt die letzte Auswahl
-function presseHtml(e){pmSync();const eig=pmFuer(e);if(eig>=0&&S.spA!==S.a){if(!S.sp||S.sp.i!==eig)spInit(eig)}S.spA=eig>=0?S.a:null;if(!S.sp)spInit(0);const sp=S.sp,p=PM[sp.i],ohne=p.auto&&!p.foto,
-  L=PM.map((x,i)=>({x,i})).filter(o=>o.i===sp.i||!(VA_NR[o.x.va]&&VA_NR[o.x.va].weg)).sort((a,b)=>(b.i===eig)-(a.i===eig)||pmTag(a.x).localeCompare(pmTag(b.x)));
+function presseHtml(e){pmSync();const eig=pmFuer(e);if(eig>=0&&S.spA!==S.a){if(!S.sp||S.sp.i!==eig)spInit(eig)}S.spA=eig>=0?S.a:null;if(!S.sp)spInit(Math.max(0,PM.findIndex(x=>!pmAbg(x))));const sp=S.sp,p=PM[sp.i],ohne=p.auto&&!p.foto,abg=pmAbg(p);spAbgleich(sp,p);const
+  L=PM.map((x,i)=>({x,i})).filter(o=>o.i===sp.i||!(VA_NR[o.x.va]&&(VA_NR[o.x.va].weg||pmAbg(o.x)))).sort((a,b)=>(b.i===eig)-(a.i===eig)||pmTag(a.x).localeCompare(pmTag(b.x)));
  let h='<p class="sub">Pressematerial und Sharepics: Bilder und Texte zu den Veranstaltungen. Die Künstler*innen schicken sie per Mail, ihr ladet sie beim Termin unter „Für die Webseite“ hoch. Daraus entstehen Sharepics. Die KI schlägt einen Text vor, ein Mensch entscheidet.</p>';
  h+='<h2>Pressematerial</h2><section class="panel"><ul class="list">'+L.map(({x,i})=>'<li class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0;flex:1"><strong>'+esc(x.titel)+'</strong> <span class="muted">· '+esc(x.datum)+'</span><br><span class="muted" style="font-size:.8125rem">'+esc([x.quelle,x.bildnw].filter(Boolean).join(' · '))+'</span><br>'+
-  (x.auto&&!x.foto?'<span class="chip">Noch kein Foto</span>':x.rechte?'<span class="chip ok">Bildrechte bestätigt</span>':'<span class="chip crit">Bildrechte nicht bestätigt</span>')+(x.status?' <span class="chip ok">'+esc(x.status)+'</span>':'')+'</div><button class="small'+(i===sp.i?' primary':'')+'" data-act="spwahl" data-i="'+i+'">'+(i===sp.i?'Ausgewählt':'Sharepic machen')+'</button></li>').join('')+'</ul></section>';
+  (pmAbg(x)?'<span class="chip crit">abgesagt</span> ':'')+(x.auto&&!x.foto?'<span class="chip">Noch kein Foto</span>':x.rechte?'<span class="chip ok">Bildrechte bestätigt</span>':'<span class="chip crit">Bildrechte nicht bestätigt</span>')+(x.status?' <span class="chip ok">'+esc(x.status)+'</span>':'')+'</div><button class="small'+(i===sp.i?' primary':'')+'" data-act="spwahl" data-i="'+i+'">'+(i===sp.i?'Ausgewählt':'Sharepic machen')+'</button></li>').join('')+'</ul></section>';
  h+='<h2>Sharepic: '+esc(p.titel)+'</h2>';
+ if(abg)h+='<div class="box crit"><p><strong>Abgesagt.</strong> Diese Veranstaltung findet nicht statt. Bitte nicht mehr dafür werben.</p></div>';
+ if(sp.neu)h+='<div class="box crit"><p><strong>Der Termin hat sich geändert:</strong> jetzt '+esc(pmZeile(p))+'. Bitte Bild und Text prüfen.</p></div>';
  if(ohne)h+='<div class="box"><p><strong>Noch kein Foto.</strong> Lade unten ein eigenes Bild hoch oder beim Termin unter „Für die Webseite“ ein Foto mit geklärten Bildrechten.</p></div>';
  else if(!p.rechte)h+='<div class="box crit"><p><strong>Bildrechte fehlen.</strong> Dieses Bild bitte erst nutzen, wenn die Band oder die Fotografin bestätigt hat, dass wir es verwenden dürfen. Bis dahin ein eigenes Bild hochladen.</p></div>';
  h+='<div class="grid-sp"><section class="panel"><form data-form="sp">'+

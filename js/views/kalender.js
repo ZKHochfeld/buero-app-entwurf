@@ -46,7 +46,7 @@ function evFilter(e){const f=S.cf||{};return S.cals[e.cal]&&!(e.cal==='ur'&&e.we
 const EVFEHLT=[['einsatz','Einsätze noch frei'],['web','Noch nicht auf der Webseite'],['gema','GEMA-Setlist noch offen'],['vertrag','Vertrag noch nicht unterschrieben']];
 function evFehlt(e,k){if(e.cal==='th')return false;
  if(k==='einsatz'){const vo=vorgangEv(e);return !!vo&&evKommt(e)&&A.some(x=>x.parent===vo.id&&isEinsatz(x)&&ohneP(x)&&x.fs!=='abgesagt')}
- if(k==='web')return e.cal==='va'&&evKommt(e)&&!e.web;
+ if(k==='web')return e.cal==='va'&&evKommt(e)&&!e.web&&!webAbg(e);
  if(k==='gema'){const g=e.cal==='va'&&VD[vaId(e)];return !!g&&!!g.gema&&g.setlist!=='eingereicht'}
  if(k==='vertrag'){if(!canDeal(e)||!(e.cal==='va'||e.cal==='rb')||!evKommt(e))return false;const d=DEAL[e.i];return !d||d.vstat!=='unterschrieben'}
  return true}

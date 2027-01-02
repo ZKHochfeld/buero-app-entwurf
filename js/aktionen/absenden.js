@@ -1,9 +1,10 @@
 // Was beim Absenden von Formularen passiert
 document.addEventListener('submit',e=>{e.preventDefault();fragForm=e.target;setTimeout(()=>{fragForm=null});const f=e.target,d=f.dataset,a=S.a&&A.find(x=>x.id===S.a),val=id=>(document.getElementById(id)||{}).value;
- if(d.form==='webed'){const ev=E[+d.i],w=webWb(ev),k='wb-'+ev.i,frei=!!(e.submitter&&e.submitter.dataset.frei);
+ if(d.form==='webed'){const ev=E[+d.i],w=webWb(ev),k='wb-'+ev.i,frei=!!(e.submitter&&e.submitter.dataset.frei),vor=Object.assign({},w);
+  if(webAbg(ev)&&!ev.web){toast('„'+ev.t+'“ ist abgesagt und kommt nicht mehr auf die Webseite.');render();return}
   w.bn=(val(k+'-bn')||'').trim();w.recht=!!(document.getElementById(k+'-recht')||{}).checked;w.txt=(val(k+'-txt')||'').trim();w.kat=(val(k+'-kat')||'').trim();w.ein=(val(k+'-ein')||'').trim();w.bf=(val(k+'-bf')||'').trim();
+  if(frei||ev.web){const f=webFehlt(ev);if(f.length&&ev.web){ev.wb=vor;toast('Nicht gespeichert: Es fehlt '+f.join(', ')+'. Auf der Webseite bleibt die bisherige Fassung.');return}if(f.length){toast('Noch nicht auf die Webseite: Es fehlt '+f.join(', ')+'. Oben steht, was noch fehlt.');render();return}}
   if(w.kat&&!WKAT.includes(w.kat))WKAT.push(w.kat);if(w.bf&&ev.o)BF_ORT[ev.o]=w.bf;
-  if(frei||ev.web){const f=webFehlt(ev);if(f.length){toast('Noch nicht auf die Webseite: Es fehlt '+f.join(', ')+'. Oben steht, was noch fehlt.');render();return}}
   if(frei){ev.web=true;S.webEd=null;toast('Freigegeben: „'+ev.t+'“ steht jetzt im Veranstaltungskalender der Webseite'+(w.foto?'':' (noch ohne Foto)')+'.')}
   else toast(ev.web?'Gespeichert. Die Webseite zeigt jetzt die neue Fassung.':'Gespeichert. Noch nicht auf der Webseite.');
   render();return}

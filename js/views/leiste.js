@@ -15,7 +15,7 @@ function leisteTeile(e){const r=[],par=lsVg(e),va=e.cal==='va',v=va?vaId(e):null
   r.push({k:'deal',t:'Deal',s:!d?'fehlt noch':ae?'geändert seit Unterschrift':d.vstat==='unterschrieben'?'unterschrieben':d.vstat==='keiner'?'kein Vertrag':VSTAT[d.vstat],c:!d||ae?'w':d.vstat==='unterschrieben'?'g':''})}
  if(va&&!ft&&VERANST.includes(v)&&kDarf(v)){const k=KASSE[v];r.push({k:'kasse',t:'Kasse',s:k&&k.fertig?'abgerechnet':KKEINE[v]?'keine Kasse':e.d>HEUTE?'nach dem Abend':'noch offen',c:k&&k.fertig?'g':!KKEINE[v]&&e.d<=HEUTE?'w':''})}
  if(va&&VD[v]&&VERANST.includes(v)&&(darfIn('va')||darfIn('fi'))){const x=VD[v];r.push({k:'gema',t:'GEMA',s:!x.gema||vaAbg(v)?'nicht nötig':x.setlist==='eingereicht'?'eingereicht':x.setlist==='da'?'Setlist liegt vor':x.setlist==='angefordert'?'Setlist angefordert':'Setlist offen',c:!x.gema||vaAbg(v)?'':x.setlist==='eingereicht'?'g':'w'})}
- if(va&&par&&canSee(par.b)||va&&canWeb())r.push({k:'web',t:'Webseite',s:e.web?(webFehlt(e).length?'unvollständig':'online'):'noch nicht drauf',c:e.web&&!webFehlt(e).length?'g':'w'});
+ if((va&&par&&canSee(par.b)||va&&canWeb())&&(e.web||!webAbg(e)))r.push({k:'web',t:'Webseite',s:e.web&&webAbg(e)?'abgesagt':e.web?(webFehlt(e).length?'unvollständig':'online'):'noch nicht drauf',c:e.web&&!webFehlt(e).length?'g':'w'});
  return r}
 function leisteHtml(e,aktiv){const L=leisteTeile(e),fs=lsFt(e);
  const kf=e.von?konflikte().filter(p=>p.some(x=>x.o===e.o&&ueberlapp(x,e))):[];

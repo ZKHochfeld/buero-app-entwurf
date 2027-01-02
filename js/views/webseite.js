@@ -20,11 +20,13 @@ function webCheck(e){const w=webWb(e),f=webFehlt(e),ok=t=>'<li>✓ '+t+'</li>',n
   '</ul></div>'}
 // Webseite: Veranstaltungen und Finanzen (Finanzen sieht alles, Entscheidung Oezkan 07.12.2026)
 const canWeb=()=>!!S.me&&(canFg('va')||canFg('fi'));
-function webChip(e){const kann=canWeb()&&(e.web||evKommt(e)),offen=S.webEd===e.i;
+// Abgesagt: bleibt auf der Webseite und steht dort als abgesagt, neu freigeben geht nicht (02.01.2027)
+const webAbg=e=>e.st==='abgesagt';
+function webChip(e){if(webAbg(e)&&!e.web)return '';const kann=canWeb()&&(e.web||evKommt(e)),offen=S.webEd===e.i;
  const fe=e.web?webFehlt(e):[];
- return (e.web?(fe.length?'<span class="chip warn">auf der Webseite, aber unvollständig</span> <span class="muted" style="font-size:.8125rem">Es fehlt: '+esc(fe.join(', '))+'</span>':'<span class="chip ok">auf der Webseite</span>'):'<span class="chip warn">noch nicht auf der Webseite</span>')+
+ return (e.web&&webAbg(e)?'<span class="chip crit">auf der Webseite als abgesagt</span>':e.web?(fe.length?'<span class="chip warn">auf der Webseite, aber unvollständig</span> <span class="muted" style="font-size:.8125rem">Es fehlt: '+esc(fe.join(', '))+'</span>':'<span class="chip ok">auf der Webseite</span>'):'<span class="chip warn">noch nicht auf der Webseite</span>')+
   (kann?'<button class="small'+(offen?' primary':'')+'" data-act="webed" data-i="'+e.i+'" aria-expanded="'+offen+'">Für die Webseite</button>':'')}
-function webForm(e){if(S.webEd!==e.i||!canWeb())return '';const w=webWb(e),k='wb-'+e.i;
+function webForm(e){if(S.webEd!==e.i||!canWeb()||webAbg(e)&&!e.web)return '';const w=webWb(e),k='wb-'+e.i;
  return '<form class="panel" data-form="webed" data-i="'+e.i+'" style="margin:4px 0 12px">'+
   '<p style="margin-top:0"><strong>Für die Webseite: '+esc(e.t)+'</strong><br><span class="muted" style="font-size:.8125rem">Bild und Text schicken die Künstler*innen per Mail, ihr ladet sie hier hoch. Titel, Tag, Uhrzeit ('+zeitOeff(e)+') und Ort kommen aus dem Termin.</span></p>'+webCheck(e)+
   '<div class="row" style="align-items:flex-start;gap:14px;flex-wrap:wrap">'+
