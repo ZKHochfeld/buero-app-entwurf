@@ -71,7 +71,7 @@ function pruefMappeHtml(v){const e=VA_E[v];if(!e)return '';const d=dealVon(v),x=
   if(d&&d.partner&&d.art==='band'&&!dOhne(d)){const zb=d.rdat?dPlus(d.rdat,14):'';
    zeile(!d.ust?'USt klären':d.zweg==='bar'?true:!d.iban?'IBAN fehlt':zb?'zahlen bis '+fd(zb):vorbei?'Rechnung fehlt':'kommt nach dem Abend','Zahlung an die Band',
     (d.zweg==='bar'?'bar am Abend gegen Quittung':'Überweisung'+(d.kinh?' an '+esc(d.kinh):'')+(d.iban?' · IBAN '+esc(d.iban):'')+(d.rdat?' · Rechnung eingegangen '+fd(d.rdat)+' · zahlen bis '+fd(zb):''))+
-    ' · Umsatzsteuer: '+USTB[d.ust||'']+' · Gage '+BRUT[d.brutto||'brutto']+(+d.vorsch?' · Vorschuss '+eur(+d.vorsch)+(d.vsdat?' gezahlt am '+fd(d.vsdat):' noch nicht gezahlt'):'')+
+    ' · Umsatzsteuer: '+USTB[d.ust||'']+(dMitUst(d)?' · Gage '+BRUT[d.brutto||'brutto']:'')+(+d.vorsch?' · Vorschuss '+eur(+d.vorsch)+(d.vsdat?' gezahlt am '+fd(d.vsdat):' noch nicht gezahlt'):'')+
     ' · Reisekosten: '+RKART[d.rkart||'pausch']+(d.rkart!=='inkl'?' '+eur(+d.reise||0):'')+(d.ausfall?' · bei Ausfall höchstens '+eur(+d.ausfall):'')+(d.ausl?' · Band aus dem Ausland: Ausländersteuer prüfen':''),
     '<button class="small" data-act="deal" data-ev="'+e.i+'">Deal ansehen</button>')}
  bel.filter(b=>b.honorar).forEach(b=>zeile(b.datei?true:false,'Honorar extern: '+esc(b.n.replace(/^Honorar\s*/,'')),eur(b.betrag)+' · '+(b.st==='geprüft'?'übernommen':'noch zu prüfen'),zeig(b)));

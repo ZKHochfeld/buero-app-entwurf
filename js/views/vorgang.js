@@ -27,7 +27,7 @@ function bhFeld(a){const e=afEv(a),vs=/Versammlung/.test(a.t),o=a.bh||{},w=(f,d)
   (!o.am&&a.frist&&a.frist<HEUTE?'<p class="chip crit" style="display:inline-block;margin:0 0 6px">Frist überschritten: Ist schon etwas angekündigt? Dann sofort anzeigen.</p>':'');
  h+=row(inp('stelle','Bei welcher Stelle?','',vs?'Polizeipräsidium Duisburg (Versammlungsbehörde)':'Ordnungsamt Duisburg'))+
   row(inp('was','Was wird angemeldet?','',e?e.t:'',vs?'z. B. Gedenken am Hochfelder Markt':'z. B. Straßenfest im Frühjahr')+inp('d','Datum','date',e?e.d:'','',150)+inp('ort','Ort','',e?e.o:'','z. B. Hochfelder Markt')+inp('leute','Erwartete Personen','number','','',120))+
-  row(inp('am','Angemeldet am','date','','',150)+sel('weg','Wie?',BH_WEG.map(x=>[x,x||'– bitte wählen –']))+inp('az','Aktenzeichen','','','steht auf der Eingangsbestätigung'))+
+  row(inp('am','Angemeldet am','date','','',150)+sel('weg','Wie?',BH_WEG.map(x=>[x,x||'– bitte wählen –']))+inp('az','Aktenzeichen','','','laut Eingangsbestätigung'))+
   row(sel('erg','Antwort der Behörde',Object.keys(BH_ERG).map(k=>[k,BH_ERG[k]])));
  if(o.erg==='auflagen')h+='<label style="display:block;margin-top:6px">Welche Auflagen?<textarea'+q('auflagen')+' rows="3" placeholder="z. B. Ordner*innen stellen, Ende 22 Uhr">'+esc(w('auflagen'))+'</textarea></label>';
  h+=(o.bescheid?'<p style="margin:8px 0 0">📄 Bescheid: '+esc(o.bescheid.name)+'</p>':'')+row('<label>'+(o.bescheid?'Bescheid ersetzen':'Bescheid hochladen')+' (PDF oder Bild)<input type="file" accept="application/pdf,image/*"'+q('bescheid')+' data-bhfile="1"></label>');

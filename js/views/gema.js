@@ -44,7 +44,7 @@ function gemaFelder(v){const fin=darfIn('fi'),x=VD[v],i=VERANST.indexOf(v),inp=(
   return '<div class="row" style="align-items:flex-end;margin-top:10px">'+
   '<label style="flex-direction:row;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" data-vd="gema" data-va="'+i+'"'+(x.gema?' checked':'')+'> GEMA-pflichtig</label>'+
   (x.gema?'<label>Setlist<select data-vd="setlist" data-va="'+i+'">'+Object.keys(SETL).filter(s=>s!=='nicht').map(s=>'<option value="'+s+'"'+(x.setlist===s?' selected':'')+'>'+SETL[s]+'</option>').join('')+'</select></label>':'')+
-  '<label>Zahlende Gäste'+inp('gaeste','type="number" min="0" style="width:110px"','placeholder="aus der Strichliste"')+'</label>'+
+  '<label>Zahlende Gäste'+inp('gaeste','type="number" min="0" style="width:130px"','placeholder="Strichliste"')+'</label>'+
   '<label>Eintritt (€)'+inp('preis','type="number" min="0" step="0.5" style="width:100px"')+'</label></div>'+slHtml(v)+
   '<div class="row" style="align-items:flex-end;margin-top:10px"><label style="flex-direction:row;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" data-vd="ksk" data-va="'+i+'"'+(x.ksk?' checked':'')+'> KSK: Gage an Künstler*innen</label>'+
   '<label class="grow">Künstler*in / Band'+inp('kuenstler','','placeholder="Name"')+'</label>'+

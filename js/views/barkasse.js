@@ -72,7 +72,7 @@ function bkHtml(m,w){if(!wz()||!m)return '';const K=kbW(w),D=bkDaten(m,w),x=D.x,
   '<label>Datum<input name="kb-d" type="date" value="'+(HEUTE.slice(0,7)===m?HEUTE:m+'-01')+'" min="'+m+'-01" max="'+m+'-31" required></label>'+
   '<label>Art<select name="kb-a" data-act="kbart">'+Object.entries(K.art).map(([k,v])=>'<option value="'+k+'">'+(v[1]>0?'+ ':'− ')+esc(v[0])+'</option>').join('')+'</select></label>'+Object.keys(K.art).filter(kbFinArt).map(kbKatFeld).join('')+
   '<label class="grow">Text<input name="kb-t" required placeholder="'+(K.w==='ein'?'z. B. Einzahlung bei der Bank':'z. B. Spendendose')+'"></label>'+
-  '<label>Beleg<input name="kb-b" style="width:150px" placeholder="Nr. oder Quittung"></label>'+
+  '<label>Beleg<input name="kb-b" style="width:170px" placeholder="Nr. oder Quittung"></label>'+
   '<label>Betrag (€)<input name="kb-c" inputmode="decimal" style="width:110px" placeholder="0,00" required></label><button class="primary">Buchen</button></div>'+
   '<p class="muted" style="margin:4px 0 0;font-size:.875rem">'+(K.w==='ein'?'Geld an die Bürokasse steht danach in beiden Kassenbüchern. Bei „Aufs Konto eingezahlt“ bitte die Nummer vom Einzahlungsbeleg eintragen.':'Ausgaben mit Kassenbon bitte über „Beleg einreichen“ mit „Barkasse“, dann kommen sie von selbst hier hinein. Bei Ausgaben ohne eingereichten Beleg ist das Feld Beleg Pflicht.')+' Einnahmen und Ausgaben, die du hier einträgst, stehen auch unter Finanzen › Geld und im Export für die Steuerberatung.</p></form>';
  h+='<h4 style="margin:14px 0 4px">Kassensturz zum Monatsende</h4>';

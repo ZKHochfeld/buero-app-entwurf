@@ -139,6 +139,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mu
  .kprot tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
  .kprot td{border:0;padding:0}.kprot td:first-child{grid-column:1/-1;font-weight:600}
  .kprot td[data-l]::before{content:attr(data-l);display:inline-block;min-width:5.2em;color:var(--muted)}
+ .kvor .kprot td[data-l$="Stück"]::before{min-width:6.8em}.kvor .kprot td[data-l="="]::before{min-width:0;margin-right:6px}
  .kprot td:nth-child(3),.kprot td:nth-child(5){text-align:right}
  .kprot input{width:96px!important;font-size:1rem}
  .kprot .ksum td:nth-child(2),.kprot .ksum td:nth-child(4){display:none}.kprot .ksum td:nth-child(3),.kprot .ksum td:nth-child(5){grid-column:1/-1;display:flex;justify-content:space-between}}

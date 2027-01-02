@@ -16,7 +16,7 @@ function zlTab(z){return z.length?'<table><tr><th>Uhr</th><th>Was</th></tr>'+z.m
 function zeitHtml(e,d){const i=e.i,z=zeitleiste(e,d,true);
  return '<section class="panel"><h3>Zeitleiste</h3><div class="row" style="align-items:flex-end">'+['aufbau','soundcheck','abbau'].map(k=>'<label>'+({aufbau:'Aufbau ab',soundcheck:'Soundcheck',abbau:'Abbau bis'})[k]+'<input type="time" data-zl="'+k+'" data-ev="'+i+'" value="'+esc(d.zl[k])+'"></label>').join('')+(d.art==='band'?'':dInp(i,'abend','Ansprechperson am Abend','placeholder="Name, Handy"','grow'))+'</div>'+
   '<div class="scroll" style="margin-top:8px"><table><tr><th>Uhr</th><th>Was</th><td></td></tr>'+z.map(x=>'<tr><td>'+esc(x.u)+'</td><td>'+esc(x.t)+'</td><td>'+(x.k!==undefined?'<button class="small" data-act="zxdel" data-ev="'+i+'" data-k="'+x.k+'">Entfernen</button>':x.ein?'<span class="chip">aus Aufgaben</span>':'')+'</td></tr>').join('')+'</table></div>'+
-  '<form class="inline" data-form="zx" data-ev="'+i+'"><label>Uhr<input id="zx-u" type="time" required></label><label class="grow">Was<input id="zx-t" required placeholder="z. B. Catering für die Band, Pause, Zugabe"></label><button>Zur Zeitleiste</button></form>'+
+  '<form class="inline" data-form="zx" data-ev="'+i+'"><label>Uhr<input id="zx-u" type="time" required></label><label class="grow">Was<input id="zx-t" required placeholder="z. B. Pause, Zugabe"></label><button>Zur Zeitleiste</button></form>'+
   '<p class="muted" style="font-size:.8125rem">Einlass, Beginn und Ende kommen aus „Termin“, Einsätze aus den Aufgaben. Die Zeitleiste steht auf dem Abendzettel und in den Berichten.</p></section>'}
 function serie(start,art,n){const d=dt(start),nth=Math.ceil(d.getDate()/7),wd=d.getDay(),r=[];
  for(let k=0;k<n;k++){let x;
