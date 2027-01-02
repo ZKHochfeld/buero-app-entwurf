@@ -112,7 +112,8 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,a=S.a&&A.f
  else if(d.webfoto&&el.files&&el.files[0]){const fl=el.files[0];
   if(!/^image\/(jpeg|png)$/.test(fl.type)){toast('Bitte ein JPG- oder PNG-Bild wählen.');el.value='';return}
   if(fl.size>15e6){toast('Das Bild ist zu groß (höchstens 15 MB).');el.value='';return}
-  const r=new FileReader();r.onerror=()=>toast('Das Bild konnte nicht gelesen werden.');r.onload=()=>{webWb(E[+d.webfoto]).foto=r.result;render()};r.readAsDataURL(fl)}
+  const r=new FileReader();r.onerror=()=>toast('Das Bild konnte nicht gelesen werden.');r.onload=()=>{const w=webWb(E[+d.webfoto]),alt=w.recht||w.bn;w.foto=r.result;w.recht=false; // Bildrechte gelten nur für das alte Foto (02.01.2027)
+   if(alt)toast('Neues Foto: Bitte Bildnachweis und Bildrechte neu prüfen.');render()};r.readAsDataURL(fl)}
  else if(d.spfile&&el.files&&el.files[0]){const fl=el.files[0],sp=S.sp,fehler=()=>toast('Das Bild konnte nicht gelesen werden. Bitte ein JPG- oder PNG-Bild wählen.');
   if(fl.size>15e6){toast('Das Bild ist zu groß (höchstens 15 MB).');el.value='';return}
   const r=new FileReader();r.onerror=fehler;r.onload=()=>{const im=new Image();im.onerror=fehler;im.onload=()=>{sp.upl=im;if(S.sp===sp)render()};im.src=r.result};r.readAsDataURL(fl)}
