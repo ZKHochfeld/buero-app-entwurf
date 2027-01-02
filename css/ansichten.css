@@ -117,14 +117,14 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mu
 /* Beträge rechtsbündig: zr4 am <table> richtet die 4. Spalte aus, zr eine einzelne Zelle */
 .zr2 tr>:nth-child(2):not([colspan]),.zr3 tr>:nth-child(3):not([colspan]),.zr4 tr>:nth-child(4):not([colspan]),.zr5 tr>:nth-child(5):not([colspan]),.zr6 tr>:nth-child(6):not([colspan]),td.zr,th.zr{text-align:right;font-variant-numeric:tabular-nums}
 .valist tr>:nth-child(5){padding-left:28px}
-/* Alle Veranstaltungen am Handy: Name und Kasse oben, darunter Einnahmen, Ausgaben und Ergebnis in einem Feld (Vorschlag B) */
-@media screen and (max-width:640px){.valist,.valist tbody{display:block}.valist thead{display:none}.valist tr{display:flex;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}.valist tr:last-child{border-bottom:0}
+/* Alle Veranstaltungen am Handy: Name, Datum und Kasse oben, darunter ein Feld mit Einnahmen und Ausgaben, das Ergebnis in eigener Zeile */
+@media screen and (max-width:640px){.valist,.valist tbody{display:block}.valist thead,.valist .kl{display:none}.valist tr{display:flex;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}.valist tr:last-child{border-bottom:0}
+ .valist .vd{display:block;color:var(--muted);font-size:.8125rem;font-weight:400}.valist .vd::after{content:" ›"}.valist .go:has(.vd)::after{content:none}
  .valist.zr4 tr>td:not([colspan]){display:block;border:0;padding:0;text-align:left}.valist.zr4 tr>td:first-child{flex:1 1 0;min-width:0}.valist.zr4 tr>td:nth-child(5){order:1;flex:none;padding-left:10px}
  .valist tr::after{content:"";order:2;flex:0 0 100%;height:8px}.valist tr.leer::after{content:"Noch nichts gebucht";height:auto;color:var(--muted);font-size:.8125rem}.valist.zr4 tr.leer>td[data-l],.valist .leer div[data-l]{display:none}
- .valist.zr4 tr>td[data-l],.valist div[data-l]{order:3;flex:1 1 0;min-width:0;padding:8px 9px;background:var(--surface-2);white-space:nowrap}.valist.zr4 tr>td:nth-child(2){border-radius:10px 0 0 10px}.valist.zr4 tr>td:nth-child(3),.valist div[data-l]{border-left:1px solid var(--line)}.valist div[data-l]{border-radius:0 10px 10px 0;font-variant-numeric:tabular-nums}
- .valist [data-l]::before{content:attr(data-l);display:block;color:var(--muted);font-size:.75rem}.valist.zr4 tr>td:nth-child(4){display:contents}.valist .vl{order:4;flex:0 0 100%;margin-top:6px}.valist .leer .vl{margin-top:0}
- .valist div[data-l] .chip{background:none;border:0;padding:0;margin:0;font-size:inherit;font-weight:700;color:var(--fg)}.valist div[data-l] .chip.crit{color:var(--crit)}}
-@media screen and (max-width:360px){.valist.zr4 tr>td[data-l],.valist div[data-l]{padding-inline:6px;flex-basis:auto;font-size:.8125rem}}
+ .valist.zr4 tr>td[data-l]{order:3;flex:1 1 0;min-width:0;padding:8px 11px;background:var(--surface-2);white-space:nowrap}.valist.zr4 tr>td:nth-child(2){border-radius:10px 0 0}.valist.zr4 tr>td:nth-child(3){border-radius:0 10px 0 0;border-left:1px solid var(--line)}.valist td[data-l]::before{content:attr(data-l);display:block;color:var(--muted);font-size:.75rem}
+ .valist.zr4 tr>td:nth-child(4){display:contents}.valist tr:not(.leer) div[data-l]{order:4;flex:0 0 100%;display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 11px;background:var(--surface-2);border-top:1px solid var(--line);border-radius:0 0 10px 10px;white-space:nowrap}.valist div[data-l]::before{content:attr(data-l);font-weight:700}
+ .valist div[data-l] .chip{background:none;border:0;padding:0;margin:0;font-size:1.125rem;font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums}.valist div[data-l] .chip.crit{color:var(--crit)}.valist .vl{order:5;flex:0 0 100%;margin-top:6px}.valist .leer .vl{margin-top:0}}
 .day{margin-top:14px}
 .day h3{font-size:.875rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .ev{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-left:4px solid var(--c);background:var(--surface);border-radius:0 8px 8px 0;margin-top:6px;flex-wrap:wrap}
