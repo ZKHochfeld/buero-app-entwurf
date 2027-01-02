@@ -25,7 +25,6 @@ document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  else if(d.kk==='pfand'||d.kk==='schwE')kk[d.kk]=Math.max(0,Math.round((+el.value||0)*100));
  else if(d.kk==='schw')kk.schw=el.value;
  else if(d.kk==='rein'||d.kk==='raus')kk[d.kk]=Math.max(0,Math.round((+el.value||0)*100));
- else if(d.kk==='soll')kk.soll=el.value===''?null:Math.round((+el.value||0)*100);
  else if(d.kk==='diffTxt')kk.diffTxt=el.value;
  else if(d.kk)kk.karte=Math.max(0,Math.round((+el.value||0)*100));
  else{kk[d.kz][d.c]=kStk(el);set('kz-'+d.va+'-'+s+'-'+d.kz+'-'+d.c,cent(d.c*kk[d.kz][d.c]))}
