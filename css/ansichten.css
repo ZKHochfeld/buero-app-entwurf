@@ -115,7 +115,7 @@ th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertic
 th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
 .scroll{overflow-x:auto;position:relative}
 /* Beträge rechtsbündig: zr4 am <table> richtet die 4. Spalte aus, zr eine einzelne Zelle */
-.zr2 tr>:nth-child(2):not([colspan]),.zr3 tr>:nth-child(3):not([colspan]),.zr4 tr>:nth-child(4):not([colspan]),.zr5 tr>:nth-child(5):not([colspan]),.zr6 tr>:nth-child(6):not([colspan]),td.zr{text-align:right;font-variant-numeric:tabular-nums}
+.zr2 tr>:nth-child(2):not([colspan]),.zr3 tr>:nth-child(3):not([colspan]),.zr4 tr>:nth-child(4):not([colspan]),.zr5 tr>:nth-child(5):not([colspan]),.zr6 tr>:nth-child(6):not([colspan]),td.zr,th.zr{text-align:right;font-variant-numeric:tabular-nums}
 .valist tr>:nth-child(5){padding-left:28px}
 /* Alle Veranstaltungen am Handy: Name und Kasse oben, darunter Einnahmen, Ausgaben und Ergebnis in einem Feld (Vorschlag B) */
 @media screen and (max-width:640px){.valist,.valist tbody{display:block}.valist thead{display:none}.valist tr{display:flex;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}.valist tr:last-child{border-bottom:0}
