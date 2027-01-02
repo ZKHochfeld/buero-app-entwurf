@@ -5,7 +5,8 @@ const resFremd=r=>!regel('leih')&&zg()==='projekt'&&r.p!==S.me&&!(r.rb!=null&&E[
  resName=r=>resFremd(r)?'vergeben':vaT(r.z);
 // Frei ist nur, was weder reserviert noch verliehen ist (01.01.2027). „verliehen bis“ steht schon beim Namen
 // Beschädigte Stücke (x.def) sind gesperrt, bis sie „wieder da“ oder ausgetragen sind (Özkan 01.01.2027). Sind alle beschädigt, ist der ganze Posten in Reparatur
-const invDa=(x,leer=0)=>Math.max(0,(+x.m||leer)-(+x.def||0));
+// leer = Menge, wenn keine eingetragen ist. Eine eingetragene 0 bleibt 0 (02.01.2027)
+const invDa=(x,leer=0)=>Math.max(0,(x.m==null||x.m===''?leer:+x.m||0)-(+x.def||0)),invWeg=x=>x.n+': Davon ist kein Stück mehr da.';
 function invDef(x,n){x.def=Math.max(0,(+x.def||0)+n);if(x.m>0&&x.def>=x.m){x.st='reparatur';x.def=0}if(!x.def)delete x.def}
 function invFreiTxt(x){const r=vlRaus(x),f=vlFrei(x);return x.res.length||!f?'':'<span class="muted">'+(r||x.def?f+' ':'')+'frei</span>'}
 function vInventar(){const fin=darfIn('fi'),PR=zg()==='projekt',D=invAusDarf();let h='<div class="wrap"><h1>Inventar und Verleih</h1>'+(PR?'<p class="sub">Wie alle Honorarkräfte: ansehen, reservieren, ausleihen, Kaputtes melden.</p>':'')+'<p class="sub">Was wir haben, wo es steht und wann es gebraucht wird. Wer etwas reserviert, sieht sofort, ob es an dem Tag schon weg ist.</p>';

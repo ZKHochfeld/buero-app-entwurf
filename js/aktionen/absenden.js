@@ -237,6 +237,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   FB.push({d:val('fb-d'),fz:+val('fb-fz'),von:S.me,km1:k1,km2:k2,zweck:val('fb-z')});toast('Fahrt eingetragen.');render()}
  else if(d.form==='inv'){const x=INV.find(i=>i.id===+val('iv-x')),dd=val('iv-d'),z=val('iv-z'),am=x.res.filter(r=>r.d===dd);
   // 12.12.2026: auch Verliehenes zählt (Verleih-Maske)
+  if(x.st!=='reparatur'&&!invDa(x)){S.invMsg=esc(invWeg(x));render();return}
   const vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(x,dd):0;if(vl&&am.length+vl>=invDa(x)){S.invMsg='<strong>Verliehen:</strong> '+esc(x.n)+' ist am '+fd(dd)+' '+esc(vlBelegtText(x,dd,dd).join(', ')).replace(/\.?$/,'.');render();return}
   if(x.st==='reparatur'){S.invMsg='<strong>In Reparatur:</strong> '+esc(x.n)+' ist gerade nicht verfügbar.';render();return}
   if(am.length>=invDa(x)){S.invMsg='<strong>Schon belegt:</strong> '+esc(x.n)+' ist am '+fd(dd)+' reserviert'+(resFremd(am[0])?'. Bitte sprich das Team an.':' für „'+esc(vaT(am[0].z))+'“. Sprich dich mit '+esc(pn(am[0].p))+' ab.');render()}
@@ -365,7 +366,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
   toastUndo('Urlaub eingetragen: '+(bis!==von?fd(von)+' bis '+fd(bis):fd(von))+(ein?' Du hast in der Zeit '+ein+(ein===1?' Einsatz':' Einsätze')+' zugesagt, bitte abgeben.':''));render()}
  // Aufbau einer Projekt-Honorarkraft: aus dem Inventar reservieren / von außen ausleihen (Özkan 20.12.2026)
  else if(d.form==='afres'){const t=A.find(i=>i.id===+d.a),x=INV.find(i=>i.id===+val('ar-x'));if(!t||!x||!t.datum)return;const dd=t.datum;
-  if(x.st==='reparatur'){toast(x.n+' ist gerade in Reparatur.');return}x.res=x.res||[];const am=x.res.filter(z=>z.d===dd);
+  if(x.st==='reparatur'){toast(x.n+' ist gerade in Reparatur.');return}if(!invDa(x,1)){toast(invWeg(x));return}x.res=x.res||[];const am=x.res.filter(z=>z.d===dd);
   {const vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(x,dd):0;if(vl&&am.length+vl>=invDa(x,1)){toast((x.n+' ist am '+fd(dd)+' '+vlBelegtText(x,dd,dd).join(', ')).replace(/\.?$/,'.'));return}}
   if(am.length>=invDa(x,1)){toast(x.n+' ist am '+fd(dd)+' schon reserviert'+(resFremd(am[0])?'. Bitte sprich das Team an.':' für „'+vaT(am[0].z)+'“. Sprich dich mit '+pn(am[0].p)+' ab.'));return}
   x.res.push({d:dd,z:t.t,p:S.me,a:t.id});logA(t,'Reserviert: '+x.n);toast('Reserviert: '+x.n+', '+fd(dd)+' Steht auch im Inventar.');render()}
@@ -375,7 +376,7 @@ else if(d.form==='projauf'){const v=A.find(x=>x.id===+d.v);if(v&&pp().proj&&pp()
    notiz:'Angefragt von '+pn(S.me)+' für „'+t.t+'“. Bestell-Mail (Entwurf) an '+bei+': Hallo, wir möchten '+(t.datum?'für den '+fd(t.datum)+' ':'')+m+' × '+n+' mieten. Bitte schickt uns ein Angebot mit Preis, Abholung und Rückgabe. Viele Grüße, SGDV e.V.'});
   nt.parent=null;logA(t,'Von außen ausleihen angefragt: '+m+' × '+n+' (bei '+bei+')');toast('Angefragt: '+m+' × '+n+'. Haus und Technik kümmert sich darum.');render()}
  else if(d.form==='evres'){const e=E[+d.ev],v=vaId(e),x=INV.find(i=>i.id===+val('er-x'));if(!e||!x)return;
-  if(x.st==='reparatur'){toast(x.n+' ist gerade in Reparatur.');return}const am=(x.res=x.res||[]).filter(z=>z.d===e.d);
+  if(x.st==='reparatur'){toast(x.n+' ist gerade in Reparatur.');return}if(!invDa(x,1)){toast(invWeg(x));return}const am=(x.res=x.res||[]).filter(z=>z.d===e.d);
   {const vl=typeof vlLeihAmTag==='function'?vlLeihAmTag(x,e.d):0;if(vl&&am.length+vl>=invDa(x,1)){toast((x.n+' ist am '+fd(e.d)+' '+vlBelegtText(x,e.d,e.d).join(', ')).replace(/\.?$/,'.'));return}}
   const n=Math.max(1,Math.round(+val('er-n')||1)),frei=eqFrei(x,e);if(frei>0&&n>frei){toast('Von „'+x.n+'“ '+(frei===1?'ist':'sind')+' am '+fd(e.d)+' nur '+frei+' frei.');return}
   if(am.length>=invDa(x,1)){toast(x.n+' ist am '+fd(e.d)+' schon reserviert für „'+am[0].z+'“. Sprich dich mit '+pn(am[0].p)+' ab.');return}
